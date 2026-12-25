@@ -1,0 +1,108 @@
+package com.koinonia.security;
+
+import java.util.Locale;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+
+/**
+ * Two ways in, one API: the mobile app sends an access token and the web app a session cookie.
+ * Everything is denied unless it is listed here. Business permissions are decided by the use cases.
+ */
+@Configuration
+@EnableWebSecurity
+@EnableConfigurationProperties(IdentityProperties.class)
+public class SecurityConfig {
+    private static final String[] PUBLIC_READS = {"/api/v1/events", "/api/v1/welcome/**", "/bff/session"};
+    private static final RequestMatcher HAS_BEARER_TOKEN = request -> {
+        final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        return header != null && header.toLowerCase(Locale.ROOT).startsWith("bearer ");
+    };
+
+    private final AuthenticationEntryPoint unauthenticated;
+    private final AccessDeniedHandler denied;
+
+    public SecurityConfig(AuthenticationEntryPoint unauthenticated, AccessDeniedHandler denied) {
+        this.unauthenticated = unauthenticated;
+        this.denied = denied;
+    }
+
+    @Bean
+    @Order(1)
+    SecurityFilterChain mobileApi(HttpSecurity http) throws Exception {
+        return http.securityMatcher(HAS_BEARER_TOKEN)
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/api/v1/**").authenticated()
+                        .anyRequest().denyAll())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // No cookie is read in this chain, so there is nothing a forged cross-site request could use.
+                .csrf(CsrfConfigurer::disable)
+                .oauth2ResourceServer(server -> server.jwt(jwt -> { })
+                        .authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
+                .build();
+    }
+
+    @Bean
+    @Order(2)
+    SecurityFilterChain webSession(HttpSecurity http, IdentityProperties identity,
+                                   @Value("${spring.security.oauth2.client.registration.koinonia.client-id}")
+                                   String webClientId,
+                                   @Value("${springdoc.api-docs.enabled:false}") boolean docsEnabled)
+            throws Exception {
+        return http
+                .authorizeHttpRequests(requests -> {
+                    requests.requestMatchers(HttpMethod.GET, PUBLIC_READS).permitAll()
+                            .requestMatchers("/actuator/health/**").permitAll()
+                            .requestMatchers("/api/v1/**").authenticated();
+                    if (docsEnabled) {
+                        requests.requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll();
+                    }
+                    requests.anyRequest().denyAll();
+                })
+                .csrf(CsrfConfigurer::spa)
+                .oauth2Login(login -> login
+                        .defaultSuccessUrl(identity.webBaseUrl() + "/inicio", true)
+                        .failureUrl(identity.webBaseUrl() + "/ingresar?error"))
+                .logout(logout -> logout
+                        .deleteCookies("KOINONIA_SESSION")
+                        .logoutSuccessHandler(new ProviderLogoutHandler(identity, webClientId)))
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(
+                                docsEnabled ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+                                        : "default-src 'none'; frame-ancestors 'none'")))
+                .build();
+    }
+
+    /** Lazy: the provider is contacted with the first token, not at startup. */
+    @Bean
+    JwtDecoder jwtDecoder(IdentityProperties identity) {
+        return new SupplierJwtDecoder(() -> {
+            final NimbusJwtDecoder decoder = NimbusJwtDecoder.withIssuerLocation(identity.issuerUri()).build();
+            decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                    JwtValidators.createDefaultWithIssuer(identity.issuerUri()),
+                    new AccessTokenValidator(identity.provider(), identity.apiClientIds())));
+            return decoder;
+        });
+    }
+}
