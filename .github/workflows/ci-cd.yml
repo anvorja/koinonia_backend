@@ -94,7 +94,7 @@ jobs:
         run: |
           ./scripts/create-env.sh
           docker compose up -d --wait database
-          docker compose up -d identity
+          docker compose up -d identity-proxy
           timeout 180 bash -c 'until curl -fs http://localhost:8180/realms/koinonia/.well-known/openid-configuration >/dev/null; do sleep 2; done'
           docker run -d --name api --network host --env-file .env koinonia-backend:ci
           timeout 90 bash -c 'until curl -fs http://localhost:8080/actuator/health/readiness; do sleep 2; done'

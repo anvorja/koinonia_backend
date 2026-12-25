@@ -89,6 +89,10 @@ Cognito no informa el segundo factor en sus tokens, así que con `IDENTITY_PROVI
 
 El superadministrador y el pastor suspenden y reactivan cuentas en «Personas y roles». El efecto es inmediato, aunque la persona tenga la sesión abierta. El motivo es obligatorio y solo lo ven ellos. Cada cambio queda en `access.status_change`.
 
+### Reglas de las claves
+
+Quien se registra necesita una clave de al menos 12 caracteres y distinta de su correo. Está en `passwordPolicy`, en el realm. Cognito necesita la misma regla en su grupo de usuarios.
+
 ### Límite de intentos
 
 | Acción | Tope por cuenta | Dónde se ajusta |
@@ -98,7 +102,14 @@ El superadministrador y el pastor suspenden y reactivan cuentas en «Personas y 
 | Crear invitaciones | 60 por hora | `LIMIT_INVITATION_CREATION` |
 | Buscar personas | 120 en 10 minutos | `LIMIT_PEOPLE_SEARCH` |
 
-Al pasar el tope, la API responde 429 con `Retry-After`, dice cuánto esperar y deja un aviso `Limit exceeded` en el registro del servidor. Se cuenta por cuenta y no por IP, porque en la iglesia muchas personas comparten la misma conexión. Limitar por IP el registro de cuentas y las páginas públicas le corresponde al proxy o WAF del despliegue.
+| Acción | Tope por IP | Dónde se ajusta |
+|---|---|---|
+| Crear cuentas | 40 seguidas, y luego 10 por minuto | `deployment/identity-proxy/nginx.conf` |
+| Ver páginas públicas o empezar a ingresar, sin sesión | 600 por minuto en cada servidor | `LIMIT_ANONYMOUS_PER_MINUTE` |
+
+Al pasar un tope por cuenta, la API responde 429 con `Retry-After`, dice cuánto esperar y deja un aviso `Limit exceeded` en el registro del servidor. Los topes por IP son altos porque en la iglesia muchas personas comparten la misma conexión, y no cuentan a quien ya ingresó.
+
+El backend toma la IP de `X-Forwarded-For` solo si la petición llega desde un proxy de la red privada. En un despliegue, Keycloak no debe quedar accesible sin pasar por `identity-proxy`. Con Cognito ese proxy no se usa: el registro se limita con AWS WAF.
 
 Keycloak también hace esperar 1 minuto si dos fallos llegan con menos de un segundo de diferencia. No dice que la cuenta está en espera: responde lo mismo que con una clave equivocada, para no confirmar qué cuentas existen.
 

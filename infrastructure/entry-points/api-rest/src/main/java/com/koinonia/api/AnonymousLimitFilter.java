@@ -1,0 +1,78 @@
+package com.koinonia.api;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Limits what one address may ask without signing in: public pages and the start of the sign in. Whoever signed in is
+ * not counted, so a busy shared connection never closes the app to them. Runs before the security filters.
+ */
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE + 1)
+class AnonymousLimitFilter extends OncePerRequestFilter {
+    private static final Logger LOG = LoggerFactory.getLogger(AnonymousLimitFilter.class);
+
+    private final AddressCounter counter;
+    private final int limit;
+    private final String signInPage;
+    private final SecurityErrorHandlers errors;
+
+    @Autowired
+    AnonymousLimitFilter(@Value("${koinonia.anonymous-requests-per-minute}") int limit,
+                         @Value("${koinonia.identity.web-base-url}") String webBaseUrl, SecurityErrorHandlers errors) {
+        this(new AddressCounter(System::currentTimeMillis), limit, webBaseUrl, errors);
+    }
+
+    AnonymousLimitFilter(AddressCounter counter, int limit, String webBaseUrl, SecurityErrorHandlers errors) {
+        if (limit < 1) {
+            throw new IllegalArgumentException("The limit of anonymous requests must be positive");
+        }
+        this.counter = counter;
+        this.limit = limit;
+        this.signInPage = webBaseUrl + "/ingresar?error";
+        this.errors = errors;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        final HttpSession session = request.getSession(false);
+        return request.getRequestURI().startsWith("/actuator/")
+                // An invalid token gets nothing but a 401.
+                || request.getHeader(HttpHeaders.AUTHORIZATION) != null
+                || session != null && session.getAttribute(
+                        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY) != null;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        final int made = counter.add(request.getRemoteAddr());
+        if (made <= limit) {
+            chain.doFilter(request, response);
+            return;
+        }
+        if (made == limit + 1) {
+            LOG.warn("Limit exceeded: anonymous requests from {}", request.getRemoteAddr());
+        }
+        if (request.getRequestURI().startsWith("/oauth2/")) {
+            // The browser is leaving the web app: it goes back to a page instead of showing JSON.
+            response.sendRedirect(signInPage);
+        } else {
+            errors.tooMany(response, counter.secondsLeft());
+        }
+    }
+}

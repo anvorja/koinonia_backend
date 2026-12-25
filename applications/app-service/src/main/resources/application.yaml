@@ -1,6 +1,7 @@
 server:
   port: ${SERVER_PORT:8080}
-  forward-headers-strategy: framework
+  # Tomcat only believes the proxies of the private network, so nobody chooses their own address.
+  forward-headers-strategy: native
   shutdown: graceful
   servlet:
     session:
@@ -40,6 +41,8 @@ spring:
           identity:
             issuer-uri: ${IDENTITY_ISSUER_URI}
 koinonia:
+  # For each address, among those who have not signed in. High: a whole church may share one connection.
+  anonymous-requests-per-minute: ${LIMIT_ANONYMOUS_PER_MINUTE:600}
   access:
     super-admin-subjects: ${SUPER_ADMIN_SUBJECTS:}
     # Per account. The period starts with the first attempt.

@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.slf4j.MDC;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
@@ -13,7 +14,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/** 401 and 403 with the same body as every other error. The reason of a 401 is never revealed. */
+/** 401, 403 and 429 with the same body as every other error. The reason of a 401 is never revealed. */
 @Component
 public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDeniedHandler {
     private final JsonMapper json;
@@ -32,6 +33,12 @@ public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDe
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException denied)
             throws IOException {
         write(response, HttpStatus.FORBIDDEN, "ACCESS_DENIED", "No tienes permiso para hacer esto.");
+    }
+
+    void tooMany(HttpServletResponse response, long seconds) throws IOException {
+        response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(seconds));
+        write(response, HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS",
+                "Hay demasiadas solicitudes desde tu conexión. Inténtalo de nuevo en un minuto.");
     }
 
     private void write(HttpServletResponse response, HttpStatus status, String code, String message)
