@@ -40,7 +40,7 @@ spring:
             client-secret: ${WEB_CLIENT_SECRET}
             authorization-grant-type: authorization_code
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
-            scope: openid
+            scope: ${IDENTITY_SCOPES:openid}
         provider:
           identity:
             issuer-uri: ${IDENTITY_ISSUER_URI}

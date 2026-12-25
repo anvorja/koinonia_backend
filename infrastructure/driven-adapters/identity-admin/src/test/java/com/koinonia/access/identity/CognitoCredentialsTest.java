@@ -23,7 +23,7 @@ import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 
-/** Against a server that speaks the protocol of Cognito; a real pool is still pending. */
+/** Against a server that speaks the protocol of Cognito. */
 class CognitoCredentialsTest {
     private static final int OK = 200;
     private static final int BAD = 400;
@@ -31,6 +31,7 @@ class CognitoCredentialsTest {
     private final List<String> received = new ArrayList<>();
     private HttpServer server;
     private CognitoCredentials credentials;
+    private CognitoDevices devices;
 
     @BeforeEach
     void pool() throws IOException {
@@ -45,10 +46,12 @@ class CognitoCredentialsTest {
             exchange.close();
         });
         server.start();
-        credentials = new CognitoCredentials(CognitoIdentityProviderClient.builder().region(Region.US_EAST_1)
+        final var client = CognitoIdentityProviderClient.builder().region(Region.US_EAST_1)
                 .endpointOverride(URI.create("http://localhost:" + server.getAddress().getPort()))
                 .credentialsProvider(AnonymousCredentialsProvider.create())
-                .httpClient(UrlConnectionHttpClient.create()).build(), "us-east-1_Test");
+                .httpClient(UrlConnectionHttpClient.create()).build();
+        credentials = new CognitoCredentials(client, "us-east-1_Test");
+        devices = new CognitoDevices(client);
     }
 
     @AfterEach
@@ -100,6 +103,26 @@ class CognitoCredentialsTest {
         answers.put("AdminGetUser", "{\"__type\":\"NotAuthorizedException\"}");
         assertThatThrownBy(() -> credentials.renew("s1", "x")).isInstanceOf(AccessException.class)
                 .hasMessageContaining("no respondió");
+    }
+
+    @Test
+    void theAppOfAPersonIsConfirmedWithItsCode() {
+        answers.put("GetUser", "{\"Username\":\"s1\","
+                + "\"UserAttributes\":[{\"Name\":\"email\",\"Value\":\"a@e.test\"}]}");
+        assertThat(devices.findPending("token")).contains("a@e.test");
+        answers.put("AssociateSoftwareToken", "{\"SecretCode\":\"KEY\"}");
+        assertThat(devices.begin("token")).isEqualTo("KEY");
+        answers.put("VerifySoftwareToken", "{\"__type\":\"EnableSoftwareTokenMFAException\"}");
+        assertThat(devices.confirm("token", "000000")).isFalse();
+        answers.put("VerifySoftwareToken", "{\"Status\":\"ERROR\"}");
+        assertThat(devices.confirm("token", "000000")).isFalse();
+        assertThat(received).noneMatch(call -> call.startsWith("SetUserMFAPreference"));
+        answers.put("VerifySoftwareToken", "{\"Status\":\"SUCCESS\"}");
+        assertThat(devices.confirm("token", "123456")).isTrue();
+        assertThat(received.getLast()).startsWith("SetUserMFAPreference").contains("\"Enabled\":true");
+        answers.put("GetUser", "{\"Username\":\"s1\",\"UserAttributes\":[],"
+                + "\"UserMFASettingList\":[\"SOFTWARE_TOKEN_MFA\"]}");
+        assertThat(devices.findPending("token")).isEmpty();
     }
 
     @Test

@@ -89,6 +89,13 @@ class ApiIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theAuthenticatorAppIsOnlyForTheWebSession() {
+        assertThat(mvc.get().uri("/bff/session")).bodyJson().extractingPath("$.secondFactorHere").isEqualTo(false);
+        assertThat(mvc.get().uri("/bff/second-factor")).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(mvc.get().uri("/bff/second-factor").with(bearer(MEMBER))).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
     void whatIsNotListedIsDenied() {
         assertThat(mvc.get().uri("/actuator/env").with(oidcLogin())).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(mvc.get().uri("/actuator/health").with(bearer(MEMBER))).hasStatus(HttpStatus.FORBIDDEN);

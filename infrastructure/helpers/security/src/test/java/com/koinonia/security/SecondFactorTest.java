@@ -20,7 +20,9 @@ class SecondFactorTest {
     }
 
     @Test
-    void cognitoStaysClosedUntilThereIsAWayToKnow() {
+    void cognitoNamesItsLevelsInItsOwnWay() {
+        assertThat(proves(Provider.COGNITO, Map.of("acr", "urn:cognito:loa:4"))).isTrue();
+        assertThat(proves(Provider.COGNITO, Map.of("acr", "urn:cognito:loa:3"))).isFalse();
         assertThat(proves(Provider.COGNITO, Map.of("acr", "2"))).isFalse();
     }
 

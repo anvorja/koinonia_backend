@@ -81,7 +81,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(requests -> {
                     requests.requestMatchers(HttpMethod.GET, PUBLIC_READS).permitAll()
                             .requestMatchers("/actuator/health/**").permitAll()
-                            .requestMatchers("/api/v1/**").authenticated();
+                            .requestMatchers("/api/v1/**", "/bff/second-factor").authenticated();
                     if (docsEnabled) {
                         requests.requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll();
                     }
@@ -90,7 +90,8 @@ public class SecurityConfig {
                 .csrf(CsrfConfigurer::spa)
                 .oauth2Login(login -> login
                         .authorizationEndpoint(start -> start
-                                .authorizationRequestResolver(new SecondFactorRequestResolver(clients)))
+                                .authorizationRequestResolver(new SecondFactorRequestResolver(clients,
+                                        identity.provider())))
                         .userInfoEndpoint(user -> user.userAuthoritiesMapper(granted -> granted.stream()
                                 .filter(OidcUserAuthority.class::isInstance).map(OidcUserAuthority.class::cast)
                                 .findFirst().map(OidcUserAuthority::getIdToken)
