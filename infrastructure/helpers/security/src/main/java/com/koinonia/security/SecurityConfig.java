@@ -89,7 +89,8 @@ public class SecurityConfig {
                         .authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(
-                                docsEnabled ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+                                docsEnabled
+                                        ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
                                         : "default-src 'none'; frame-ancestors 'none'")))
                 .build();
     }

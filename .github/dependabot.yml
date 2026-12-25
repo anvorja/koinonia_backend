@@ -1,0 +1,50 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build(deps)
+    # Un solo PR por semana: por separado, cada merge deja a los demás en conflicto.
+    groups:
+      java:
+        patterns: ["*"]
+    ignore:
+      # Los saltos de versión mayor pueden romper APIs: a mano y con la suite completa.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker
+    directory: /deployment
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build(deps)
+    ignore:
+      # Los saltos de versión mayor pueden romper APIs: a mano y con la suite completa.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build(deps)
+    ignore:
+      # Los saltos de versión mayor pueden romper APIs: a mano y con la suite completa.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
