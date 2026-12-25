@@ -11,4 +11,4 @@ while IFS= read -r line; do
     echo "$line"
   fi
 done < .env.example > .env
-echo ".env creado. La clave de los usuarios de ejemplo está en SAMPLE_USERS_PASSWORD."
+echo ".env creado. Las claves de los usuarios de ejemplo están en SAMPLE_USERS_PASSWORD y SAMPLE_ADMIN_PASSWORD."

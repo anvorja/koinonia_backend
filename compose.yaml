@@ -23,6 +23,7 @@ services:
       KC_HOSTNAME: http://localhost:8180
       WEB_CLIENT_SECRET: ${WEB_CLIENT_SECRET:?run scripts/create-env.sh}
       SAMPLE_USERS_PASSWORD: ${SAMPLE_USERS_PASSWORD:?run scripts/create-env.sh}
+      SAMPLE_ADMIN_PASSWORD: ${SAMPLE_ADMIN_PASSWORD:?run scripts/create-env.sh}
     ports: ["127.0.0.1:8180:8080"]
     volumes: ["./deployment/local/keycloak:/opt/keycloak/data/import:ro"]
 volumes:

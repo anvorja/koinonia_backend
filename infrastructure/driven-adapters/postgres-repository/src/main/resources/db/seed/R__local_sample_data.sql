@@ -42,7 +42,20 @@ INSERT INTO welcome.content (slug, title, summary, body, reading_order, status) 
 ON CONFLICT (slug) DO UPDATE SET title = excluded.title, summary = excluded.summary, body = excluded.body,
     reading_order = excluded.reading_order, status = excluded.status, updated_at = now();
 
--- Verified sample account; its subject is the fixed id of miembro@ejemplo.test in the local Keycloak realm.
+-- Sample accounts, one per actor of the PRD; each subject is the fixed id of a user in the local Keycloak realm.
+-- The visitor is missing on purpose: that account is created on the first sign-in.
+-- The technical administrator is not verified: that role gives no access to community content.
 INSERT INTO access.account (id, identity_subject, display_name, status, verification)
-VALUES ('0193f000-0000-7000-a000-000000000001', '0193f000-0000-7000-9000-000000000001', 'Marcela', 'ACTIVE', 'VERIFIED')
+VALUES
+    ('0193f000-0000-7000-a000-000000000001', '0193f000-0000-7000-9000-000000000001', 'Marcela', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000003', '0193f000-0000-7000-9000-000000000003', 'Daniela', 'ACTIVE', 'PENDING'),
+    ('0193f000-0000-7000-a000-000000000004', '0193f000-0000-7000-9000-000000000004', 'Andrés', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000005', '0193f000-0000-7000-9000-000000000005', 'Paola', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000006', '0193f000-0000-7000-9000-000000000006', 'Hernán', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000007', '0193f000-0000-7000-9000-000000000007', 'Lucía', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000008', '0193f000-0000-7000-9000-000000000008', 'Camilo', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000009', '0193f000-0000-7000-9000-000000000009', 'Gloria', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000010', '0193f000-0000-7000-9000-000000000010', 'Esteban', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000011', '0193f000-0000-7000-9000-000000000011', 'Ximena', 'ACTIVE', 'VERIFIED'),
+    ('0193f000-0000-7000-a000-000000000012', '0193f000-0000-7000-9000-000000000012', 'Tomás', 'ACTIVE', 'NOT_STARTED')
 ON CONFLICT (identity_subject) DO NOTHING;

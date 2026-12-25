@@ -59,6 +59,106 @@
       "lastName": "Ospina",
       "enabled": true,
       "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000003",
+      "username": "nuevo@ejemplo.test",
+      "email": "nuevo@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Daniela",
+      "lastName": "Rincón",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000004",
+      "username": "congregante@ejemplo.test",
+      "email": "congregante@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Andrés",
+      "lastName": "Cárdenas",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000005",
+      "username": "lider@ejemplo.test",
+      "email": "lider@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Paola",
+      "lastName": "Mejía",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000006",
+      "username": "coordinador@ejemplo.test",
+      "email": "coordinador@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Hernán",
+      "lastName": "Suárez",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000007",
+      "username": "ministerio@ejemplo.test",
+      "email": "ministerio@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Lucía",
+      "lastName": "Barrera",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000008",
+      "username": "bienvenida@ejemplo.test",
+      "email": "bienvenida@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Camilo",
+      "lastName": "Restrepo",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000009",
+      "username": "proteccion@ejemplo.test",
+      "email": "proteccion@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Gloria",
+      "lastName": "Arango",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000010",
+      "username": "pastor@ejemplo.test",
+      "email": "pastor@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Esteban",
+      "lastName": "Molina",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000011",
+      "username": "secretaria@ejemplo.test",
+      "email": "secretaria@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Ximena",
+      "lastName": "Duarte",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000012",
+      "username": "admin@ejemplo.test",
+      "email": "admin@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Tomás",
+      "lastName": "Beltrán",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_ADMIN_PASSWORD}", "temporary": false}]
     }
   ]
 }
