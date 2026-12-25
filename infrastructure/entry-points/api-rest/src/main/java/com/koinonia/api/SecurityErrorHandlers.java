@@ -3,6 +3,8 @@ package com.koinonia.api;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,8 @@ import tools.jackson.databind.json.JsonMapper;
 /** 401, 403 and 429 with the same body as every other error. The reason of a 401 is never revealed. */
 @Component
 public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDeniedHandler {
+    private static final Logger log = LoggerFactory.getLogger(SecurityErrorHandlers.class);
+
     private final JsonMapper json;
 
     public SecurityErrorHandlers(JsonMapper json) {
@@ -32,6 +36,7 @@ public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDe
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException denied)
             throws IOException {
+        log.warn("Request rejected at {}: ACCESS_DENIED (403)", RequestLine.of(request));
         write(response, HttpStatus.FORBIDDEN, "ACCESS_DENIED", "No tienes permiso para hacer esto.");
     }
 

@@ -17,12 +17,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
 class JdbcOfficialRecordRepository implements OfficialRecordRepository {
+    private static final Logger log = LoggerFactory.getLogger(JdbcOfficialRecordRepository.class);
     private static final String SELECT = "SELECT id, account_id, source_code, reviewed_at, version, "
             + FactColumns.NAMES + " FROM people.official_record ";
     private static final String BY_NAME = "WHERE strpos(search_name, people.fold(:name)) > 0 ";
@@ -138,6 +141,8 @@ class JdbcOfficialRecordRepository implements OfficialRecordRepository {
                         + "VALUES (:record, :account, :by, :at)")
                 .param(RECORD, recordId, Types.OTHER).param(ACCOUNT, accountId, Types.OTHER).param("by", readBy)
                 .param("at", utc(when)).update();
+        // An alarm of the infrastructure counts these lines: keep the text.
+        log.info("Personal file consulted by account {}", readBy);
     }
 
     private static JdbcClient.StatementSpec with(RecordChange change, JdbcClient.StatementSpec statement) {

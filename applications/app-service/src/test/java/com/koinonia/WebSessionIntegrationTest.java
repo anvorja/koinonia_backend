@@ -76,6 +76,51 @@ class WebSessionIntegrationTest extends IntegrationTest {
                 .contains("Secure", "HttpOnly", "SameSite=Lax");
     }
 
+    /** What another site can do: the browser adds the session cookie, but that site cannot read the CSRF one. */
+    @Test
+    void aRequestForgedFromAnotherSiteChangesNothing() throws Exception {
+        final String cookie = signIn(sessions, "session-victim");
+        for (final String cookies : List.of(cookie, cookie + "; XSRF-TOKEN=known")) {
+            for (final String type : List.of("text/plain", "application/x-www-form-urlencoded", "application/json")) {
+                final var forged = to("/api/v1/me/profile", "10.0.0.5", cookies).header("Content-Type", type)
+                        .header("Origin", "https://evil.test")
+                        .method("PATCH", HttpRequest.BodyPublishers.ofString("{\"displayName\":\"Robado\"}"));
+                assertThat(send(forged).statusCode()).isEqualTo(403);
+            }
+        }
+        final var allowed = to("/api/v1/me", "10.0.0.6", "").header("Origin", "https://evil.test").GET();
+        assertThat(send(allowed).headers().map()).doesNotContainKey("access-control-allow-origin");
+    }
+
+    @Test
+    void anExpiredOrInventedSessionIsNobody() throws Exception {
+        final String cookie = signIn(sessions, "session-expired");
+        assertThat(get("/api/v1/me", "10.0.0.7", cookie).statusCode()).isEqualTo(200);
+        jdbc.sql("UPDATE access.web_session SET expiry_time = 1, last_access_time = 0 WHERE principal_name = :name")
+                .param("name", "session-expired").update();
+        assertThat(get("/api/v1/me", "10.0.0.7", cookie).statusCode()).isEqualTo(401);
+        assertThat(get("/api/v1/me", "10.0.0.7", "KOINONIA_SESSION=JyBPUiAnMSc9JzE=").statusCode()).isEqualTo(401);
+    }
+
+    /** Whoever has a stolen session loses it at once when the office suspends the account. */
+    @Test
+    void suspendingAnAccountStopsItsOpenSessions() throws Exception {
+        final String leader = "0193f000-0000-7000-9000-000000000005";
+        final String cookie = signIn(sessions, leader);
+        assertThat(get("/api/v1/me/data", "10.0.0.8", cookie).statusCode()).isEqualTo(200);
+        status("SUSPENDED", leader);
+        try {
+            assertThat(get("/api/v1/me/data", "10.0.0.8", cookie).statusCode()).isEqualTo(403);
+        } finally {
+            status("ACTIVE", leader);
+        }
+    }
+
+    private void status(String status, String subject) {
+        jdbc.sql("UPDATE access.account SET status = :status WHERE identity_subject = :subject")
+                .param("status", status).param("subject", subject).update();
+    }
+
     private HttpResponse<String> get(String path, String address, String cookies) throws Exception {
         return send(to(path, address, cookies).GET());
     }

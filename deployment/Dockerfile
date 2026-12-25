@@ -7,7 +7,7 @@ RUN ./gradlew --no-daemon :app-service:bootJar -x test \
     && java -Djarmode=tools -jar applications/app-service/build/libs/koinonia_backend.jar \
         extract --layers --launcher --destination /layers
 
-FROM gcr.io/distroless/java21-debian12:nonroot
+FROM gcr.io/distroless/java21-debian13:nonroot
 WORKDIR /app
 COPY --from=build /layers/dependencies/ ./
 COPY --from=build /layers/spring-boot-loader/ ./
