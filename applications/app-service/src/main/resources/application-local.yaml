@@ -1,0 +1,4 @@
+# Local development only: adds synthetic data. Never enable it in a shared environment.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
