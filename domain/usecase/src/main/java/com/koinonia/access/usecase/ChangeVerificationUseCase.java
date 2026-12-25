@@ -35,7 +35,7 @@ public class ChangeVerificationUseCase {
         unitOfWork.run(() -> {
             // The verification decides which roles work, so both kinds of change wait for each other.
             roles.lockChanges();
-            final AccountRoles caller = resolveRoles.of(resolveAccount.resolve(subject)).requireVerifier();
+            final AccountRoles caller = resolveRoles.ofCaller(resolveAccount.resolve(subject)).requireVerifier();
             final Account target = accounts.findById(accountId).orElseThrow(RoleChangeException::notFound);
             caller.requireCanVerify(resolveRoles.of(target));
             if (target.isVerified() == verified) {

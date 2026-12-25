@@ -2,6 +2,7 @@ package com.koinonia.access.persistence;
 
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountStatus;
+import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.model.VerificationChange;
 import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.access.model.gateways.AccountRepository;
@@ -9,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.List;
@@ -136,6 +138,51 @@ class JdbcAccountRepository implements AccountRepository {
                 .param("invitation", change.invitationId(), Types.OTHER)
                 .param("changedAt", change.changedAt().atOffset(ZoneOffset.UTC))
                 .update() == 1;
+    }
+
+    @Override
+    public boolean changeStatus(StatusChange change) {
+        return jdbc.sql("""
+                        WITH changed AS (
+                            UPDATE access.account SET status = :current, updated_at = now()
+                            WHERE id = :account AND status = :previous
+                            RETURNING id)
+                        INSERT INTO access.status_change
+                            (id, account_id, previous, current, reason, changed_by, changed_at)
+                        SELECT :id, id, :previous, :current, :reason, :changedBy, :changedAt FROM changed
+                        """)
+                .param("id", UUID.randomUUID())
+                .param("account", change.accountId())
+                .param("previous", change.previous().name())
+                .param("current", change.current().name())
+                .param("reason", change.reason(), Types.VARCHAR)
+                .param("changedBy", change.changedBy())
+                .param("changedAt", change.changedAt().atOffset(ZoneOffset.UTC))
+                .update() == 1;
+    }
+
+    @Override
+    public List<StatusChange> findSuspensions(Collection<UUID> accountIds) {
+        if (accountIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                        SELECT DISTINCT ON (c.account_id)
+                               c.account_id, c.previous, c.current, c.reason, c.changed_by, c.changed_at
+                        FROM access.status_change c
+                        JOIN access.account a ON a.id = c.account_id AND a.status = 'SUSPENDED'
+                        WHERE c.account_id IN (:ids) AND c.current = 'SUSPENDED'
+                        ORDER BY c.account_id, c.changed_at DESC
+                        """)
+                .param("ids", accountIds)
+                .query((row, index) -> new StatusChange(
+                        row.getObject("account_id", UUID.class),
+                        AccountStatus.valueOf(row.getString("previous")),
+                        AccountStatus.valueOf(row.getString("current")),
+                        row.getString("reason"),
+                        row.getObject("changed_by", UUID.class),
+                        row.getObject("changed_at", OffsetDateTime.class).toInstant()))
+                .list();
     }
 
     @Override

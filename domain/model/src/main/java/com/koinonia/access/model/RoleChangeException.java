@@ -29,6 +29,24 @@ public final class RoleChangeException extends DomainException {
                 "La verificación de esta persona ya cambió. Actualiza la página.");
     }
 
+    public static RoleChangeException secondFactorRequired() {
+        return new RoleChangeException("SECOND_FACTOR_REQUIRED", ErrorKind.FORBIDDEN,
+                "Confirma que eres tú con el segundo paso de ingreso para hacer esto.");
+    }
+
+    public static RoleChangeException ownStatus() {
+        return new RoleChangeException("OWN_STATUS", ErrorKind.FORBIDDEN, "No puedes suspender tu propia cuenta.");
+    }
+
+    public static RoleChangeException statusUnchanged() {
+        return new RoleChangeException("STATUS_UNCHANGED", ErrorKind.CONFLICT,
+                "El estado de esta cuenta ya cambió. Actualiza la página.");
+    }
+
+    public static RoleChangeException invalidReason() {
+        return new RoleChangeException("INVALID_REASON", ErrorKind.INVALID, "Escribe el motivo de la suspensión.");
+    }
+
     public static RoleChangeException notFound() {
         return new RoleChangeException("NOT_FOUND", ErrorKind.NOT_FOUND,
                 "No encontramos lo que buscas. Actualiza la página.");

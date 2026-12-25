@@ -1,6 +1,7 @@
 package com.koinonia.access.model.gateways;
 
 import com.koinonia.access.model.Account;
+import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.model.VerificationChange;
 import java.time.Instant;
 import java.util.Collection;
@@ -30,6 +31,16 @@ public interface AccountRepository {
      * @return false, without changing anything, when the previous status is no longer the expected one
      */
     boolean changeVerification(VerificationChange change);
+
+    /**
+     * Changes the status and records it.
+     *
+     * @return false, without changing anything, when the previous status is no longer the expected one
+     */
+    boolean changeStatus(StatusChange change);
+
+    /** Suspension in force of each of these accounts that has one. */
+    List<StatusChange> findSuspensions(Collection<UUID> accountIds);
 
     void updateDisplayName(UUID accountId, String displayName);
 }

@@ -1,6 +1,8 @@
 package com.koinonia.access.usecase;
 
 import com.koinonia.access.model.Account;
+import com.koinonia.access.model.AccountStatus;
+import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.model.VerificationChange;
 import com.koinonia.access.model.gateways.AccountRepository;
 import java.time.Instant;
@@ -15,6 +17,7 @@ import java.util.UUID;
 class InMemoryAccounts implements AccountRepository {
     final Map<String, Account> bySubject = new HashMap<>();
     final List<VerificationChange> changes = new ArrayList<>();
+    final List<StatusChange> statusChanges = new ArrayList<>();
     private final InMemoryRoles roles;
 
     InMemoryAccounts(InMemoryRoles roles) {
@@ -41,6 +44,24 @@ class InMemoryAccounts implements AccountRepository {
         bySubject.put(old.subject(), new Account(old.id(), old.subject(), old.displayName(), old.status(),
                 change.current()));
         return true;
+    }
+
+    @Override
+    public boolean changeStatus(StatusChange change) {
+        final Account old = findById(change.accountId()).orElseThrow();
+        if (old.status() != change.previous()) {
+            return false;
+        }
+        statusChanges.add(change);
+        bySubject.put(old.subject(), new Account(old.id(), old.subject(), old.displayName(), change.current(),
+                old.verification()));
+        return true;
+    }
+
+    @Override
+    public List<StatusChange> findSuspensions(Collection<UUID> accountIds) {
+        return statusChanges.stream().filter(change -> accountIds.contains(change.accountId()))
+                .filter(change -> change.current() == AccountStatus.SUSPENDED).toList();
     }
 
     @Override

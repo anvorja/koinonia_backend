@@ -16,7 +16,7 @@ class AccessUseCasesTest {
     private final ResolveAccountUseCase resolve = new ResolveAccountUseCase(accounts);
     private final RenameAccountUseCase rename = new RenameAccountUseCase(accounts, resolve);
     private final CheckCommunityAccessUseCase access = new CheckCommunityAccessUseCase(accounts,
-            new ResolveRolesUseCase(new InMemoryRoles(), "boss"::equals, Clock.systemUTC()));
+            new ResolveRolesUseCase(new InMemoryRoles(), "boss"::equals, () -> true, Clock.systemUTC()));
 
     @Test
     void theFirstSignInCreatesOneVisitorAndTheNextOnesReuseIt() {

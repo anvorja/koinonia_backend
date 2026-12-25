@@ -64,11 +64,13 @@ class AccountRolesTest {
 
     @Test
     void theSuperAdminGivesAnyRoleAndNobodyTouchesThem() {
-        final AccountRoles boss = new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true);
+        final AccountRoles boss =
+                new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true, true);
         assertThat(boss.effective()).containsExactly(Role.SUPER_ADMIN);
         assertThat(boss.canUseCommunity()).isTrue();
         assertThat(boss.grantable()).contains(Role.PASTOR, Role.TECHNICAL_ADMIN).doesNotContain(Role.SUPER_ADMIN);
-        final AccountRoles another = new AccountRoles(Account.visitor(UUID.randomUUID(), "other"), List.of(), true);
+        final AccountRoles another =
+                new AccountRoles(Account.visitor(UUID.randomUUID(), "other"), List.of(), true, true);
         for (final AccountRoles caller : List.of(another, with(VerificationStatus.VERIFIED, Role.PASTOR))) {
             assertThatThrownBy(() -> caller.requireCanChange(Role.SECRETARY, boss)).hasMessageContaining("permiso");
         }
@@ -86,13 +88,41 @@ class AccountRolesTest {
         assertThatThrownBy(() -> secretary.requireCanVerify(with(VerificationStatus.VERIFIED, Role.PASTOR)))
                 .hasMessageContaining("permiso");
         assertThatThrownBy(() -> secretary.requireCanVerify(secretary)).hasMessageContaining("propia verificación");
-        assertThatThrownBy(() -> secretary.requireCanVerify(new AccountRoles(secretary.account(), List.of(), true)))
+        assertThatThrownBy(() -> secretary.requireCanVerify(
+                new AccountRoles(secretary.account(), List.of(), true, true)))
                 .isInstanceOf(RoleChangeException.class);
         assertThatThrownBy(() -> with(VerificationStatus.VERIFIED, Role.TECHNICAL_ADMIN)
                 .requireCanVerify(with(VerificationStatus.PENDING))).hasMessageContaining("permiso");
         final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
-        final AccountRoles boss = new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true);
+        final AccountRoles boss =
+                new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true, true);
         assertThatThrownBy(() -> pastor.requireCanVerify(boss)).hasMessageContaining("permiso");
+    }
+
+    @Test
+    void withoutASecondFactorOnlyThePrivilegedRolesWait() {
+        final AccountRoles full = with(VerificationStatus.VERIFIED, Role.PASTOR, Role.GROUP_LEADER);
+        final AccountRoles password = new AccountRoles(full.account(), full.assignments(), false, false);
+        assertThat(full.needsSecondFactor()).isFalse();
+        assertThat(password.held()).containsExactly(Role.PASTOR, Role.GROUP_LEADER);
+        assertThat(password.effective()).containsExactly(Role.GROUP_LEADER);
+        assertThat(password.needsSecondFactor()).isTrue();
+        assertThat(password.canUseCommunity()).isTrue();
+        assertThatThrownBy(password::requireManager).hasMessageContaining("segundo paso");
+        final AccountRoles boss = new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true, false);
+        assertThat(boss.canUseCommunity()).isFalse();
+    }
+
+    @Test
+    void suspendingNeedsAuthorityOverEveryRole() {
+        final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
+        assertThatCode(() -> pastor.requireCanSuspend(with(VerificationStatus.VERIFIED, Role.PASTOR)))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> pastor.requireCanSuspend(pastor)).hasMessageContaining("propia cuenta");
+        assertThatThrownBy(() -> pastor.requireCanSuspend(with(VerificationStatus.NOT_STARTED, Role.TECHNICAL_ADMIN)))
+                .hasMessageContaining("permiso");
+        assertThatThrownBy(() -> with(VerificationStatus.VERIFIED, Role.SECRETARY)
+                .requireCanSuspend(with(VerificationStatus.VERIFIED))).hasMessageContaining("permiso");
     }
 
     @Test
@@ -130,6 +160,6 @@ class AccountRolesTest {
         final List<RoleAssignment> assignments = Stream.of(roles)
                 .map(role -> new RoleAssignment(UUID.randomUUID(), account.id(), role,
                         role.isScoped() ? UUID.randomUUID() : null, null, NOW, null)).toList();
-        return new AccountRoles(account, assignments, false);
+        return new AccountRoles(account, assignments, false, true);
     }
 }

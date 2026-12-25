@@ -28,7 +28,7 @@ class RoleUseCasesTest {
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
-    private final ResolveRolesUseCase resolveRoles = new ResolveRolesUseCase(roles, "boss"::equals, clock);
+    private final ResolveRolesUseCase resolveRoles = new ResolveRolesUseCase(roles, "boss"::equals, () -> true, clock);
     private final FindAccountsUseCase find = new FindAccountsUseCase(accounts, roles, "boss"::equals, clock);
     private final ChangeRolesUseCase change = new ChangeRolesUseCase(accounts, roles, resolveAccount, resolveRoles,
             new Immediate(), clock);

@@ -38,17 +38,17 @@ class MeController {
 
     @GetMapping
     MeResponse me(Principal principal) {
-        return MeResponse.of(resolveRoles.of(resolveAccount.resolve(principal.getName())));
+        return MeResponse.of(resolveRoles.ofCaller(resolveAccount.resolve(principal.getName())));
     }
 
     @PatchMapping("/profile")
     MeResponse updateProfile(Principal principal, @Valid @RequestBody UpdateProfileRequest request) {
-        return MeResponse.of(resolveRoles.of(renameAccount.rename(principal.getName(), request.displayName())));
+        return MeResponse.of(resolveRoles.ofCaller(renameAccount.rename(principal.getName(), request.displayName())));
     }
 
     @PostMapping("/invitation")
     MeResponse acceptInvitation(Principal principal, @Valid @RequestBody AcceptInvitationRequest request) {
-        return MeResponse.of(resolveRoles.of(acceptInvitation.accept(principal.getName(), request.code())));
+        return MeResponse.of(resolveRoles.ofCaller(acceptInvitation.accept(principal.getName(), request.code())));
     }
 
     record AcceptInvitationRequest(
@@ -71,14 +71,17 @@ class MeController {
      * @param grantableRoles roles the caller may give or remove; the apps use it to show or hide the role screen,
      *                       and every request is checked again on the server
      * @param verifiesPeople whether the caller may invite people and verify them
+     * @param suspendsPeople whether the caller may suspend accounts
+     * @param secondFactorNeeded whether some of the roles wait until the person signs in with a second factor
      */
     record MeResponse(String displayName, String code, String verification, boolean communityAccess,
-                      Set<Role> roles, Set<Role> grantableRoles, boolean verifiesPeople) {
+                      Set<Role> roles, Set<Role> grantableRoles, boolean verifiesPeople, boolean suspendsPeople,
+                      boolean secondFactorNeeded) {
         static MeResponse of(AccountRoles caller) {
             final Account account = caller.account();
             return new MeResponse(account.displayName(), account.code(), account.verification().name(),
-                    caller.canUseCommunity(), caller.effective(), caller.grantable(),
-                    caller.verifiesPeople());
+                    caller.canUseCommunity(), caller.held(), caller.grantable(), caller.verifiesPeople(),
+                    caller.suspendsPeople(), caller.needsSecondFactor());
         }
     }
 }
