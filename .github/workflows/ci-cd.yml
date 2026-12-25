@@ -102,16 +102,6 @@ jobs:
       - name: Registro del contenedor si falla
         if: failure()
         run: docker logs api || true
-      # La imagen probada viaja al job de publicación, que corre cuando pasan todos los checks.
-      - name: Guardar la imagen probada
-        if: github.event_name == 'push' && vars.PUBLISH_IMAGE == 'true'
-        run: docker save koinonia-backend:ci | gzip > image.tar.gz
-      - uses: actions/upload-artifact@v7
-        if: github.event_name == 'push' && vars.PUBLISH_IMAGE == 'true'
-        with:
-          name: image
-          path: image.tar.gz
-          retention-days: 1
 
   publish:
     name: Publicar imagen
@@ -124,20 +114,30 @@ jobs:
       # latest = producción (main); develop = integración.
       CHANNEL: ${{ github.ref == 'refs/heads/main' && 'latest' || 'develop' }}
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: image
-      - name: Cargar la imagen probada (no se reconstruye)
-        run: gunzip -c image.tar.gz | docker load
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
       - name: Login en Docker Hub
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
-      - name: Push a Docker Hub (canal y <sha>)
+      - name: Etiquetas (canal y <sha>)
+        id: tags
         run: |
-          for tag in "$CHANNEL" "${GITHUB_SHA::7}"; do
-            docker tag koinonia-backend:ci "$IMAGE:$tag"
-            docker push "$IMAGE:$tag"
-          done
-          echo "Imagen publicada: \`$IMAGE:$CHANNEL\` y \`$IMAGE:${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "list<<FIN"
+            echo "$IMAGE:$CHANNEL"
+            echo "$IMAGE:${GITHUB_SHA::7}"
+            echo "FIN"
+          } >> "$GITHUB_OUTPUT"
+      # El jar sale de la caché del job "Imagen Docker": es el mismo que pasó la prueba de humo. ARM es
+      # para el servidor de AWS.
+      - name: Push a Docker Hub
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deployment/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.tags.outputs.list }}
+          cache-from: type=gha
