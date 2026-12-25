@@ -105,6 +105,15 @@ class AttackIntegrationTest extends IntegrationTest {
         assertThat(count("people.import_job")).isZero();
     }
 
+    /** A header that is not a token does not get past the protection against forged requests. */
+    @Test
+    void onlyAWellFormedTokenIsTreatedAsOne() {
+        final int sessions = count("access.web_session");
+        assertThat(mvc.post().uri(ADMIN + "/scopes").header("Authorization", "Bearer no es un token"))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(count("access.web_session")).isEqualTo(sessions);
+    }
+
     private MvcTestResult post(String path, String json) {
         return mvc.post().uri(ADMIN + path).with(bearer(SECRETARY)).contentType(MediaType.APPLICATION_JSON)
                 .content(json).exchange();

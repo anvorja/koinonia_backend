@@ -197,6 +197,7 @@ class ImportModelTest {
         assertThat(job(null).fileName()).isEqualTo("archivo.xlsx");
         assertThat(job("C:\\x\\personas.xlsx").fileName()).isEqualTo("personas.xlsx");
         assertThat(job("a".repeat(200)).fileName()).hasSize(120);
+        assertThat(job("a".repeat(200_000) + "\n/x/personas.xlsx").fileName()).isEqualTo("personas.xlsx");
         final ImportJob open = job("personas.xlsx");
         assertThat(open.requirePending(Instant.EPOCH)).isEqualTo(open);
         assertThatThrownBy(() -> open.requirePending(Instant.EPOCH.plus(ImportJob.REVIEW_TIME)))
