@@ -4,6 +4,10 @@
 <!-- Few rules on purpose: those that find real mistakes and those that keep the current style. -->
 <module name="Checker">
     <property name="fileExtensions" value="java"/>
+    <!-- The scaffold writes these two on every build. Git ignores them. -->
+    <module name="BeforeExecutionExclusionFileFilter">
+        <property name="fileNamePattern" value="(ArchitectureTest|Utils)\.java$"/>
+    </module>
     <module name="FileTabCharacter"/>
     <module name="NewlineAtEndOfFile"/>
     <module name="LineLength">
