@@ -23,13 +23,19 @@ spring:
       enabled: true
   datasource:
     url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    # Created with its permissions by db/migration/afterMigrate__api_permissions.sql.
+    username: koinonia_api
+    password: ${DB_API_PASSWORD}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
       connection-timeout: 3000
+  # The owner of the tables, only to change them at startup.
   flyway:
+    user: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     locations: classpath:db/migration
+    placeholders:
+      api-password: ${DB_API_PASSWORD}
   # In the database, so a new version does not sign anybody out. Its time and cookie are those of the server.
   session:
     jdbc:

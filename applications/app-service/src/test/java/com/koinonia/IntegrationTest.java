@@ -7,13 +7,15 @@ import com.koinonia.access.model.gateways.CredentialProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -26,7 +28,7 @@ import org.testcontainers.utility.DockerImageName;
  */
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-    "DB_URL=unused", "DB_USERNAME=unused", "DB_PASSWORD=unused",
+    "DB_API_PASSWORD=api-test-only",
     "WEB_CLIENT_ID=web", "WEB_CLIENT_SECRET=test-only", "MOBILE_CLIENT_ID=mobile",
     "IDENTITY_PROVIDER=KEYCLOAK", "IDENTITY_ISSUER_URI=https://id.test", "IDENTITY_LOGOUT_URI=https://id.test/logout",
     "WEB_BASE_URL=https://app.test", "SUPER_ADMIN_SUBJECTS=0193f000-0000-7000-9000-000000000013",
@@ -39,7 +41,6 @@ abstract class IntegrationTest {
     /** Prefix of the tokens of someone who signed in without a second factor. */
     protected static final String PASSWORD_ONLY = "password-only.";
 
-    @ServiceConnection
     static final PostgreSQLContainer DATABASE = new PostgreSQLContainer(
             DockerImageName.parse("postgis/postgis:17-3.6").asCompatibleSubstituteFor("postgres"));
 
@@ -48,10 +49,19 @@ abstract class IntegrationTest {
         DATABASE.start();
     }
 
+    /** As in production: the application never uses the owner of the tables. */
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry properties) {
+        properties.add("DB_URL", DATABASE::getJdbcUrl);
+        properties.add("DB_USERNAME", DATABASE::getUsername);
+        properties.add("DB_PASSWORD", DATABASE::getPassword);
+    }
+
     @Autowired
     protected MockMvcTester mvc;
-    @Autowired
-    protected JdbcClient jdbc;
+    /** To prepare and look at the data as the owner of the tables. The application has its own user. */
+    protected final JdbcClient jdbc = JdbcClient.create(new DriverManagerDataSource(
+            DATABASE.getJdbcUrl(), DATABASE.getUsername(), DATABASE.getPassword()));
     @MockitoBean
     protected CredentialProvider credentials;
     @MockitoBean

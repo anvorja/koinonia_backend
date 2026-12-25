@@ -1,0 +1,58 @@
+package com.koinonia;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+/** What someone could do with an SQL injection: only what the user of the API may do. */
+class DatabasePermissionsIntegrationTest extends IntegrationTest {
+    @Autowired
+    private JdbcClient api;
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "UPDATE access.status_change SET reason = 'x'",
+        "DELETE FROM access.verification_change",
+        "DELETE FROM people.official_record_change",
+        "DELETE FROM people.record_access",
+        "TRUNCATE privacy.consent_event",
+        "UPDATE privacy.policy SET body = 'x'",
+        "DELETE FROM access.account",
+        "DELETE FROM people.official_record",
+        "DROP TABLE people.official_record",
+        "ALTER TABLE privacy.consent_event DISABLE TRIGGER ALL",
+        "CREATE TABLE public.stolen (id int)",
+        "SELECT * FROM public.flyway_schema_history",
+        "SELECT * FROM pg_authid",
+        "SELECT pg_read_file('/etc/passwd')",
+        "COPY access.account TO PROGRAM 'cat'",
+        "ALTER ROLE koinonia_api SUPERUSER",
+        "SET ROLE test",
+    })
+    void theApiCannot(String attack) {
+        assertThatThrownBy(() -> api.sql(attack).update()).rootCause()
+                .hasMessageMatching("(?s).*(permission denied|must be|does not exist).*");
+    }
+
+    /** A new table has to be listed in afterMigrate__api_permissions.sql, with only what the API needs. */
+    @Test
+    void everyTableIsListedAndHistoryIsNeverRewritten() {
+        assertThat(jdbc.sql("""
+                SELECT schemaname || '.' || tablename FROM pg_tables
+                WHERE schemaname IN ('access', 'events', 'people', 'privacy', 'welcome')
+                  AND NOT has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'SELECT')
+                """).query(String.class).list()).isEmpty();
+        assertThat(jdbc.sql("""
+                SELECT schemaname || '.' || tablename FROM pg_tables
+                WHERE tablename ~ '_(change|event|access|result)$'
+                  AND tablename NOT IN ('temporary_access', 'church_event')
+                  AND schemaname IN ('access', 'events', 'people', 'privacy', 'welcome')
+                  AND has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'UPDATE, DELETE, TRUNCATE')
+                """).query(String.class).list()).isEmpty();
+    }
+}

@@ -186,6 +186,10 @@ Con Cognito, el proxy no participa: los pasos 1 y 2 los da AWS WAF, y la confirm
 
 Están en PostgreSQL (`access.web_session`), así que nadie pierde su ingreso cuando se instala una versión nueva. Vencen a los 30 minutos sin uso y Spring Session borra las vencidas. La tabla guarda los tokens del proveedor: quien pueda leer la base puede usar una sesión abierta. Si una versión nueva no entiende una sesión anterior, la persona solo tiene que ingresar otra vez.
 
+### Permisos en la base
+
+La API trabaja con `koinonia_api`, que no puede cambiar tablas, borrar cuentas ni fichas, ni alterar el historial. Lo que puede hacer está en `afterMigrate__api_permissions.sql`. **Una tabla nueva queda sin acceso hasta que se agrega ahí**, y una prueba avisa si falta.
+
 ### Suspender cuentas
 
 El superadministrador y el pastor suspenden y reactivan cuentas en «Personas y roles». El efecto es inmediato, aunque la persona tenga la sesión abierta. El motivo es obligatorio y solo lo ven ellos. Cada cambio queda en `access.status_change`.
@@ -226,7 +230,8 @@ Están en `.env`, que no se versiona:
 | `SAMPLE_OTP_SECRET` | Segundo factor de los usuarios con roles privilegiados |
 | `KEYCLOAK_ADMIN_USERNAME` y `KEYCLOAK_ADMIN_PASSWORD` | Consola de Keycloak (no es un usuario de Koinonía) |
 | `ACCOUNTS_CLIENT_SECRET` | Cliente con el que el backend crea cuentas en Keycloak |
-| `DB_USERNAME` y `DB_PASSWORD` | PostgreSQL |
+| `DB_USERNAME` y `DB_PASSWORD` | Dueño de las tablas. Solo se usa al arrancar, para las migraciones |
+| `DB_API_PASSWORD` | Usuario `koinonia_api`, con el que trabaja la API. Se crea solo |
 
 Para verlas:
 

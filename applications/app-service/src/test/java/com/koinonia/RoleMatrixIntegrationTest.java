@@ -1,0 +1,197 @@
+package com.koinonia;
+
+import static com.koinonia.access.model.Role.PASTOR;
+import static com.koinonia.access.model.Role.SECRETARY;
+import static com.koinonia.access.model.Role.SUPER_ADMIN;
+import static com.koinonia.access.model.Role.TECHNICAL_ADMIN;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.koinonia.access.model.Role;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+/**
+ * Every role against every operation of the office. The requests are well formed but point to things that do not exist,
+ * so who has the permission gets "not found" or "invalid", never "forbidden", and nothing is changed.
+ */
+class RoleMatrixIntegrationTest extends IntegrationTest {
+    private static final Set<Role> OFFICE = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY);
+    private static final Set<Role> SUSPENDERS = EnumSet.of(SUPER_ADMIN, PASTOR);
+    private static final Set<Role> MANAGERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, TECHNICAL_ADMIN);
+    private static final String ADMIN = "/api/v1/admin";
+    private static final String RECORD = "{\"legalName\":\" \",\"version\":0}";
+
+    /** An operation of the office that is not here fails the test: someone has to decide who may use it. */
+    private static final Map<String, Rule> OPERATIONS = Map.ofEntries(
+            rule("GET /accounts", MANAGERS, ""),
+            rule("POST /accounts/{accountId}/roles", MANAGERS, "{\"role\":\"WELCOME_TEAM\"}"),
+            rule("DELETE /accounts/{accountId}/roles/{assignmentId}", MANAGERS, ""),
+            rule("PUT /accounts/{accountId}/verification", OFFICE, "{\"verified\":true}"),
+            rule("PUT /accounts/{accountId}/suspension", SUSPENDERS, "{\"reason\":\"Prueba\"}"),
+            rule("DELETE /accounts/{accountId}/suspension", SUSPENDERS, ""),
+            rule("GET /accounts/{accountId}/record", OFFICE, ""),
+            rule("PUT /accounts/{accountId}/record", OFFICE, RECORD),
+            rule("GET /invitations", OFFICE, ""),
+            rule("POST /invitations", OFFICE, "{\"invitee\":\"Matriz\"}"),
+            rule("DELETE /invitations/{invitationId}", OFFICE, ""),
+            rule("GET /scopes", OFFICE, ""),
+            rule("POST /scopes", OFFICE, "{\"kind\":\"GROUP\",\"name\":\"a\"}"),
+            rule("PATCH /scopes/{id}", OFFICE, "{\"name\":\"Matriz\"}"),
+            rule("DELETE /scopes/{id}", OFFICE, ""),
+            rule("POST /import-jobs", OFFICE, ""),
+            rule("GET /import-jobs", OFFICE, ""),
+            rule("GET /import-jobs/{id}", OFFICE, ""),
+            rule("POST /import-jobs/{id}/confirm", OFFICE, "{\"review\":\"x\",\"approvedRows\":[]}"),
+            rule("DELETE /import-jobs/{id}", OFFICE, ""),
+            rule("GET /declarations", OFFICE, ""),
+            rule("GET /declarations/{accountId}", OFFICE, ""),
+            rule("POST /declarations/{accountId}/join", OFFICE,
+                    "{\"recordId\":\"0193f000-0000-7000-f000-000000000000\",\"note\":\"x\",\"version\":1}"),
+            rule("POST /declarations/{accountId}/record", OFFICE, RECORD),
+            rule("POST /declarations/{accountId}/rejection", OFFICE, "{\"reason\":\"x\",\"version\":1}"),
+            rule("GET /records", OFFICE, ""),
+            rule("POST /records", OFFICE, RECORD),
+            rule("GET /records/{recordId}", OFFICE, ""),
+            rule("PUT /records/{recordId}", OFFICE, RECORD),
+            rule("POST /record-accesses", OFFICE, "{\"recordIds\":[\"0193f000-0000-7000-f000-000000000000\"]}"),
+            rule("GET /data-requests", OFFICE, ""),
+            rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
+
+    /** What anyone may read without an account. */
+    private static final Set<String> PUBLIC = Set.of("GET /api/v1/events", "GET /api/v1/welcome/contents",
+            "GET /api/v1/privacy/policy", "GET /bff/session");
+
+    /** Someone who holds each role, and a member and a person without verification, who hold none. */
+    private static final Map<String, Set<Role>> PEOPLE = Map.ofEntries(
+            person(1), person(3), person(5, Role.GROUP_LEADER), person(6, Role.TERRITORIAL_COORDINATOR),
+            person(7, Role.MINISTRY_LEADER), person(8, Role.WELCOME_TEAM), person(9, Role.CARE_TEAM),
+            person(10, PASTOR), person(11, SECRETARY), person(12, TECHNICAL_ADMIN), person(13, SUPER_ADMIN));
+
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping routes;
+
+    @BeforeEach
+    void onlyTheRolesOfTheSample() {
+        jdbc.sql("DELETE FROM access.role_assignment WHERE granted_by IS NOT NULL").update();
+        jdbc.sql("UPDATE access.role_assignment SET ended_at = NULL, ended_by = NULL").update();
+    }
+
+    @AfterEach
+    void nothingIsLeft() {
+        jdbc.sql("DELETE FROM access.invitation WHERE invitee = 'Matriz'").update();
+        jdbc.sql("DELETE FROM access.attempt").update();
+    }
+
+    @Test
+    void everyOperationOfTheOfficeHasARule() {
+        assertThat(operations().stream().filter(each -> each.contains(ADMIN)).map(each -> each.replace(ADMIN, "")))
+                .containsExactlyInAnyOrderElementsOf(OPERATIONS.keySet());
+    }
+
+    @Test
+    void everyRoleReachesOnlyItsOperations() {
+        assertThat(PEOPLE.values().stream().flatMap(Collection::stream)).containsExactlyInAnyOrder(Role.values());
+        final Map<String, String> wrong = new TreeMap<>();
+        PEOPLE.forEach((subject, held) -> OPERATIONS.forEach((operation, rule) -> {
+            final boolean allowed = held.stream().anyMatch(rule.allowed()::contains);
+            check(wrong, operation, held + " " + subject, status(operation, rule.body(), subject), allowed);
+            // With only the password none of these roles works.
+            check(wrong, operation, held + " without second factor",
+                    status(operation, rule.body(), PASSWORD_ONLY + subject), false);
+        }));
+        assertThat(wrong).isEmpty();
+    }
+
+    @Test
+    void aSuspendedPastorReachesNothing() {
+        jdbc.sql("UPDATE access.account SET status = 'SUSPENDED' WHERE identity_subject = :id")
+                .param("id", subject(10)).update();
+        try {
+            final Map<String, String> wrong = new TreeMap<>();
+            OPERATIONS.forEach((operation, rule) ->
+                    check(wrong, operation, "suspended", status(operation, rule.body(), subject(10)), false));
+            assertThat(wrong).isEmpty();
+        } finally {
+            jdbc.sql("UPDATE access.account SET status = 'ACTIVE' WHERE identity_subject = :id")
+                    .param("id", subject(10)).update();
+        }
+    }
+
+    @Test
+    void withoutAnAccountOnlyThePublicPagesAnswer() {
+        final List<String> open = new ArrayList<>();
+        for (final String operation : operations()) {
+            final int status = status(operation, "{}", null);
+            if (status != 401 && status != 403) {
+                open.add(operation);
+            }
+        }
+        assertThat(open).containsExactlyInAnyOrderElementsOf(PUBLIC);
+    }
+
+    private static void check(Map<String, String> wrong, String operation, String who, int status, boolean allowed) {
+        final boolean right = allowed ? status != 401 && status != 403 && status < 500 : status == 403;
+        if (!right) {
+            wrong.put(operation + " as " + who, "answered " + status);
+        }
+    }
+
+    /** Written by us, without those of the framework. */
+    private Set<String> operations() {
+        return routes.getHandlerMethods().entrySet().stream()
+                .filter(each -> each.getValue().getBeanType().getName().startsWith("com.koinonia"))
+                .flatMap(each -> each.getKey().getMethodsCondition().getMethods().stream()
+                        .flatMap(method -> each.getKey().getPatternValues().stream().map(path -> method + " " + path)))
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private int status(String operation, String body, String token) {
+        final String[] parts = operation.split(" ");
+        final String path = (parts[1].startsWith("/api") || parts[1].startsWith("/bff") ? "" : ADMIN)
+                + parts[1].replaceAll("\\{[^}]+}", UUID.randomUUID().toString());
+        final boolean file = "POST".equals(parts[0]) && path.endsWith("/import-jobs");
+        final AbstractMockHttpServletRequestBuilder<?> request = file
+                ? MockMvcRequestBuilders.multipart(path).file(new MockMultipartFile("file", new byte[] {1}))
+                : MockMvcRequestBuilders.request(HttpMethod.valueOf(parts[0]), path)
+                        .contentType(MediaType.APPLICATION_JSON).content(body);
+        if (token != null) {
+            request.with(bearer(token));
+        }
+        return mvc.perform(request).getResponse().getStatus();
+    }
+
+    private static Map.Entry<String, Rule> rule(String operation, Set<Role> allowed, String body) {
+        return Map.entry(operation, new Rule(allowed, body));
+    }
+
+    private static Map.Entry<String, Set<Role>> person(int number, Role... held) {
+        return Map.entry(subject(number), Set.of(held));
+    }
+
+    private static String subject(int number) {
+        return "0193f000-0000-7000-9000-%012d".formatted(number);
+    }
+
+    private record Rule(Set<Role> allowed, String body) {
+    }
+}

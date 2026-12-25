@@ -86,9 +86,17 @@ jobs:
           context: .
           file: deployment/Dockerfile
           load: true
+          pull: true
           tags: koinonia-backend:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Fallas conocidas, graves y ya corregidas. Fijada por huella: en marzo de 2026 publicaron versiones falsas.
+      # Si una no aplica, va en .trivyignore con su motivo y fecha de vencimiento (exp:AAAA-MM-DD).
+      - name: Vulnerabilidades conocidas (Trivy)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro" -w /repo
+          ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress koinonia-backend:ci
       # El .env se genera aquí con claves al azar, igual que en un equipo de desarrollo.
       - name: Prueba de humo (la imagen arranca contra PostGIS y Keycloak)
         run: |

@@ -1,0 +1,33 @@
+-- Flyway runs this after every start. The API signs in with its own user, which can only do what is listed here:
+-- even with an SQL injection nobody could rewrite the history, change a table or read anything outside these schemas.
+-- A new table stays out of reach until it is added below.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'koinonia_api') THEN
+        CREATE ROLE koinonia_api;
+    END IF;
+    EXECUTE format('ALTER ROLE koinonia_api LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD %L',
+                   '${api-password}');
+END;
+$$;
+ALTER ROLE koinonia_api SET statement_timeout = '20s';
+ALTER ROLE koinonia_api SET idle_in_transaction_session_timeout = '60s';
+
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA public, access, events, people, privacy, welcome FROM koinonia_api;
+GRANT USAGE ON SCHEMA access, events, people, privacy, welcome TO koinonia_api;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, events, people, privacy, welcome TO koinonia_api;
+
+-- Published by the church, not by the people who use the app.
+GRANT SELECT ON privacy.policy, events.church_event, welcome.content TO koinonia_api;
+
+-- History and evidence: they are written once.
+GRANT SELECT, INSERT ON access.status_change, access.verification_change, people.official_record_change,
+    people.record_access, people.import_result, privacy.consent_event TO koinonia_api;
+
+GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitation, access.role_assignment,
+    access.scope, people.data_request, people.import_job, people.official_record TO koinonia_api;
+
+-- Temporary, or erased when the person asks for it.
+GRANT SELECT, INSERT, UPDATE, DELETE ON access.temporary_access, access.web_session, access.web_session_attributes,
+    people.declaration, people.import_row, people.personal_data TO koinonia_api;
