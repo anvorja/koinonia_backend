@@ -5,5 +5,9 @@ public enum Membership {
     NEWCOMER,
     RECOGNIZED,
     MEMBER,
-    INACTIVE
+    INACTIVE;
+
+    boolean isOrWasMember() {
+        return this == MEMBER || this == INACTIVE;
+    }
 }

@@ -3,6 +3,7 @@ package com.koinonia;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
+import com.koinonia.access.model.gateways.CredentialProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -48,6 +49,8 @@ abstract class IntegrationTest {
     protected MockMvcTester mvc;
     @Autowired
     protected JdbcClient jdbc;
+    @MockitoBean
+    protected CredentialProvider credentials;
     @MockitoBean
     private JwtDecoder tokens;
 

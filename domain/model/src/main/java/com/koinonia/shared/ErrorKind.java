@@ -6,5 +6,7 @@ public enum ErrorKind {
     NOT_FOUND,
     CONFLICT,
     FORBIDDEN,
-    TOO_MANY
+    TOO_MANY,
+    /** Something we depend on does not answer. */
+    UNAVAILABLE
 }

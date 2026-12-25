@@ -11,7 +11,13 @@ public final class Age {
     }
 
     public static boolean isAdult(LocalDate birthDate, LocalDate today) {
-        return birthDate != null && !birthDate.plusYears(ADULT).isAfter(today);
+        return birthDate != null && years(birthDate, today) >= ADULT;
+    }
+
+    /** Anniversaries already reached. Someone born on February 29 has theirs on the 28th in the other years. */
+    static int years(LocalDate since, LocalDate today) {
+        final int years = today.getYear() - since.getYear();
+        return since.plusYears(years).isAfter(today) ? years - 1 : years;
     }
 
     static void requirePossible(LocalDate birthDate, LocalDate today) {

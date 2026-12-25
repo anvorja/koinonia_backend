@@ -7,6 +7,8 @@ import com.koinonia.people.model.DataRequest;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.PeopleException;
 import com.koinonia.people.model.PersonalData;
+import com.koinonia.people.model.RecordChange;
+import com.koinonia.people.model.RecordFacts;
 import com.koinonia.people.model.gateways.DataRequestRepository;
 import com.koinonia.people.model.gateways.OfficialRecordRepository;
 import com.koinonia.people.model.gateways.PersonalDataRepository;
@@ -49,7 +51,8 @@ public class ManageOwnDataUseCase {
     public OwnData view(String subject) {
         final Identity caller = people.caller(subject);
         return new OwnData(personalData.find(caller.id()), records.findByAccount(caller.id()),
-                requests.findByAccount(caller.id(), SHOWN_REQUESTS), viewProfile.preview(caller));
+                requests.findByAccount(caller.id(), SHOWN_REQUESTS), viewProfile.preview(caller),
+                LocalDate.ofInstant(clock.instant(), ViewCommunityProfileUseCase.CHURCH_ZONE));
     }
 
     /** Saving publishes nothing: that is a separate decision. */
@@ -63,12 +66,30 @@ public class ManageOwnDataUseCase {
             final Instant now = clock.instant();
             final LocalDate today = LocalDate.ofInstant(now, ViewCommunityProfileUseCase.CHURCH_ZONE);
             final PersonalData written = PersonalData.write(phone, neighborhood, about, birthDate, today);
-            if (records.findByAccount(accountId).map(OfficialRecord::birthDate)
+            if (records.findByAccount(accountId).map(record -> record.facts().birthDate())
                     .filter(official -> !Age.isAdult(official, today)).isPresent()) {
                 throw PeopleException.underage();
             }
             personalData.save(accountId, written, now);
             return written;
+        });
+    }
+
+    /** Someone the church registered confirms or updates what they know better. The rest is asked for. */
+    public void updateRecord(String subject, String neighborhood, String occupation, int version) {
+        final UUID accountId = people.caller(subject).id();
+        unitOfWork.run(() -> {
+            final Instant now = clock.instant();
+            final OfficialRecord current = records.findByAccount(accountId).orElseThrow(PeopleException::notFound);
+            final RecordFacts next = current.facts().withOwnAnswers(neighborhood, occupation)
+                    .validate(LocalDate.ofInstant(now, ViewCommunityProfileUseCase.CHURCH_ZONE));
+            if (current.version() != version || !next.equals(current.facts())
+                    && !records.save(new RecordChange(current.next(next), "Lo actualizó la persona", accountId, now),
+                            version)) {
+                throw PeopleException.recordChanged();
+            }
+            records.markReviewed(current.id(), now);
+            return next;
         });
     }
 
@@ -84,6 +105,6 @@ public class ManageOwnDataUseCase {
     }
 
     public record OwnData(Optional<PersonalData> personal, Optional<OfficialRecord> official,
-                          List<DataRequest> requests, ViewCommunityProfileUseCase.Preview community) {
+                          List<DataRequest> requests, ViewCommunityProfileUseCase.Preview community, LocalDate today) {
     }
 }

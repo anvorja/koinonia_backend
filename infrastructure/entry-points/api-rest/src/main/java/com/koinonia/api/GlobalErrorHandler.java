@@ -21,6 +21,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -56,13 +58,20 @@ public class GlobalErrorHandler {
     }
 
     @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class,
-        HttpMediaTypeNotSupportedException.class, ErrorResponseException.class})
+        HttpMediaTypeNotSupportedException.class, MissingServletRequestPartException.class,
+        ErrorResponseException.class})
     ResponseEntity<ErrorResponse> onHttpError(Exception error, HttpServletRequest request) {
         final HttpStatusCode status = ((org.springframework.web.ErrorResponse) error).getStatusCode();
         if (status.is5xxServerError()) {
             return onUnexpected(error, request);
         }
         return respond(status, INVALID_REQUEST, INVALID_REQUEST_MESSAGE, request, null);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> onLargeFile(MaxUploadSizeExceededException error, HttpServletRequest request) {
+        return respond(HttpStatus.CONTENT_TOO_LARGE, "FILE_TOO_LARGE", "El archivo es muy grande: máximo 1 MB.",
+                request, null);
     }
 
     @ExceptionHandler
@@ -79,6 +88,7 @@ public class GlobalErrorHandler {
             case CONFLICT -> HttpStatus.CONFLICT;
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case TOO_MANY -> HttpStatus.TOO_MANY_REQUESTS;
+            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
         };
     }
 

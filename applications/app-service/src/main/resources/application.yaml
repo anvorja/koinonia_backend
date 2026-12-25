@@ -12,6 +12,10 @@ server:
         secure: true
         same-site: lax
 spring:
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1100KB
   application:
     name: koinonia_backend
   threads:
@@ -62,6 +66,11 @@ koinonia:
     api-client-ids: ${MOBILE_CLIENT_ID}
     web-base-url: ${WEB_BASE_URL}
     logout-uri: ${IDENTITY_LOGOUT_URI}
+    # Creates the accounts of the people that the church registers. Without it, everything else works.
+    accounts:
+      admin-uri: ${IDENTITY_ADMIN_URI:}
+      client-id: ${ACCOUNTS_CLIENT_ID:koinonia-accounts}
+      client-secret: ${ACCOUNTS_CLIENT_SECRET:}
 springdoc:
   api-docs:
     enabled: ${API_DOCS_ENABLED:false}

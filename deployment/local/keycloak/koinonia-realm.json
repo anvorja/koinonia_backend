@@ -51,6 +51,22 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "com.koinonia.app:/signedout"
       }
+    },
+    {
+      "clientId": "koinonia-accounts",
+      "name": "Koinonía cuentas",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${ACCOUNTS_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "kc-admin-api",
+        "roles",
+        "basic"
+      ]
     }
   ],
   "authenticationFlows": [
@@ -404,6 +420,26 @@
           "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
         }
       ]
+    },
+    {
+      "username": "service-account-koinonia-accounts",
+      "enabled": true,
+      "serviceAccountClientId": "koinonia-accounts",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users"
+        ]
+      }
     }
-  ]
+  ],
+  "clientScopeMappings": {
+    "realm-management": [
+      {
+        "client": "koinonia-accounts",
+        "roles": [
+          "manage-users"
+        ]
+      }
+    ]
+  }
 }

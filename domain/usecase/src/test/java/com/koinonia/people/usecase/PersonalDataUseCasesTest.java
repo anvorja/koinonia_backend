@@ -8,11 +8,9 @@ import com.koinonia.access.People;
 import com.koinonia.people.model.CommunityProfile.Visibility;
 import com.koinonia.people.model.DataRequest;
 import com.koinonia.people.model.Membership;
-import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.PersonalData;
-import com.koinonia.people.model.RecordChange;
+import com.koinonia.people.model.RecordFacts;
 import com.koinonia.people.model.gateways.DataRequestRepository;
-import com.koinonia.people.model.gateways.OfficialRecordRepository;
 import com.koinonia.people.model.gateways.PersonalDataRepository;
 import com.koinonia.privacy.Purpose;
 import com.koinonia.privacy.model.ConsentEvent;
@@ -50,7 +48,7 @@ class PersonalDataUseCasesTest {
     private final Events events = new Events();
     private final List<Policy> policies = new ArrayList<>(List.of(policy(1)));
     private final Written written = new Written();
-    private final Records records = new Records();
+    private final InMemoryRecords records = new InMemoryRecords();
     private final Requests requests = new Requests();
     private final UnitOfWork direct = new Direct();
     private final CheckConsentsUseCase consents = new CheckConsentsUseCase(events, () -> policies);
@@ -116,23 +114,23 @@ class PersonalDataUseCasesTest {
 
     @Test
     void theOfficeKeepsTheRecordWithEvidenceAndNeverTheirOwn() {
-        office.save("secretary", record(ana, ADULT, 0), "Acta de bautismo");
+        office.save("secretary", ana, facts(ADULT), 0, "Acta de bautismo");
         assertThat(office.view("secretary", ana).history()).hasSize(1);
         assertThat(records.reads).hasSize(1);
-        assertRejected("RECORD_CHANGED", () -> office.save("secretary", record(ana, ADULT, 0), "Otra vez"));
-        office.save("secretary", record(ana, ADULT, 1), "Corrección");
+        assertRejected("RECORD_CHANGED", () -> office.save("secretary", ana, facts(ADULT), 0, "Otra vez"));
+        office.save("secretary", ana, facts(ADULT), 1, "Corrección");
         assertThat(own.view("ana").official().orElseThrow().version()).isEqualTo(2);
-        assertRejected("OWN_RECORD", () -> office.save("secretary", record(secretary, ADULT, 0), "La mía"));
+        assertRejected("OWN_RECORD", () -> office.save("secretary", secretary, facts(ADULT), 0, "La mía"));
         assertRejected("NOT_FOUND", () -> office.view("secretary", UUID.randomUUID()));
         assertRejected("FORBIDDEN", () -> office.view("ana", secretary));
-        assertRejected("FORBIDDEN", () -> office.save("ana", record(secretary, ADULT, 0), "Sin permiso"));
+        assertRejected("FORBIDDEN", () -> office.save("ana", secretary, facts(ADULT), 0, "Sin permiso"));
         assertRejected("FORBIDDEN", () -> office.openRequests("ana"));
     }
 
     @Test
     void aMinorKnownByTheChurchCannotSaveAnotherAge() {
         accept(Purpose.PERSONAL_DATA);
-        office.save("secretary", record(ana, LocalDate.of(2012, 1, 1), 0), "Registro civil");
+        office.save("secretary", ana, facts(LocalDate.of(2012, 1, 1)), 0, "Registro civil");
         assertRejected("UNDERAGE", () -> own.save("ana", null, null, null, ADULT));
         assertThat(written.byAccount).isEmpty();
     }
@@ -159,15 +157,51 @@ class PersonalDataUseCasesTest {
         assertRejected("NOT_FOUND", () -> office.resolve("secretary", UUID.randomUUID(), true, "Aceptada"));
     }
 
+    @Test
+    void aPersonReviewsWhatTheChurchRegistered() {
+        assertRejected("NOT_FOUND", () -> own.updateRecord("ana", null, null, 0));
+        office.save("secretary", ana, facts(ADULT), 0, "Registro inicial");
+        assertThat(own.view("ana").official().orElseThrow().reviewed()).isFalse();
+        own.updateRecord("ana", null, null, 1);
+        assertThat(own.view("ana").official().orElseThrow()).satisfies(same -> {
+            assertThat(same.reviewed()).isTrue();
+            assertThat(same.version()).isEqualTo(1);
+        });
+        own.updateRecord("ana", "Laureles", "Docente", 1);
+        assertThat(own.view("ana").official().orElseThrow().facts().occupation()).isEqualTo("Docente");
+        assertThat(office.view("secretary", ana).history().getFirst().changedBy()).isEqualTo(ana);
+        assertRejected("RECORD_CHANGED", () -> own.updateRecord("ana", "Belén", "Docente", 1));
+        records.busy = true;
+        assertRejected("RECORD_CHANGED", () -> own.updateRecord("ana", "Belén", "Docente", 2));
+    }
+
+    @Test
+    void theOfficeRegistersSomeoneWithoutAnAccount() {
+        final UUID id = office.create("secretary", facts(ADULT), "Formulario", false);
+        assertRejected("POSSIBLE_DUPLICATE", () -> office.create("secretary", facts(ADULT), "Otra", false));
+        office.create("secretary", facts(ADULT), "Es otra persona", true);
+        assertThat(office.search("secretary", " ana ", -1).total()).isEqualTo(2);
+        assertThat(office.search("secretary", null, 0).page()).hasSize(2);
+        assertRejected("FORBIDDEN", () -> office.search("ana", "", 0));
+        office.saveRecord("secretary", id, facts(ADULT.plusDays(1)), 1, "Corrección");
+        assertThat(office.viewRecord("secretary", id)).satisfies(file -> {
+            assertThat(file.person()).isEmpty();
+            assertThat(file.history()).hasSize(2);
+        });
+        assertRejected("NOT_FOUND", () -> office.viewRecord("secretary", UUID.randomUUID()));
+        assertRejected("NOT_FOUND",
+                () -> office.saveRecord("secretary", UUID.randomUUID(), facts(ADULT), 1, "Nadie"));
+    }
+
     private void accept(Purpose... purposes) {
         for (final Purpose purpose : purposes) {
             privacy.decide("ana", purpose, true, 1, Origin.WEB);
         }
     }
 
-    private static OfficialRecord record(UUID account, LocalDate birthDate, int version) {
-        return new OfficialRecord(null, account, "Ana Prueba", birthDate, Membership.MEMBER, null, null, null,
-                version);
+    static RecordFacts facts(LocalDate birthDate) {
+        return new RecordFacts("Ana Prueba", birthDate, Membership.MEMBER, null, null, null, null, null, null, null,
+                null);
     }
 
     private static Policy policy(int version, Purpose... renews) {
@@ -178,14 +212,14 @@ class PersonalDataUseCasesTest {
         assertThatThrownBy(action::run).isInstanceOf(DomainException.class).extracting("code").isEqualTo(code);
     }
 
-    private static final class Direct implements UnitOfWork {
+    static final class Direct implements UnitOfWork {
         @Override
         public <T> T run(Supplier<T> work) {
             return work.get();
         }
     }
 
-    private static final class FakePeople implements People {
+    static final class FakePeople implements People {
         private final Map<String, Identity> known = new HashMap<>();
         private final List<UUID> outside = new ArrayList<>();
 
@@ -260,33 +294,6 @@ class PersonalDataUseCasesTest {
         @Override
         public void delete(UUID accountId) {
             byAccount.remove(accountId);
-        }
-    }
-
-    private static final class Records implements OfficialRecordRepository {
-        private final List<RecordChange> changes = new ArrayList<>();
-        private final List<UUID> reads = new ArrayList<>();
-
-        @Override
-        public Optional<OfficialRecord> findByAccount(UUID accountId) {
-            return changes.stream().map(RecordChange::result).filter(each -> accountId.equals(each.accountId()))
-                    .reduce((older, newer) -> newer);
-        }
-
-        @Override
-        public List<RecordChange> history(UUID recordId) {
-            return changes.stream().filter(change -> change.result().id().equals(recordId)).toList().reversed();
-        }
-
-        @Override
-        public boolean save(RecordChange change, int expectedVersion) {
-            final int current = findByAccount(change.result().accountId()).map(OfficialRecord::version).orElse(0);
-            return current == expectedVersion && changes.add(change);
-        }
-
-        @Override
-        public void registerAccess(UUID accountId, UUID readBy, Instant when) {
-            reads.add(accountId);
         }
     }
 
