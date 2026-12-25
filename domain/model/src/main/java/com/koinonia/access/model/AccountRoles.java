@@ -99,6 +99,33 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean editsAgenda() {
+        return effective().stream().anyMatch(Role::editsAgenda);
+    }
+
+    public AccountRoles requireAgendaEditor() {
+        require(editsAgenda());
+        return this;
+    }
+
+    public boolean writesWelcome() {
+        return effective().stream().anyMatch(Role::writesWelcome);
+    }
+
+    public AccountRoles requireWelcomeWriter() {
+        require(writesWelcome());
+        return this;
+    }
+
+    public boolean approvesWelcome() {
+        return effective().stream().anyMatch(Role::approvesWelcome);
+    }
+
+    public AccountRoles requireWelcomeApprover() {
+        require(approvesWelcome());
+        return this;
+    }
+
     /** A suspension stops every role of the person, so it needs authority over all of them. */
     public void requireCanSuspend(AccountRoles target) {
         requireSuspender();

@@ -57,6 +57,21 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
     }
 
+    /** May publish and cancel what is in the agenda of the church. */
+    public boolean editsAgenda() {
+        return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
+    }
+
+    /** May prepare the texts of the first steps. */
+    public boolean writesWelcome() {
+        return approvesWelcome() || this == SECRETARY || this == WELCOME_TEAM;
+    }
+
+    /** May publish those texts, because they say what the church believes. */
+    public boolean approvesWelcome() {
+        return this == SUPER_ADMIN || this == PASTOR;
+    }
+
     /**
      * Roles that someone with this role may give or remove. The technical side and the pastoral side never mix, except
      * for the super administrator, who gives any role. Nobody gives that one: it comes from the server configuration.

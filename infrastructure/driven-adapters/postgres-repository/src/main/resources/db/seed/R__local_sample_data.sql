@@ -27,7 +27,9 @@ SELECT id, title, description, next_start, next_start + make_interval(hours => h
 FROM upcoming
 ON CONFLICT (id) DO UPDATE SET title = excluded.title, description = excluded.description,
     starts_at = excluded.starts_at, ends_at = excluded.ends_at, place = excluded.place,
-    audience = excluded.audience, status = excluded.status, updated_at = now();
+    audience = excluded.audience, status = excluded.status, updated_at = now()
+-- What someone changed from the application stays.
+WHERE events.church_event.version = 1;
 
 INSERT INTO welcome.content (slug, title, summary, body, reading_order, status) VALUES
     ('tu-primera-visita', 'Tu primera visita', 'Qué esperar cuando llegues.',
@@ -39,8 +41,7 @@ INSERT INTO welcome.content (slug, title, summary, body, reading_order, status) 
     ('en-que-creemos', 'En qué creemos', 'Los fundamentos de nuestra fe.',
      'Texto de ejemplo. El liderazgo de la iglesia debe escribir y aprobar este contenido.', 3, 'APPROVED'),
     ('borrador', 'Borrador', 'No debe mostrarse.', 'No debe mostrarse.', 4, 'DRAFT')
-ON CONFLICT (slug) DO UPDATE SET title = excluded.title, summary = excluded.summary, body = excluded.body,
-    reading_order = excluded.reading_order, status = excluded.status, updated_at = now();
+ON CONFLICT (slug) DO NOTHING;
 
 -- Sample accounts, one per actor of the PRD; each subject is the fixed id of a user in the local Keycloak realm.
 -- The visitor is missing on purpose: that account is created on the first sign-in.

@@ -18,16 +18,18 @@ REVOKE ALL ON ALL TABLES IN SCHEMA public, access, events, people, privacy, welc
 GRANT USAGE ON SCHEMA access, events, people, privacy, welcome TO koinonia_api;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, events, people, privacy, welcome TO koinonia_api;
 
--- Published by the church, not by the people who use the app.
-GRANT SELECT ON privacy.policy, events.church_event, welcome.content TO koinonia_api;
+-- Published by the church, outside the application.
+GRANT SELECT ON privacy.policy TO koinonia_api;
 
 -- History and evidence: they are written once.
 GRANT SELECT, INSERT ON access.status_change, access.verification_change, people.official_record_change,
-    people.record_access, people.import_result, privacy.consent_event TO koinonia_api;
+    people.record_access, people.import_result, privacy.consent_event, events.event_change,
+    welcome.content_change TO koinonia_api;
 
 GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitation, access.role_assignment,
-    access.scope, people.data_request, people.import_job, people.official_record TO koinonia_api;
+    access.scope, people.data_request, people.import_job, people.official_record,
+    welcome.content TO koinonia_api;
 
--- Temporary, or erased when the person asks for it.
+-- Temporary, drafts, or erased when the person asks for it.
 GRANT SELECT, INSERT, UPDATE, DELETE ON access.temporary_access, access.web_session, access.web_session_attributes,
-    people.declaration, people.import_row, people.personal_data TO koinonia_api;
+    people.declaration, people.import_row, people.personal_data, events.church_event, welcome.draft TO koinonia_api;

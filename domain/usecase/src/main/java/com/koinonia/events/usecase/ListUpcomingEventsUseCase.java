@@ -3,6 +3,7 @@ package com.koinonia.events.usecase;
 import com.koinonia.access.CommunityAccess;
 import com.koinonia.events.model.ChurchEvent;
 import com.koinonia.events.model.EventAudience;
+import com.koinonia.events.model.EventStatus;
 import com.koinonia.events.model.gateways.ChurchEventRepository;
 import java.time.Clock;
 import java.util.EnumSet;
@@ -22,11 +23,17 @@ public class ListUpcomingEventsUseCase {
         this.clock = clock;
     }
 
-    /** @param subject identity of the caller, or {@code null} for an anonymous visitor */
-    public List<ChurchEvent> list(String subject) {
+    /**
+     * @param subject       identity of the caller, or {@code null} for an anonymous visitor
+     * @param withCancelled only for an application that says which ones were cancelled
+     */
+    public List<ChurchEvent> list(String subject, boolean withCancelled) {
         final Set<EventAudience> audiences = communityAccess.isGranted(subject)
                 ? EnumSet.allOf(EventAudience.class)
                 : EnumSet.of(EventAudience.PUBLIC);
-        return events.findPublishedNotEnded(clock.instant(), audiences, MAX_EVENTS);
+        final Set<EventStatus> statuses = withCancelled
+                ? EnumSet.of(EventStatus.PUBLISHED, EventStatus.CANCELLED)
+                : EnumSet.of(EventStatus.PUBLISHED);
+        return events.findNotEnded(clock.instant(), audiences, statuses, MAX_EVENTS);
     }
 }

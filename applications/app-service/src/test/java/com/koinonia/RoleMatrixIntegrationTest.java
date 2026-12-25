@@ -35,8 +35,12 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  */
 class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> OFFICE = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY);
-    private static final Set<Role> SUSPENDERS = EnumSet.of(SUPER_ADMIN, PASTOR);
+    private static final Set<Role> PASTORS = EnumSet.of(SUPER_ADMIN, PASTOR);
     private static final Set<Role> MANAGERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, TECHNICAL_ADMIN);
+    private static final Set<Role> WRITERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, Role.WELCOME_TEAM);
+    private static final String EVENT = "{\"title\":\" \",\"weeks\":1,\"publish\":false,\"version\":1}";
+    private static final String TEXT = "{\"title\":\" \",\"version\":0}";
+    private static final String VERSION = "{\"version\":1}";
     private static final String ADMIN = "/api/v1/admin";
     private static final String RECORD = "{\"legalName\":\" \",\"version\":0}";
 
@@ -46,8 +50,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /accounts/{accountId}/roles", MANAGERS, "{\"role\":\"WELCOME_TEAM\"}"),
             rule("DELETE /accounts/{accountId}/roles/{assignmentId}", MANAGERS, ""),
             rule("PUT /accounts/{accountId}/verification", OFFICE, "{\"verified\":true}"),
-            rule("PUT /accounts/{accountId}/suspension", SUSPENDERS, "{\"reason\":\"Prueba\"}"),
-            rule("DELETE /accounts/{accountId}/suspension", SUSPENDERS, ""),
+            rule("PUT /accounts/{accountId}/suspension", PASTORS, "{\"reason\":\"Prueba\"}"),
+            rule("DELETE /accounts/{accountId}/suspension", PASTORS, ""),
             rule("GET /accounts/{accountId}/record", OFFICE, ""),
             rule("PUT /accounts/{accountId}/record", OFFICE, RECORD),
             rule("GET /invitations", OFFICE, ""),
@@ -73,6 +77,19 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("GET /records/{recordId}", OFFICE, ""),
             rule("PUT /records/{recordId}", OFFICE, RECORD),
             rule("POST /record-accesses", OFFICE, "{\"recordIds\":[\"0193f000-0000-7000-f000-000000000000\"]}"),
+            rule("GET /events", OFFICE, ""),
+            rule("POST /events", OFFICE, EVENT),
+            rule("PUT /events/{id}", OFFICE, EVENT),
+            rule("POST /events/{id}/publication", OFFICE, VERSION),
+            rule("POST /events/{id}/cancellation", OFFICE, VERSION),
+            rule("DELETE /events/{id}", OFFICE, ""),
+            rule("GET /welcome", WRITERS, ""),
+            rule("POST /welcome", WRITERS, TEXT),
+            rule("PUT /welcome/{slug}/draft", WRITERS, TEXT),
+            rule("DELETE /welcome/{slug}/draft", WRITERS, ""),
+            rule("POST /welcome/{slug}/publication", PASTORS, VERSION),
+            rule("DELETE /welcome/{slug}/publication", PASTORS, ""),
+            rule("PUT /welcome/order", PASTORS, "{\"slugs\":[]}"),
             rule("GET /data-requests", OFFICE, ""),
             rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
 
@@ -115,9 +132,10 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
         PEOPLE.forEach((subject, held) -> OPERATIONS.forEach((operation, rule) -> {
             final boolean allowed = held.stream().anyMatch(rule.allowed()::contains);
             check(wrong, operation, held + " " + subject, status(operation, rule.body(), subject), allowed);
-            // With only the password none of these roles works.
+            // With only the password the roles with power over people wait.
             check(wrong, operation, held + " without second factor",
-                    status(operation, rule.body(), PASSWORD_ONLY + subject), false);
+                    status(operation, rule.body(), PASSWORD_ONLY + subject), held.stream()
+                            .anyMatch(role -> !role.needsSecondFactor() && rule.allowed().contains(role)));
         }));
         assertThat(wrong).isEmpty();
     }
@@ -173,7 +191,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
         final AbstractMockHttpServletRequestBuilder<?> request = file
                 ? MockMvcRequestBuilders.multipart(path).file(new MockMultipartFile("file", new byte[] {1}))
                 : MockMvcRequestBuilders.request(HttpMethod.valueOf(parts[0]), path)
-                        .contentType(MediaType.APPLICATION_JSON).content(body);
+                        .contentType(MediaType.APPLICATION_JSON).content(body).param("version", "1");
         if (token != null) {
             request.with(bearer(token));
         }

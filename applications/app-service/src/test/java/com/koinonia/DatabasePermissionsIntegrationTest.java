@@ -16,6 +16,8 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
+        "DELETE FROM welcome.content_change",
+        "UPDATE events.event_change SET title = 'x'",
         "UPDATE access.status_change SET reason = 'x'",
         "DELETE FROM access.verification_change",
         "DELETE FROM people.official_record_change",
