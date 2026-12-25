@@ -2,6 +2,14 @@ dependencies {
     implementation project(':model')
     implementation 'org.springframework.boot:spring-boot-starter-restclient'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
+    implementation('software.amazon.awssdk:cognitoidentityprovider') {
+        // One small synchronous client is enough.
+        exclude group: 'software.amazon.awssdk', module: 'netty-nio-client'
+        exclude group: 'software.amazon.awssdk', module: 'apache-client'
+        exclude group: 'software.amazon.awssdk', module: 'apache5-client'
+    }
+    implementation 'software.amazon.awssdk:url-connection-client'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-restclient-test'
 }

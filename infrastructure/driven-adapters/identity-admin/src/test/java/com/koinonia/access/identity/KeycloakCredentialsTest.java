@@ -15,6 +15,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import com.koinonia.access.model.AccessException;
 import java.net.URI;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -47,7 +48,8 @@ class KeycloakCredentialsTest {
         server.expect(requestTo(USERS)).andExpect(method(HttpMethod.POST))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer t"))
                 .andExpect(content().json("""
-                        {"username":"ana@ejemplo.test","email":"ana@ejemplo.test","enabled":true,"firstName":"Ana",
+                        {"username":"ana@ejemplo.test","email":"ana@ejemplo.test","emailVerified":true,"enabled":true,
+                         "firstName":"Ana",
                          "lastName":"Prueba Uno","credentials":[{"value":"secret","temporary":true}]}"""))
                 .andRespond(withCreatedEntity(URI.create(USERS + "/s1")));
         assertThat(credentials.create("ana@ejemplo.test", "Ana Prueba Uno", "secret")).contains("s1");
@@ -89,10 +91,30 @@ class KeycloakCredentialsTest {
     }
 
     @Test
-    void withoutAProviderNobodyGetsAnAccount() {
-        final var none = new CredentialsConfig().notAvailable();
-        assertThatThrownBy(() -> none.create("a", "b", "c")).isInstanceOf(AccessException.class);
-        assertThatThrownBy(() -> none.findUnused("a")).isInstanceOf(AccessException.class);
-        assertThatThrownBy(() -> none.renew("a", "b")).isInstanceOf(AccessException.class);
+    void onlyATemporaryPasswordIsWithdrawn() {
+        server.expect(requestTo(USERS + "/s1")).andRespond(withSuccess(UNUSED, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(USERS + "/s1/credentials")).andRespond(withSuccess(
+                "[{\"id\":\"c1\",\"type\":\"password\"},{\"id\":\"c2\",\"type\":\"otp\"}]",
+                MediaType.APPLICATION_JSON));
+        server.expect(requestTo(USERS + "/s1/credentials/c1")).andExpect(method(HttpMethod.DELETE))
+                .andRespond(withNoContent());
+        server.expect(requestTo(USERS + "/s2")).andRespond(withSuccess(USED, MediaType.APPLICATION_JSON));
+        credentials.expire("s1");
+        credentials.expire("s2");
+        server.verify();
+    }
+
+    @Test
+    void whoDidNotConfirmInTimeIsFoundAndDeleted() {
+        server.expect(requestTo(USERS + "?emailVerified=false&first=0&max=100")).andRespond(withSuccess("""
+                [{"id":"old","email":"a@ejemplo.test","createdTimestamp":1000},
+                 {"id":"client","createdTimestamp":1000},
+                 {"id":"recent","email":"b@ejemplo.test","createdTimestamp":9000}]""", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(USERS + "/old")).andExpect(method(HttpMethod.DELETE)).andRespond(withNoContent());
+        server.expect(requestTo(USERS + "/gone")).andRespond(withStatus(HttpStatus.NOT_FOUND));
+        assertThat(credentials.findUnconfirmed(Instant.ofEpochMilli(5000))).containsExactly("old");
+        credentials.delete("old");
+        credentials.delete("gone");
+        server.verify();
     }
 }

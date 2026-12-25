@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.jayway.jsonpath.JsonPath;
+import com.koinonia.access.usecase.CleanAccessUseCase;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -19,6 +20,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -40,6 +42,9 @@ class ImportIntegrationTest extends IntegrationTest {
     private static final String[] LUIS =
         {"K-2", "Luis", "Prueba Ejemplo", "2013-02-03", "luis@ejemplo.test", "Asistente", "", "", ""};
     private static final String[] WRONG = {"K-3", "Sin", "Estado", "", "", "Amigo", "", "", ""};
+
+    @Autowired
+    private CleanAccessUseCase cleanAccess;
 
     @AfterEach
     void onlyTheSample() {
@@ -141,9 +146,17 @@ class ImportIntegrationTest extends IntegrationTest {
                 {"official":{"neighborhood":"Belén","reviewed":false,"baptism":"UNVERIFIED"}}""");
         assertThat(send(HttpMethod.GET, SECRETARY, "/admin/records/" + ids.getFirst(), "")).bodyJson()
                 .extractingPath("$.displayName").isEqualTo("Rosa Muñoz Ejemplo");
+        assertThat(JsonPath.<String>read(text(given), "$[0].expiresAt")).isNotBlank();
+        assertThat(cleanAccess.endTemporaryPasswords()).isZero();
+        jdbc.sql("UPDATE access.temporary_access SET expires_at = now() - interval '1 minute'").update();
+        assertThat(cleanAccess.endTemporaryPasswords()).isOne();
+        verify(credentials).expire(subject);
+        assertThat(count("access.temporary_access")).isZero();
+
         when(credentials.renew(eq(subject), any())).thenReturn(false);
         assertThat(send(HttpMethod.POST, SECRETARY, "/admin/record-accesses", body)).bodyJson()
                 .extractingPath("$[0].problem").asString().contains("ya eligió");
+        assertThat(count("access.temporary_access")).isZero();
     }
 
     @Test

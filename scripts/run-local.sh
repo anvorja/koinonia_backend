@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ./scripts/create-env.sh
 docker compose up -d --wait database
-docker compose up -d identity-proxy
+docker compose up -d identity-proxy mail
 set -a; . ./.env; set +a
 echo "Esperando a Keycloak…"
 for _ in $(seq 60); do

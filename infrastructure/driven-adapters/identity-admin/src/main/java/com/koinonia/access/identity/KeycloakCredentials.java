@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.koinonia.access.model.AccessException;
 import com.koinonia.access.model.gateways.CredentialProvider;
 import java.net.URI;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,6 +28,12 @@ class KeycloakCredentials implements CredentialProvider {
     private static final ParameterizedTypeReference<List<User>> USERS = new ParameterizedTypeReference<>() {
     };
 
+    private static final ParameterizedTypeReference<List<Credential>> CREDENTIALS =
+            new ParameterizedTypeReference<>() {
+            };
+    private static final int PAGE = 100;
+    private static final int MAX_PAGES = 100;
+
     private final RestClient http;
     private final AccountsClientProperties client;
     private final String tokenUri;
@@ -43,8 +51,9 @@ class KeycloakCredentials implements CredentialProvider {
             try {
                 final URI created = http.post().uri(client.adminUri() + "/users").headers(this::authorize)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(Map.of("username", email, "email", email, "enabled", true, "firstName", words[0],
-                                "lastName", words[words.length - 1],
+                        // The church answers for the email: it gives the password to the person, not to that address.
+                        .body(Map.of("username", email, "email", email, "emailVerified", true, "enabled", true,
+                                "firstName", words[0], "lastName", words[words.length - 1],
                                 "credentials", List.of(password(temporaryPassword))))
                         .retrieve().toBodilessEntity().getHeaders().getLocation();
                 final String path = created.getPath();
@@ -77,6 +86,54 @@ class KeycloakCredentials implements CredentialProvider {
         });
     }
 
+    @Override
+    public void expire(String subject) {
+        asking(() -> {
+            final String user = client.adminUri() + "/users/{id}";
+            if (http.get().uri(user, subject).headers(this::authorize).retrieve().body(User.class).isUnused()) {
+                http.get().uri(user + "/credentials", subject).headers(this::authorize).retrieve().body(CREDENTIALS)
+                        .stream().filter(credential -> "password".equals(credential.type()))
+                        .forEach(credential -> http.delete().uri(user + "/credentials/{credential}", subject,
+                                credential.id()).headers(this::authorize).retrieve().toBodilessEntity());
+            }
+            return subject;
+        });
+    }
+
+    @Override
+    public List<String> findUnconfirmed(Instant before) {
+        return asking(() -> {
+            final List<String> found = new ArrayList<>();
+            for (int page = 0; page < MAX_PAGES; page++) {
+                final List<User> users = http.get()
+                        .uri(client.adminUri() + "/users?emailVerified=false&first={first}&max={max}",
+                                page * PAGE, PAGE)
+                        .headers(this::authorize).retrieve().body(USERS);
+                // Without an email there is nothing to confirm: that is how a client of the realm looks.
+                users.stream().filter(user -> user.email() != null)
+                        .filter(user -> user.createdTimestamp() < before.toEpochMilli())
+                        .map(User::id).forEach(found::add);
+                if (users.size() < PAGE) {
+                    break;
+                }
+            }
+            return found;
+        });
+    }
+
+    @Override
+    public void delete(String subject) {
+        asking(() -> {
+            try {
+                http.delete().uri(client.adminUri() + "/users/{id}", subject).headers(this::authorize)
+                        .retrieve().toBodilessEntity();
+            } catch (HttpClientErrorException.NotFound gone) {
+                log.debug("The account was already deleted");
+            }
+            return subject;
+        });
+    }
+
     private static Map<String, Object> password(String temporaryPassword) {
         return Map.of("type", "password", "value", temporaryPassword, "temporary", true);
     }
@@ -104,7 +161,10 @@ class KeycloakCredentials implements CredentialProvider {
     private record Token(@JsonProperty("access_token") String accessToken) {
     }
 
-    private record User(String id, List<String> requiredActions) {
+    private record Credential(String id, String type) {
+    }
+
+    private record User(String id, String email, long createdTimestamp, List<String> requiredActions) {
         boolean isUnused() {
             return requiredActions != null && requiredActions.contains(CHANGE_PENDING);
         }

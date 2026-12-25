@@ -18,6 +18,7 @@ La primera vez crea `.env` con claves aleatorias. Después levanta PostgreSQL y 
 |---|---|
 | API | http://localhost:8080/api/v1 |
 | Keycloak | http://localhost:8180 |
+| Correos de prueba (Mailpit) | http://localhost:8025 |
 | PostgreSQL | `localhost:5433`, base `koinonia` |
 
 ## Usuarios de prueba
@@ -124,9 +125,18 @@ Se lee la hoja `Personas` o, si no existe, la primera. Una celda vacía no borra
 
 La edad, el grupo etario, el próximo cumpleaños y los años en la iglesia se calculan en cada consulta (`Figures`), no se guardan.
 
-Al ingresar con la clave temporal, Keycloak obliga a elegir otra antes de entregar la sesión, en la web y en el celular. Si la persona pierde la temporal antes de usarla, se le da otra. Cuando ya eligió la suya, nadie puede cambiársela desde Koinonía. Después la aplicación le muestra sus datos: ella misma cambia su barrio y su ocupación, y pide corregir los demás.
+Al ingresar con la clave temporal, Keycloak obliga a elegir otra antes de entregar la sesión, en la web y en el celular. La temporal deja de servir a los 7 días si nadie la usó. Si la persona la pierde o se le vence, se le da otra. Cuando ya eligió la suya, nadie puede cambiársela desde Koinonía. Después la aplicación le muestra sus datos: ella misma cambia su barrio y su ocupación, y pide corregir los demás.
 
-El backend crea las cuentas con el cliente `koinonia-accounts`, que solo administra usuarios. Con `IDENTITY_PROVIDER=COGNITO` dar acceso responde 503 hasta escribir ese adaptador.
+El backend crea las cuentas con el cliente `koinonia-accounts`, que solo administra usuarios.
+
+### Crear cuentas con Cognito
+
+El adaptador está escrito (`CognitoCredentials`) y probado contra un servidor simulado. Falta probarlo con un grupo de usuarios real, que necesita:
+
+- Ingreso con correo (`UsernameAttributes: email`): así el nombre de usuario que devuelve Cognito es el `sub` de los tokens.
+- Clave de al menos 12 caracteres y `TemporaryPasswordValidityDays` en 7 o más.
+- Un rol para el servidor con `cognito-idp:AdminCreateUser`, `AdminGetUser`, `AdminSetUserPassword`, `AdminDeleteUser` y `ListUsers`, solo sobre ese grupo. No se usan claves de acceso fijas.
+- `IDENTITY_PROVIDER=COGNITO` e `IDENTITY_ISSUER_URI=https://cognito-idp.<región>.amazonaws.com/<grupo>`.
 
 ### Segundo factor
 
@@ -142,6 +152,20 @@ Los usuarios de prueba con esos roles ya lo traen configurado. Para obtener el c
 Keycloak acepta cada código una sola vez por persona. Si alguien pierde su teléfono, un administrador de Keycloak borra su credencial OTP y la persona la configura de nuevo.
 
 Cognito no informa el segundo factor en sus tokens, así que con `IDENTITY_PROVIDER=COGNITO` esos roles quedan cerrados. Hay que resolverlo antes de cambiar de proveedor.
+
+### Registros masivos
+
+Registrarse en la web o en el celular usa la misma página de Keycloak, así que la protección es una sola:
+
+1. **Reto automático:** antes del formulario, el navegador hace un cálculo corto. La persona no resuelve nada y no participa ninguna empresa externa. Frena programas sencillos y encarece cada intento, pero no detiene a quien programe el cálculo. De eso se encargan los pasos siguientes.
+2. **Topes:** por IP y para todos juntos (ver [Límite de intentos](#límite-de-intentos)).
+3. **Correo confirmado:** sin abrir el enlace, que dura una hora, no hay sesión ni cuenta en Koinonía. La clave se elige después de confirmar.
+4. **Limpieza:** cada hora se borran de Keycloak los registros sin confirmar de más de 2 días. Nunca los que ya tienen cuenta en Koinonía. Está en `CleanAccessUseCase`, que también vence las claves temporales.
+5. **Rastro:** Keycloak guarda 90 días la IP, la fecha y el tipo de cada registro, confirmación e ingreso (consola, «Events»).
+
+En local ningún correo sale: todos quedan en Mailpit. Producción necesita un servidor de correo real en `smtpServer` y una alarma cuando el registro del proxy diga `limiting requests` con `zone "everyone"`.
+
+Con Cognito, el proxy no participa: los pasos 1 y 2 los da AWS WAF, y la confirmación del correo se activa en el grupo de usuarios.
 
 ### Suspender cuentas
 
@@ -163,9 +187,10 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|
 | Crear cuentas | 40 seguidas, y luego 10 por minuto | `deployment/identity-proxy/nginx.conf` |
+| Crear cuentas, entre todas las IP | 300 seguidas, y luego 30 por minuto | `deployment/identity-proxy/nginx.conf` |
 | Ver páginas públicas o empezar a ingresar, sin sesión | 600 por minuto en cada servidor | `LIMIT_ANONYMOUS_PER_MINUTE` |
 
-Al pasar un tope por cuenta, la API responde 429 con `Retry-After`, dice cuánto esperar y deja un aviso `Limit exceeded` en el registro del servidor. Los topes por IP son altos porque en la iglesia muchas personas comparten la misma conexión, y no cuentan a quien ya ingresó.
+Al pasar un tope por cuenta, la API responde 429 con `Retry-After`, dice cuánto esperar y deja un aviso `Limit exceeded` en el registro del servidor. Los topes por IP son altos porque en la iglesia muchas personas comparten la misma conexión, y no cuentan a quien ya ingresó. Una IP que envía muchos tokens inválidos recibe 401 y deja un aviso `Many invalid tokens` en el registro.
 
 El backend toma la IP de `X-Forwarded-For` solo si la petición llega desde un proxy de la red privada. En un despliegue, Keycloak no debe quedar accesible sin pasar por `identity-proxy`. Con Cognito ese proxy no se usa: el registro se limita con AWS WAF.
 

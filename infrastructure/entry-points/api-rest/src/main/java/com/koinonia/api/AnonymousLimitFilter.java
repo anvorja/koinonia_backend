@@ -27,6 +27,7 @@ class AnonymousLimitFilter extends OncePerRequestFilter {
     private static final Logger LOG = LoggerFactory.getLogger(AnonymousLimitFilter.class);
 
     private final AddressCounter counter;
+    private final AddressCounter refused = new AddressCounter(System::currentTimeMillis);
     private final int limit;
     private final String signInPage;
     private final SecurityErrorHandlers errors;
@@ -51,8 +52,6 @@ class AnonymousLimitFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         final HttpSession session = request.getSession(false);
         return request.getRequestURI().startsWith("/actuator/")
-                // An invalid token gets nothing but a 401.
-                || request.getHeader(HttpHeaders.AUTHORIZATION) != null
                 || session != null && session.getAttribute(
                         HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY) != null;
     }
@@ -60,6 +59,11 @@ class AnonymousLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        if (request.getHeader(HttpHeaders.AUTHORIZATION) != null) {
+            chain.doFilter(request, response);
+            watchRefusal(request, response);
+            return;
+        }
         final int made = counter.add(request.getRemoteAddr());
         if (made <= limit) {
             chain.doFilter(request, response);
@@ -73,6 +77,17 @@ class AnonymousLimitFilter extends OncePerRequestFilter {
             response.sendRedirect(signInPage);
         } else {
             errors.tooMany(response, counter.secondsLeft());
+        }
+    }
+
+    /**
+     * Whoever tries invented tokens only gets a 401, but their address is written down. It is not closed: the real
+     * members of the church may share it.
+     */
+    private void watchRefusal(HttpServletRequest request, HttpServletResponse response) {
+        if (response.getStatus() == HttpServletResponse.SC_UNAUTHORIZED
+                && refused.add(request.getRemoteAddr()) == limit + 1) {
+            LOG.warn("Many invalid tokens from {}", request.getRemoteAddr());
         }
     }
 }

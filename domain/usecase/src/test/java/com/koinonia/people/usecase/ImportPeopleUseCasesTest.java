@@ -160,7 +160,7 @@ class ImportPeopleUseCasesTest {
 
         @Override
         public Opened open(String subject, String email, String name) {
-            return new Opened(UUID.randomUUID(), "password-" + ++count);
+            return new Opened(UUID.randomUUID(), "password-" + ++count, Instant.MAX);
         }
 
         @Override
@@ -168,7 +168,7 @@ class ImportPeopleUseCasesTest {
             if (used) {
                 throw new AlreadyUsed();
             }
-            return new Opened(accountId, "password-" + ++count);
+            return new Opened(accountId, "password-" + ++count, Instant.MAX);
         }
     }
 

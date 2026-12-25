@@ -38,7 +38,7 @@ public class GiveAccessUseCase {
         return recordIds.stream().distinct().map(id -> {
             final OfficialRecord record = records.findById(id).orElse(null);
             if (record == null) {
-                return new Given(id, null, null, null, PeopleException.notFound().getMessage());
+                return new Given(id, null, null, null, null, PeopleException.notFound().getMessage());
             }
             try {
                 return given(record, unitOfWork.run(() -> open(subject, keeper, record)), null);
@@ -48,12 +48,12 @@ public class GiveAccessUseCase {
         }).toList();
     }
 
-    private String open(String subject, Identity keeper, OfficialRecord record) {
+    private AccountOpener.Opened open(String subject, Identity keeper, OfficialRecord record) {
         if (keeper.id().equals(record.accountId())) {
             throw PeopleException.ownRecord();
         }
         if (record.accountId() != null) {
-            return accounts.renew(subject, record.accountId()).temporaryPassword();
+            return accounts.renew(subject, record.accountId());
         }
         final Instant now = clock.instant();
         if (!Age.isAdult(record.facts().birthDate(),
@@ -68,15 +68,18 @@ public class GiveAccessUseCase {
         if (!records.link(record.id(), opened.accountId(), now)) {
             throw PeopleException.alreadyLinked();
         }
-        return opened.temporaryPassword();
+        return opened;
     }
 
-    private static Given given(OfficialRecord record, String password, String problem) {
-        return new Given(record.id(), record.facts().legalName(), record.facts().email(), password, problem);
+    private static Given given(OfficialRecord record, AccountOpener.Opened opened, String problem) {
+        return new Given(record.id(), record.facts().legalName(), record.facts().email(),
+                opened == null ? null : opened.temporaryPassword(), opened == null ? null : opened.expiresAt(),
+                problem);
     }
 
     /** @param problem why there is no password, in words for the keeper */
-    public record Given(UUID recordId, String name, String email, String temporaryPassword, String problem) {
+    public record Given(UUID recordId, String name, String email, String temporaryPassword, Instant expiresAt,
+                        String problem) {
         @Override
         public String toString() {
             return "Given[" + recordId + "]";
