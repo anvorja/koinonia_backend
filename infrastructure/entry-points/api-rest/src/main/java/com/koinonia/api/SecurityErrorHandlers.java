@@ -1,0 +1,44 @@
+package com.koinonia.api;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
+
+/** 401 and 403 with the same body as every other error. The reason of a 401 is never revealed. */
+@Component
+public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDeniedHandler {
+    private final JsonMapper json;
+
+    public SecurityErrorHandlers(JsonMapper json) {
+        this.json = json;
+    }
+
+    @Override
+    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException failure)
+            throws IOException {
+        write(response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Ingresa para continuar.");
+    }
+
+    @Override
+    public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException denied)
+            throws IOException {
+        write(response, HttpStatus.FORBIDDEN, "ACCESS_DENIED", "No tienes permiso para hacer esto.");
+    }
+
+    private void write(HttpServletResponse response, HttpStatus status, String code, String message)
+            throws IOException {
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        json.writeValue(response.getOutputStream(),
+                ErrorResponse.of(status, code, message, MDC.get(CorrelationIdFilter.KEY), null));
+    }
+}

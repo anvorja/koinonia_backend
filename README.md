@@ -1,0 +1,93 @@
+# Koinonía: backend
+
+API de Koinonía, la plataforma de comunidad de la iglesia. La usan la web (`koinonia_web`) y la app móvil (`koinonia_mobile`).
+
+Es un monolito modular con Java 21, Spring Boot 4 y el scaffold de Clean Architecture de Bancolombia.
+
+## Ejecutar en local
+
+Necesitas Java 21 y Docker.
+
+```bash
+./scripts/run-local.sh
+```
+
+La primera vez crea `.env` con claves aleatorias. Después levanta PostgreSQL y Keycloak, aplica las migraciones, carga datos de ejemplo e inicia el backend.
+
+| Servicio | Dirección |
+|---|---|
+| API | http://localhost:8080/api/v1 |
+| Keycloak | http://localhost:8180 |
+| PostgreSQL | `localhost:5433`, base `koinonia` |
+
+## Usuarios de prueba
+
+Hay un usuario por cada rol previsto en el PRD. Existen solo en el entorno local y sus datos son ficticios.
+
+| Correo | Rol | Verificación | Ve contenido de la comunidad |
+|---|---|---|---|
+| `visitante@ejemplo.test` | Visitante | Sin iniciar | No |
+| `nuevo@ejemplo.test` | Nuevo congregante | Pendiente | No |
+| `congregante@ejemplo.test` | Congregante verificado | Verificado | Sí |
+| `miembro@ejemplo.test` | Miembro formal | Verificado | Sí |
+| `lider@ejemplo.test` | Anfitrión o líder de grupo | Verificado | Sí |
+| `coordinador@ejemplo.test` | Coordinador territorial | Verificado | Sí |
+| `ministerio@ejemplo.test` | Líder de ministerio | Verificado | Sí |
+| `bienvenida@ejemplo.test` | Equipo de bienvenida | Verificado | Sí |
+| `proteccion@ejemplo.test` | Equipo de protección | Verificado | Sí |
+| `pastor@ejemplo.test` | Pastor | Verificado | Sí |
+| `secretaria@ejemplo.test` | Secretaría | Verificado | Sí |
+| `admin@ejemplo.test` | Administrador técnico | Sin iniciar | No |
+
+El rol de cada usuario todavía no da permisos: eso llega con el módulo de roles.
+
+### Claves
+
+Están en `.env`, que no se versiona:
+
+| Variable | Para qué sirve |
+|---|---|
+| `SAMPLE_USERS_PASSWORD` | Todos los usuarios de prueba, menos el administrador |
+| `SAMPLE_ADMIN_PASSWORD` | `admin@ejemplo.test` |
+| `KEYCLOAK_ADMIN_USERNAME` y `KEYCLOAK_ADMIN_PASSWORD` | Consola de Keycloak (no es un usuario de Koinonía) |
+| `DB_USERNAME` y `DB_PASSWORD` | PostgreSQL |
+
+Para verlas:
+
+```bash
+grep -E 'SAMPLE_|KEYCLOAK_ADMIN_|DB_' .env
+```
+
+En otro equipo, `.env` se crea con claves distintas. Para usar las del equipo, escríbelas en ese archivo antes del primer inicio. Si contienen `#`, ponlas entre comillas simples.
+
+Keycloak lee los usuarios y sus claves solo cuando se crea su contenedor. Si cambias una clave en `.env`, ejecuta otra vez `./scripts/run-local.sh`, que lo vuelve a crear. Eso borra las cuentas que se hayan registrado a mano. Si cambias el archivo del realm, créalo de nuevo con:
+
+```bash
+docker compose up -d --force-recreate identity
+```
+
+No cambies `DB_PASSWORD` con la base ya creada: PostgreSQL conserva la clave con la que se creó.
+
+## Pruebas
+
+```bash
+./gradlew build
+```
+
+Compila, ejecuta las pruebas y comprueba los límites entre capas y módulos. Docker debe estar activo, porque las pruebas de integración usan PostgreSQL real.
+
+## Estructura
+
+Las capas del scaffold son proyectos de Gradle. Dentro de cada una, el código se separa por módulo de negocio (`com.koinonia.<módulo>`).
+
+| Carpeta | Contenido |
+|---|---|
+| `domain/model` | Entidades, reglas y puertos |
+| `domain/usecase` | Casos de uso y API pública de cada módulo |
+| `infrastructure/driven-adapters` | PostgreSQL y migraciones de Flyway |
+| `infrastructure/entry-points` | API REST y sesión de la web (BFF) |
+| `infrastructure/helpers` | Seguridad compartida |
+| `applications/app-service` | Arranque y configuración |
+| `deployment/local` | Realm de Keycloak para desarrollo |
+
+Un módulo solo usa de otro lo que está en su paquete raíz. Cada módulo tiene su propio esquema en PostgreSQL.
