@@ -182,6 +182,10 @@ En local ningún correo sale: todos quedan en Mailpit. Producción necesita un s
 
 Con Cognito, el proxy no participa: los pasos 1 y 2 los da AWS WAF, y la confirmación del correo se activa en el grupo de usuarios.
 
+### Sesiones de la web
+
+Están en PostgreSQL (`access.web_session`), así que nadie pierde su ingreso cuando se instala una versión nueva. Vencen a los 30 minutos sin uso y Spring Session borra las vencidas. La tabla guarda los tokens del proveedor: quien pueda leer la base puede usar una sesión abierta. Si una versión nueva no entiende una sesión anterior, la persona solo tiene que ingresar otra vez.
+
 ### Suspender cuentas
 
 El superadministrador y el pastor suspenden y reactivan cuentas en «Personas y roles». El efecto es inmediato, aunque la persona tenga la sesión abierta. El motivo es obligatorio y solo lo ven ellos. Cada cambio queda en `access.status_change`.

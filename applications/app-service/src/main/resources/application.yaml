@@ -30,6 +30,11 @@ spring:
       connection-timeout: 3000
   flyway:
     locations: classpath:db/migration
+  # In the database, so a new version does not sign anybody out. Its time and cookie are those of the server.
+  session:
+    jdbc:
+      table-name: access.web_session
+      initialize-schema: never
   security:
     oauth2:
       client:

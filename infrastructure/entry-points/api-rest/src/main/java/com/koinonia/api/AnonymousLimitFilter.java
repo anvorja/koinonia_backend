@@ -19,11 +19,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Limits what one address may ask without signing in: public pages and the start of the sign in. Whoever signed in is
- * not counted, so a busy shared connection never closes the app to them. Runs before the security filters.
+ * not counted, so a busy shared connection never closes the app to them. Runs before the security filters and right
+ * after the one that reads the session from the database.
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
+@Order(AnonymousLimitFilter.AFTER_SESSION)
 class AnonymousLimitFilter extends OncePerRequestFilter {
+    /** Spring Session places its filter at {@code SessionRepositoryFilter.DEFAULT_ORDER}. */
+    static final int AFTER_SESSION = Ordered.HIGHEST_PRECEDENCE + 51;
     private static final Logger LOG = LoggerFactory.getLogger(AnonymousLimitFilter.class);
 
     private final AddressCounter counter;

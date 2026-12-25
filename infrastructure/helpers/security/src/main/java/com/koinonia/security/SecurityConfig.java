@@ -13,6 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
+import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -88,6 +89,8 @@ public class SecurityConfig {
                     requests.anyRequest().denyAll();
                 })
                 .csrf(CsrfConfigurer::spa)
+                // After signing in people always go to the start page. Without this, each refused call saves a session.
+                .requestCache(RequestCacheConfigurer::disable)
                 .oauth2Login(login -> login
                         .authorizationEndpoint(start -> start
                                 .authorizationRequestResolver(new SecondFactorRequestResolver(clients,
