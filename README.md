@@ -61,6 +61,15 @@ No se guarda en la base, así que nadie puede darlo, quitarlo ni cambiarle roles
 
 Nadie cambia sus propios roles. Líder de ministerio, coordinador territorial y líder de grupo valen para un grupo, ministerio o sector concreto, así que se podrán asignar cuando existan esos módulos.
 
+### Cómo se verifica a una persona
+
+Quien ve lo que es solo de la comunidad es la persona verificada. El superadministrador, el pastor y la secretaría verifican de dos formas:
+
+- **Invitación:** crean un enlace o código para alguien que ya conocen. Sirve una vez y vence a los 7 días. La base guarda solo su huella (SHA-256), así que no se puede volver a ver.
+- **A mano:** en «Personas y roles», después de confirmar el código de la cuenta. Ahí mismo se retira la verificación si una invitación llegó a quien no era.
+
+Una cuenta con la verificación retirada no la recupera con una invitación: alguien autorizado tiene que verificarla. Cada cambio queda en `access.verification_change`.
+
 ### Claves
 
 Están en `.env`, que no se versiona:

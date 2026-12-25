@@ -80,12 +80,29 @@ class AccountRolesTest {
     }
 
     @Test
+    void verifyingSomeoneNeedsAuthorityOverEveryRoleTheyHave() {
+        final AccountRoles secretary = with(VerificationStatus.VERIFIED, Role.SECRETARY);
+        assertThatCode(() -> secretary.requireCanVerify(with(VerificationStatus.PENDING))).doesNotThrowAnyException();
+        assertThatThrownBy(() -> secretary.requireCanVerify(with(VerificationStatus.VERIFIED, Role.PASTOR)))
+                .hasMessageContaining("permiso");
+        assertThatThrownBy(() -> secretary.requireCanVerify(secretary)).hasMessageContaining("propia verificación");
+        assertThatThrownBy(() -> secretary.requireCanVerify(new AccountRoles(secretary.account(), List.of(), true)))
+                .isInstanceOf(RoleChangeException.class);
+        assertThatThrownBy(() -> with(VerificationStatus.VERIFIED, Role.TECHNICAL_ADMIN)
+                .requireCanVerify(with(VerificationStatus.PENDING))).hasMessageContaining("permiso");
+        final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
+        final AccountRoles boss = new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true);
+        assertThatThrownBy(() -> pastor.requireCanVerify(boss)).hasMessageContaining("permiso");
+    }
+
+    @Test
     void aReasonNeverConfirmsWhetherAnAccountExists() {
         assertThat(RoleChangeException.notFound()).satisfies(error -> {
             assertThat(error.getKind()).isEqualTo(ErrorKind.NOT_FOUND);
             assertThat(error.getMessage()).doesNotContain("cuenta");
         });
-        assertThat(Stream.of(RoleChangeException.alreadyAssigned(), RoleChangeException.cannotHold())
+        assertThat(Stream.of(RoleChangeException.alreadyAssigned(), RoleChangeException.cannotHold(),
+                RoleChangeException.verificationUnchanged())
                 .map(RoleChangeException::getKind)).containsOnly(ErrorKind.CONFLICT);
         assertThat(Stream.of(RoleChangeException.needsScope(), RoleChangeException.alreadyExpired(),
                 RoleChangeException.shortSearch()).map(RoleChangeException::getKind)).containsOnly(ErrorKind.INVALID);

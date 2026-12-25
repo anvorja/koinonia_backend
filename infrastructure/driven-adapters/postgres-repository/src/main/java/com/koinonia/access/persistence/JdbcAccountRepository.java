@@ -2,12 +2,15 @@ package com.koinonia.access.persistence;
 
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountStatus;
+import com.koinonia.access.model.VerificationChange;
 import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.access.model.gateways.AccountRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -45,6 +48,21 @@ class JdbcAccountRepository implements AccountRepository {
                 .param("id", accountId)
                 .query(JdbcAccountRepository::toAccount)
                 .optional();
+    }
+
+    @Override
+    public List<Account> findAll(Collection<UUID> accountIds) {
+        if (accountIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                        SELECT id, identity_subject, display_name, status, verification
+                        FROM access.account
+                        WHERE id IN (:ids)
+                        """)
+                .param("ids", accountIds)
+                .query(JdbcAccountRepository::toAccount)
+                .list();
     }
 
     @Override
@@ -96,6 +114,28 @@ class JdbcAccountRepository implements AccountRepository {
                 .param("verification", account.verification().name())
                 .update();
         return findBySubject(account.subject()).orElseThrow();
+    }
+
+    @Override
+    public boolean changeVerification(VerificationChange change) {
+        // One statement, so there is never a change without its record.
+        return jdbc.sql("""
+                        WITH changed AS (
+                            UPDATE access.account SET verification = :current, updated_at = now()
+                            WHERE id = :account AND verification = :previous
+                            RETURNING id)
+                        INSERT INTO access.verification_change
+                            (id, account_id, previous, current, changed_by, invitation_id, changed_at)
+                        SELECT :id, id, :previous, :current, :changedBy, :invitation, :changedAt FROM changed
+                        """)
+                .param("id", UUID.randomUUID())
+                .param("account", change.accountId())
+                .param("previous", change.previous().name())
+                .param("current", change.current().name())
+                .param("changedBy", change.changedBy())
+                .param("invitation", change.invitationId(), Types.OTHER)
+                .param("changedAt", change.changedAt().atOffset(ZoneOffset.UTC))
+                .update() == 1;
     }
 
     @Override

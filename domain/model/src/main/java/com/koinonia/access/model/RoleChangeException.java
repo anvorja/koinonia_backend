@@ -19,6 +19,16 @@ public final class RoleChangeException extends DomainException {
                 "No puedes cambiar tus propios roles. Pídeselo a otra persona autorizada.");
     }
 
+    public static RoleChangeException ownVerification() {
+        return new RoleChangeException("OWN_VERIFICATION", ErrorKind.FORBIDDEN,
+                "No puedes cambiar tu propia verificación. Pídeselo a otra persona autorizada.");
+    }
+
+    public static RoleChangeException verificationUnchanged() {
+        return new RoleChangeException("VERIFICATION_UNCHANGED", ErrorKind.CONFLICT,
+                "La verificación de esta persona ya cambió. Actualiza la página.");
+    }
+
     public static RoleChangeException notFound() {
         return new RoleChangeException("NOT_FOUND", ErrorKind.NOT_FOUND,
                 "No encontramos lo que buscas. Actualiza la página.");
