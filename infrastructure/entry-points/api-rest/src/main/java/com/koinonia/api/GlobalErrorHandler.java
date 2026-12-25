@@ -2,12 +2,14 @@ package com.koinonia.api;
 
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.ErrorKind;
+import com.koinonia.shared.RetryLater;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +31,15 @@ public class GlobalErrorHandler {
 
     @ExceptionHandler
     ResponseEntity<ErrorResponse> onDomainError(DomainException error, HttpServletRequest request) {
-        return respond(statusOf(error.getKind()), error.getCode(), error.getMessage(), request, null);
+        final ResponseEntity<ErrorResponse> answer =
+                respond(statusOf(error.getKind()), error.getCode(), error.getMessage(), request, null);
+        if (error instanceof RetryLater limited) {
+            log.warn("Limit exceeded: {}", limited.auditText());
+            return ResponseEntity.status(answer.getStatusCode())
+                    .header(HttpHeaders.RETRY_AFTER, String.valueOf(limited.retryAfterSeconds()))
+                    .body(answer.getBody());
+        }
+        return answer;
     }
 
     @ExceptionHandler
@@ -68,6 +78,7 @@ public class GlobalErrorHandler {
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case TOO_MANY -> HttpStatus.TOO_MANY_REQUESTS;
         };
     }
 

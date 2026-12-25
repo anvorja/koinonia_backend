@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.AccountStatus;
+import com.koinonia.access.model.AttemptLimit;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.RoleAssignment;
 import com.koinonia.access.model.VerificationStatus;
@@ -29,7 +30,9 @@ class RoleUseCasesTest {
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
     private final ResolveRolesUseCase resolveRoles = new ResolveRolesUseCase(roles, "boss"::equals, () -> true, clock);
-    private final FindAccountsUseCase find = new FindAccountsUseCase(accounts, roles, "boss"::equals, clock);
+    private final FindAccountsUseCase find = new FindAccountsUseCase(accounts, roles, "boss"::equals,
+            new LimitAttemptsUseCase(new InMemoryAttempts(), action -> new AttemptLimit(2, Duration.ofMinutes(1)),
+                    clock), clock);
     private final ChangeRolesUseCase change = new ChangeRolesUseCase(accounts, roles, resolveAccount, resolveRoles,
             new Immediate(), clock);
 
@@ -116,6 +119,9 @@ class RoleUseCasesTest {
         assertThat(find.find(rolesOf(pastor), " memb ")).singleElement()
                 .satisfies(found -> assertThat(found.assignments()).isEmpty());
         assertRejected("SEARCH_TOO_SHORT", () -> find.find(rolesOf(pastor), "m"));
+        find.find(rolesOf(pastor), "memb");
+        assertRejected("TOO_MANY_ATTEMPTS", () -> find.find(rolesOf(pastor), "memb"));
+        assertThat(find.find(rolesOf(pastor), "")).isNotEmpty();
     }
 
     private AccountRoles rolesOf(Account account) {

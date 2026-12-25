@@ -1,0 +1,8 @@
+package com.koinonia.access.model;
+
+/** What a single account may only do so many times in a while. */
+public enum LimitedAction {
+    INVITATION_USE,
+    INVITATION_CREATION,
+    PEOPLE_SEARCH
+}

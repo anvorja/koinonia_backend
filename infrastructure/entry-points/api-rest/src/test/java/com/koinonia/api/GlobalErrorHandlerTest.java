@@ -25,7 +25,7 @@ class GlobalErrorHandlerTest {
             .setControllerAdvice(new GlobalErrorHandler()).addFilters(new CorrelationIdFilter()).build();
 
     @ParameterizedTest
-    @CsvSource({"INVALID,422", "NOT_FOUND,404", "CONFLICT,409", "FORBIDDEN,403"})
+    @CsvSource({"INVALID,422", "NOT_FOUND,404", "CONFLICT,409", "FORBIDDEN,403", "TOO_MANY,429"})
     void eachKindOfBusinessErrorHasItsStatus(ErrorKind kind, int expected) throws Exception {
         mvc.perform(get("/domain/" + kind)).andExpect(status().is(expected))
                 .andExpect(jsonPath("$.code").value("SAMPLE"))

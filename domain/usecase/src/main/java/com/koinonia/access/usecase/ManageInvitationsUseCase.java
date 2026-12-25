@@ -4,6 +4,7 @@ import com.koinonia.access.model.Account;
 import com.koinonia.access.model.Invitation;
 import com.koinonia.access.model.InvitationCode;
 import com.koinonia.access.model.InvitationException;
+import com.koinonia.access.model.LimitedAction;
 import com.koinonia.access.model.gateways.AccountRepository;
 import com.koinonia.access.model.gateways.InvitationRepository;
 import java.security.SecureRandom;
@@ -25,16 +26,18 @@ public class ManageInvitationsUseCase {
     private final InvitationRepository invitations;
     private final ResolveAccountUseCase resolveAccount;
     private final ResolveRolesUseCase resolveRoles;
+    private final LimitAttemptsUseCase limitAttempts;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     public ManageInvitationsUseCase(AccountRepository accounts, InvitationRepository invitations,
                                     ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
-                                    Clock clock) {
+                                    LimitAttemptsUseCase limitAttempts, Clock clock) {
         this.accounts = accounts;
         this.invitations = invitations;
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
+        this.limitAttempts = limitAttempts;
         this.clock = clock;
     }
 
@@ -42,6 +45,7 @@ public class ManageInvitationsUseCase {
     public Created create(String subject, String invitee) {
         final Account caller = requireVerifier(subject);
         final Invitation invitation = Invitation.create(invitee, caller.id(), clock.instant());
+        limitAttempts.register(caller, LimitedAction.INVITATION_CREATION);
         final InvitationCode code = InvitationCode.generate(random);
         invitations.save(invitation, code.hash());
         return new Created(invitation, code);

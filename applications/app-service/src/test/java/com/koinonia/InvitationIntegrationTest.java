@@ -98,6 +98,22 @@ class InvitationIntegrationTest extends IntegrationTest {
         assertThat(verify(ADMIN, account.toString(), true)).hasStatus(HttpStatus.FORBIDDEN);
     }
 
+    @Test
+    void simultaneousGuessesAreAllCountedAndTheAccountWaits() throws Exception {
+        final String unknown = "ABCD-1234-EFGH-5678";
+        try (ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor()) {
+            final var answers = threads.invokeAll(IntStream.range(0, 14).mapToObj(number ->
+                    (Callable<Integer>) () -> accept("guesser", unknown).getResponse().getStatus()).toList());
+            assertThat(answers.stream().map(java.util.concurrent.Future::resultNow).filter(status -> status == 429))
+                    .hasSize(4);
+        }
+        final MvcTestResult blocked = accept("guesser", unknown);
+        assertThat(blocked).hasStatus(HttpStatus.TOO_MANY_REQUESTS).headers().containsHeader(HttpHeaders.RETRY_AFTER);
+        assertThat(blocked).bodyJson().extractingPath("$.code").isEqualTo("TOO_MANY_ATTEMPTS");
+        jdbc.sql("UPDATE access.attempt SET started_at = started_at - interval '15 minutes'").update();
+        assertThat(accept("guesser", invite("Rosa Lara"))).hasStatusOk();
+    }
+
     private String invite(String name) throws Exception {
         final MvcTestResult created = create(SECRETARY, "{\"invitee\":\"" + name + "\"}");
         assertThat(created).hasStatus(HttpStatus.CREATED).headers()
