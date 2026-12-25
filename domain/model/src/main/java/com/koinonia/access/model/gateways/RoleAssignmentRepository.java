@@ -13,6 +13,12 @@ public interface RoleAssignmentRepository {
     /** Neither ended nor expired. */
     List<RoleAssignment> findCurrent(Collection<UUID> accountIds, Instant now);
 
+    /** Current assignments of these groups, ministries or sectors. */
+    List<RoleAssignment> findCurrentIn(Collection<UUID> scopeIds, Instant now);
+
+    /** Ends every current assignment of a scope. */
+    void endAllIn(UUID scopeId, UUID endedBy, Instant when);
+
     /** Stores the assignment and closes an expired one of the same role, if there is any. */
     void save(RoleAssignment assignment);
 

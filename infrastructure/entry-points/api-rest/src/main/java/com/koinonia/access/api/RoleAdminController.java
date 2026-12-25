@@ -5,10 +5,12 @@ import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.RoleAssignment;
+import com.koinonia.access.model.Scope;
 import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.usecase.ChangeRolesUseCase;
 import com.koinonia.access.usecase.ChangeVerificationUseCase;
 import com.koinonia.access.usecase.FindAccountsUseCase;
+import com.koinonia.access.usecase.FindScopesUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
 import com.koinonia.access.usecase.ResolveRolesUseCase;
 import com.koinonia.access.usecase.SuspendAccountUseCase;
@@ -48,16 +50,19 @@ class RoleAdminController {
     private final ChangeRolesUseCase changeRoles;
     private final ChangeVerificationUseCase changeVerification;
     private final SuspendAccountUseCase suspendAccount;
+    private final FindScopesUseCase findScopes;
 
     RoleAdminController(ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
                         FindAccountsUseCase findAccounts, ChangeRolesUseCase changeRoles,
-                        ChangeVerificationUseCase changeVerification, SuspendAccountUseCase suspendAccount) {
+                        ChangeVerificationUseCase changeVerification, SuspendAccountUseCase suspendAccount,
+                        FindScopesUseCase findScopes) {
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
         this.findAccounts = findAccounts;
         this.changeRoles = changeRoles;
         this.changeVerification = changeVerification;
         this.suspendAccount = suspendAccount;
+        this.findScopes = findScopes;
     }
 
     @GetMapping
@@ -66,18 +71,21 @@ class RoleAdminController {
         final List<AccountRoles> found = findAccounts.find(caller, query);
         final Map<UUID, StatusChange> suspensions =
                 suspendAccount.suspensions(caller, found.stream().map(each -> each.account().id()).toList());
+        final Map<UUID, Scope> scopes =
+                findScopes.of(found.stream().flatMap(each -> each.assignments().stream()).toList());
         return found.stream().map(each -> AccountResponse.of(each, caller.account(),
-                suspensions.get(each.account().id()))).toList();
+                suspensions.get(each.account().id()), scopes)).toList();
     }
 
     @PostMapping("/{accountId}/roles")
     ResponseEntity<RoleResponse> grant(Principal principal, @PathVariable UUID accountId,
                                        @Valid @RequestBody GrantRequest request) {
         final RoleAssignment granted =
-                changeRoles.grant(principal.getName(), accountId, request.role(), request.expiresAt());
+                changeRoles.grant(principal.getName(), accountId, request.role(), request.scopeId(),
+                        request.expiresAt());
         return ResponseEntity
                 .created(URI.create("/api/v1/admin/accounts/" + accountId + "/roles/" + granted.id()))
-                .body(RoleResponse.of(granted));
+                .body(RoleResponse.of(granted, findScopes.of(List.of(granted))));
     }
 
     @DeleteMapping("/{accountId}/roles/{assignmentId}")
@@ -115,8 +123,11 @@ class RoleAdminController {
     record VerificationRequest(@NotNull(message = "Indica si la persona queda verificada.") Boolean verified) {
     }
 
-    /** @param lastDay last day the role works, included; {@code null} when it has no end date */
-    record GrantRequest(@NotNull(message = "Elige un rol.") Role role, LocalDate lastDay) {
+    /**
+     * @param scopeId group, ministry or sector, only for the roles that lead one
+     * @param lastDay last day the role works, included; {@code null} when it has no end date
+     */
+    record GrantRequest(@NotNull(message = "Elige un rol.") Role role, UUID scopeId, LocalDate lastDay) {
         Instant expiresAt() {
             return lastDay == null ? null : lastDay.plusDays(1).atStartOfDay(CHURCH_ZONE).toInstant();
         }
@@ -126,12 +137,13 @@ class RoleAdminController {
     record AccountResponse(UUID id, String displayName, String code, String verification, boolean self,
                            boolean superAdmin, boolean suspended, SuspensionResponse suspension,
                            List<RoleResponse> roles) {
-        static AccountResponse of(AccountRoles found, Account caller, StatusChange suspension) {
+        static AccountResponse of(AccountRoles found, Account caller, StatusChange suspension,
+                                  Map<UUID, Scope> scopes) {
             final Account account = found.account();
             return new AccountResponse(account.id(), account.displayName(), account.code(),
                     account.verification().name(), account.id().equals(caller.id()), found.superAdmin(),
                     account.status() == AccountStatus.SUSPENDED, SuspensionResponse.of(suspension),
-                    found.assignments().stream().map(RoleResponse::of).toList());
+                    found.assignments().stream().map(role -> RoleResponse.of(role, scopes)).toList());
         }
     }
 
@@ -141,9 +153,11 @@ class RoleAdminController {
         }
     }
 
-    record RoleResponse(UUID id, Role role, LocalDate lastDay) {
-        static RoleResponse of(RoleAssignment assignment) {
-            return new RoleResponse(assignment.id(), assignment.role(), assignment.expiresAt() == null ? null
+    record RoleResponse(UUID id, Role role, UUID scopeId, String scopeName, LocalDate lastDay) {
+        static RoleResponse of(RoleAssignment assignment, Map<UUID, Scope> scopes) {
+            final Scope scope = assignment.scopeId() == null ? null : scopes.get(assignment.scopeId());
+            return new RoleResponse(assignment.id(), assignment.role(), assignment.scopeId(),
+                    scope == null ? null : scope.name(), assignment.expiresAt() == null ? null
                     : assignment.expiresAt().atZone(CHURCH_ZONE).toLocalDate().minusDays(1));
         }
     }

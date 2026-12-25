@@ -8,25 +8,30 @@ import java.util.Set;
  * the person with the church and never give authority over others.
  */
 public enum Role {
-    SUPER_ADMIN(false),
-    PASTOR(false),
-    SECRETARY(false),
-    CARE_TEAM(false),
-    WELCOME_TEAM(false),
-    MINISTRY_LEADER(true),
-    TERRITORIAL_COORDINATOR(true),
-    GROUP_LEADER(true),
-    TECHNICAL_ADMIN(false);
+    SUPER_ADMIN(null),
+    PASTOR(null),
+    SECRETARY(null),
+    CARE_TEAM(null),
+    WELCOME_TEAM(null),
+    MINISTRY_LEADER(ScopeKind.MINISTRY),
+    TERRITORIAL_COORDINATOR(ScopeKind.SECTOR),
+    GROUP_LEADER(ScopeKind.GROUP),
+    TECHNICAL_ADMIN(null);
 
-    private final boolean scoped;
+    private final ScopeKind scopeKind;
 
-    Role(boolean scoped) {
-        this.scoped = scoped;
+    Role(ScopeKind scopeKind) {
+        this.scopeKind = scopeKind;
     }
 
-    /** Applies only to one group, ministry or territory, never to the whole church. */
+    /** Kind of the scopes where it applies; {@code null} when it applies to the whole church. */
+    public ScopeKind scopeKind() {
+        return scopeKind;
+    }
+
+    /** Applies only to one group, ministry or sector, never to the whole church. */
     public boolean isScoped() {
-        return scoped;
+        return scopeKind != null;
     }
 
     /**

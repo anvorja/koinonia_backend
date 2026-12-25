@@ -9,6 +9,8 @@ import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.AttemptLimit;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.RoleAssignment;
+import com.koinonia.access.model.Scope;
+import com.koinonia.access.model.ScopeKind;
 import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.UnitOfWork;
@@ -26,6 +28,7 @@ class RoleUseCasesTest {
     private static final Instant NOW = Instant.parse("2026-12-25T12:00:00Z");
 
     private final InMemoryRoles roles = new InMemoryRoles();
+    private final InMemoryScopes scopes = new InMemoryScopes();
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
@@ -33,8 +36,12 @@ class RoleUseCasesTest {
     private final FindAccountsUseCase find = new FindAccountsUseCase(accounts, roles, "boss"::equals,
             new LimitAttemptsUseCase(new InMemoryAttempts(), action -> new AttemptLimit(2, Duration.ofMinutes(1)),
                     clock), clock);
-    private final ChangeRolesUseCase change = new ChangeRolesUseCase(accounts, roles, resolveAccount, resolveRoles,
-            new Immediate(), clock);
+    private final ChangeRolesUseCase change = new ChangeRolesUseCase(accounts, roles, scopes, resolveAccount,
+            resolveRoles, new Immediate(), clock);
+    private final FindScopesUseCase findScopes =
+            new FindScopesUseCase(scopes, roles, accounts, resolveAccount, resolveRoles, clock);
+    private final ManageScopesUseCase manageScopes = new ManageScopesUseCase(scopes, roles, resolveAccount,
+            resolveRoles, findScopes, new Immediate(), clock);
 
     private Account pastor;
     private Account secretary;
@@ -51,7 +58,7 @@ class RoleUseCasesTest {
 
     @Test
     void aGivenRoleIsRecordedWithItsAuthorAndWorksUntilItIsRemoved() {
-        final RoleAssignment given = change.grant("pastor", member.id(), Role.SECRETARY, NOW.plusSeconds(60));
+        final RoleAssignment given = change.grant("pastor", member.id(), Role.SECRETARY, null, NOW.plusSeconds(60));
         assertThat(given.grantedBy()).isEqualTo(pastor.id());
         assertThat(given.grantedAt()).isEqualTo(NOW);
         assertThat(roles.locked).isTrue();
@@ -64,52 +71,57 @@ class RoleUseCasesTest {
     @Test
     void withoutAuthorityNothingCanBeSeenOrChanged() {
         assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> find.find(rolesOf(member), "pas"));
-        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> change.grant("member", member.id(), Role.PASTOR, null));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> change.grant("member", member.id(), Role.PASTOR, null, null));
         assertRejected("ROLE_CHANGE_NOT_ALLOWED",
                 () -> change.revoke("member", pastor.id(), roles.stored.getFirst().id()));
         // An unknown account gets the same answer, so it cannot be used to discover who exists.
-        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> change.grant("member", UUID.randomUUID(), Role.PASTOR, null));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED",
+                () -> change.grant("member", UUID.randomUUID(), Role.PASTOR, null, null));
     }
 
     @Test
     void nobodyGivesOrRemovesMoreThanTheirRoleAllows() {
-        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> change.grant("secretary", member.id(), Role.PASTOR, null));
         assertRejected("ROLE_CHANGE_NOT_ALLOWED",
-                () -> change.grant("pastor", member.id(), Role.TECHNICAL_ADMIN, null));
+                () -> change.grant("secretary", member.id(), Role.PASTOR, null, null));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED",
+                () -> change.grant("pastor", member.id(), Role.TECHNICAL_ADMIN, null, null));
         assertRejected("ROLE_CHANGE_NOT_ALLOWED",
                 () -> change.revoke("secretary", pastor.id(), roles.stored.getFirst().id()));
     }
 
     @Test
     void nobodyChangesTheirOwnRoles() {
-        assertRejected("OWN_ROLES", () -> change.grant("pastor", pastor.id(), Role.CARE_TEAM, null));
+        assertRejected("OWN_ROLES", () -> change.grant("pastor", pastor.id(), Role.CARE_TEAM, null, null));
         assertRejected("OWN_ROLES", () -> change.revoke("pastor", pastor.id(), roles.stored.getFirst().id()));
     }
 
     @Test
     void onlyAnActiveAndVerifiedPersonReceivesAChurchRole() {
         final Account visitor = store("visitor", VerificationStatus.PENDING);
-        assertRejected("ACCOUNT_CANNOT_HOLD_ROLE", () -> change.grant("pastor", visitor.id(), Role.WELCOME_TEAM, null));
+        assertRejected("ACCOUNT_CANNOT_HOLD_ROLE",
+                () -> change.grant("pastor", visitor.id(), Role.WELCOME_TEAM, null, null));
         give(secretary, Role.TECHNICAL_ADMIN);
-        assertThat(change.grant("secretary", visitor.id(), Role.TECHNICAL_ADMIN, null).role())
+        assertThat(change.grant("secretary", visitor.id(), Role.TECHNICAL_ADMIN, null, null).role())
                 .isEqualTo(Role.TECHNICAL_ADMIN);
     }
 
     @Test
     void impossibleRequestsAreExplained() {
-        assertRejected("NOT_FOUND", () -> change.grant("pastor", UUID.randomUUID(), Role.SECRETARY, null));
+        assertRejected("NOT_FOUND", () -> change.grant("pastor", UUID.randomUUID(), Role.SECRETARY, null, null));
         assertRejected("NOT_FOUND", () -> change.revoke("pastor", member.id(), roles.stored.getLast().id()));
-        assertRejected("ROLE_NEEDS_SCOPE", () -> change.grant("pastor", member.id(), Role.GROUP_LEADER, null));
-        assertRejected("INVALID_EXPIRY", () -> change.grant("pastor", member.id(), Role.SECRETARY, NOW));
-        assertRejected("ROLE_ALREADY_ASSIGNED", () -> change.grant("pastor", secretary.id(), Role.SECRETARY, null));
+        assertRejected("ROLE_NEEDS_SCOPE", () -> change.grant("pastor", member.id(), Role.GROUP_LEADER, null, null));
+        assertRejected("INVALID_EXPIRY", () -> change.grant("pastor", member.id(), Role.SECRETARY, null, NOW));
+        assertRejected("ROLE_ALREADY_ASSIGNED",
+                () -> change.grant("pastor", secretary.id(), Role.SECRETARY, null, null));
     }
 
     @Test
     void anExpiredRoleGivesNoAuthorityAndCanBeGivenAgain() {
         roles.stored.add(new RoleAssignment(UUID.randomUUID(), member.id(), Role.PASTOR, null, null,
                 NOW.minus(Duration.ofDays(2)), NOW.minus(Duration.ofDays(1))));
-        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> change.grant("member", secretary.id(), Role.CARE_TEAM, null));
-        assertThat(change.grant("pastor", member.id(), Role.PASTOR, null).role()).isEqualTo(Role.PASTOR);
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED",
+                () -> change.grant("member", secretary.id(), Role.CARE_TEAM, null, null));
+        assertThat(change.grant("pastor", member.id(), Role.PASTOR, null, null).role()).isEqualTo(Role.PASTOR);
     }
 
     @Test
@@ -122,6 +134,56 @@ class RoleUseCasesTest {
         find.find(rolesOf(pastor), "memb");
         assertRejected("TOO_MANY_ATTEMPTS", () -> find.find(rolesOf(pastor), "memb"));
         assertThat(find.find(rolesOf(pastor), "")).isNotEmpty();
+    }
+
+    @Test
+    void aLeaderOnlyReachesTheirOwnGroup() {
+        final Scope north = manageScopes.create("secretary", ScopeKind.GROUP, "  Grupo   Norte ");
+        final Scope centre = manageScopes.create("pastor", ScopeKind.GROUP, "Grupo Centro");
+        assertThat(north.name()).isEqualTo("Grupo Norte");
+        change.grant("secretary", member.id(), Role.GROUP_LEADER, north.id(), null);
+        assertThat(findScopes.find("member", north.id()).leaders()).containsExactly(member);
+        assertThat(findScopes.of(rolesOf(member).responsibilities())).containsOnlyKeys(north.id());
+        assertRejected("NOT_FOUND", () -> findScopes.find("member", centre.id()));
+        assertRejected("NOT_FOUND", () -> findScopes.find("member", UUID.randomUUID()));
+        assertThat(findScopes.find("secretary", centre.id()).leaders()).isEmpty();
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> manageScopes.rename("member", north.id(), "Mío"));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> manageScopes.list("member"));
+    }
+
+    @Test
+    void aScopedRoleNeedsAnOpenScopeOfItsKindAndMayRepeatInOthers() {
+        final Scope north = manageScopes.create("pastor", ScopeKind.GROUP, "Norte");
+        final Scope centre = manageScopes.create("pastor", ScopeKind.GROUP, "Centro");
+        final Scope choir = manageScopes.create("pastor", ScopeKind.MINISTRY, "Coro");
+        for (final UUID wrong : new UUID[] {choir.id(), UUID.randomUUID()}) {
+            assertRejected("SCOPE_NOT_AVAILABLE",
+                    () -> change.grant("pastor", member.id(), Role.GROUP_LEADER, wrong, null));
+        }
+        assertRejected("SCOPE_NOT_AVAILABLE",
+                () -> change.grant("pastor", member.id(), Role.WELCOME_TEAM, north.id(), null));
+        change.grant("pastor", member.id(), Role.GROUP_LEADER, north.id(), null);
+        assertRejected("ROLE_ALREADY_ASSIGNED",
+                () -> change.grant("pastor", member.id(), Role.GROUP_LEADER, north.id(), null));
+        assertThat(change.grant("pastor", member.id(), Role.GROUP_LEADER, centre.id(), null).scopeId())
+                .isEqualTo(centre.id());
+    }
+
+    @Test
+    void closingAGroupTakesTheRoleFromItsLeadersOnly() {
+        final Scope north = manageScopes.create("pastor", ScopeKind.GROUP, "Norte");
+        final Scope centre = manageScopes.create("pastor", ScopeKind.GROUP, "Centro");
+        change.grant("pastor", member.id(), Role.GROUP_LEADER, north.id(), null);
+        change.grant("pastor", secretary.id(), Role.GROUP_LEADER, centre.id(), null);
+        manageScopes.rename("pastor", north.id(), "Norte 2");
+        assertThat(manageScopes.list("pastor")).extracting(led -> led.scope().name())
+                .containsExactly("Norte 2", "Centro");
+        manageScopes.close("pastor", north.id());
+        assertThat(rolesOf(member).effective()).isEmpty();
+        assertThat(rolesOf(secretary).leads(centre.id())).isTrue();
+        assertRejected("NOT_FOUND", () -> manageScopes.close("pastor", north.id()));
+        assertRejected("SCOPE_NOT_AVAILABLE",
+                () -> change.grant("pastor", member.id(), Role.GROUP_LEADER, north.id(), null));
     }
 
     private AccountRoles rolesOf(Account account) {
