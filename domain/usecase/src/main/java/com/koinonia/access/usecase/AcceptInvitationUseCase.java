@@ -5,6 +5,7 @@ import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.Invitation;
 import com.koinonia.access.model.InvitationCode;
 import com.koinonia.access.model.InvitationException;
+import com.koinonia.access.model.LimitedAction;
 import com.koinonia.access.model.VerificationChange;
 import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.access.model.gateways.AccountRepository;
@@ -19,22 +20,25 @@ public class AcceptInvitationUseCase {
     private final InvitationRepository invitations;
     private final ResolveAccountUseCase resolveAccount;
     private final ResolveRolesUseCase resolveRoles;
+    private final LimitAttemptsUseCase limitAttempts;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public AcceptInvitationUseCase(AccountRepository accounts, InvitationRepository invitations,
                                    ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
-                                   UnitOfWork unitOfWork, Clock clock) {
+                                   LimitAttemptsUseCase limitAttempts, UnitOfWork unitOfWork, Clock clock) {
         this.accounts = accounts;
         this.invitations = invitations;
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
+        this.limitAttempts = limitAttempts;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
 
     public Account accept(String subject, String text) {
         final InvitationCode code = InvitationCode.parse(text).orElseThrow(InvitationException::notValid);
+        limitAttempts.register(requireInvitable(resolveAccount.resolve(subject)), LimitedAction.INVITATION_USE);
         return unitOfWork.run(() -> {
             final Account account = requireInvitable(resolveAccount.resolve(subject));
             final Instant now = clock.instant();

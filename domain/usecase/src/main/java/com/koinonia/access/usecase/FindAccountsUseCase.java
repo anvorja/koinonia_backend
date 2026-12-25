@@ -2,6 +2,7 @@ package com.koinonia.access.usecase;
 
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
+import com.koinonia.access.model.LimitedAction;
 import com.koinonia.access.model.RoleAssignment;
 import com.koinonia.access.model.RoleChangeException;
 import com.koinonia.access.model.gateways.AccountRepository;
@@ -23,13 +24,15 @@ public class FindAccountsUseCase {
     private final AccountRepository accounts;
     private final RoleAssignmentRepository roles;
     private final SuperAdmins superAdmins;
+    private final LimitAttemptsUseCase limitAttempts;
     private final Clock clock;
 
     public FindAccountsUseCase(AccountRepository accounts, RoleAssignmentRepository roles, SuperAdmins superAdmins,
-                               Clock clock) {
+                               LimitAttemptsUseCase limitAttempts, Clock clock) {
         this.accounts = accounts;
         this.roles = roles;
         this.superAdmins = superAdmins;
+        this.limitAttempts = limitAttempts;
         this.clock = clock;
     }
 
@@ -44,6 +47,7 @@ public class FindAccountsUseCase {
         if (clean.length() < SEARCH_MIN) {
             throw RoleChangeException.shortSearch();
         }
+        limitAttempts.register(caller.account(), LimitedAction.PEOPLE_SEARCH);
         return withRoles(accounts.search(clean, SEARCH_LIMIT), now);
     }
 

@@ -6,9 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.AccountStatus;
+import com.koinonia.access.model.AttemptLimit;
 import com.koinonia.access.model.Invitation;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.RoleAssignment;
+import com.koinonia.access.model.TooManyAttemptsException;
 import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.access.model.gateways.InvitationRepository;
 import com.koinonia.shared.DomainException;
@@ -38,10 +40,13 @@ class InvitationUseCasesTest {
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
     private final ResolveRolesUseCase resolveRoles =
             new ResolveRolesUseCase(roles, "boss"::equals, () -> secondFactor, clock);
+    private final LimitAttemptsUseCase limitAttempts = new LimitAttemptsUseCase(new InMemoryAttempts(),
+            action -> new AttemptLimit(3, Duration.ofMinutes(15)), clock);
     private final ManageInvitationsUseCase manage =
-            new ManageInvitationsUseCase(accounts, stored, resolveAccount, resolveRoles, clock);
+            new ManageInvitationsUseCase(accounts, stored, resolveAccount, resolveRoles, limitAttempts, clock);
     private final AcceptInvitationUseCase accept =
-            new AcceptInvitationUseCase(accounts, stored, resolveAccount, resolveRoles, unitOfWork, clock);
+            new AcceptInvitationUseCase(accounts, stored, resolveAccount, resolveRoles, limitAttempts, unitOfWork,
+                    clock);
     private final ChangeVerificationUseCase verify =
             new ChangeVerificationUseCase(accounts, roles, resolveAccount, resolveRoles, unitOfWork, clock);
 
@@ -155,6 +160,39 @@ class InvitationUseCasesTest {
         for (final String reason : new String[] {null, " ", "a".repeat(301)}) {
             assertRejected("INVALID_REASON", () -> suspend.suspend("boss", rosa.id(), reason));
         }
+    }
+
+    @Test
+    void tooManyCodesMakeOnlyThatAccountWait() {
+        final String code = invite();
+        // A text that cannot be a code teaches nothing, so typing mistakes are free.
+        for (int i = 0; i < 5; i++) {
+            assertRejected("INVITATION_NOT_VALID", () -> accept.accept("rosa", "hola"));
+        }
+        for (int i = 0; i < 3; i++) {
+            assertRejected("INVITATION_NOT_VALID", () -> accept.accept("rosa", "ABCD-1234-EFGH-5678"));
+        }
+        clock.now = clock.now.plus(Duration.ofSeconds(61));
+        assertThatThrownBy(() -> accept.accept("rosa", code))
+                .isInstanceOfSatisfying(TooManyAttemptsException.class, error -> {
+                    assertThat(error.getMessage()).contains("Espera 14 minutos");
+                    assertThat(error.retryAfterSeconds()).isEqualTo(839);
+                    assertThat(error.auditText()).startsWith("INVITATION_USE by account ");
+                });
+        assertThat(accept.accept("luis", code).isVerified()).isTrue();
+        final String another = invite();
+        clock.now = clock.now.plus(Duration.ofSeconds(839));
+        assertThat(accept.accept("rosa", another).isVerified()).isTrue();
+    }
+
+    @Test
+    void creatingInvitationsHasALimitToo() {
+        for (int i = 0; i < 3; i++) {
+            invite();
+        }
+        assertRejected("INVALID_INVITEE", () -> manage.create("secretary", " "));
+        assertRejected("TOO_MANY_ATTEMPTS", this::invite);
+        assertThat(manage.latest("secretary")).hasSize(3);
     }
 
     private AccountRoles caller(String name) {
