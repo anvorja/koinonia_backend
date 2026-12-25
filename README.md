@@ -141,14 +141,17 @@ Al ingresar con la clave temporal, Keycloak obliga a elegir otra antes de entreg
 
 El backend crea las cuentas con el cliente `koinonia-accounts`, que solo administra usuarios.
 
-### Crear cuentas con Cognito
+### Usar Cognito en lugar de Keycloak
 
-El adaptador está escrito (`CognitoCredentials`) y probado contra un servidor simulado. Falta probarlo con un grupo de usuarios real, que necesita:
+La infraestructura está en `koinonia_infra`, con Terraform. `scripts/levantar-todo.sh` crea el grupo de usuarios y escribe aquí `.env.cognito` y `.env.aws`, que no se versionan. Después:
 
-- Ingreso con correo (`UsernameAttributes: email`): así el nombre de usuario que devuelve Cognito es el `sub` de los tokens.
-- Clave de al menos 12 caracteres y `TemporaryPasswordValidityDays` en 7 o más.
-- Un rol para el servidor con `cognito-idp:AdminCreateUser`, `AdminGetUser`, `AdminSetUserPassword`, `AdminDeleteUser` y `ListUsers`, solo sobre ese grupo. No se usan claves de acceso fijas.
-- `IDENTITY_PROVIDER=COGNITO` e `IDENTITY_ISSUER_URI=https://cognito-idp.<región>.amazonaws.com/<grupo>`.
+```bash
+./scripts/run-local.sh --cognito
+```
+
+- La base de datos es la misma, pero las personas son otras: quien ingresa con Cognito tiene otra cuenta en Koinonía. Los usuarios `@ejemplo.test` solo existen en Keycloak.
+- El backend no usa claves fijas de AWS: asume el rol del servidor, que solo puede administrar usuarios de ese grupo. Necesita una sesión activa (`aws login --profile koinonia`).
+- En otro entorno, el servidor recibe el mismo rol y las variables de `.env.cognito`, menos `AWS_CONFIG_FILE`.
 
 ### Segundo factor
 
@@ -163,7 +166,7 @@ Los usuarios de prueba con esos roles ya lo traen configurado. Para obtener el c
 
 Keycloak acepta cada código una sola vez por persona. Si alguien pierde su teléfono, un administrador de Keycloak borra su credencial OTP y la persona la configura de nuevo.
 
-Cognito no informa el segundo factor en sus tokens, así que con `IDENTITY_PROVIDER=COGNITO` esos roles quedan cerrados. Hay que resolverlo antes de cambiar de proveedor.
+Con Cognito se exige lo mismo: el token debe decir `acr: urn:cognito:loa:4`, que es clave más app de autenticación. Las páginas de Cognito no ofrecen configurar la app cuando el segundo factor es opcional, así que lo hace la web en `/segundo-factor` (`/bff/second-factor`). Desde el celular se usa, pero se configura en la web. No se debe pedir el nivel con `acr_values` a quien no tiene la app: Cognito responde un error sin explicación.
 
 ### Registros masivos
 
@@ -185,7 +188,7 @@ El superadministrador y el pastor suspenden y reactivan cuentas en «Personas y 
 
 ### Reglas de las claves
 
-Quien se registra necesita una clave de al menos 12 caracteres y distinta de su correo. Está en `passwordPolicy`, en el realm. Cognito necesita la misma regla en su grupo de usuarios.
+Quien se registra necesita una clave de al menos 12 caracteres y distinta de su correo. Está en `passwordPolicy`, en el realm. En Cognito está en `koinonia_infra`; ahí la clave no se compara con el correo.
 
 ### Límite de intentos
 

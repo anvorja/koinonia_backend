@@ -109,7 +109,7 @@ class CognitoCredentials implements CredentialProvider {
     }
 
     /** The log says what failed, never the request: it could have a password. */
-    private static <T> T asking(Supplier<T> call) {
+    static <T> T asking(Supplier<T> call) {
         try {
             return call.get();
         } catch (SdkException error) {

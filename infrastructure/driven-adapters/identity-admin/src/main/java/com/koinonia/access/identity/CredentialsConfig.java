@@ -1,6 +1,7 @@
 package com.koinonia.access.identity;
 
 import com.koinonia.access.model.gateways.CredentialProvider;
+import com.koinonia.access.model.gateways.SecondFactorDevices;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.regex.Matcher;
@@ -35,11 +36,29 @@ class CredentialsConfig {
     /** Credentials come from the role of the server, never from a key in the configuration. */
     @Bean
     @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "COGNITO")
-    CredentialProvider cognito(@Value("${koinonia.identity.issuer-uri}") String issuerUri) {
-        final UserPool pool = UserPool.of(issuerUri);
-        return new CognitoCredentials(CognitoIdentityProviderClient.builder().region(Region.of(pool.region()))
+    CognitoIdentityProviderClient cognitoClient(@Value("${koinonia.identity.issuer-uri}") String issuerUri) {
+        return CognitoIdentityProviderClient.builder().region(Region.of(UserPool.of(issuerUri).region()))
                 .httpClientBuilder(UrlConnectionHttpClient.builder().connectionTimeout(CONNECT).socketTimeout(READ))
-                .build(), pool.id());
+                .build();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "COGNITO")
+    CredentialProvider cognito(CognitoIdentityProviderClient client,
+                               @Value("${koinonia.identity.issuer-uri}") String issuerUri) {
+        return new CognitoCredentials(client, UserPool.of(issuerUri).id());
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "COGNITO")
+    SecondFactorDevices cognitoDevices(CognitoIdentityProviderClient client) {
+        return new CognitoDevices(client);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "KEYCLOAK")
+    SecondFactorDevices keycloakDevices() {
+        return new ProviderDevices();
     }
 
     /** The issuer has both: {@code https://cognito-idp.<region>.amazonaws.com/<pool>}. */
