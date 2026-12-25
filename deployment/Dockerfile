@@ -1,5 +1,6 @@
 # Build from the root of the repository: docker build -f deployment/Dockerfile .
-FROM eclipse-temurin:21-jdk-alpine AS build
+# The jar is the same for every processor, so it is built once, without emulation.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /workspace
 COPY . .
 RUN ./gradlew --no-daemon :app-service:bootJar -x test \
