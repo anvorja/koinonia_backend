@@ -39,7 +39,17 @@ Hay un usuario por cada rol previsto en el PRD. Existen solo en el entorno local
 | `secretaria@ejemplo.test` | Secretaría | Verificado | Sí |
 | `admin@ejemplo.test` | Administrador técnico | Sin iniciar | No |
 
-El rol de cada usuario todavía no da permisos: eso llega con el módulo de roles.
+Visitante, nuevo congregante, congregante y miembro no son roles, sino la relación de la persona con la iglesia. Los demás sí tienen su rol asignado.
+
+### Quién asigna roles
+
+| Rol | Puede dar y quitar |
+|---|---|
+| Pastor | Todos, menos administrador técnico |
+| Secretaría | Bienvenida, líder de ministerio, coordinador territorial y líder de grupo |
+| Administrador técnico | Solo administrador técnico |
+
+Nadie cambia sus propios roles. Líder de ministerio, coordinador territorial y líder de grupo valen para un grupo, ministerio o sector concreto, así que se podrán asignar cuando existan esos módulos.
 
 ### Claves
 
