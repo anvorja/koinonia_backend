@@ -53,7 +53,7 @@ class PersonalDataUseCasesTest {
     private final UnitOfWork direct = new Direct();
     private final CheckConsentsUseCase consents = new CheckConsentsUseCase(events, () -> policies);
     private final DecidePrivacyUseCase privacy = new DecidePrivacyUseCase(people, events, consents,
-            List.of(new ErasePersonalDataUseCase(written)), direct, clock);
+            List.of(new ErasePersonalDataUseCase(written, new InMemoryDeclarations())), direct, clock);
     private final ViewCommunityProfileUseCase profiles =
             new ViewCommunityProfileUseCase(people, consents, written, records, clock);
     private final ManageOwnDataUseCase own = new ManageOwnDataUseCase(people, consents, written, records, requests,
@@ -222,6 +222,10 @@ class PersonalDataUseCasesTest {
     static final class FakePeople implements People {
         private final Map<String, Identity> known = new HashMap<>();
         private final List<UUID> outside = new ArrayList<>();
+
+        List<UUID> outside() {
+            return outside;
+        }
 
         Identity add(String subject) {
             known.put(subject, new Identity(UUID.randomUUID(), subject, "CODE"));

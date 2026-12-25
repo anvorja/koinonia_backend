@@ -71,6 +71,15 @@ public final class PeopleException extends DomainException {
                 "Las fichas cambiaron después de tu revisión. Revisa de nuevo antes de confirmar.");
     }
 
+    public static PeopleException declarationChanged() {
+        return new PeopleException("DECLARATION_CHANGED", ErrorKind.CONFLICT,
+                "Esta verificación cambió o ya tiene respuesta. Actualiza la página.");
+    }
+
+    public static PeopleException alreadyInCommunity() {
+        return new PeopleException("ALREADY_IN_COMMUNITY", ErrorKind.CONFLICT, "Tu cuenta ya está verificada.");
+    }
+
     public static PeopleException tooManyRequests() {
         return new PeopleException("TOO_MANY_OPEN_REQUESTS", ErrorKind.CONFLICT,
                 "Ya tienes varias solicitudes abiertas. Espera la respuesta antes de enviar otra.");
