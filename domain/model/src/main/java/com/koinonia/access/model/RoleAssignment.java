@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * A role given to an account.
  *
- * @param scopeId   group, ministry or territory where it applies; {@code null} for the whole church
+ * @param scopeId   group, ministry or sector where it applies; {@code null} for the whole church
  * @param grantedBy account that gave it; {@code null} when it was created with the installation
  * @param expiresAt moment when it stops working; {@code null} when it has no end date
  */

@@ -3,7 +3,9 @@ package com.koinonia.access.api;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.Role;
+import com.koinonia.access.model.Scope;
 import com.koinonia.access.usecase.AcceptInvitationUseCase;
+import com.koinonia.access.usecase.FindScopesUseCase;
 import com.koinonia.access.usecase.RenameAccountUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
 import com.koinonia.access.usecase.ResolveRolesUseCase;
@@ -11,7 +13,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.security.Principal;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,28 +32,36 @@ class MeController {
     private final RenameAccountUseCase renameAccount;
     private final ResolveRolesUseCase resolveRoles;
     private final AcceptInvitationUseCase acceptInvitation;
+    private final FindScopesUseCase findScopes;
 
     MeController(ResolveAccountUseCase resolveAccount, RenameAccountUseCase renameAccount,
-                 ResolveRolesUseCase resolveRoles, AcceptInvitationUseCase acceptInvitation) {
+                 ResolveRolesUseCase resolveRoles, AcceptInvitationUseCase acceptInvitation,
+                 FindScopesUseCase findScopes) {
         this.resolveAccount = resolveAccount;
         this.renameAccount = renameAccount;
         this.resolveRoles = resolveRoles;
         this.acceptInvitation = acceptInvitation;
+        this.findScopes = findScopes;
     }
 
     @GetMapping
     MeResponse me(Principal principal) {
-        return MeResponse.of(resolveRoles.ofCaller(resolveAccount.resolve(principal.getName())));
+        return answer(resolveAccount.resolve(principal.getName()));
     }
 
     @PatchMapping("/profile")
     MeResponse updateProfile(Principal principal, @Valid @RequestBody UpdateProfileRequest request) {
-        return MeResponse.of(resolveRoles.ofCaller(renameAccount.rename(principal.getName(), request.displayName())));
+        return answer(renameAccount.rename(principal.getName(), request.displayName()));
     }
 
     @PostMapping("/invitation")
     MeResponse acceptInvitation(Principal principal, @Valid @RequestBody AcceptInvitationRequest request) {
-        return MeResponse.of(resolveRoles.ofCaller(acceptInvitation.accept(principal.getName(), request.code())));
+        return answer(acceptInvitation.accept(principal.getName(), request.code()));
+    }
+
+    private MeResponse answer(Account account) {
+        final AccountRoles caller = resolveRoles.ofCaller(account);
+        return MeResponse.of(caller, findScopes.of(caller.responsibilities()));
     }
 
     record AcceptInvitationRequest(
@@ -68,6 +81,7 @@ class MeController {
     }
 
     /**
+     * @param responsibilities groups, ministries and sectors the caller leads
      * @param grantableRoles roles the caller may give or remove; the apps use it to show or hide the role screen,
      *                       and every request is checked again on the server
      * @param verifiesPeople whether the caller may invite people and verify them
@@ -75,13 +89,20 @@ class MeController {
      * @param secondFactorNeeded whether some of the roles wait until the person signs in with a second factor
      */
     record MeResponse(String displayName, String code, String verification, boolean communityAccess,
-                      Set<Role> roles, Set<Role> grantableRoles, boolean verifiesPeople, boolean suspendsPeople,
-                      boolean secondFactorNeeded) {
-        static MeResponse of(AccountRoles caller) {
+                      Set<Role> roles, List<Responsibility> responsibilities, Set<Role> grantableRoles,
+                      boolean verifiesPeople, boolean suspendsPeople, boolean secondFactorNeeded) {
+        static MeResponse of(AccountRoles caller, Map<UUID, Scope> scopes) {
             final Account account = caller.account();
             return new MeResponse(account.displayName(), account.code(), account.verification().name(),
-                    caller.canUseCommunity(), caller.held(), caller.grantable(), caller.verifiesPeople(),
-                    caller.suspendsPeople(), caller.needsSecondFactor());
+                    caller.canUseCommunity(), caller.held(), caller.responsibilities().stream()
+                            // One that closed a moment ago is no longer there.
+                            .filter(given -> scopes.containsKey(given.scopeId()))
+                            .map(given -> new Responsibility(given.role(), given.scopeId(),
+                                    scopes.get(given.scopeId()).name())).toList(),
+                    caller.grantable(), caller.verifiesPeople(), caller.suspendsPeople(), caller.needsSecondFactor());
         }
+    }
+
+    record Responsibility(Role role, UUID scopeId, String scopeName) {
     }
 }

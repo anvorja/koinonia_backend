@@ -59,7 +59,18 @@ SUPER_ADMIN_SUBJECTS=identificador-1,identificador-2
 
 No se guarda en la base, así que nadie puede darlo, quitarlo ni cambiarle roles desde la aplicación. En un entorno nuevo, es quien nombra al primer pastor. El cambio aplica al reiniciar el backend.
 
-Nadie cambia sus propios roles. Líder de ministerio, coordinador territorial y líder de grupo valen para un grupo, ministerio o sector concreto, así que se podrán asignar cuando existan esos módulos.
+Nadie cambia sus propios roles.
+
+### Grupos, ministerios y sectores
+
+Líder de grupo, líder de ministerio y coordinador territorial se dan para un grupo, ministerio o sector concreto, y no valen en ningún otro. Una persona puede liderar varios.
+
+- Los crean, renombran y cierran quienes pueden dar esos roles: superadministrador, pastor y secretaría.
+- Cerrar uno le quita el rol a sus responsables. No se borra, porque hace falta para el historial.
+- Un líder ve solo el suyo. Cualquier otro identificador responde 404, exista o no.
+- Todavía no hay jerarquía: coordinar un sector no da permisos sobre los grupos que estén en él.
+
+Los módulos que vengan (grupos, voluntariado, territorio) deben usar el mismo identificador y preguntar con `AccountRoles.leads(id)`.
 
 ### Cómo se verifica a una persona
 

@@ -63,7 +63,7 @@ public final class RoleChangeException extends DomainException {
 
     public static RoleChangeException needsScope() {
         return new RoleChangeException("ROLE_NEEDS_SCOPE", ErrorKind.INVALID,
-                "Ese rol se asigna para un grupo, ministerio o sector, y todavía no están disponibles.");
+                "Elige el grupo, ministerio o sector de ese rol.");
     }
 
     public static RoleChangeException alreadyExpired() {

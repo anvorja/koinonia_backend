@@ -3,7 +3,9 @@ package com.koinonia.access.model;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -45,6 +47,33 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
     public Set<Role> grantable() {
         return effective().stream().map(Role::grants).flatMap(Collection::stream)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(Role.class)));
+    }
+
+    /** Kinds of scopes this person creates, renames and closes: those whose leaders they may choose. */
+    public Set<ScopeKind> managedKinds() {
+        return grantable().stream().map(Role::scopeKind).filter(Objects::nonNull)
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(ScopeKind.class)));
+    }
+
+    public AccountRoles requireScopeManager() {
+        require(!managedKinds().isEmpty());
+        return this;
+    }
+
+    public void requireManages(ScopeKind kind) {
+        require(managedKinds().contains(kind));
+    }
+
+    /** Leading one group says nothing about any other. */
+    public boolean leads(UUID scopeId) {
+        return responsibilities().stream().anyMatch(assignment -> assignment.scopeId().equals(scopeId));
+    }
+
+    /** Scoped assignments that work right now. */
+    public List<RoleAssignment> responsibilities() {
+        final Set<Role> working = effective();
+        return assignments.stream().filter(assignment -> assignment.role().isScoped())
+                .filter(assignment -> working.contains(assignment.role())).toList();
     }
 
     public boolean canHold(Role role) {

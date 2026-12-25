@@ -126,6 +126,29 @@ class AccountRolesTest {
     }
 
     @Test
+    void leadingAGroupStopsWithTheVerificationAndNeverReachesOthers() {
+        final AccountRoles leader = with(VerificationStatus.VERIFIED, Role.GROUP_LEADER, Role.WELCOME_TEAM);
+        final UUID own = leader.assignments().getFirst().scopeId();
+        assertThat(leader.leads(own)).isTrue();
+        assertThat(leader.leads(UUID.randomUUID())).isFalse();
+        assertThat(leader.managedKinds()).isEmpty();
+        assertThat(new AccountRoles(new Account(leader.account().id(), "ana", "Ana", AccountStatus.ACTIVE,
+                VerificationStatus.REVOKED), leader.assignments(), false, true).leads(own)).isFalse();
+    }
+
+    @Test
+    void onlyWhoChoosesTheLeadersManagesTheScopes() {
+        assertThat(with(VerificationStatus.VERIFIED, Role.SECRETARY).requireScopeManager().managedKinds())
+                .containsExactlyInAnyOrder(ScopeKind.values());
+        assertThatThrownBy(() -> with(VerificationStatus.VERIFIED, Role.TECHNICAL_ADMIN).requireScopeManager())
+                .hasMessageContaining("permiso");
+        for (final String name : new String[] {null, " a ", "a".repeat(81)}) {
+            assertThatThrownBy(() -> Scope.create(ScopeKind.GROUP, name)).isInstanceOf(ScopeException.class);
+        }
+        assertThat(ScopeException.nameTaken().getKind()).isEqualTo(ErrorKind.CONFLICT);
+    }
+
+    @Test
     void aReasonNeverConfirmsWhetherAnAccountExists() {
         assertThat(RoleChangeException.notFound()).satisfies(error -> {
             assertThat(error.getKind()).isEqualTo(ErrorKind.NOT_FOUND);

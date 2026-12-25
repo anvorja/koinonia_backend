@@ -52,6 +52,36 @@ class JdbcRoleAssignmentRepository implements RoleAssignmentRepository {
     }
 
     @Override
+    public List<RoleAssignment> findCurrentIn(Collection<UUID> scopeIds, Instant now) {
+        if (scopeIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                        SELECT id, account_id, role, scope_id, granted_by, granted_at, expires_at
+                        FROM access.role_assignment
+                        WHERE scope_id IN (:scopes) AND ended_at IS NULL
+                          AND (expires_at IS NULL OR expires_at > :now)
+                        ORDER BY granted_at, id
+                        """)
+                .param("scopes", scopeIds)
+                .param("now", utc(now))
+                .query(JdbcRoleAssignmentRepository::toAssignment)
+                .list();
+    }
+
+    @Override
+    public void endAllIn(UUID scopeId, UUID endedBy, Instant when) {
+        jdbc.sql("""
+                        UPDATE access.role_assignment SET ended_at = :when, ended_by = :endedBy
+                        WHERE scope_id = :scope AND ended_at IS NULL AND (expires_at IS NULL OR expires_at > :when)
+                        """)
+                .param("when", utc(when))
+                .param("endedBy", endedBy)
+                .param("scope", scopeId)
+                .update();
+    }
+
+    @Override
     public void save(RoleAssignment assignment) {
         jdbc.sql("""
                         UPDATE access.role_assignment SET ended_at = expires_at

@@ -61,7 +61,14 @@ VALUES
     ('0193f000-0000-7000-a000-000000000013', '0193f000-0000-7000-9000-000000000013', 'Nicolás', 'ACTIVE', 'NOT_STARTED')
 ON CONFLICT (identity_subject) DO NOTHING;
 
--- Roles of the sample accounts. The scoped ones point to fixed ids until groups, ministries and territories exist.
+INSERT INTO access.scope (id, kind, name, created_at) VALUES
+    ('0193f000-0000-7000-c000-000000000001', 'GROUP', 'Grupo Norte', now()),
+    ('0193f000-0000-7000-c000-000000000002', 'SECTOR', 'Sector Sur', now()),
+    ('0193f000-0000-7000-c000-000000000003', 'MINISTRY', 'Alabanza', now()),
+    ('0193f000-0000-7000-c000-000000000004', 'GROUP', 'Grupo Centro', now())
+ON CONFLICT (id) DO UPDATE SET name = excluded.name WHERE access.scope.name LIKE 'Sin nombre %';
+
+-- Roles of the sample accounts.
 INSERT INTO access.role_assignment (id, account_id, role, scope_id, granted_at)
 SELECT sample.id::uuid, account.id, sample.role, sample.scope_id::uuid, now()
 FROM (VALUES
