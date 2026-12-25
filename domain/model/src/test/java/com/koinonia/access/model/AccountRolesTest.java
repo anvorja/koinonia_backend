@@ -17,7 +17,7 @@ class AccountRolesTest {
     private static final Instant NOW = Instant.parse("2026-12-25T12:00:00Z");
 
     @ParameterizedTest
-    @EnumSource(value = Role.class, names = {"PASTOR", "SECRETARY", "TECHNICAL_ADMIN"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Role.class, names = {"SUPER_ADMIN", "PASTOR", "SECRETARY", "TECHNICAL_ADMIN"}, mode = EnumSource.Mode.EXCLUDE)
     void mostRolesGiveNoAuthorityOverTheRolesOfOthers(Role role) {
         final AccountRoles caller = with(VerificationStatus.VERIFIED, role);
         assertThat(caller.effective()).containsExactly(role);
@@ -54,11 +54,28 @@ class AccountRolesTest {
     @Test
     void aManagerChangesOnlyTheRolesTheyMayGiveAndNeverTheirOwn() {
         final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR).requireManager();
-        final Account other = Account.visitor(UUID.randomUUID(), "luis");
+        final AccountRoles other = with(VerificationStatus.VERIFIED);
         assertThatCode(() -> pastor.requireCanChange(Role.SECRETARY, other)).doesNotThrowAnyException();
         assertThatThrownBy(() -> pastor.requireCanChange(Role.TECHNICAL_ADMIN, other)).hasMessageContaining("permiso");
-        assertThatThrownBy(() -> pastor.requireCanChange(Role.SECRETARY, pastor.account()))
+        assertThatThrownBy(() -> pastor.requireCanChange(Role.SECRETARY, pastor))
                 .hasMessageContaining("tus propios roles");
+    }
+
+    @Test
+    void theSuperAdminGivesAnyRoleAndNobodyTouchesThem() {
+        final AccountRoles boss = new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true);
+        assertThat(boss.effective()).containsExactly(Role.SUPER_ADMIN);
+        assertThat(boss.canUseCommunity()).isTrue();
+        assertThat(boss.grantable()).contains(Role.PASTOR, Role.TECHNICAL_ADMIN).doesNotContain(Role.SUPER_ADMIN);
+        final AccountRoles another = new AccountRoles(Account.visitor(UUID.randomUUID(), "other"), List.of(), true);
+        for (final AccountRoles caller : List.of(another, with(VerificationStatus.VERIFIED, Role.PASTOR))) {
+            assertThatThrownBy(() -> caller.requireCanChange(Role.SECRETARY, boss)).hasMessageContaining("permiso");
+        }
+    }
+
+    @Test
+    void noRoleGivesTheSuperAdminOne() {
+        assertThat(Role.values()).noneMatch(role -> role.grants().contains(Role.SUPER_ADMIN));
     }
 
     @Test
@@ -94,6 +111,6 @@ class AccountRolesTest {
         final List<RoleAssignment> assignments = Stream.of(roles)
                 .map(role -> new RoleAssignment(UUID.randomUUID(), account.id(), role,
                         role.isScoped() ? UUID.randomUUID() : null, null, NOW, null)).toList();
-        return new AccountRoles(account, assignments);
+        return new AccountRoles(account, assignments, false);
     }
 }

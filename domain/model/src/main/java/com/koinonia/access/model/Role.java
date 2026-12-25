@@ -8,6 +8,7 @@ import java.util.Set;
  * the person with the church and never give authority over others.
  */
 public enum Role {
+    SUPER_ADMIN(false),
     PASTOR(false),
     SECRETARY(false),
     CARE_TEAM(false),
@@ -29,17 +30,20 @@ public enum Role {
     }
 
     /**
-     * The technical administrator maintains the system and may be someone from outside the church, so that role needs
-     * no verified member and gives no access to the community.
+     * Those who maintain the system may come from outside the church, so their roles need no verified member.
      */
     public boolean needsVerifiedPerson() {
-        return this != TECHNICAL_ADMIN;
+        return this != TECHNICAL_ADMIN && this != SUPER_ADMIN;
     }
 
-    /** Roles that someone with this role may give or remove. The technical side and the pastoral side never mix. */
+    /**
+     * Roles that someone with this role may give or remove. The technical side and the pastoral side never mix, except
+     * for the super administrator, who gives any role. Nobody gives that one: it comes from the server configuration.
+     */
     public Set<Role> grants() {
         return switch (this) {
-            case PASTOR -> EnumSet.complementOf(EnumSet.of(TECHNICAL_ADMIN));
+            case SUPER_ADMIN -> EnumSet.complementOf(EnumSet.of(SUPER_ADMIN));
+            case PASTOR -> EnumSet.complementOf(EnumSet.of(SUPER_ADMIN, TECHNICAL_ADMIN));
             case SECRETARY -> EnumSet.of(WELCOME_TEAM, MINISTRY_LEADER, TERRITORIAL_COORDINATOR, GROUP_LEADER);
             case TECHNICAL_ADMIN -> EnumSet.of(TECHNICAL_ADMIN);
             default -> EnumSet.noneOf(Role.class);

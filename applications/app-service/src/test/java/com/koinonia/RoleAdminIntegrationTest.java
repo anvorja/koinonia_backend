@@ -22,6 +22,7 @@ class RoleAdminIntegrationTest extends IntegrationTest {
     private static final String PASTOR = sample(10);
     private static final String SECRETARY = sample(11);
     private static final String ADMIN = sample(12);
+    private static final String SUPER_ADMIN = sample(13);
 
     @BeforeEach
     void onlyTheRolesOfTheSample() {
@@ -61,6 +62,17 @@ class RoleAdminIntegrationTest extends IntegrationTest {
         assertThat(grant(PASTOR, 10, "{\"role\":\"CARE_TEAM\"}")).hasStatus(HttpStatus.FORBIDDEN)
                 .bodyJson().extractingPath("$.code").isEqualTo("OWN_ROLES");
         assertThat(mvc.get().uri(ACCOUNTS)).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void theSuperAdminNamesTheFirstPastorAndNobodyControlsThem() {
+        assertThat(grant(SUPER_ADMIN, 1, "{\"role\":\"PASTOR\"}")).hasStatus(HttpStatus.CREATED);
+        assertThat(grant(SUPER_ADMIN, 2, "{\"role\":\"TECHNICAL_ADMIN\"}")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(grant(SUPER_ADMIN, 1, "{\"role\":\"SUPER_ADMIN\"}")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(grant(PASTOR, 13, "{\"role\":\"SECRETARY\"}")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(grant(ADMIN, 13, "{\"role\":\"TECHNICAL_ADMIN\"}")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(search(PASTOR, "nicolas")).bodyJson().extractingPath("$[0].superAdmin").isEqualTo(true);
+        assertThat(mvc.get().uri("/api/v1/events").with(bearer(SUPER_ADMIN))).bodyText().contains("Noche de oración");
     }
 
     @Test

@@ -37,7 +37,7 @@ public class ChangeRolesUseCase {
         return unitOfWork.run(() -> {
             final AccountRoles caller = lockAndResolve(subject);
             final AccountRoles target = target(accountId);
-            caller.requireCanChange(role, target.account());
+            caller.requireCanChange(role, target);
             final Instant now = clock.instant();
             requireGrantable(target, role, expiresAt, now);
             final RoleAssignment assignment = new RoleAssignment(UUID.randomUUID(), accountId, role, null,
@@ -54,7 +54,7 @@ public class ChangeRolesUseCase {
             final RoleAssignment assignment = target.assignments().stream()
                     .filter(candidate -> candidate.id().equals(assignmentId)).findFirst()
                     .orElseThrow(RoleChangeException::notFound);
-            caller.requireCanChange(assignment.role(), target.account());
+            caller.requireCanChange(assignment.role(), target);
             roles.end(assignmentId, caller.account().id(), clock.instant());
             return assignment;
         });

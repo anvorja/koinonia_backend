@@ -159,6 +159,16 @@
       "lastName": "Beltrán",
       "enabled": true,
       "credentials": [{"type": "password", "value": "${SAMPLE_ADMIN_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000013",
+      "username": "superadmin@ejemplo.test",
+      "email": "superadmin@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Nicolás",
+      "lastName": "Vega",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_ADMIN_PASSWORD}", "temporary": false}]
     }
   ]
 }

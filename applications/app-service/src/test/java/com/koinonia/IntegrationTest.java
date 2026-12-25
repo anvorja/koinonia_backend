@@ -25,7 +25,7 @@ import org.testcontainers.utility.DockerImageName;
     "DB_URL=unused", "DB_USERNAME=unused", "DB_PASSWORD=unused",
     "WEB_CLIENT_ID=web", "WEB_CLIENT_SECRET=test-only", "MOBILE_CLIENT_ID=mobile",
     "IDENTITY_PROVIDER=KEYCLOAK", "IDENTITY_ISSUER_URI=https://id.test", "IDENTITY_LOGOUT_URI=https://id.test/logout",
-    "WEB_BASE_URL=https://app.test",
+    "WEB_BASE_URL=https://app.test", "SUPER_ADMIN_SUBJECTS=0193f000-0000-7000-9000-000000000013",
     "spring.security.oauth2.client.registration.koinonia.provider=fake",
     "spring.security.oauth2.client.provider.fake.authorization-uri=https://id.test/auth",
     "spring.security.oauth2.client.provider.fake.token-uri=https://id.test/token",

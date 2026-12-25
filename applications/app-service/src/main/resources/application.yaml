@@ -40,6 +40,8 @@ spring:
           identity:
             issuer-uri: ${IDENTITY_ISSUER_URI}
 koinonia:
+  access:
+    super-admin-subjects: ${SUPER_ADMIN_SUBJECTS:}
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

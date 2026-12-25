@@ -57,7 +57,7 @@ class MeController {
         static MeResponse of(AccountRoles caller) {
             final Account account = caller.account();
             return new MeResponse(account.displayName(), account.code(), account.verification().name(),
-                    account.canUseCommunity(), caller.effective(), caller.grantable());
+                    caller.canUseCommunity(), caller.effective(), caller.grantable());
         }
     }
 }

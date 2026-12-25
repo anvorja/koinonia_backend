@@ -6,6 +6,7 @@ import com.koinonia.access.model.RoleAssignment;
 import com.koinonia.access.model.RoleChangeException;
 import com.koinonia.access.model.gateways.AccountRepository;
 import com.koinonia.access.model.gateways.RoleAssignmentRepository;
+import com.koinonia.access.model.gateways.SuperAdmins;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -21,11 +22,14 @@ public class FindAccountsUseCase {
 
     private final AccountRepository accounts;
     private final RoleAssignmentRepository roles;
+    private final SuperAdmins superAdmins;
     private final Clock clock;
 
-    public FindAccountsUseCase(AccountRepository accounts, RoleAssignmentRepository roles, Clock clock) {
+    public FindAccountsUseCase(AccountRepository accounts, RoleAssignmentRepository roles, SuperAdmins superAdmins,
+                               Clock clock) {
         this.accounts = accounts;
         this.roles = roles;
+        this.superAdmins = superAdmins;
         this.clock = clock;
     }
 
@@ -47,6 +51,7 @@ public class FindAccountsUseCase {
         final Map<UUID, List<RoleAssignment>> byAccount = roles.findCurrent(found.stream().map(Account::id).toList(), now)
                 .stream().collect(Collectors.groupingBy(RoleAssignment::accountId));
         return found.stream()
-                .map(account -> new AccountRoles(account, byAccount.getOrDefault(account.id(), List.of()))).toList();
+                .map(account -> new AccountRoles(account, byAccount.getOrDefault(account.id(), List.of()),
+                        superAdmins.includes(account.subject()))).toList();
     }
 }

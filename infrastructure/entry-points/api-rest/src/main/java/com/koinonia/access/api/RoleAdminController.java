@@ -78,11 +78,11 @@ class RoleAdminController {
     }
 
     record AccountResponse(UUID id, String displayName, String code, String verification, boolean self,
-                           List<RoleResponse> roles) {
+                           boolean superAdmin, List<RoleResponse> roles) {
         static AccountResponse of(AccountRoles found, Account caller) {
             final Account account = found.account();
             return new AccountResponse(account.id(), account.displayName(), account.code(),
-                    account.verification().name(), account.id().equals(caller.id()),
+                    account.verification().name(), account.id().equals(caller.id()), found.superAdmin(),
                     found.assignments().stream().map(RoleResponse::of).toList());
         }
     }
