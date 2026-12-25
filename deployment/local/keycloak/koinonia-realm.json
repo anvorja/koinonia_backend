@@ -1,0 +1,64 @@
+{
+  "realm": "koinonia",
+  "enabled": true,
+  "displayName": "Koinonía",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["es"],
+  "defaultLocale": "es",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "registrationEmailAsUsername": true,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "clients": [
+    {
+      "clientId": "koinonia-web",
+      "name": "Koinonía web",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${WEB_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/login/oauth2/code/koinonia"],
+      "attributes": {"post.logout.redirect.uris": "http://localhost:5173"}
+    },
+    {
+      "clientId": "koinonia-mobile",
+      "name": "Koinonía móvil",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["com.koinonia.app:/oauthredirect"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "com.koinonia.app:/signedout"
+      }
+    }
+  ],
+  "users": [
+    {
+      "id": "0193f000-0000-7000-9000-000000000001",
+      "username": "miembro@ejemplo.test",
+      "email": "miembro@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Marcela",
+      "lastName": "Quintero",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    },
+    {
+      "id": "0193f000-0000-7000-9000-000000000002",
+      "username": "visitante@ejemplo.test",
+      "email": "visitante@ejemplo.test",
+      "emailVerified": true,
+      "firstName": "Julián",
+      "lastName": "Ospina",
+      "enabled": true,
+      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+    }
+  ]
+}
