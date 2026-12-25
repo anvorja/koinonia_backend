@@ -1,11 +1,18 @@
-FROM eclipse-temurin:21-jdk-alpine
-# NOTE: If the Java base image already provides the user and its permissions, remove this line
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+# Build from the root of the repository: docker build -f deployment/Dockerfile .
+FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /workspace
+COPY . .
+RUN ./gradlew --no-daemon :app-service:bootJar -x test \
+    && java -Djarmode=tools -jar applications/app-service/build/libs/koinonia_backend.jar \
+        extract --layers --launcher --destination /layers
+
+FROM gcr.io/distroless/java21-debian12:nonroot
 WORKDIR /app
-COPY koinonia_backend.jar koinonia_backend.jar
-# NOTE: If the Java base image already provides the user and its permissions, remove this line
-RUN chown -R appuser:appgroup /app
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
-# Replace with a non-root user to avoid running the container with excessive privileges
-USER appuser
-ENTRYPOINT [ "/bin/sh", "-c", "/opt/java/openjdk/bin/java $JAVA_OPTS  -jar /app/koinonia_backend.jar" ]
+COPY --from=build /layers/dependencies/ ./
+COPY --from=build /layers/spring-boot-loader/ ./
+COPY --from=build /layers/snapshot-dependencies/ ./
+COPY --from=build /layers/application/ ./
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+EXPOSE 8080
+# The image has no shell: the platform checks /actuator/health/readiness.
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
