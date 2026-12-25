@@ -8,6 +8,7 @@ import com.koinonia.access.model.AccountNotActiveException;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.VerificationStatus;
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -32,6 +33,21 @@ class AccessUseCasesTest {
         assertThatThrownBy(() -> resolve.resolve("ana")).isInstanceOf(AccountNotActiveException.class);
         assertThatThrownBy(() -> rename.rename("ana", "Otra")).isInstanceOf(AccountNotActiveException.class);
         assertThat(access.isGranted("ana")).isFalse();
+    }
+
+    @Test
+    void otherModulesLearnWhoSomeoneIsButOnlyTheOfficeKeepsRecords() {
+        final IdentifyPeopleUseCase people = new IdentifyPeopleUseCase(accounts, resolve,
+                new ResolveRolesUseCase(new InMemoryRoles(), "boss"::equals, () -> true, Clock.systemUTC()));
+        store("ana", AccountStatus.ACTIVE, VerificationStatus.VERIFIED);
+        store("boss", AccountStatus.ACTIVE, VerificationStatus.VERIFIED);
+        store("luis", AccountStatus.ACTIVE, VerificationStatus.NOT_STARTED);
+        assertThat(people.findAll(List.of(people.caller("ana").id()))).containsExactly(people.caller("ana"));
+        assertThat(people.recordKeeper("boss")).isEqualTo(people.caller("boss"));
+        assertThatThrownBy(() -> people.recordKeeper("ana")).hasMessageContaining("permiso");
+        assertThat(people.isInCommunity(people.caller("ana").id())).isTrue();
+        assertThat(people.isInCommunity(people.caller("luis").id())).isFalse();
+        assertThat(people.isInCommunity(UUID.randomUUID())).isFalse();
     }
 
     @Test

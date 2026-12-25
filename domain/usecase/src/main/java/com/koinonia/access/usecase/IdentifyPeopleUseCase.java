@@ -1,0 +1,48 @@
+package com.koinonia.access.usecase;
+
+import com.koinonia.access.Identity;
+import com.koinonia.access.People;
+import com.koinonia.access.model.Account;
+import com.koinonia.access.model.AccountRoles;
+import com.koinonia.access.model.gateways.AccountRepository;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+public class IdentifyPeopleUseCase implements People {
+    private final AccountRepository accounts;
+    private final ResolveAccountUseCase resolveAccount;
+    private final ResolveRolesUseCase resolveRoles;
+
+    public IdentifyPeopleUseCase(AccountRepository accounts, ResolveAccountUseCase resolveAccount,
+                                 ResolveRolesUseCase resolveRoles) {
+        this.accounts = accounts;
+        this.resolveAccount = resolveAccount;
+        this.resolveRoles = resolveRoles;
+    }
+
+    @Override
+    public Identity caller(String subject) {
+        return identity(resolveAccount.resolve(subject));
+    }
+
+    /** Those who confirm who a person is also keep the record of that person. */
+    @Override
+    public Identity recordKeeper(String subject) {
+        return identity(resolveRoles.ofCaller(resolveAccount.resolve(subject)).requireVerifier().account());
+    }
+
+    @Override
+    public List<Identity> findAll(Collection<UUID> accountIds) {
+        return accounts.findAll(accountIds).stream().map(IdentifyPeopleUseCase::identity).toList();
+    }
+
+    @Override
+    public boolean isInCommunity(UUID accountId) {
+        return accounts.findById(accountId).map(resolveRoles::of).filter(AccountRoles::canUseCommunity).isPresent();
+    }
+
+    private static Identity identity(Account account) {
+        return new Identity(account.id(), account.displayName(), account.code());
+    }
+}

@@ -72,6 +72,26 @@ Líder de grupo, líder de ministerio y coordinador territorial se dan para un g
 
 Los módulos que vengan (grupos, voluntariado, territorio) deben usar el mismo identificador y preguntar con `AccountRoles.leads(id)`.
 
+### Datos de las personas y consentimiento
+
+Hay dos clases de datos y nunca se mezclan:
+
+| Datos | Quién los cambia | Ejemplos |
+|---|---|---|
+| Personales | Solo la propia persona | Teléfono, barrio, fecha de nacimiento, presentación |
+| Oficiales | Superadministrador, pastor y secretaría, con motivo y nunca los propios | Nombre completo, membresía, bautismo |
+
+Cada uso de los datos es un permiso aparte (`Purpose`) y todos empiezan apagados.
+
+- Sin «Guardar mis datos» no se guarda nada. Al retirarlo se borra lo que la persona escribió y se apagan los demás permisos.
+- Cada decisión queda en `privacy.consent_event` con la versión de la política, la fecha y el origen. La base impide cambiar o borrar esas filas.
+- La comunidad solo recibe `CommunityProfile`. Para aparecer hacen falta cuenta verificada, permiso vigente y mayoría de edad conocida; si falta algo, la respuesta es 404. El teléfono y las fechas completas nunca salen ahí.
+- Cada consulta de una ficha por parte de la iglesia queda en `people.record_access`.
+
+Un módulo que necesite un permiso pregunta a `Consents` en cada uso, sin guardar la respuesta. Si guarda datos personales, debe implementar `PersonalDataHolder` para borrarlos.
+
+**Política de datos.** En local se carga un borrador de prueba. En los demás entornos no hay ninguna, así que nadie puede autorizar nada hasta que la iglesia publique el texto aprobado en `privacy.policy`. Una versión nueva indica en `renews` los permisos que cambia, y esos se vuelven a pedir.
+
 ### Cómo se verifica a una persona
 
 Quien ve lo que es solo de la comunidad es la persona verificada. El superadministrador, el pastor y la secretaría verifican de dos formas:
