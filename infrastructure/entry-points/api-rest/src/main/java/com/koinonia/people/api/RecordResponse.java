@@ -1,13 +1,24 @@
 package com.koinonia.people.api;
 
+import com.koinonia.people.model.Baptism;
+import com.koinonia.people.model.Figures;
 import com.koinonia.people.model.Membership;
 import com.koinonia.people.model.OfficialRecord;
+import com.koinonia.people.model.RecordFacts;
 import java.time.LocalDate;
 
+/**
+ * @param figures calculated today; null in the past states of the record
+ */
 record RecordResponse(String legalName, LocalDate birthDate, Membership membership, LocalDate attendingSince,
-                      LocalDate memberSince, LocalDate baptizedOn, int version) {
-    static RecordResponse of(OfficialRecord record) {
-        return new RecordResponse(record.legalName(), record.birthDate(), record.membership(),
-                record.attendingSince(), record.memberSince(), record.baptizedOn(), record.version());
+                      LocalDate memberSince, Baptism baptism, LocalDate baptizedOn, String email,
+                      String neighborhood, String occupation, String campus, boolean reviewed, int version,
+                      Figures figures) {
+    static RecordResponse of(OfficialRecord record, LocalDate today) {
+        final RecordFacts facts = record.facts();
+        return new RecordResponse(facts.legalName(), facts.birthDate(), facts.membership(), facts.attendingSince(),
+                facts.memberSince(), facts.baptism(), facts.baptizedOn(), facts.email(), facts.neighborhood(),
+                facts.occupation(), facts.campus(), record.reviewed(), record.version(),
+                today == null ? null : Figures.of(facts, today));
     }
 }

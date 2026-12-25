@@ -31,8 +31,8 @@ public record CommunityProfile(UUID accountId, String displayName, String about,
 
     /** What the church confirmed counts more than what the person wrote. */
     private static LocalDate birthDate(PersonalData own, OfficialRecord official) {
-        if (official != null && official.birthDate() != null) {
-            return official.birthDate();
+        if (official != null && official.facts().birthDate() != null) {
+            return official.facts().birthDate();
         }
         return own == null ? null : own.birthDate();
     }
@@ -41,11 +41,11 @@ public record CommunityProfile(UUID accountId, String displayName, String about,
                                       OfficialRecord official) {
         final boolean showNeighborhood = own != null && given.contains(Purpose.COMMUNITY_NEIGHBORHOOD);
         final boolean showMembership = official != null && given.contains(Purpose.COMMUNITY_MEMBERSHIP);
-        final boolean member = showMembership && official.membership() == Membership.MEMBER;
+        final boolean member = showMembership && official.facts().membership() == Membership.MEMBER;
         return new CommunityProfile(accountId, displayName, own == null ? null : own.about(),
                 showNeighborhood ? own.neighborhood() : null, member,
-                member && official.memberSince() != null ? official.memberSince().getYear() : null,
-                showMembership && official.baptizedOn() != null);
+                member && official.facts().memberSince() != null ? official.facts().memberSince().getYear() : null,
+                showMembership && official.facts().baptism() == Baptism.CONFIRMED);
     }
 
     public enum Visibility {

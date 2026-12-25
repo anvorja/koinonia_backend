@@ -36,7 +36,8 @@ class PersonalDataIntegrationTest extends IntegrationTest {
                 .update();
         jdbc.sql("DELETE FROM privacy.policy WHERE version > 1").update();
         jdbc.sql("DELETE FROM people.official_record_change WHERE version > 1").update();
-        jdbc.sql("UPDATE people.official_record SET version = 1").update();
+        jdbc.sql("UPDATE people.official_record SET version = 1, reviewed_at = NULL, neighborhood = NULL, "
+                + "occupation = NULL").update();
     }
 
     @Test
@@ -103,6 +104,21 @@ class PersonalDataIntegrationTest extends IntegrationTest {
             assertThat(get(who, "/admin/data-requests")).hasStatus(HttpStatus.FORBIDDEN);
         }
         assertThat(put(SECRETARY, file(SECRETARY_ACCOUNT), record(0))).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void aPersonReviewsTheirRecordAndChangesOnlyWhatTheyKnowBetter() {
+        assertThat(get(MEMBER, "/me/data")).bodyJson().isLenientlyEqualTo("""
+                {"official":{"reviewed":false,"figures":{"ageGroup":"ADULT"}}}""");
+        final String body = """
+                {"neighborhood":"Laureles","occupation":"Docente","legalName":"Otra","version":1}""";
+        assertThat(put(MEMBER, "/me/record", body)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {"official":{"reviewed":true,"occupation":"Docente","legalName":"Marcela Prueba Ejemplo",
+                 "version":2}}""");
+        assertThat(put(MEMBER, "/me/record", body)).hasStatus(HttpStatus.CONFLICT);
+        assertThat(put(LEADER, "/me/record", body)).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(get(SECRETARY, file(MEMBER_ACCOUNT))).bodyJson().extractingPath("$.history[0].note")
+                .isEqualTo("Lo actualizó la persona");
     }
 
     @Test

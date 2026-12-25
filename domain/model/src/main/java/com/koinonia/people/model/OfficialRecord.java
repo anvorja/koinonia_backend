@@ -1,34 +1,25 @@
 package com.koinonia.people.model;
 
-import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.UUID;
 
 /**
  * What the church has confirmed about a person. It gives no permission and publishes nothing by itself.
  *
- * @param version grows with each change; 0 before the first one
+ * @param accountId  null while the person does not use the application
+ * @param sourceCode identifies the person in the file they came from, so loading it again does not repeat them
+ * @param reviewed   whether the person already looked at it and decided
+ * @param version    grows with each change; 0 before the first one
  */
-public record OfficialRecord(UUID id, UUID accountId, String legalName, LocalDate birthDate, Membership membership,
-                             LocalDate attendingSince, LocalDate memberSince, LocalDate baptizedOn, int version) {
-    public static final int NAME_MAX = 120;
-    private static final int NAME_MIN = 3;
+public record OfficialRecord(UUID id, UUID accountId, String sourceCode, RecordFacts facts, boolean reviewed,
+                             int version) {
 
-    /** Checks a new state of the record. */
-    public OfficialRecord validate(LocalDate today) {
-        Age.requirePossible(birthDate, today);
-        if (membership == null) {
-            throw PeopleException.invalid("Elige la relación con la iglesia.");
-        }
-        for (final LocalDate date : Arrays.asList(attendingSince, memberSince, baptizedOn)) {
-            if (date != null && (date.isAfter(today) || birthDate != null && date.isBefore(birthDate))) {
-                throw PeopleException.invalid("Las fechas deben ser posteriores al nacimiento y no futuras.");
-            }
-        }
-        if (memberSince != null && (membership == Membership.NEWCOMER || membership == Membership.RECOGNIZED)) {
-            throw PeopleException.invalid("La fecha de membresía es solo para quien es o fue miembro.");
-        }
-        return new OfficialRecord(id, accountId, Texts.required(legalName, NAME_MIN, NAME_MAX, "Nombre completo"),
-                birthDate, membership, attendingSince, memberSince, baptizedOn, version);
+    /** Before the first change. */
+    public static OfficialRecord empty(UUID accountId, String sourceCode) {
+        return new OfficialRecord(UUID.randomUUID(), accountId, sourceCode, null, false, 0);
+    }
+
+    /** The state after one more change. */
+    public OfficialRecord next(RecordFacts changed) {
+        return new OfficialRecord(id, accountId, sourceCode, changed, reviewed, version + 1);
     }
 }

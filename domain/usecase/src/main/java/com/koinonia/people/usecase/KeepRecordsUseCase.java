@@ -3,10 +3,12 @@ package com.koinonia.people.usecase;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.people.model.DataRequest;
+import com.koinonia.people.model.Names;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.PeopleException;
 import com.koinonia.people.model.PersonalData;
 import com.koinonia.people.model.RecordChange;
+import com.koinonia.people.model.RecordFacts;
 import com.koinonia.people.model.gateways.DataRequestRepository;
 import com.koinonia.people.model.gateways.OfficialRecordRepository;
 import com.koinonia.people.model.gateways.PersonalDataRepository;
@@ -14,7 +16,6 @@ import com.koinonia.privacy.Consents;
 import com.koinonia.privacy.Purpose;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 
 /** The office keeps the official records and answers what people ask about them. */
 public class KeepRecordsUseCase {
+    public static final int PAGE = 50;
     static final int SHOWN_REQUESTS = 100;
 
     private final People people;
@@ -51,34 +53,77 @@ public class KeepRecordsUseCase {
     /** What the person wrote is included only while they allow the church to keep it. */
     public PersonFile view(String subject, UUID accountId) {
         final Identity keeper = people.recordKeeper(subject);
-        final Identity person = person(accountId);
-        records.registerAccess(accountId, keeper.id(), clock.instant());
-        final Set<Purpose> given = consents.given(accountId);
-        final Optional<OfficialRecord> official = records.findByAccount(accountId);
+        return file(keeper, Optional.of(person(accountId)), records.findByAccount(accountId));
+    }
+
+    /** The same for someone who may not use the application. */
+    public PersonFile viewRecord(String subject, UUID recordId) {
+        final Identity keeper = people.recordKeeper(subject);
+        final OfficialRecord official = records.findById(recordId).orElseThrow(PeopleException::notFound);
+        return file(keeper, Optional.ofNullable(official.accountId()).map(this::person), Optional.of(official));
+    }
+
+    private PersonFile file(Identity keeper, Optional<Identity> person, Optional<OfficialRecord> official) {
+        final UUID accountId = person.map(Identity::id).orElse(null);
+        records.registerAccess(official.map(OfficialRecord::id).orElse(null), accountId, keeper.id(),
+                clock.instant());
+        final Set<Purpose> given = accountId == null ? Set.of() : consents.given(accountId);
         return new PersonFile(person, keeper.id().equals(accountId),
                 given.contains(Purpose.PERSONAL_DATA) ? personalData.find(accountId) : Optional.empty(),
                 given.contains(Purpose.CHURCH_CONTACT), official,
-                official.map(record -> records.history(record.id())).orElse(List.of()));
+                official.map(record -> records.history(record.id())).orElse(List.of()), today());
     }
 
-    /** @param draft new state; its version is the one that the keeper was looking at */
-    public void save(String subject, OfficialRecord draft, String note) {
+    /** @param version the one that the keeper was looking at; 0 when the account had no record */
+    public void save(String subject, UUID accountId, RecordFacts facts, int version, String note) {
         final Identity keeper = people.recordKeeper(subject);
-        final UUID accountId = person(draft.accountId()).id();
-        requireOther(keeper, accountId);
-        final Instant now = clock.instant();
-        final OfficialRecord valid =
-                draft.validate(LocalDate.ofInstant(now, ViewCommunityProfileUseCase.CHURCH_ZONE));
-        unitOfWork.run(() -> {
-            final UUID id = records.findByAccount(accountId).map(OfficialRecord::id).orElseGet(UUID::randomUUID);
-            final OfficialRecord next = new OfficialRecord(id, accountId, valid.legalName(), valid.birthDate(),
-                    valid.membership(), valid.attendingSince(), valid.memberSince(), valid.baptizedOn(),
-                    draft.version() + 1);
-            if (!records.save(new RecordChange(next, note, keeper.id(), now), draft.version())) {
-                throw PeopleException.recordChanged();
-            }
-            return next;
-        });
+        person(accountId);
+        unitOfWork.run(() -> change(keeper, records.findByAccount(accountId)
+                .orElseGet(() -> OfficialRecord.empty(accountId, null)),
+                facts, version, note));
+    }
+
+    public void saveRecord(String subject, UUID recordId, RecordFacts facts, int version, String note) {
+        final Identity keeper = people.recordKeeper(subject);
+        unitOfWork.run(() -> change(keeper, records.findById(recordId).orElseThrow(PeopleException::notFound),
+                facts, version, note));
+    }
+
+    /**
+     * Someone who does not use the application yet.
+     *
+     * @param anyway the keeper already looked at the records that seem to be of the same person
+     */
+    public UUID create(String subject, RecordFacts facts, String note, boolean anyway) {
+        final Identity keeper = people.recordKeeper(subject);
+        final RecordFacts valid = facts.validate(today());
+        if (!anyway && records.findCandidates(List.of(), List.of(valid)).stream()
+                .anyMatch(record -> Names.maybeSame(record.facts(), valid))) {
+            throw PeopleException.possibleDuplicate();
+        }
+        return unitOfWork.run(() -> change(keeper, OfficialRecord.empty(null, null), valid, 0, note)).id();
+    }
+
+    private OfficialRecord change(Identity keeper, OfficialRecord current, RecordFacts facts, int version,
+                                  String note) {
+        requireOther(keeper, current.accountId());
+        final RecordChange change = new RecordChange(current.next(facts.validate(today())), note, keeper.id(),
+                clock.instant());
+        if (current.version() != version || !records.save(change, version)) {
+            throw PeopleException.recordChanged();
+        }
+        return change.result();
+    }
+
+    public Found search(String subject, String name, int page) {
+        people.recordKeeper(subject);
+        final String clean = name == null ? "" : name.strip();
+        return new Found(records.count(clean), records.search(clean, PAGE, Math.max(page, 0) * PAGE));
+    }
+
+    /** What is calculated uses the day of the church. */
+    public LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), ViewCommunityProfileUseCase.CHURCH_ZONE);
     }
 
     public List<OpenRequest> openRequests(String subject) {
@@ -110,8 +155,12 @@ public class KeepRecordsUseCase {
         }
     }
 
-    public record PersonFile(Identity person, boolean self, Optional<PersonalData> personal, boolean mayContact,
-                             Optional<OfficialRecord> official, List<RecordChange> history) {
+    public record PersonFile(Optional<Identity> person, boolean self, Optional<PersonalData> personal,
+                             boolean mayContact, Optional<OfficialRecord> official, List<RecordChange> history,
+                             LocalDate today) {
+    }
+
+    public record Found(int total, List<OfficialRecord> page) {
     }
 
     public record OpenRequest(DataRequest request, Identity author) {

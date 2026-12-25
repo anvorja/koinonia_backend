@@ -94,12 +94,39 @@ Un módulo que necesite un permiso pregunta a `Consents` en cada uso, sin guarda
 
 ### Cómo se verifica a una persona
 
-Quien ve lo que es solo de la comunidad es la persona verificada. El superadministrador, el pastor y la secretaría verifican de dos formas:
+Quien ve lo que es solo de la comunidad es la persona verificada. El superadministrador, el pastor y la secretaría verifican de tres formas:
 
 - **Invitación:** crean un enlace o código para alguien que ya conocen. Sirve una vez y vence a los 7 días. La base guarda solo su huella (SHA-256), así que no se puede volver a ver.
 - **A mano:** en «Personas y roles», después de confirmar el código de la cuenta. Ahí mismo se retira la verificación si una invitación llegó a quien no era.
+- **Con acceso dado por la oficina:** quien ya tiene ficha recibe su cuenta verificada y una clave temporal. Está explicado en [Importar personas y darles acceso](#importar-personas-y-darles-acceso).
 
 Una cuenta con la verificación retirada no la recupera con una invitación: alguien autorizado tiene que verificarla. Cada cambio queda en `access.verification_change`.
+
+### Importar personas y darles acceso
+
+La secretaría, el pastor y el superadministrador cargan un archivo de Excel (`.xlsx`, máximo 500 filas y 1 MB) en «Fichas». Es para la incorporación inicial; después las fichas se crean y cambian en la aplicación.
+
+1. **Subir:** el archivo se compara con las fichas actuales. Todavía no cambia nada.
+2. **Revisar:** cada fila queda como nueva, sin cambios, con cambios, posible duplicado o con errores. Las que cambian una ficha o parecen repetir a alguien solo se aplican si se marcan.
+3. **Confirmar:** se crean o actualizan las fichas. Al terminar, y si nadie decide en 24 horas, se borra lo que traía el archivo.
+4. **Dar acceso:** se crea la cuenta de cada adulto con correo y se muestra **una sola vez** su clave temporal. La secretaría la entrega en persona. Koinonía no la guarda ni la envía.
+
+| Columna | Obligatoria | Valores |
+|---|---|---|
+| `id_origen` | Sí | Código fijo de la persona. Con el mismo código se actualiza, nunca se duplica |
+| `nombres`, `apellidos` | Sí | Texto |
+| `estado_membresia` | Sí | Miembro, Asistente, Nuevo congregante o Inactivo |
+| `fecha_nacimiento`, `inicio_congregacion`, `inicio_membresia` | No | Fecha de Excel, AAAA-MM-DD o DD/MM/AAAA |
+| `bautismo_confirmado` | No | Sí, No o Sin verificar |
+| `correo`, `sector`, `ocupacion`, `sede` | No | Texto |
+
+Se lee la hoja `Personas` o, si no existe, la primera. Una celda vacía no borra nada. Las demás columnas se ignoran y se avisa cuáles: claves, roles, permisos, consentimientos y visibilidad nunca entran por archivo.
+
+La edad, el grupo etario, el próximo cumpleaños y los años en la iglesia se calculan en cada consulta (`Figures`), no se guardan.
+
+Al ingresar con la clave temporal, Keycloak obliga a elegir otra antes de entregar la sesión, en la web y en el celular. Si la persona pierde la temporal antes de usarla, se le da otra. Cuando ya eligió la suya, nadie puede cambiársela desde Koinonía. Después la aplicación le muestra sus datos: ella misma cambia su barrio y su ocupación, y pide corregir los demás.
+
+El backend crea las cuentas con el cliente `koinonia-accounts`, que solo administra usuarios. Con `IDENTITY_PROVIDER=COGNITO` dar acceso responde 503 hasta escribir ese adaptador.
 
 ### Segundo factor
 
@@ -154,6 +181,7 @@ Están en `.env`, que no se versiona:
 | `SAMPLE_ADMIN_PASSWORD` | `admin@ejemplo.test` y `superadmin@ejemplo.test` |
 | `SAMPLE_OTP_SECRET` | Segundo factor de los usuarios con roles privilegiados |
 | `KEYCLOAK_ADMIN_USERNAME` y `KEYCLOAK_ADMIN_PASSWORD` | Consola de Keycloak (no es un usuario de Koinonía) |
+| `ACCOUNTS_CLIENT_SECRET` | Cliente con el que el backend crea cuentas en Keycloak |
 | `DB_USERNAME` y `DB_PASSWORD` | PostgreSQL |
 
 Para verlas:
@@ -164,10 +192,12 @@ grep -E 'SAMPLE_|KEYCLOAK_ADMIN_|DB_' .env
 
 En otro equipo, `.env` se crea con claves distintas. Para usar las del equipo, escríbelas en ese archivo antes del primer inicio. Si contienen `#`, ponlas entre comillas simples.
 
-Keycloak lee los usuarios y sus claves solo cuando se crea su contenedor. Si cambias una clave en `.env`, ejecuta otra vez `./scripts/run-local.sh`, que lo vuelve a crear. Eso borra las cuentas que se hayan registrado a mano. Si cambias el archivo del realm, créalo de nuevo con:
+Keycloak guarda las cuentas en el volumen `identity` y lee el realm y las claves de ejemplo solo la primera vez. Si cambias una de esas claves o el archivo del realm, vuelve a crearlo. Esto **borra las cuentas creadas** y deja sus fichas unidas a cuentas que ya no existen:
 
 ```bash
-docker compose up -d --force-recreate identity
+docker compose rm -sf identity
+docker volume rm koinonia_identity
+./scripts/run-local.sh
 ```
 
 No cambies `DB_PASSWORD` con la base ya creada: PostgreSQL conserva la clave con la que se creó.
@@ -188,7 +218,7 @@ Las capas del scaffold son proyectos de Gradle. Dentro de cada una, el código s
 |---|---|
 | `domain/model` | Entidades, reglas y puertos |
 | `domain/usecase` | Casos de uso y API pública de cada módulo |
-| `infrastructure/driven-adapters` | PostgreSQL y migraciones de Flyway |
+| `infrastructure/driven-adapters` | PostgreSQL y migraciones de Flyway, lectura de Excel y cuentas de Keycloak |
 | `infrastructure/entry-points` | API REST y sesión de la web (BFF) |
 | `infrastructure/helpers` | Seguridad compartida |
 | `applications/app-service` | Arranque y configuración |

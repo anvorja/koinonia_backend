@@ -4,11 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
 if [ -e .env ]; then
-  # Values already chosen stay; only variables added later are missing.
-  if ! grep -q '^SAMPLE_OTP_SECRET=' .env; then
-    echo "SAMPLE_OTP_SECRET=$(openssl rand -hex 12)" >> .env
-    echo ".env ya existía; se agregó SAMPLE_OTP_SECRET."
-  fi
+  # Values already chosen stay; only the variables that were added later are missing.
+  while IFS= read -r line; do
+    name=${line%%=*}
+    if [[ "$line" == [A-Z]*=* ]] && ! grep -q "^$name=" .env; then
+      if [[ "$line" == *"=<generated>" ]]; then line="$name=$(openssl rand -hex 12)"; fi
+      echo "$line" >> .env
+      echo ".env ya existía; se agregó $name."
+    fi
+  done < .env.example
   exit 0
 fi
 while IFS= read -r line; do

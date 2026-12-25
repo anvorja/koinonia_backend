@@ -38,6 +38,39 @@ public final class PeopleException extends DomainException {
                 "Otra persona cambió estos datos. Actualiza la página antes de guardar.");
     }
 
+    public static PeopleException possibleDuplicate() {
+        return new PeopleException("POSSIBLE_DUPLICATE", ErrorKind.CONFLICT,
+                "Ya hay una ficha con ese nombre o ese correo. Revísala antes de crear otra.");
+    }
+
+    public static PeopleException alreadyLinked() {
+        return new PeopleException("RECORD_ALREADY_LINKED", ErrorKind.CONFLICT,
+                "Esa ficha o esa cuenta ya están unidas a otra. La iglesia debe revisarlo.");
+    }
+
+    public static PeopleException adultsOnly() {
+        return new PeopleException("ADULTS_ONLY", ErrorKind.CONFLICT,
+                "Solo damos acceso a quien sabemos que es mayor de edad. Revisa su fecha de nacimiento.");
+    }
+
+    public static PeopleException emailNeeded() {
+        return new PeopleException("EMAIL_NEEDED", ErrorKind.CONFLICT, "Falta su correo, con el que va a ingresar.");
+    }
+
+    public static PeopleException importNotFound() {
+        return new PeopleException("IMPORT_NOT_FOUND", ErrorKind.NOT_FOUND, "No encontramos esa importación.");
+    }
+
+    public static PeopleException importFinished() {
+        return new PeopleException("IMPORT_FINISHED", ErrorKind.CONFLICT,
+                "Esa importación ya terminó. Actualiza la página.");
+    }
+
+    public static PeopleException importOutdated() {
+        return new PeopleException("IMPORT_OUTDATED", ErrorKind.CONFLICT,
+                "Las fichas cambiaron después de tu revisión. Revisa de nuevo antes de confirmar.");
+    }
+
     public static PeopleException tooManyRequests() {
         return new PeopleException("TOO_MANY_OPEN_REQUESTS", ErrorKind.CONFLICT,
                 "Ya tienes varias solicitudes abiertas. Espera la respuesta antes de enviar otra.");

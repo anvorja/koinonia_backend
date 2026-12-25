@@ -88,17 +88,16 @@ class PeopleModelTest {
 
     @Test
     void anOfficialRecordNeedsCoherentData() {
-        assertThat(record(ADULT, Membership.MEMBER, LocalDate.of(2019, 8, 18)).validate(TODAY).legalName())
+        assertThat(record(ADULT, Membership.MEMBER, LocalDate.of(2019, 8, 18)).facts().validate(TODAY).legalName())
                 .isEqualTo("Ana Prueba");
-        assertThat(record(null, Membership.INACTIVE, LocalDate.of(2019, 8, 18)).validate(TODAY)).isNotNull();
+        assertThat(record(null, Membership.INACTIVE, LocalDate.of(2019, 8, 18)).facts().validate(TODAY)).isNotNull();
         for (final OfficialRecord wrong : new OfficialRecord[] {
             record(ADULT, null, null), record(ADULT, Membership.MEMBER, TODAY.plusDays(1)),
             record(ADULT, Membership.MEMBER, ADULT.minusDays(1)),
             record(ADULT, Membership.NEWCOMER, LocalDate.of(2019, 8, 18)),
             record(ADULT, Membership.RECOGNIZED, LocalDate.of(2019, 8, 18)),
-            new OfficialRecord(null, null, "A", null, Membership.MEMBER, null, null, null, 0),
-            new OfficialRecord(null, null, null, null, Membership.MEMBER, null, null, null, 0)}) {
-            assertThatThrownBy(() -> wrong.validate(TODAY)).isInstanceOf(PeopleException.class);
+            named("A"), named(null)}) {
+            assertThatThrownBy(() -> wrong.facts().validate(TODAY)).isInstanceOf(PeopleException.class);
         }
         assertThatThrownBy(() -> new RecordChange(record(ADULT, Membership.MEMBER, null), " no ",
                 UUID.randomUUID(), Instant.EPOCH)).hasMessageContaining("soporte");
@@ -130,7 +129,13 @@ class PeopleModelTest {
     }
 
     private static OfficialRecord record(LocalDate birthDate, Membership membership, LocalDate memberSince) {
-        return new OfficialRecord(null, null, "Ana  Prueba", birthDate, membership, null, memberSince,
-                memberSince, 0);
+        return new OfficialRecord(null, null, null, new RecordFacts("Ana  Prueba", birthDate, membership, null,
+                memberSince, memberSince == null ? null : Baptism.CONFIRMED, memberSince, null, null, null, null),
+                false, 0);
+    }
+
+    private static OfficialRecord named(String name) {
+        return new OfficialRecord(null, null, null, new RecordFacts(name, null, Membership.MEMBER, null, null,
+                null, null, null, null, null, null), false, 0);
     }
 }

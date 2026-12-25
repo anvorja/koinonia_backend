@@ -45,6 +45,12 @@ class PersonController {
         return view(principal);
     }
 
+    @PutMapping("/me/record")
+    OwnDataResponse updateRecord(Principal principal, @RequestBody OwnRecordBody body) {
+        manageOwnData.updateRecord(principal.getName(), body.neighborhood(), body.occupation(), body.version());
+        return view(principal);
+    }
+
     @PostMapping("/me/data-requests")
     ResponseEntity<RequestResponse> ask(Principal principal, @Valid @RequestBody AskRequest body) {
         return ResponseEntity.status(HttpStatus.CREATED).body(RequestResponse.of(
@@ -62,6 +68,10 @@ class PersonController {
         }
     }
 
+    /** @param version the one that the person was looking at */
+    record OwnRecordBody(String neighborhood, String occupation, int version) {
+    }
+
     record AskRequest(@NotNull(message = "Elige qué necesitas.") DataRequest.Kind kind, String message) {
     }
 
@@ -70,7 +80,7 @@ class PersonController {
                            CommunityProfile.Visibility visibility, CommunityProfile community) {
         static OwnDataResponse of(ManageOwnDataUseCase.OwnData data) {
             return new OwnDataResponse(data.personal().map(PersonalDataBody::of).orElse(null),
-                    data.official().map(RecordResponse::of).orElse(null),
+                    data.official().map(record -> RecordResponse.of(record, data.today())).orElse(null),
                     data.requests().stream().map(RequestResponse::of).toList(), data.community().visibility(),
                     data.community().profile());
         }
