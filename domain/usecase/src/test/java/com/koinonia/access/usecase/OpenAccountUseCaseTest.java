@@ -9,14 +9,10 @@ import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.RoleAssignment;
 import com.koinonia.access.model.VerificationStatus;
-import com.koinonia.access.model.gateways.CredentialProvider;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,8 +24,9 @@ class OpenAccountUseCaseTest {
     private final Clock clock = Clock.fixed(Instant.parse("2026-12-25T12:00:00Z"), ZoneOffset.UTC);
     private final InMemoryRoles roles = new InMemoryRoles();
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
-    private final Provider provider = new Provider();
-    private final OpenAccountUseCase open = new OpenAccountUseCase(accounts, provider,
+    private final FakeProvider provider = new FakeProvider();
+    private final InMemoryTemporaryAccess temporary = new InMemoryTemporaryAccess();
+    private final OpenAccountUseCase open = new OpenAccountUseCase(accounts, provider, temporary,
             new ResolveAccountUseCase(accounts), new ResolveRolesUseCase(roles, "boss"::equals, () -> true, clock),
             new Immediate(), clock);
 
@@ -46,6 +43,8 @@ class OpenAccountUseCaseTest {
         final Opened opened = open.open("secretary", EMAIL, "Ana " + "Prueba ".repeat(12).strip());
         assertThat(opened.temporaryPassword()).hasSizeGreaterThanOrEqualTo(12)
                 .isEqualTo(provider.passwords.get("sub-" + EMAIL));
+        assertThat(opened.expiresAt()).isEqualTo("2027-01-01T12:00:00Z")
+                .isEqualTo(temporary.dates.get(opened.accountId()));
         assertThat(opened.toString()).doesNotContain(opened.temporaryPassword());
         assertThat(accounts.findById(opened.accountId())).get().satisfies(account -> {
             assertThat(account.isVerified()).isTrue();
@@ -78,27 +77,6 @@ class OpenAccountUseCaseTest {
 
     private static void assertRejected(String code, Runnable action) {
         assertThatThrownBy(action::run).extracting("code").isEqualTo(code);
-    }
-
-    private static final class Provider implements CredentialProvider {
-        private final Map<String, String> passwords = new HashMap<>();
-        private boolean chosen;
-
-        @Override
-        public Optional<String> create(String email, String name, String temporaryPassword) {
-            return passwords.putIfAbsent("sub-" + email, temporaryPassword) == null
-                    ? Optional.of("sub-" + email) : Optional.empty();
-        }
-
-        @Override
-        public Optional<String> findUnused(String email) {
-            return chosen ? Optional.empty() : Optional.of("sub-" + email);
-        }
-
-        @Override
-        public boolean renew(String subject, String temporaryPassword) {
-            return !chosen && passwords.put(subject, temporaryPassword) != null;
-        }
     }
 
     private static final class Immediate implements UnitOfWork {

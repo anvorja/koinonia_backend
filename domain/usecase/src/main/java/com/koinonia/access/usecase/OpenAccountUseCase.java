@@ -10,15 +10,22 @@ import com.koinonia.access.model.VerificationChange;
 import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.access.model.gateways.AccountRepository;
 import com.koinonia.access.model.gateways.CredentialProvider;
+import com.koinonia.access.model.gateways.TemporaryAccessRepository;
 import com.koinonia.shared.UnitOfWork;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 
 /** Creates accounts with a password that only works to choose another one. */
 public class OpenAccountUseCase implements AccountOpener {
+    /** From one Sunday to the next. */
+    static final Duration VALID = Duration.ofDays(7);
+
     private final AccountRepository accounts;
     private final CredentialProvider credentials;
+    private final TemporaryAccessRepository temporary;
     private final ResolveAccountUseCase resolveAccount;
     private final ResolveRolesUseCase resolveRoles;
     private final UnitOfWork unitOfWork;
@@ -26,10 +33,11 @@ public class OpenAccountUseCase implements AccountOpener {
     private final SecureRandom random = new SecureRandom();
 
     public OpenAccountUseCase(AccountRepository accounts, CredentialProvider credentials,
-                              ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
-                              UnitOfWork unitOfWork, Clock clock) {
+                              TemporaryAccessRepository temporary, ResolveAccountUseCase resolveAccount,
+                              ResolveRolesUseCase resolveRoles, UnitOfWork unitOfWork, Clock clock) {
         this.accounts = accounts;
         this.credentials = credentials;
+        this.temporary = temporary;
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
         this.unitOfWork = unitOfWork;
@@ -47,7 +55,7 @@ public class OpenAccountUseCase implements AccountOpener {
             accounts.updateDisplayName(account.id(), account.rename(shortened(name)).displayName());
             accounts.changeVerification(new VerificationChange(account.id(), account.verification(),
                     VerificationStatus.VERIFIED, caller.id(), null, clock.instant()));
-            return new Opened(account.id(), password);
+            return new Opened(account.id(), password, expiryOf(account.id()));
         });
     }
 
@@ -63,10 +71,20 @@ public class OpenAccountUseCase implements AccountOpener {
         final Account target = accounts.findById(accountId).orElseThrow(RoleChangeException::notFound);
         caller.requireCanVerify(resolveRoles.of(target));
         final String password = password();
-        if (!credentials.renew(target.subject(), password)) {
-            throw AccessException.alreadyUsed();
-        }
-        return new Opened(accountId, password);
+        return unitOfWork.run(() -> {
+            // The date goes first: it makes whoever is ending the old password wait for the new one.
+            final Instant expiresAt = expiryOf(accountId);
+            if (!credentials.renew(target.subject(), password)) {
+                throw AccessException.alreadyUsed();
+            }
+            return new Opened(accountId, password, expiresAt);
+        });
+    }
+
+    private Instant expiryOf(UUID accountId) {
+        final Instant expiresAt = clock.instant().plus(VALID);
+        temporary.save(accountId, expiresAt);
+        return expiresAt;
     }
 
     private AccountRoles verifier(String subject) {
