@@ -32,6 +32,9 @@ import org.testcontainers.utility.DockerImageName;
     "spring.security.oauth2.client.provider.fake.jwk-set-uri=https://id.test/keys",
     "spring.flyway.locations=classpath:db/migration,classpath:db/seed"})
 abstract class IntegrationTest {
+    /** Prefix of the tokens of someone who signed in without a second factor. */
+    protected static final String PASSWORD_ONLY = "password-only.";
+
     @ServiceConnection
     static final PostgreSQLContainer DATABASE = new PostgreSQLContainer(
             DockerImageName.parse("postgis/postgis:17-3.6").asCompatibleSubstituteFor("postgres"));
@@ -55,7 +58,9 @@ abstract class IntegrationTest {
             if ("invalid".equals(subject)) {
                 throw new BadJwtException("bad");
             }
-            return Jwt.withTokenValue(subject).header("alg", "RS256").subject(subject).build();
+            final boolean password = subject.startsWith(PASSWORD_ONLY);
+            return Jwt.withTokenValue(subject).header("alg", "RS256").claim("acr", password ? "1" : "2")
+                    .subject(password ? subject.substring(PASSWORD_ONLY.length()) : subject).build();
         });
     }
 

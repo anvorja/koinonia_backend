@@ -15,7 +15,7 @@ public class CheckCommunityAccessUseCase implements CommunityAccess {
 
     @Override
     public boolean isGranted(String subject) {
-        return subject != null && accounts.findBySubject(subject).map(resolveRoles::of)
+        return subject != null && accounts.findBySubject(subject).map(resolveRoles::ofCaller)
                 .filter(AccountRoles::canUseCommunity).isPresent();
     }
 }

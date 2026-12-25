@@ -62,7 +62,7 @@ public class ChangeRolesUseCase {
 
     private AccountRoles lockAndResolve(String subject) {
         roles.lockChanges();
-        return resolveRoles.of(resolveAccount.resolve(subject)).requireManager();
+        return resolveRoles.ofCaller(resolveAccount.resolve(subject)).requireManager();
     }
 
     private AccountRoles target(UUID accountId) {

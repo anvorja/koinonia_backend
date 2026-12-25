@@ -3,7 +3,9 @@
   "enabled": true,
   "displayName": "Koinonía",
   "internationalizationEnabled": true,
-  "supportedLocales": ["es"],
+  "supportedLocales": [
+    "es"
+  ],
   "defaultLocale": "es",
   "registrationAllowed": true,
   "loginWithEmailAllowed": true,
@@ -22,8 +24,12 @@
       "secret": "${WEB_CLIENT_SECRET}",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:5173/login/oauth2/code/koinonia"],
-      "attributes": {"post.logout.redirect.uris": "http://localhost:5173"}
+      "redirectUris": [
+        "http://localhost:5173/login/oauth2/code/koinonia"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:5173"
+      }
     },
     {
       "clientId": "koinonia-mobile",
@@ -32,13 +38,128 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["com.koinonia.app:/oauthredirect"],
+      "redirectUris": [
+        "com.koinonia.app:/oauthredirect"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "com.koinonia.app:/signedout"
       }
     }
   ],
+  "authenticationFlows": [
+    {
+      "alias": "ingreso",
+      "description": "Contraseña, y segundo factor cuando la aplicación lo pide",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "authenticator": "auth-cookie"
+        },
+        {
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "autheticatorFlow": true,
+          "flowAlias": "ingreso formularios"
+        }
+      ]
+    },
+    {
+      "alias": "ingreso formularios",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "requirement": "CONDITIONAL",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "autheticatorFlow": true,
+          "flowAlias": "ingreso contraseña"
+        },
+        {
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "autheticatorFlow": true,
+          "flowAlias": "ingreso segundo factor"
+        }
+      ]
+    },
+    {
+      "alias": "ingreso contraseña",
+      "description": "Nivel 1",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "authenticator": "conditional-level-of-authentication",
+          "authenticatorConfig": "nivel 1"
+        },
+        {
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "authenticator": "auth-username-password-form"
+        }
+      ]
+    },
+    {
+      "alias": "ingreso segundo factor",
+      "description": "Nivel 2",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "authenticator": "conditional-level-of-authentication",
+          "authenticatorConfig": "nivel 2"
+        },
+        {
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "autheticatorFlow": false,
+          "authenticator": "auth-otp-form"
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "nivel 1",
+      "config": {
+        "loa-condition-level": "1",
+        "loa-max-age": "36000"
+      }
+    },
+    {
+      "alias": "nivel 2",
+      "config": {
+        "loa-condition-level": "2",
+        "loa-max-age": "36000"
+      }
+    }
+  ],
+  "browserFlow": "ingreso",
   "users": [
     {
       "id": "0193f000-0000-7000-9000-000000000001",
@@ -48,7 +169,13 @@
       "firstName": "Marcela",
       "lastName": "Quintero",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000002",
@@ -58,7 +185,13 @@
       "firstName": "Julián",
       "lastName": "Ospina",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000003",
@@ -68,7 +201,13 @@
       "firstName": "Daniela",
       "lastName": "Rincón",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000004",
@@ -78,7 +217,13 @@
       "firstName": "Andrés",
       "lastName": "Cárdenas",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000005",
@@ -88,7 +233,13 @@
       "firstName": "Paola",
       "lastName": "Mejía",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000006",
@@ -98,7 +249,13 @@
       "firstName": "Hernán",
       "lastName": "Suárez",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000007",
@@ -108,7 +265,13 @@
       "firstName": "Lucía",
       "lastName": "Barrera",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000008",
@@ -118,7 +281,13 @@
       "firstName": "Camilo",
       "lastName": "Restrepo",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000009",
@@ -128,7 +297,19 @@
       "firstName": "Gloria",
       "lastName": "Arango",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "Autenticador de prueba",
+          "secretData": "{\"value\":\"${SAMPLE_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000010",
@@ -138,7 +319,19 @@
       "firstName": "Esteban",
       "lastName": "Molina",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "Autenticador de prueba",
+          "secretData": "{\"value\":\"${SAMPLE_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000011",
@@ -148,7 +341,19 @@
       "firstName": "Ximena",
       "lastName": "Duarte",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_USERS_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USERS_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "Autenticador de prueba",
+          "secretData": "{\"value\":\"${SAMPLE_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000012",
@@ -158,7 +363,19 @@
       "firstName": "Tomás",
       "lastName": "Beltrán",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_ADMIN_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_ADMIN_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "Autenticador de prueba",
+          "secretData": "{\"value\":\"${SAMPLE_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
     },
     {
       "id": "0193f000-0000-7000-9000-000000000013",
@@ -168,7 +385,19 @@
       "firstName": "Nicolás",
       "lastName": "Vega",
       "enabled": true,
-      "credentials": [{"type": "password", "value": "${SAMPLE_ADMIN_PASSWORD}", "temporary": false}]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_ADMIN_PASSWORD}",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "Autenticador de prueba",
+          "secretData": "{\"value\":\"${SAMPLE_OTP_SECRET}\"}",
+          "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+        }
+      ]
     }
   ]
 }

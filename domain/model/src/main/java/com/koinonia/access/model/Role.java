@@ -36,6 +36,17 @@ public enum Role {
         return this != TECHNICAL_ADMIN && this != SUPER_ADMIN;
     }
 
+    /** Gives power over other people or reaches their data, so a stolen password must not be enough to use it. */
+    public boolean needsSecondFactor() {
+        return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY || this == CARE_TEAM
+                || this == TECHNICAL_ADMIN;
+    }
+
+    /** May take away the access of a whole account, and give it back. */
+    public boolean suspendsPeople() {
+        return this == SUPER_ADMIN || this == PASTOR;
+    }
+
     /** May confirm who a person is, by inviting them or by verifying their account. */
     public boolean verifiesPeople() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;

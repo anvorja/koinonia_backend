@@ -68,7 +68,7 @@ public class ManageInvitationsUseCase {
     }
 
     private Account requireVerifier(String subject) {
-        return resolveRoles.of(resolveAccount.resolve(subject)).requireVerifier().account();
+        return resolveRoles.ofCaller(resolveAccount.resolve(subject)).requireVerifier().account();
     }
 
     public record Created(Invitation invitation, InvitationCode code) {

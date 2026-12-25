@@ -10,19 +10,32 @@ import java.util.stream.Stream;
 /**
  * An account with its current role assignments, and what they allow right now.
  *
- * @param superAdmin whether the server configuration names this account as super administrator
+ * @param superAdmin   whether the server configuration names this account as super administrator
+ * @param secondFactor whether the session proved a second factor; {@code true} when there is no session to judge,
+ *                     as when looking at the account of another person
  */
-public record AccountRoles(Account account, List<RoleAssignment> assignments, boolean superAdmin) {
+public record AccountRoles(Account account, List<RoleAssignment> assignments, boolean superAdmin,
+                           boolean secondFactor) {
 
     public AccountRoles {
         assignments = List.copyOf(assignments);
     }
 
-    /** Roles that count today: a suspended account has none, and neither does a person who is no longer verified. */
-    public Set<Role> effective() {
+    /** Roles the person has today: a suspended account has none, and neither does one that is no longer verified. */
+    public Set<Role> held() {
         final Stream<Role> configured = superAdmin ? Stream.of(Role.SUPER_ADMIN) : Stream.empty();
         return Stream.concat(configured, assignments.stream().map(RoleAssignment::role)).filter(this::canHold)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(Role.class)));
+    }
+
+    /** Roles that work right now. Without a second factor the privileged ones wait. */
+    public Set<Role> effective() {
+        return held().stream().filter(role -> secondFactor || !role.needsSecondFactor())
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(Role.class)));
+    }
+
+    public boolean needsSecondFactor() {
+        return !effective().equals(held());
     }
 
     public boolean canUseCommunity() {
@@ -44,10 +57,40 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
     }
 
     public AccountRoles requireVerifier() {
-        if (!verifiesPeople()) {
+        require(verifiesPeople());
+        return this;
+    }
+
+    public boolean suspendsPeople() {
+        return effective().stream().anyMatch(Role::suspendsPeople);
+    }
+
+    public AccountRoles requireSuspender() {
+        require(suspendsPeople());
+        return this;
+    }
+
+    /** A suspension stops every role of the person, so it needs authority over all of them. */
+    public void requireCanSuspend(AccountRoles target) {
+        requireSuspender();
+        if (account.id().equals(target.account().id())) {
+            throw RoleChangeException.ownStatus();
+        }
+        requireAuthorityOver(target);
+    }
+
+    private void requireAuthorityOver(AccountRoles target) {
+        if (target.superAdmin()
+                || !grantable().containsAll(target.assignments().stream().map(RoleAssignment::role).toList())) {
             throw RoleChangeException.notAllowed();
         }
-        return this;
+    }
+
+    /** Tells apart who lacks the permission from who only has to prove their identity better. */
+    private void require(boolean allowed) {
+        if (!allowed) {
+            throw needsSecondFactor() ? RoleChangeException.secondFactorRequired() : RoleChangeException.notAllowed();
+        }
     }
 
     /**
@@ -59,17 +102,12 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         if (account.id().equals(target.account().id())) {
             throw RoleChangeException.ownVerification();
         }
-        if (target.superAdmin()
-                || !grantable().containsAll(target.assignments().stream().map(RoleAssignment::role).toList())) {
-            throw RoleChangeException.notAllowed();
-        }
+        requireAuthorityOver(target);
     }
 
     /** Someone who may give no role has no business looking at the accounts of others. */
     public AccountRoles requireManager() {
-        if (grantable().isEmpty()) {
-            throw RoleChangeException.notAllowed();
-        }
+        require(!grantable().isEmpty());
         return this;
     }
 

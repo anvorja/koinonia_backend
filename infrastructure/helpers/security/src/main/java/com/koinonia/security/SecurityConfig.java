@@ -1,5 +1,7 @@
 package com.koinonia.security;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -12,11 +14,14 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -46,7 +51,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    SecurityFilterChain mobileApi(HttpSecurity http) throws Exception {
+    SecurityFilterChain mobileApi(HttpSecurity http, IdentityProperties identity) throws Exception {
         return http.securityMatcher(HAS_BEARER_TOKEN)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/api/v1/**").authenticated()
@@ -54,7 +59,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // No cookie is read in this chain, so there is nothing a forged cross-site request could use.
                 .csrf(CsrfConfigurer::disable)
-                .oauth2ResourceServer(server -> server.jwt(jwt -> { })
+                .oauth2ResourceServer(server -> server
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(token -> new JwtAuthenticationToken(token,
+                                SecondFactor.add(identity.provider(), token, List.of()))))
                         .authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
@@ -64,6 +71,7 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     SecurityFilterChain webSession(HttpSecurity http, IdentityProperties identity,
+                                   ClientRegistrationRepository clients,
                                    @Value("${spring.security.oauth2.client.registration.koinonia.client-id}")
                                    String webClientId,
                                    @Value("${springdoc.api-docs.enabled:false}") boolean docsEnabled)
@@ -80,6 +88,13 @@ public class SecurityConfig {
                 })
                 .csrf(CsrfConfigurer::spa)
                 .oauth2Login(login -> login
+                        .authorizationEndpoint(start -> start
+                                .authorizationRequestResolver(new SecondFactorRequestResolver(clients)))
+                        .userInfoEndpoint(user -> user.userAuthoritiesMapper(granted -> granted.stream()
+                                .filter(OidcUserAuthority.class::isInstance).map(OidcUserAuthority.class::cast)
+                                .findFirst().map(OidcUserAuthority::getIdToken)
+                                .map(token -> SecondFactor.add(identity.provider(), token, granted))
+                                .orElseGet(() -> new HashSet<>(granted))))
                         .defaultSuccessUrl(identity.webBaseUrl() + "/inicio", true)
                         .failureUrl(identity.webBaseUrl() + "/ingresar?error"))
                 .logout(logout -> logout

@@ -70,6 +70,25 @@ Quien ve lo que es solo de la comunidad es la persona verificada. El superadmini
 
 Una cuenta con la verificación retirada no la recupera con una invitación: alguien autorizado tiene que verificarla. Cada cambio queda en `access.verification_change`.
 
+### Segundo factor
+
+Superadministrador, pastor, secretaría, equipo de protección y administrador técnico necesitan un segundo factor: sin él pueden ingresar, pero esos roles no funcionan. Quien no lo tiene lo configura la primera vez, con una app como Google Authenticator.
+
+Los usuarios de prueba con esos roles ya lo traen configurado. Para obtener el código:
+
+```bash
+./scripts/sample-otp.sh          # código actual
+./scripts/sample-otp.sh --setup  # clave para agregarlos a tu app de autenticación
+```
+
+Keycloak acepta cada código una sola vez por persona. Si alguien pierde su teléfono, un administrador de Keycloak borra su credencial OTP y la persona la configura de nuevo.
+
+Cognito no informa el segundo factor en sus tokens, así que con `IDENTITY_PROVIDER=COGNITO` esos roles quedan cerrados. Hay que resolverlo antes de cambiar de proveedor.
+
+### Suspender cuentas
+
+El superadministrador y el pastor suspenden y reactivan cuentas en «Personas y roles». El efecto es inmediato, aunque la persona tenga la sesión abierta. El motivo es obligatorio y solo lo ven ellos. Cada cambio queda en `access.status_change`.
+
 ### Claves
 
 Están en `.env`, que no se versiona:
@@ -78,6 +97,7 @@ Están en `.env`, que no se versiona:
 |---|---|
 | `SAMPLE_USERS_PASSWORD` | Todos los usuarios de prueba, menos los dos administradores |
 | `SAMPLE_ADMIN_PASSWORD` | `admin@ejemplo.test` y `superadmin@ejemplo.test` |
+| `SAMPLE_OTP_SECRET` | Segundo factor de los usuarios con roles privilegiados |
 | `KEYCLOAK_ADMIN_USERNAME` y `KEYCLOAK_ADMIN_PASSWORD` | Consola de Keycloak (no es un usuario de Koinonía) |
 | `DB_USERNAME` y `DB_PASSWORD` | PostgreSQL |
 

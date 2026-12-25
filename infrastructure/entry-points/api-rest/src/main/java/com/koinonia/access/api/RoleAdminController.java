@@ -2,21 +2,27 @@ package com.koinonia.access.api;
 
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
+import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.RoleAssignment;
+import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.usecase.ChangeRolesUseCase;
 import com.koinonia.access.usecase.ChangeVerificationUseCase;
 import com.koinonia.access.usecase.FindAccountsUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
 import com.koinonia.access.usecase.ResolveRolesUseCase;
+import com.koinonia.access.usecase.SuspendAccountUseCase;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.net.URI;
 import java.security.Principal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -41,22 +47,27 @@ class RoleAdminController {
     private final FindAccountsUseCase findAccounts;
     private final ChangeRolesUseCase changeRoles;
     private final ChangeVerificationUseCase changeVerification;
+    private final SuspendAccountUseCase suspendAccount;
 
     RoleAdminController(ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
                         FindAccountsUseCase findAccounts, ChangeRolesUseCase changeRoles,
-                        ChangeVerificationUseCase changeVerification) {
+                        ChangeVerificationUseCase changeVerification, SuspendAccountUseCase suspendAccount) {
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
         this.findAccounts = findAccounts;
         this.changeRoles = changeRoles;
         this.changeVerification = changeVerification;
+        this.suspendAccount = suspendAccount;
     }
 
     @GetMapping
     List<AccountResponse> find(Principal principal, @RequestParam(defaultValue = "") String query) {
-        final AccountRoles caller = resolveRoles.of(resolveAccount.resolve(principal.getName()));
-        return findAccounts.find(caller, query).stream()
-                .map(found -> AccountResponse.of(found, caller.account())).toList();
+        final AccountRoles caller = resolveRoles.ofCaller(resolveAccount.resolve(principal.getName()));
+        final List<AccountRoles> found = findAccounts.find(caller, query);
+        final Map<UUID, StatusChange> suspensions =
+                suspendAccount.suspensions(caller, found.stream().map(each -> each.account().id()).toList());
+        return found.stream().map(each -> AccountResponse.of(each, caller.account(),
+                suspensions.get(each.account().id()))).toList();
     }
 
     @PostMapping("/{accountId}/roles")
@@ -82,6 +93,25 @@ class RoleAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/{accountId}/suspension")
+    ResponseEntity<Void> suspend(Principal principal, @PathVariable UUID accountId,
+                                 @Valid @RequestBody SuspensionRequest request) {
+        suspendAccount.suspend(principal.getName(), accountId, request.reason());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{accountId}/suspension")
+    ResponseEntity<Void> reactivate(Principal principal, @PathVariable UUID accountId) {
+        suspendAccount.reactivate(principal.getName(), accountId);
+        return ResponseEntity.noContent().build();
+    }
+
+    record SuspensionRequest(
+            @NotBlank(message = "Escribe el motivo de la suspensión.")
+            @Size(max = StatusChange.REASON_MAX, message = "Usa máximo {max} caracteres.")
+            String reason) {
+    }
+
     record VerificationRequest(@NotNull(message = "Indica si la persona queda verificada.") Boolean verified) {
     }
 
@@ -92,13 +122,22 @@ class RoleAdminController {
         }
     }
 
+    /** @param suspension reason and day, only for those who may suspend */
     record AccountResponse(UUID id, String displayName, String code, String verification, boolean self,
-                           boolean superAdmin, List<RoleResponse> roles) {
-        static AccountResponse of(AccountRoles found, Account caller) {
+                           boolean superAdmin, boolean suspended, SuspensionResponse suspension,
+                           List<RoleResponse> roles) {
+        static AccountResponse of(AccountRoles found, Account caller, StatusChange suspension) {
             final Account account = found.account();
             return new AccountResponse(account.id(), account.displayName(), account.code(),
                     account.verification().name(), account.id().equals(caller.id()), found.superAdmin(),
+                    account.status() == AccountStatus.SUSPENDED, SuspensionResponse.of(suspension),
                     found.assignments().stream().map(RoleResponse::of).toList());
+        }
+    }
+
+    record SuspensionResponse(String reason, Instant since) {
+        static SuspensionResponse of(StatusChange change) {
+            return change == null ? null : new SuspensionResponse(change.reason(), change.changedAt());
         }
     }
 

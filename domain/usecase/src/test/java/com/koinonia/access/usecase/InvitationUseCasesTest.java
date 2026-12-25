@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.koinonia.access.model.Account;
+import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.Invitation;
 import com.koinonia.access.model.Role;
@@ -28,19 +29,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class InvitationUseCasesTest {
+    private boolean secondFactor = true;
     private final InMemoryRoles roles = new InMemoryRoles();
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
     private final InMemoryInvitations stored = new InMemoryInvitations();
     private final MovableClock clock = new MovableClock();
     private final UnitOfWork unitOfWork = new Immediate();
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
-    private final ResolveRolesUseCase resolveRoles = new ResolveRolesUseCase(roles, "boss"::equals, clock);
+    private final ResolveRolesUseCase resolveRoles =
+            new ResolveRolesUseCase(roles, "boss"::equals, () -> secondFactor, clock);
     private final ManageInvitationsUseCase manage =
             new ManageInvitationsUseCase(accounts, stored, resolveAccount, resolveRoles, clock);
     private final AcceptInvitationUseCase accept =
             new AcceptInvitationUseCase(accounts, stored, resolveAccount, resolveRoles, unitOfWork, clock);
     private final ChangeVerificationUseCase verify =
             new ChangeVerificationUseCase(accounts, roles, resolveAccount, resolveRoles, unitOfWork, clock);
+
+    private final SuspendAccountUseCase suspend =
+            new SuspendAccountUseCase(accounts, roles, resolveAccount, resolveRoles, unitOfWork, clock);
 
     private Account secretary;
 
@@ -115,6 +121,44 @@ class InvitationUseCasesTest {
                 .allSatisfy(change -> assertThat(change.changedBy()).isEqualTo(secretary.id()));
         assertRejected("NOT_FOUND", () -> verify.change("secretary", UUID.randomUUID(), true));
         assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> verify.change("rosa", secretary.id(), false));
+    }
+
+    @Test
+    void aPrivilegedRoleWaitsForTheSecondFactor() {
+        final String code = invite();
+        secondFactor = false;
+        assertRejected("SECOND_FACTOR_REQUIRED", () -> manage.latest("secretary"));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> manage.latest("rosa"));
+        // The session of the guest says nothing about the person who invited them.
+        assertThat(accept.accept("rosa", code).isVerified()).isTrue();
+    }
+
+    @Test
+    void aSuspensionKeepsItsReasonAndCanEnd() {
+        final Account rosa = store("rosa", VerificationStatus.VERIFIED);
+        suspend.suspend("boss", rosa.id(), "  Cuenta robada ");
+        assertThatThrownBy(() -> resolveAccount.resolve("rosa")).isInstanceOf(DomainException.class);
+        assertRejected("STATUS_UNCHANGED", () -> suspend.suspend("boss", rosa.id(), "Otra vez"));
+        assertThat(suspend.suspensions(caller("boss"), List.of(rosa.id())).get(rosa.id()).reason())
+                .isEqualTo("Cuenta robada");
+        assertThat(suspend.suspensions(caller("secretary"), List.of(rosa.id()))).isEmpty();
+        suspend.reactivate("boss", rosa.id());
+        assertThat(resolveAccount.resolve("rosa").isVerified()).isTrue();
+        assertRejected("STATUS_UNCHANGED", () -> suspend.reactivate("boss", rosa.id()));
+    }
+
+    @Test
+    void onlyThoseWhoMaySuspendDoIt() {
+        final Account rosa = store("rosa", VerificationStatus.VERIFIED);
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> suspend.suspend("secretary", rosa.id(), "x"));
+        assertRejected("NOT_FOUND", () -> suspend.suspend("boss", UUID.randomUUID(), "x"));
+        for (final String reason : new String[] {null, " ", "a".repeat(301)}) {
+            assertRejected("INVALID_REASON", () -> suspend.suspend("boss", rosa.id(), reason));
+        }
+    }
+
+    private AccountRoles caller(String name) {
+        return resolveRoles.ofCaller(resolveAccount.resolve(name));
     }
 
     private String invite() {

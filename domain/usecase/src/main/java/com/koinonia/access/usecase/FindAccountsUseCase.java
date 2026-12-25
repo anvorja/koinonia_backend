@@ -53,6 +53,6 @@ public class FindAccountsUseCase {
                 .stream().collect(Collectors.groupingBy(RoleAssignment::accountId));
         return found.stream()
                 .map(account -> new AccountRoles(account, byAccount.getOrDefault(account.id(), List.of()),
-                        superAdmins.includes(account.subject()))).toList();
+                        superAdmins.includes(account.subject()), true)).toList();
     }
 }
