@@ -48,7 +48,8 @@ public class FindAccountsUseCase {
     }
 
     private List<AccountRoles> withRoles(List<Account> found, Instant now) {
-        final Map<UUID, List<RoleAssignment>> byAccount = roles.findCurrent(found.stream().map(Account::id).toList(), now)
+        final Map<UUID, List<RoleAssignment>> byAccount = roles
+                .findCurrent(found.stream().map(Account::id).toList(), now)
                 .stream().collect(Collectors.groupingBy(RoleAssignment::accountId));
         return found.stream()
                 .map(account -> new AccountRoles(account, byAccount.getOrDefault(account.id(), List.of()),

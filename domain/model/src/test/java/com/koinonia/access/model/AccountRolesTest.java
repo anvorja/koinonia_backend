@@ -17,7 +17,8 @@ class AccountRolesTest {
     private static final Instant NOW = Instant.parse("2026-12-25T12:00:00Z");
 
     @ParameterizedTest
-    @EnumSource(value = Role.class, names = {"SUPER_ADMIN", "PASTOR", "SECRETARY", "TECHNICAL_ADMIN"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Role.class, names = {"SUPER_ADMIN", "PASTOR", "SECRETARY", "TECHNICAL_ADMIN"},
+            mode = EnumSource.Mode.EXCLUDE)
     void mostRolesGiveNoAuthorityOverTheRolesOfOthers(Role role) {
         final AccountRoles caller = with(VerificationStatus.VERIFIED, role);
         assertThat(caller.effective()).containsExactly(role);
@@ -110,7 +111,8 @@ class AccountRolesTest {
     @Test
     void anAssignmentStopsAtItsExpiryAndNeedsTheRightScope() {
         final UUID any = UUID.randomUUID();
-        final RoleAssignment assignment = new RoleAssignment(any, any, Role.PASTOR, null, null, NOW, NOW.plusSeconds(1));
+        final RoleAssignment assignment =
+                new RoleAssignment(any, any, Role.PASTOR, null, null, NOW, NOW.plusSeconds(1));
         assertThat(assignment.isCurrent(NOW)).isTrue();
         assertThat(assignment.isCurrent(NOW.plusSeconds(1))).isFalse();
         assertThatThrownBy(() -> new RoleAssignment(any, any, Role.GROUP_LEADER, null, null, NOW, null))

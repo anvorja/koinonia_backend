@@ -11,7 +11,7 @@ import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.util.UUID;
 
-/** Someone authorized confirms who a person is, or withdraws it, for example after an invitation reached another one. */
+/** Someone authorized confirms who a person is, or withdraws it, as when an invitation reached the wrong one. */
 public class ChangeVerificationUseCase {
     private final AccountRepository accounts;
     private final RoleAssignmentRepository roles;

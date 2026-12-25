@@ -25,7 +25,8 @@ class InvitationIntegrationTest extends IntegrationTest {
 
     @BeforeEach
     void theRolesOfTheSample() {
-        jdbc.sql("UPDATE access.role_assignment SET ended_at = NULL, ended_by = NULL WHERE granted_by IS NULL").update();
+        jdbc.sql("UPDATE access.role_assignment SET ended_at = NULL, ended_by = NULL WHERE granted_by IS NULL")
+                .update();
     }
 
     @Test
