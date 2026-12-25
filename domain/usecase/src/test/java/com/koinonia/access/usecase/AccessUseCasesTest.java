@@ -1,0 +1,54 @@
+package com.koinonia.access.usecase;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.koinonia.access.model.Account;
+import com.koinonia.access.model.AccountNotActiveException;
+import com.koinonia.access.model.AccountStatus;
+import com.koinonia.access.model.VerificationStatus;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class AccessUseCasesTest {
+    private final InMemoryAccounts accounts = new InMemoryAccounts();
+    private final ResolveAccountUseCase resolve = new ResolveAccountUseCase(accounts);
+    private final RenameAccountUseCase rename = new RenameAccountUseCase(accounts, resolve);
+    private final CheckCommunityAccessUseCase access = new CheckCommunityAccessUseCase(accounts);
+
+    @Test
+    void theFirstSignInCreatesOneVisitorAndTheNextOnesReuseIt() {
+        final Account first = resolve.resolve("ana");
+        assertThat(resolve.resolve("ana").id()).isEqualTo(first.id());
+        assertThat(accounts.bySubject).hasSize(1);
+        assertThat(access.isGranted("ana")).isFalse();
+    }
+
+    @Test
+    void aSuspendedAccountCannotReadOrChangeItsProfile() {
+        store("ana", AccountStatus.SUSPENDED, VerificationStatus.VERIFIED);
+        assertThatThrownBy(() -> resolve.resolve("ana")).isInstanceOf(AccountNotActiveException.class);
+        assertThatThrownBy(() -> rename.rename("ana", "Otra")).isInstanceOf(AccountNotActiveException.class);
+        assertThat(access.isGranted("ana")).isFalse();
+    }
+
+    @Test
+    void renamingChangesOnlyTheCaller() {
+        resolve.resolve("luis");
+        assertThat(rename.rename("ana", " Ana ").visibleName()).contains("Ana");
+        assertThat(resolve.resolve("ana").visibleName()).contains("Ana");
+        assertThat(resolve.resolve("luis").visibleName()).isEmpty();
+    }
+
+    @Test
+    void communityAccessNeedsAKnownAndVerifiedAccount() {
+        store("ana", AccountStatus.ACTIVE, VerificationStatus.VERIFIED);
+        assertThat(access.isGranted("ana")).isTrue();
+        assertThat(access.isGranted("desconocida")).isFalse();
+        assertThat(access.isGranted(null)).isFalse();
+    }
+
+    private void store(String subject, AccountStatus status, VerificationStatus verification) {
+        accounts.bySubject.put(subject, new Account(UUID.randomUUID(), subject, "Ana", status, verification));
+    }
+}
