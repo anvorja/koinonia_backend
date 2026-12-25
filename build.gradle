@@ -1,0 +1,55 @@
+plugins {
+	id 'co.com.bancolombia.cleanArchitecture'
+	id 'org.springframework.boot' apply false
+    id 'org.sonarqube'
+}
+
+allprojects {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+    }
+}
+
+// Force dependency versions to address reported vulnerabilities.
+dependenciesOverride {
+   ensure 'com.fasterxml.jackson.core:jackson-core:2.23.0'
+   ensure 'tools.jackson.core:jackson-core:3.3.0'
+}
+
+subprojects {
+    // Remove once it has been updated in Spring Boot
+    ext['jackson-2-bom.version'] = "2.23.0"
+    ext['jackson-bom.version'] = "3.3.0"
+}
+
+def domainProjects = ['model', 'usecase']
+
+subprojects {
+    plugins.withId('java') {
+        dependencies {
+            testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        }
+        tasks.withType(JavaCompile).configureEach {
+            options.compilerArgs.add('-parameters')
+        }
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+        }
+    }
+    // Coverage of the domain is part of the build: 90 % of lines and branches.
+    plugins.withId('jacoco') {
+        if (project.name in domainProjects) {
+            tasks.named('jacocoTestCoverageVerification') {
+                violationRules {
+                    rule {
+                        limit { counter = 'LINE'; value = 'COVEREDRATIO'; minimum = 0.90 }
+                        limit { counter = 'BRANCH'; value = 'COVEREDRATIO'; minimum = 0.90 }
+                    }
+                }
+            }
+            tasks.named('check') { dependsOn 'jacocoTestCoverageVerification' }
+        }
+    }
+}
