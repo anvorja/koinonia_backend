@@ -95,13 +95,25 @@ Un módulo que necesite un permiso pregunta a `Consents` en cada uso, sin guarda
 
 ### Cómo se verifica a una persona
 
-Quien ve lo que es solo de la comunidad es la persona verificada. El superadministrador, el pastor y la secretaría verifican de tres formas:
+Quien ve lo que es solo de la comunidad es la persona verificada. El superadministrador, el pastor y la secretaría verifican de cuatro formas:
 
 - **Invitación:** crean un enlace o código para alguien que ya conocen. Sirve una vez y vence a los 7 días. La base guarda solo su huella (SHA-256), así que no se puede volver a ver.
 - **A mano:** en «Personas y roles», después de confirmar el código de la cuenta. Ahí mismo se retira la verificación si una invitación llegó a quien no era.
+- **Desde la cola de verificaciones:** quien se registró por su cuenta envía sus datos y la oficina los confirma. Sirve igual para alguien nuevo y para un miembro antiguo que faltaba registrar.
 - **Con acceso dado por la oficina:** quien ya tiene ficha recibe su cuenta verificada y una clave temporal. Está explicado en [Importar personas y darles acceso](#importar-personas-y-darles-acceso).
 
 Una cuenta con la verificación retirada no la recupera con una invitación: alguien autorizado tiene que verificarla. Cada cambio queda en `access.verification_change`.
+
+### Cola de verificaciones
+
+1. La persona se registra, autoriza guardar sus datos y declara su nombre, fecha de nacimiento, relación con la iglesia, desde cuándo asiste y si se bautizó. Queda como **declarado, sin verificar** en `people.declaration`, aparte de las fichas.
+2. La oficina ve la cola en «Verificaciones», del más antiguo al más nuevo, junto con las fichas que podrían ser de la misma persona.
+3. Decide, siempre con un soporte escrito:
+   - **Unir** a una ficha que ya existe. La ficha no cambia.
+   - **Registrar** a alguien nuevo, con lo que la oficina confirmó, no con lo declarado.
+   - **No aceptar**, con un motivo que la persona lee. Puede corregir y enviar de nuevo.
+
+Al aceptar se verifica la cuenta y se borra lo declarado: el soporte queda en el historial de la ficha. También se borra si la persona retira su autorización. Nadie atiende su propia solicitud, y los menores de edad se registran en la oficina con quien los representa.
 
 ### Importar personas y darles acceso
 

@@ -129,6 +129,17 @@ class InvitationUseCasesTest {
     }
 
     @Test
+    void verifyingSomeoneAlreadyVerifiedChangesNothing() {
+        final Account rosa = store("rosa", VerificationStatus.REVOKED);
+        assertThat(verify.wasWithdrawn(rosa.id())).isTrue();
+        verify.verify("secretary", rosa.id());
+        verify.verify("secretary", rosa.id());
+        assertThat(accounts.changes).hasSize(1);
+        assertThat(verify.wasWithdrawn(rosa.id())).isFalse();
+        assertThat(verify.wasWithdrawn(UUID.randomUUID())).isFalse();
+    }
+
+    @Test
     void aPrivilegedRoleWaitsForTheSecondFactor() {
         final String code = invite();
         secondFactor = false;

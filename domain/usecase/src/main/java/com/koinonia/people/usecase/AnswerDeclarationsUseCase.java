@@ -1,0 +1,160 @@
+package com.koinonia.people.usecase;
+
+import com.koinonia.access.CommunityVerifier;
+import com.koinonia.access.Identity;
+import com.koinonia.access.People;
+import com.koinonia.people.model.Age;
+import com.koinonia.people.model.Declaration;
+import com.koinonia.people.model.Names;
+import com.koinonia.people.model.OfficialRecord;
+import com.koinonia.people.model.PeopleException;
+import com.koinonia.people.model.RecordChange;
+import com.koinonia.people.model.RecordFacts;
+import com.koinonia.people.model.gateways.DeclarationRepository;
+import com.koinonia.people.model.gateways.OfficialRecordRepository;
+import com.koinonia.shared.UnitOfWork;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** The office recognizes those who registered by themselves. What they declared becomes official only here. */
+public class AnswerDeclarationsUseCase {
+    static final int SHOWN = 100;
+    static final int SUGGESTED = 10;
+
+    private final People people;
+    private final CommunityVerifier verifier;
+    private final DeclarationRepository declarations;
+    private final OfficialRecordRepository records;
+    private final UnitOfWork unitOfWork;
+    private final Clock clock;
+
+    public AnswerDeclarationsUseCase(People people, CommunityVerifier verifier, DeclarationRepository declarations,
+                                     OfficialRecordRepository records, UnitOfWork unitOfWork, Clock clock) {
+        this.people = people;
+        this.verifier = verifier;
+        this.declarations = declarations;
+        this.records = records;
+        this.unitOfWork = unitOfWork;
+        this.clock = clock;
+    }
+
+    public List<Waiting> open(String subject) {
+        people.recordKeeper(subject);
+        final List<Declaration> open = declarations.findOpen(SHOWN);
+        final Map<UUID, Identity> authors = people
+                .findAll(open.stream().map(Declaration::accountId).collect(Collectors.toSet())).stream()
+                .collect(Collectors.toMap(Identity::id, Function.identity()));
+        return open.stream().map(each -> new Waiting(each, authors.get(each.accountId()))).toList();
+    }
+
+    public Review review(String subject, UUID accountId) {
+        final Identity keeper = people.recordKeeper(subject);
+        final Declaration declaration = openOne(accountId);
+        records.registerAccess(null, accountId, keeper.id(), clock.instant());
+        final OfficialRecord own = records.findByAccount(accountId).orElse(null);
+        // The account already has its record, so no other can be of the same person.
+        final List<OfficialRecord> similar = own != null ? List.of(own)
+                : records.findCandidates(List.of(), List.of(declaration.facts())).stream()
+                        .filter(record -> Names.couldBe(record.facts(), declaration.facts())).limit(SUGGESTED)
+                        .toList();
+        return new Review(declaration, people.findAll(List.of(accountId)).getFirst(),
+                verifier.wasWithdrawn(accountId), keeper.id().equals(accountId), similar);
+    }
+
+    /** The person already had a record, which stays as it is. */
+    public void join(String subject, UUID accountId, UUID recordId, String support, int version) {
+        final Identity keeper = people.recordKeeper(subject);
+        requireOther(keeper, accountId);
+        unitOfWork.run(() -> {
+            accept(accountId, version);
+            final OfficialRecord record = records.findById(recordId).orElseThrow(PeopleException::notFound);
+            final Instant now = clock.instant();
+            if (record.facts().birthDate() != null && !Age.isAdult(record.facts().birthDate(), dayOf(now))) {
+                throw PeopleException.adultsOnly();
+            }
+            if (!records.save(new RecordChange(record.next(record.facts()), support, keeper.id(), now),
+                    record.version())) {
+                throw PeopleException.recordChanged();
+            }
+            if (!accountId.equals(record.accountId()) && !records.link(recordId, accountId, now)) {
+                throw PeopleException.alreadyLinked();
+            }
+            verifier.verify(subject, accountId);
+            return recordId;
+        });
+    }
+
+    /**
+     * The person is new for the office.
+     *
+     * @param facts  what the office confirmed, not what the person declared
+     * @param anyway the office already looked at the records that seem to be of the same person
+     */
+    public void register(String subject, UUID accountId, RecordFacts facts, String support, int version,
+                         boolean anyway) {
+        final Identity keeper = people.recordKeeper(subject);
+        requireOther(keeper, accountId);
+        final Instant now = clock.instant();
+        final RecordFacts valid = facts.validate(dayOf(now));
+        if (!Age.isAdult(valid.birthDate(), dayOf(now))) {
+            throw PeopleException.adultsOnly();
+        }
+        if (!anyway && records.findCandidates(List.of(), List.of(valid)).stream()
+                .anyMatch(record -> Names.maybeSame(record.facts(), valid))) {
+            throw PeopleException.possibleDuplicate();
+        }
+        unitOfWork.run(() -> {
+            accept(accountId, version);
+            if (!records.save(new RecordChange(OfficialRecord.empty(accountId, null).next(valid), support,
+                    keeper.id(), now), 0)) {
+                throw PeopleException.alreadyLinked();
+            }
+            verifier.verify(subject, accountId);
+            return valid;
+        });
+    }
+
+    public void reject(String subject, UUID accountId, String reason, int version) {
+        final Identity keeper = people.recordKeeper(subject);
+        requireOther(keeper, accountId);
+        if (!declarations.reject(openOne(accountId).requireOpen(version).reject(reason), keeper.id())) {
+            throw PeopleException.declarationChanged();
+        }
+    }
+
+    /** What was declared is no longer needed: the record and its history say what was confirmed, and by whom. */
+    private void accept(UUID accountId, int version) {
+        if (!declarations.accept(openOne(accountId).requireOpen(version))) {
+            throw PeopleException.declarationChanged();
+        }
+    }
+
+    private Declaration openOne(UUID accountId) {
+        return declarations.find(accountId).filter(each -> each.status() == Declaration.Status.OPEN)
+                .orElseThrow(PeopleException::declarationChanged);
+    }
+
+    private static LocalDate dayOf(Instant when) {
+        return LocalDate.ofInstant(when, ViewCommunityProfileUseCase.CHURCH_ZONE);
+    }
+
+    private static void requireOther(Identity keeper, UUID accountId) {
+        if (keeper.id().equals(accountId)) {
+            throw PeopleException.ownRecord();
+        }
+    }
+
+    public record Waiting(Declaration declaration, Identity author) {
+    }
+
+    /** @param withdrawn someone of the office took the verification of this account away before */
+    public record Review(Declaration declaration, Identity author, boolean withdrawn, boolean self,
+                         List<OfficialRecord> similar) {
+    }
+}

@@ -21,7 +21,7 @@ public record PersonalData(String phone, String neighborhood, String about, Loca
     }
 
     /** Kept with the country, so it can be dialed from anywhere. */
-    private static String cleanPhone(String phone) {
+    static String cleanPhone(String phone) {
         final String digits = phone == null ? "" : phone.replaceAll("[\\s().-]", "");
         if (digits.isEmpty()) {
             return null;
