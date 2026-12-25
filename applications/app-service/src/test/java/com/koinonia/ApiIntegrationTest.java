@@ -1,8 +1,6 @@
 package com.koinonia;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 
@@ -10,65 +8,14 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.oauth2.jwt.BadJwtException;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
-/** The whole application against a real PostgreSQL; only the identity provider is replaced. */
-@Testcontainers
-@AutoConfigureMockMvc
-@SpringBootTest(properties = {
-    "DB_URL=unused", "DB_USERNAME=unused", "DB_PASSWORD=unused",
-    "WEB_CLIENT_ID=web", "WEB_CLIENT_SECRET=test-only", "MOBILE_CLIENT_ID=mobile",
-    "IDENTITY_PROVIDER=KEYCLOAK", "IDENTITY_ISSUER_URI=https://id.test", "IDENTITY_LOGOUT_URI=https://id.test/logout",
-    "WEB_BASE_URL=https://app.test",
-    "spring.security.oauth2.client.registration.koinonia.provider=fake",
-    "spring.security.oauth2.client.provider.fake.authorization-uri=https://id.test/auth",
-    "spring.security.oauth2.client.provider.fake.token-uri=https://id.test/token",
-    "spring.security.oauth2.client.provider.fake.jwk-set-uri=https://id.test/keys",
-    "spring.flyway.locations=classpath:db/migration,classpath:db/seed"})
-class ApiIntegrationTest {
+class ApiIntegrationTest extends IntegrationTest {
     private static final String MEMBER = "0193f000-0000-7000-9000-000000000001";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer DATABASE = new PostgreSQLContainer(
-            DockerImageName.parse("postgis/postgis:17-3.6").asCompatibleSubstituteFor("postgres"));
-
-    @Autowired
-    private MockMvcTester mvc;
-    @Autowired
-    private JdbcClient jdbc;
-    @MockitoBean
-    private JwtDecoder tokens;
-
-    @BeforeEach
-    void aTokenIsItsSubject() {
-        when(tokens.decode(anyString())).thenAnswer(call -> {
-            final String subject = call.getArgument(0);
-            if ("invalid".equals(subject)) {
-                throw new BadJwtException("bad");
-            }
-            return Jwt.withTokenValue(subject).header("alg", "RS256").subject(subject).build();
-        });
-    }
 
     @Test
     void anonymousVisitorsSeeOnlyPublicPublishedEvents() {
@@ -159,12 +106,5 @@ class ApiIntegrationTest {
     private org.springframework.test.web.servlet.assertj.MvcTestResult rename(String body, RequestPostProcessor who) {
         return mvc.patch().uri("/api/v1/me/profile").with(who)
                 .contentType(MediaType.APPLICATION_JSON).content(body).exchange();
-    }
-
-    private static RequestPostProcessor bearer(String token) {
-        return request -> {
-            request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token);
-            return request;
-        };
     }
 }

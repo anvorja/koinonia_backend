@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class AccessUseCasesTest {
-    private final InMemoryAccounts accounts = new InMemoryAccounts();
+    private final InMemoryAccounts accounts = new InMemoryAccounts(new InMemoryRoles());
     private final ResolveAccountUseCase resolve = new ResolveAccountUseCase(accounts);
     private final RenameAccountUseCase rename = new RenameAccountUseCase(accounts, resolve);
     private final CheckCommunityAccessUseCase access = new CheckCommunityAccessUseCase(accounts);
