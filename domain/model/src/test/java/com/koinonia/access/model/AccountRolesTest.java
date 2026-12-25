@@ -149,6 +149,21 @@ class AccountRolesTest {
     }
 
     @Test
+    void whoSpeaksForTheChurchDependsOnTheRole() {
+        final AccountRoles team = with(VerificationStatus.VERIFIED, Role.WELCOME_TEAM);
+        assertThat(team.requireWelcomeWriter()).isSameAs(team);
+        assertThatThrownBy(team::requireWelcomeApprover).hasMessageContaining("permiso");
+        assertThatThrownBy(team::requireAgendaEditor).hasMessageContaining("permiso");
+        final AccountRoles secretary = with(VerificationStatus.VERIFIED, Role.SECRETARY);
+        assertThat(secretary.requireAgendaEditor().requireWelcomeWriter()).isSameAs(secretary);
+        assertThat(secretary.approvesWelcome()).isFalse();
+        final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
+        assertThat(pastor.requireWelcomeApprover().requireAgendaEditor()).isSameAs(pastor);
+        assertThatThrownBy(with(VerificationStatus.VERIFIED, Role.TECHNICAL_ADMIN)::requireWelcomeWriter)
+                .hasMessageContaining("permiso");
+    }
+
+    @Test
     void aReasonNeverConfirmsWhetherAnAccountExists() {
         assertThat(RoleChangeException.notFound()).satisfies(error -> {
             assertThat(error.getKind()).isEqualTo(ErrorKind.NOT_FOUND);

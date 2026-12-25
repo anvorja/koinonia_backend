@@ -4,14 +4,63 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Published event of the church agenda. The place is always institutional, never a private address. */
-public record ChurchEvent(UUID id, String title, String description, Instant startsAt, Instant endsAt, String place,
-                          EventAudience audience) {
+/**
+ * Event of the church agenda. The place is always institutional, never a private address.
+ *
+ * @param version grows with each change, so nobody overwrites what they did not see
+ */
+public record ChurchEvent(UUID id, EventDetails details, EventStatus status, int version) {
     public ChurchEvent {
         Objects.requireNonNull(id, "id");
-        Objects.requireNonNull(title, "title");
-        Objects.requireNonNull(startsAt, "startsAt");
-        Objects.requireNonNull(endsAt, "endsAt");
-        Objects.requireNonNull(audience, "audience");
+        Objects.requireNonNull(details, "details");
+        Objects.requireNonNull(status, "status");
+    }
+
+    public static ChurchEvent draft(EventDetails details) {
+        return new ChurchEvent(UUID.randomUUID(), details.validate(), EventStatus.DRAFT, 1);
+    }
+
+    public Instant startsAt() {
+        return details.startsAt().atZone(EventDetails.CHURCH_ZONE).toInstant();
+    }
+
+    public Instant endsAt() {
+        return details.endsAt().atZone(EventDetails.CHURCH_ZONE).toInstant();
+    }
+
+    public ChurchEvent edit(EventDetails changed, Instant now) {
+        if (status == EventStatus.CANCELLED) {
+            throw EventException.notAllowedNow("Está cancelado. Publícalo de nuevo para cambiarlo.");
+        }
+        final ChurchEvent next = new ChurchEvent(id, changed.validate(), status, version + 1);
+        return status == EventStatus.PUBLISHED ? next.requireNotEnded(now) : next;
+    }
+
+    public ChurchEvent publish(Instant now) {
+        if (status == EventStatus.PUBLISHED) {
+            throw EventException.notAllowedNow("Ya está publicado. Actualiza la página.");
+        }
+        return new ChurchEvent(id, details, EventStatus.PUBLISHED, version + 1).requireNotEnded(now);
+    }
+
+    public ChurchEvent cancel() {
+        if (status != EventStatus.PUBLISHED) {
+            throw EventException.notAllowedNow("Solo se cancela lo que está publicado.");
+        }
+        return new ChurchEvent(id, details, EventStatus.CANCELLED, version + 1);
+    }
+
+    /** What people already saw is cancelled, never erased. */
+    public void requireDraft() {
+        if (status != EventStatus.DRAFT) {
+            throw EventException.notAllowedNow("Solo se borran los borradores. Cancélalo para avisar a la gente.");
+        }
+    }
+
+    private ChurchEvent requireNotEnded(Instant now) {
+        if (!endsAt().isAfter(now)) {
+            throw EventException.alreadyEnded();
+        }
+        return this;
     }
 }

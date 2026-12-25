@@ -73,6 +73,20 @@ Líder de grupo, líder de ministerio y coordinador territorial se dan para un g
 
 Los módulos que vengan (grupos, voluntariado, territorio) deben usar el mismo identificador y preguntar con `AccountRoles.leads(id)`.
 
+### Publicar la agenda y Primeros Pasos
+
+| Quién | Agenda | Primeros Pasos |
+|---|---|---|
+| Super administración y pastores | Escriben, publican y cancelan | Escriben, aprueban, ocultan y ordenan |
+| Secretaría | Escribe, publica y cancela | Escribe borradores |
+| Equipo de bienvenida | | Escribe borradores |
+
+- Las horas de un encuentro son las de la iglesia (Colombia) y se guardan sin zona.
+- Repetir un encuentro crea hasta 12, uno por semana. Cada uno se cambia o se cancela aparte.
+- Un encuentro publicado no se borra, se cancela. `GET /api/v1/events` no trae los cancelados; con `?cancelled=true` los incluye con `cancelled: true`.
+- Mientras un texto espera aprobación, el público sigue leyendo el anterior. Se aprueba la versión que se leyó: si alguien la cambió, la API responde 409.
+- `events.event_change` y `welcome.content_change` guardan quién hizo cada cambio.
+
 ### Datos de las personas y consentimiento
 
 Hay dos clases de datos y nunca se mezclan:
