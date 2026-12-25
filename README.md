@@ -1,47 +1,93 @@
-# Proyecto Base Implementando Clean Architecture
+# Koinonía: backend
 
-## Antes de Iniciar
+API de Koinonía, la plataforma de comunidad de la iglesia. La usan la web (`koinonia_web`) y la app móvil (`koinonia_mobile`).
 
-Empezaremos por explicar los diferentes componentes del proyectos y partiremos de los componentes externos, continuando con los componentes core de negocio (dominio) y por último el inicio y configuración de la aplicación.
+Es un monolito modular con Java 21, Spring Boot 4 y el scaffold de Clean Architecture de Bancolombia.
 
-Lee el artículo [Clean Architecture — Aislando los detalles](https://medium.com/bancolombia-tech/clean-architecture-aislando-los-detalles-4f9530f35d7a)
+## Ejecutar en local
 
-# Arquitectura
+Necesitas Java 21 y Docker.
 
-![Clean Architecture](https://miro.medium.com/max/1400/1*ZdlHz8B0-qu9Y-QO3AXR_w.png)
+```bash
+./scripts/run-local.sh
+```
 
-## Domain
+La primera vez crea `.env` con claves aleatorias. Después levanta PostgreSQL y Keycloak, aplica las migraciones, carga datos de ejemplo e inicia el backend.
 
-Es el módulo más interno de la arquitectura, pertenece a la capa del dominio y encapsula la lógica y reglas del negocio mediante modelos y entidades del dominio.
+| Servicio | Dirección |
+|---|---|
+| API | http://localhost:8080/api/v1 |
+| Keycloak | http://localhost:8180 |
+| PostgreSQL | `localhost:5433`, base `koinonia` |
 
-## Usecases
+## Usuarios de prueba
 
-Este módulo gradle perteneciente a la capa del dominio, implementa los casos de uso del sistema, define lógica de aplicación y reacciona a las invocaciones desde el módulo de entry points, orquestando los flujos hacia el módulo de entities.
+Hay un usuario por cada rol previsto en el PRD. Existen solo en el entorno local y sus datos son ficticios.
 
-## Infrastructure
+| Correo | Rol | Verificación | Ve contenido de la comunidad |
+|---|---|---|---|
+| `visitante@ejemplo.test` | Visitante | Sin iniciar | No |
+| `nuevo@ejemplo.test` | Nuevo congregante | Pendiente | No |
+| `congregante@ejemplo.test` | Congregante verificado | Verificado | Sí |
+| `miembro@ejemplo.test` | Miembro formal | Verificado | Sí |
+| `lider@ejemplo.test` | Anfitrión o líder de grupo | Verificado | Sí |
+| `coordinador@ejemplo.test` | Coordinador territorial | Verificado | Sí |
+| `ministerio@ejemplo.test` | Líder de ministerio | Verificado | Sí |
+| `bienvenida@ejemplo.test` | Equipo de bienvenida | Verificado | Sí |
+| `proteccion@ejemplo.test` | Equipo de protección | Verificado | Sí |
+| `pastor@ejemplo.test` | Pastor | Verificado | Sí |
+| `secretaria@ejemplo.test` | Secretaría | Verificado | Sí |
+| `admin@ejemplo.test` | Administrador técnico | Sin iniciar | No |
 
-### Helpers
+El rol de cada usuario todavía no da permisos: eso llega con el módulo de roles.
 
-En el apartado de helpers tendremos utilidades generales para los Driven Adapters y Entry Points.
+### Claves
 
-Estas utilidades no están arraigadas a objetos concretos, se realiza el uso de generics para modelar comportamientos
-genéricos de los diferentes objetos de persistencia que puedan existir, este tipo de implementaciones se realizan
-basadas en el patrón de diseño [Unit of Work y Repository](https://medium.com/@krzychukosobudzki/repository-design-pattern-bc490b256006)
+Están en `.env`, que no se versiona:
 
-Estas clases no puede existir solas y debe heredarse su compartimiento en los **Driven Adapters**
+| Variable | Para qué sirve |
+|---|---|
+| `SAMPLE_USERS_PASSWORD` | Todos los usuarios de prueba, menos el administrador |
+| `SAMPLE_ADMIN_PASSWORD` | `admin@ejemplo.test` |
+| `KEYCLOAK_ADMIN_USERNAME` y `KEYCLOAK_ADMIN_PASSWORD` | Consola de Keycloak (no es un usuario de Koinonía) |
+| `DB_USERNAME` y `DB_PASSWORD` | PostgreSQL |
 
-### Driven Adapters
+Para verlas:
 
-Los driven adapter representan implementaciones externas a nuestro sistema, como lo son conexiones a servicios rest,
-soap, bases de datos, lectura de archivos planos, y en concreto cualquier origen y fuente de datos con la que debamos
-interactuar.
+```bash
+grep -E 'SAMPLE_|KEYCLOAK_ADMIN_|DB_' .env
+```
 
-### Entry Points
+En otro equipo, `.env` se crea con claves distintas. Para usar las del equipo, escríbelas en ese archivo antes del primer inicio. Si contienen `#`, ponlas entre comillas simples.
 
-Los entry points representan los puntos de entrada de la aplicación o el inicio de los flujos de negocio.
+Keycloak lee los usuarios y sus claves solo cuando se crea su contenedor. Si cambias una clave en `.env`, ejecuta otra vez `./scripts/run-local.sh`, que lo vuelve a crear. Eso borra las cuentas que se hayan registrado a mano. Si cambias el archivo del realm, créalo de nuevo con:
 
-## Application
+```bash
+docker compose up -d --force-recreate identity
+```
 
-Este módulo es el más externo de la arquitectura, es el encargado de ensamblar los distintos módulos, resolver las dependencias y crear los beans de los casos de use (UseCases) de forma automática, inyectando en éstos instancias concretas de las dependencias declaradas. Además inicia la aplicación (es el único módulo del proyecto donde encontraremos la función “public static void main(String[] args)”.
+No cambies `DB_PASSWORD` con la base ya creada: PostgreSQL conserva la clave con la que se creó.
 
-**Los beans de los casos de uso se disponibilizan automaticamente gracias a un '@ComponentScan' ubicado en esta capa.**
+## Pruebas
+
+```bash
+./gradlew build
+```
+
+Compila, ejecuta las pruebas y comprueba los límites entre capas y módulos. Docker debe estar activo, porque las pruebas de integración usan PostgreSQL real.
+
+## Estructura
+
+Las capas del scaffold son proyectos de Gradle. Dentro de cada una, el código se separa por módulo de negocio (`com.koinonia.<módulo>`).
+
+| Carpeta | Contenido |
+|---|---|
+| `domain/model` | Entidades, reglas y puertos |
+| `domain/usecase` | Casos de uso y API pública de cada módulo |
+| `infrastructure/driven-adapters` | PostgreSQL y migraciones de Flyway |
+| `infrastructure/entry-points` | API REST y sesión de la web (BFF) |
+| `infrastructure/helpers` | Seguridad compartida |
+| `applications/app-service` | Arranque y configuración |
+| `deployment/local` | Realm de Keycloak para desarrollo |
+
+Un módulo solo usa de otro lo que está en su paquete raíz. Cada módulo tiene su propio esquema en PostgreSQL.
