@@ -39,6 +39,32 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
                 && (account.isVerified() || !role.needsVerifiedPerson());
     }
 
+    public boolean verifiesPeople() {
+        return effective().stream().anyMatch(Role::verifiesPeople);
+    }
+
+    public AccountRoles requireVerifier() {
+        if (!verifiesPeople()) {
+            throw RoleChangeException.notAllowed();
+        }
+        return this;
+    }
+
+    /**
+     * Without verification the roles of a person stop working, so changing it needs the same authority as changing
+     * every role they have. Otherwise a secretary could leave the church without a pastor.
+     */
+    public void requireCanVerify(AccountRoles target) {
+        requireVerifier();
+        if (account.id().equals(target.account().id())) {
+            throw RoleChangeException.ownVerification();
+        }
+        if (target.superAdmin()
+                || !grantable().containsAll(target.assignments().stream().map(RoleAssignment::role).toList())) {
+            throw RoleChangeException.notAllowed();
+        }
+    }
+
     /** Someone who may give no role has no business looking at the accounts of others. */
     public AccountRoles requireManager() {
         if (grantable().isEmpty()) {

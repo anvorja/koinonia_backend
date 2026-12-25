@@ -36,6 +36,11 @@ public enum Role {
         return this != TECHNICAL_ADMIN && this != SUPER_ADMIN;
     }
 
+    /** May confirm who a person is, by inviting them or by verifying their account. */
+    public boolean verifiesPeople() {
+        return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
+    }
+
     /**
      * Roles that someone with this role may give or remove. The technical side and the pastoral side never mix, except
      * for the super administrator, who gives any role. Nobody gives that one: it comes from the server configuration.

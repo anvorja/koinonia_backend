@@ -5,6 +5,7 @@ import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.RoleAssignment;
 import com.koinonia.access.usecase.ChangeRolesUseCase;
+import com.koinonia.access.usecase.ChangeVerificationUseCase;
 import com.koinonia.access.usecase.FindAccountsUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
 import com.koinonia.access.usecase.ResolveRolesUseCase;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -38,13 +40,16 @@ class RoleAdminController {
     private final ResolveRolesUseCase resolveRoles;
     private final FindAccountsUseCase findAccounts;
     private final ChangeRolesUseCase changeRoles;
+    private final ChangeVerificationUseCase changeVerification;
 
     RoleAdminController(ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
-                        FindAccountsUseCase findAccounts, ChangeRolesUseCase changeRoles) {
+                        FindAccountsUseCase findAccounts, ChangeRolesUseCase changeRoles,
+                        ChangeVerificationUseCase changeVerification) {
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
         this.findAccounts = findAccounts;
         this.changeRoles = changeRoles;
+        this.changeVerification = changeVerification;
     }
 
     @GetMapping
@@ -68,6 +73,16 @@ class RoleAdminController {
     ResponseEntity<Void> revoke(Principal principal, @PathVariable UUID accountId, @PathVariable UUID assignmentId) {
         changeRoles.revoke(principal.getName(), accountId, assignmentId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{accountId}/verification")
+    ResponseEntity<Void> verify(Principal principal, @PathVariable UUID accountId,
+                                @Valid @RequestBody VerificationRequest request) {
+        changeVerification.change(principal.getName(), accountId, request.verified());
+        return ResponseEntity.noContent().build();
+    }
+
+    record VerificationRequest(@NotNull(message = "Indica si la persona queda verificada.") Boolean verified) {
     }
 
     /** @param lastDay last day the role works, included; {@code null} when it has no end date */
