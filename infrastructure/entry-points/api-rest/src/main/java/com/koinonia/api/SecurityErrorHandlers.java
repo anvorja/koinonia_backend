@@ -36,7 +36,7 @@ public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDe
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException denied)
             throws IOException {
-        log.warn("Request rejected at {} {}: ACCESS_DENIED (403)", request.getMethod(), request.getRequestURI());
+        log.warn("Request rejected at {}: ACCESS_DENIED (403)", RequestLine.of(request));
         write(response, HttpStatus.FORBIDDEN, "ACCESS_DENIED", "No tienes permiso para hacer esto.");
     }
 

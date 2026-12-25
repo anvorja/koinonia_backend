@@ -76,7 +76,7 @@ public class GlobalErrorHandler {
 
     @ExceptionHandler
     ResponseEntity<ErrorResponse> onUnexpected(Exception error, HttpServletRequest request) {
-        log.error("Unexpected error at {} {}", request.getMethod(), request.getRequestURI(), error);
+        log.error("Unexpected error at {}", RequestLine.of(request), error);
         return respond(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
                 "Algo falló de nuestro lado. Inténtalo de nuevo en unos minutos.", request, null);
     }
@@ -95,8 +95,7 @@ public class GlobalErrorHandler {
     private static ResponseEntity<ErrorResponse> respond(HttpStatusCode status, String code, String message,
                                                          HttpServletRequest request, Map<String, String> details) {
         if (!status.is5xxServerError()) {
-            log.warn("Request rejected at {} {}: {} ({})", request.getMethod(), request.getRequestURI(), code,
-                    status.value());
+            log.warn("Request rejected at {}: {} ({})", RequestLine.of(request), code, status.value());
         }
         return ResponseEntity.status(status)
                 .body(ErrorResponse.of(status, code, message, MDC.get(CorrelationIdFilter.KEY), details));
