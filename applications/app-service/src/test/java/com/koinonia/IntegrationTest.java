@@ -20,9 +20,12 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-/** The whole application against a real PostgreSQL; only the identity provider is replaced. */
+/**
+ * The whole application against a real PostgreSQL; only the identity provider is replaced. With a real Tomcat, because
+ * the session cookie takes its settings from it.
+ */
 @AutoConfigureMockMvc
-@SpringBootTest(properties = {
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "DB_URL=unused", "DB_USERNAME=unused", "DB_PASSWORD=unused",
     "WEB_CLIENT_ID=web", "WEB_CLIENT_SECRET=test-only", "MOBILE_CLIENT_ID=mobile",
     "IDENTITY_PROVIDER=KEYCLOAK", "IDENTITY_ISSUER_URI=https://id.test", "IDENTITY_LOGOUT_URI=https://id.test/logout",
