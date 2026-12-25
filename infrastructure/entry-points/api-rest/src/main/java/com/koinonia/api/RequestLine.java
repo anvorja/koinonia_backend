@@ -9,6 +9,6 @@ final class RequestLine {
     }
 
     static String of(HttpServletRequest request) {
-        return (request.getMethod() + " " + request.getRequestURI()).replaceAll("[\\r\\n]", "_");
+        return (request.getMethod() + " " + request.getRequestURI()).replace('\n', '_').replace('\r', '_');
     }
 }
