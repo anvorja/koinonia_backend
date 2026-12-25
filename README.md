@@ -22,7 +22,7 @@ La primera vez crea `.env` con claves aleatorias. Después levanta PostgreSQL y 
 
 ## Usuarios de prueba
 
-Hay un usuario por cada rol previsto en el PRD. Existen solo en el entorno local y sus datos son ficticios.
+Hay un usuario por cada rol. Existen solo en el entorno local y sus datos son ficticios.
 
 | Correo | Rol | Verificación | Ve contenido de la comunidad |
 |---|---|---|---|
@@ -38,8 +38,28 @@ Hay un usuario por cada rol previsto en el PRD. Existen solo en el entorno local
 | `pastor@ejemplo.test` | Pastor | Verificado | Sí |
 | `secretaria@ejemplo.test` | Secretaría | Verificado | Sí |
 | `admin@ejemplo.test` | Administrador técnico | Sin iniciar | No |
+| `superadmin@ejemplo.test` | Superadministrador | Sin iniciar | Sí |
 
-El rol de cada usuario todavía no da permisos: eso llega con el módulo de roles.
+Visitante, nuevo congregante, congregante y miembro no son roles, sino la relación de la persona con la iglesia. Los demás sí tienen su rol asignado.
+
+### Quién asigna roles
+
+| Rol | Puede dar y quitar |
+|---|---|
+| Superadministrador | Todos |
+| Pastor | Todos, menos administrador técnico |
+| Secretaría | Bienvenida, líder de ministerio, coordinador territorial y líder de grupo |
+| Administrador técnico | Solo administrador técnico |
+
+El superadministrador es la casa de software. Se define en el servidor, con el identificador (`sub`) de su cuenta en el proveedor de identidad:
+
+```bash
+SUPER_ADMIN_SUBJECTS=identificador-1,identificador-2
+```
+
+No se guarda en la base, así que nadie puede darlo, quitarlo ni cambiarle roles desde la aplicación. En un entorno nuevo, es quien nombra al primer pastor. El cambio aplica al reiniciar el backend.
+
+Nadie cambia sus propios roles. Líder de ministerio, coordinador territorial y líder de grupo valen para un grupo, ministerio o sector concreto, así que se podrán asignar cuando existan esos módulos.
 
 ### Claves
 
@@ -47,8 +67,8 @@ Están en `.env`, que no se versiona:
 
 | Variable | Para qué sirve |
 |---|---|
-| `SAMPLE_USERS_PASSWORD` | Todos los usuarios de prueba, menos el administrador |
-| `SAMPLE_ADMIN_PASSWORD` | `admin@ejemplo.test` |
+| `SAMPLE_USERS_PASSWORD` | Todos los usuarios de prueba, menos los dos administradores |
+| `SAMPLE_ADMIN_PASSWORD` | `admin@ejemplo.test` y `superadmin@ejemplo.test` |
 | `KEYCLOAK_ADMIN_USERNAME` y `KEYCLOAK_ADMIN_PASSWORD` | Consola de Keycloak (no es un usuario de Koinonía) |
 | `DB_USERNAME` y `DB_PASSWORD` | PostgreSQL |
 

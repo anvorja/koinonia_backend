@@ -6,6 +6,10 @@ import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.access.model.gateways.AccountRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -29,6 +33,53 @@ class JdbcAccountRepository implements AccountRepository {
                 .param("subject", subject)
                 .query(JdbcAccountRepository::toAccount)
                 .optional();
+    }
+
+    @Override
+    public Optional<Account> findById(UUID accountId) {
+        return jdbc.sql("""
+                        SELECT id, identity_subject, display_name, status, verification
+                        FROM access.account
+                        WHERE id = :id
+                        """)
+                .param("id", accountId)
+                .query(JdbcAccountRepository::toAccount)
+                .optional();
+    }
+
+    @Override
+    public List<Account> search(String text, int limit) {
+        return jdbc.sql("""
+                        SELECT id, identity_subject, display_name, status, verification
+                        FROM access.account
+                        WHERE strpos(translate(lower(display_name), 'áéíóúüñ', 'aeiouun'),
+                                     translate(lower(:text), 'áéíóúüñ', 'aeiouun')) > 0
+                           OR right(id::text, 8) = :code
+                        ORDER BY lower(display_name), id
+                        LIMIT :limit
+                        """)
+                .param("text", text)
+                .param("code", text.toLowerCase(Locale.ROOT))
+                .param("limit", limit)
+                .query(JdbcAccountRepository::toAccount)
+                .list();
+    }
+
+    @Override
+    public List<Account> findWithRoles(Instant now, int limit) {
+        return jdbc.sql("""
+                        SELECT id, identity_subject, display_name, status, verification
+                        FROM access.account a
+                        WHERE EXISTS (SELECT 1 FROM access.role_assignment r
+                                      WHERE r.account_id = a.id AND r.ended_at IS NULL
+                                        AND (r.expires_at IS NULL OR r.expires_at > :now))
+                        ORDER BY lower(display_name), id
+                        LIMIT :limit
+                        """)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .param("limit", limit)
+                .query(JdbcAccountRepository::toAccount)
+                .list();
     }
 
     @Override

@@ -1,18 +1,21 @@
 package com.koinonia.access.usecase;
 
 import com.koinonia.access.CommunityAccess;
-import com.koinonia.access.model.Account;
+import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.gateways.AccountRepository;
 
 public class CheckCommunityAccessUseCase implements CommunityAccess {
     private final AccountRepository accounts;
+    private final ResolveRolesUseCase resolveRoles;
 
-    public CheckCommunityAccessUseCase(AccountRepository accounts) {
+    public CheckCommunityAccessUseCase(AccountRepository accounts, ResolveRolesUseCase resolveRoles) {
         this.accounts = accounts;
+        this.resolveRoles = resolveRoles;
     }
 
     @Override
     public boolean isGranted(String subject) {
-        return subject != null && accounts.findBySubject(subject).filter(Account::canUseCommunity).isPresent();
+        return subject != null && accounts.findBySubject(subject).map(resolveRoles::of)
+                .filter(AccountRoles::canUseCommunity).isPresent();
     }
 }

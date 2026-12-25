@@ -24,6 +24,12 @@ class AccountTest {
     }
 
     @Test
+    void theCodeIsShortAndEasyToReadAloud() {
+        final UUID id = UUID.fromString("6f1c1f0e-0000-4000-8000-00004ab37c9d");
+        assertThat(Account.visitor(id, "s").code()).isEqualTo("4AB37C9D");
+    }
+
+    @Test
     void renameNormalizesSpaces() {
         assertThat(visitor.rename("  Ana   María ").visibleName()).contains("Ana María");
     }

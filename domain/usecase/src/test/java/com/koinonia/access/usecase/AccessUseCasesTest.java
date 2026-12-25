@@ -7,14 +7,16 @@ import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountNotActiveException;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.VerificationStatus;
+import java.time.Clock;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class AccessUseCasesTest {
-    private final InMemoryAccounts accounts = new InMemoryAccounts();
+    private final InMemoryAccounts accounts = new InMemoryAccounts(new InMemoryRoles());
     private final ResolveAccountUseCase resolve = new ResolveAccountUseCase(accounts);
     private final RenameAccountUseCase rename = new RenameAccountUseCase(accounts, resolve);
-    private final CheckCommunityAccessUseCase access = new CheckCommunityAccessUseCase(accounts);
+    private final CheckCommunityAccessUseCase access = new CheckCommunityAccessUseCase(accounts,
+            new ResolveRolesUseCase(new InMemoryRoles(), "boss"::equals, Clock.systemUTC()));
 
     @Test
     void theFirstSignInCreatesOneVisitorAndTheNextOnesReuseIt() {
@@ -46,6 +48,8 @@ class AccessUseCasesTest {
         assertThat(access.isGranted("ana")).isTrue();
         assertThat(access.isGranted("desconocida")).isFalse();
         assertThat(access.isGranted(null)).isFalse();
+        store("boss", AccountStatus.ACTIVE, VerificationStatus.NOT_STARTED);
+        assertThat(access.isGranted("boss")).isTrue();
     }
 
     private void store(String subject, AccountStatus status, VerificationStatus verification) {

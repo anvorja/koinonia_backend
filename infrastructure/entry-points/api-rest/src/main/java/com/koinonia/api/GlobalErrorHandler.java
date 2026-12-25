@@ -18,6 +18,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -39,8 +40,8 @@ public class GlobalErrorHandler {
         return respond(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Revisa los campos marcados.", request, details);
     }
 
-    @ExceptionHandler
-    ResponseEntity<ErrorResponse> onUnreadable(HttpMessageNotReadableException error, HttpServletRequest request) {
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    ResponseEntity<ErrorResponse> onUnreadable(Exception error, HttpServletRequest request) {
         return respond(HttpStatus.BAD_REQUEST, INVALID_REQUEST, INVALID_REQUEST_MESSAGE, request, null);
     }
 

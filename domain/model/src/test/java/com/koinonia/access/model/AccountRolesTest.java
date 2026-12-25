@@ -1,0 +1,118 @@
+package com.koinonia.access.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.koinonia.shared.ErrorKind;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+class AccountRolesTest {
+    private static final Instant NOW = Instant.parse("2026-12-25T12:00:00Z");
+
+    @ParameterizedTest
+    @EnumSource(value = Role.class, names = {"SUPER_ADMIN", "PASTOR", "SECRETARY", "TECHNICAL_ADMIN"},
+            mode = EnumSource.Mode.EXCLUDE)
+    void mostRolesGiveNoAuthorityOverTheRolesOfOthers(Role role) {
+        final AccountRoles caller = with(VerificationStatus.VERIFIED, role);
+        assertThat(caller.effective()).containsExactly(role);
+        assertThatThrownBy(caller::requireManager).isInstanceOf(RoleChangeException.class);
+    }
+
+    @Test
+    void theTechnicalSideAndThePastoralSideNeverMix() {
+        assertThat(with(VerificationStatus.VERIFIED, Role.TECHNICAL_ADMIN).grantable())
+                .containsExactly(Role.TECHNICAL_ADMIN);
+        assertThat(with(VerificationStatus.VERIFIED, Role.PASTOR).grantable())
+                .contains(Role.PASTOR, Role.SECRETARY).doesNotContain(Role.TECHNICAL_ADMIN);
+    }
+
+    @Test
+    void secretaryCannotGiveSensitiveRoles() {
+        assertThat(with(VerificationStatus.VERIFIED, Role.SECRETARY).grantable())
+                .contains(Role.WELCOME_TEAM)
+                .doesNotContain(Role.PASTOR, Role.SECRETARY, Role.CARE_TEAM, Role.TECHNICAL_ADMIN);
+    }
+
+    @Test
+    void losingTheVerificationLeavesOnlyTheTechnicalRole() {
+        assertThat(with(VerificationStatus.REVOKED, Role.PASTOR, Role.TECHNICAL_ADMIN).effective())
+                .containsExactly(Role.TECHNICAL_ADMIN);
+    }
+
+    @Test
+    void aSuspendedAccountHasNoRoles() {
+        assertThat(roles(AccountStatus.SUSPENDED, VerificationStatus.VERIFIED, Role.PASTOR, Role.TECHNICAL_ADMIN)
+                .effective()).isEmpty();
+    }
+
+    @Test
+    void aManagerChangesOnlyTheRolesTheyMayGiveAndNeverTheirOwn() {
+        final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR).requireManager();
+        final AccountRoles other = with(VerificationStatus.VERIFIED);
+        assertThatCode(() -> pastor.requireCanChange(Role.SECRETARY, other)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> pastor.requireCanChange(Role.TECHNICAL_ADMIN, other)).hasMessageContaining("permiso");
+        assertThatThrownBy(() -> pastor.requireCanChange(Role.SECRETARY, pastor))
+                .hasMessageContaining("tus propios roles");
+    }
+
+    @Test
+    void theSuperAdminGivesAnyRoleAndNobodyTouchesThem() {
+        final AccountRoles boss = new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true);
+        assertThat(boss.effective()).containsExactly(Role.SUPER_ADMIN);
+        assertThat(boss.canUseCommunity()).isTrue();
+        assertThat(boss.grantable()).contains(Role.PASTOR, Role.TECHNICAL_ADMIN).doesNotContain(Role.SUPER_ADMIN);
+        final AccountRoles another = new AccountRoles(Account.visitor(UUID.randomUUID(), "other"), List.of(), true);
+        for (final AccountRoles caller : List.of(another, with(VerificationStatus.VERIFIED, Role.PASTOR))) {
+            assertThatThrownBy(() -> caller.requireCanChange(Role.SECRETARY, boss)).hasMessageContaining("permiso");
+        }
+    }
+
+    @Test
+    void noRoleGivesTheSuperAdminOne() {
+        assertThat(Role.values()).noneMatch(role -> role.grants().contains(Role.SUPER_ADMIN));
+    }
+
+    @Test
+    void aReasonNeverConfirmsWhetherAnAccountExists() {
+        assertThat(RoleChangeException.notFound()).satisfies(error -> {
+            assertThat(error.getKind()).isEqualTo(ErrorKind.NOT_FOUND);
+            assertThat(error.getMessage()).doesNotContain("cuenta");
+        });
+        assertThat(Stream.of(RoleChangeException.alreadyAssigned(), RoleChangeException.cannotHold())
+                .map(RoleChangeException::getKind)).containsOnly(ErrorKind.CONFLICT);
+        assertThat(Stream.of(RoleChangeException.needsScope(), RoleChangeException.alreadyExpired(),
+                RoleChangeException.shortSearch()).map(RoleChangeException::getKind)).containsOnly(ErrorKind.INVALID);
+    }
+
+    @Test
+    void anAssignmentStopsAtItsExpiryAndNeedsTheRightScope() {
+        final UUID any = UUID.randomUUID();
+        final RoleAssignment assignment =
+                new RoleAssignment(any, any, Role.PASTOR, null, null, NOW, NOW.plusSeconds(1));
+        assertThat(assignment.isCurrent(NOW)).isTrue();
+        assertThat(assignment.isCurrent(NOW.plusSeconds(1))).isFalse();
+        assertThatThrownBy(() -> new RoleAssignment(any, any, Role.GROUP_LEADER, null, null, NOW, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new RoleAssignment(any, any, Role.PASTOR, any, null, NOW, null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static AccountRoles with(VerificationStatus verification, Role... roles) {
+        return roles(AccountStatus.ACTIVE, verification, roles);
+    }
+
+    private static AccountRoles roles(AccountStatus status, VerificationStatus verification, Role... roles) {
+        final Account account = new Account(UUID.randomUUID(), "ana", "Ana", status, verification);
+        final List<RoleAssignment> assignments = Stream.of(roles)
+                .map(role -> new RoleAssignment(UUID.randomUUID(), account.id(), role,
+                        role.isScoped() ? UUID.randomUUID() : null, null, NOW, null)).toList();
+        return new AccountRoles(account, assignments, false);
+    }
+}
