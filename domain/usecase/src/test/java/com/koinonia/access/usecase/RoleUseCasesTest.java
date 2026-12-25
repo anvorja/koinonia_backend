@@ -71,7 +71,8 @@ class RoleUseCasesTest {
     @Test
     void nobodyGivesOrRemovesMoreThanTheirRoleAllows() {
         assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> change.grant("secretary", member.id(), Role.PASTOR, null));
-        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> change.grant("pastor", member.id(), Role.TECHNICAL_ADMIN, null));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED",
+                () -> change.grant("pastor", member.id(), Role.TECHNICAL_ADMIN, null));
         assertRejected("ROLE_CHANGE_NOT_ALLOWED",
                 () -> change.revoke("secretary", pastor.id(), roles.stored.getFirst().id()));
     }
