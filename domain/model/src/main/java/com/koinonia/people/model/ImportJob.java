@@ -19,7 +19,8 @@ public record ImportJob(UUID id, String fileName, String contentHash, List<Strin
 
     public static ImportJob open(String fileName, String contentHash, List<String> ignoredColumns, UUID createdBy,
                                  Instant now) {
-        final String clean = fileName == null ? "" : fileName.replaceAll(".*[/\\\\]", "")
+        final String given = fileName == null ? "" : fileName;
+        final String clean = given.substring(Math.max(given.lastIndexOf('/'), given.lastIndexOf('\\')) + 1)
                 .replaceAll("\\p{Cntrl}", "").strip();
         return new ImportJob(UUID.randomUUID(), clean.isEmpty() ? "archivo.xlsx"
                 : clean.substring(0, Math.min(clean.length(), NAME_MAX)), contentHash,
