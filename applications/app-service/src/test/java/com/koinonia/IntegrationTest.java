@@ -80,6 +80,11 @@ abstract class IntegrationTest {
         });
     }
 
+    /** Accepting is only valid for the version that is published now. */
+    protected int currentPolicy() {
+        return jdbc.sql("SELECT max(version) FROM privacy.policy").query(Integer.class).single();
+    }
+
     protected static RequestPostProcessor bearer(String token) {
         return request -> {
             request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token);

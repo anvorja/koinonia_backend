@@ -159,7 +159,7 @@ class SafetyIntegrationTest extends IntegrationTest {
     private void showLeader() {
         for (final String purpose : new String[] {"PERSONAL_DATA", "COMMUNITY_PROFILE"}) {
             assertThat(put(LEADER, "/me/privacy/" + purpose,
-                    "{\"granted\":true,\"policyVersion\":1}")).hasStatusOk();
+                    "{\"granted\":true,\"policyVersion\":" + currentPolicy() + "}")).hasStatusOk();
         }
         assertThat(put(LEADER, "/me/data", "{\"about\":\"Me gusta cantar\",\"birthDate\":\"1990-05-14\"}"))
                 .hasStatusOk();

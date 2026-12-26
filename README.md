@@ -105,7 +105,7 @@ Cada uso de los datos es un permiso aparte (`Purpose`) y todos empiezan apagados
 
 Un módulo que necesite un permiso pregunta a `Consents` en cada uso, sin guardar la respuesta. Si guarda datos personales, debe implementar `PersonalDataHolder` para borrarlos.
 
-**Política de datos.** En local se carga un borrador de prueba. En los demás entornos no hay ninguna, así que nadie puede autorizar nada hasta que la iglesia publique el texto aprobado en `privacy.policy`. Una versión nueva indica en `renews` los permisos que cambia, y esos se vuelven a pedir.
+**Política de datos.** El texto aprobado se publica con una migración (`V14`, `V19`) y no se modifica después: cada cambio es otra versión, con texto aprobado por el abogado. Una versión nueva indica en `renews` los permisos que cambia, y esos se vuelven a pedir.
 
 ### Cómo se verifica a una persona
 

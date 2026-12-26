@@ -109,7 +109,7 @@ class DeclarationIntegrationTest extends IntegrationTest {
 
     private void consent(boolean granted) {
         assertThat(send(HttpMethod.PUT, olga, "/me/privacy/PERSONAL_DATA",
-                "{\"granted\":" + granted + ",\"policyVersion\":1}")).hasStatusOk();
+                "{\"granted\":" + granted + ",\"policyVersion\":" + currentPolicy() + "}")).hasStatusOk();
     }
 
     private MvcTestResult send(HttpMethod method, String who, String path, String json) {
