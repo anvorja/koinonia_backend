@@ -38,6 +38,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> PASTORS = EnumSet.of(SUPER_ADMIN, PASTOR);
     private static final Set<Role> MANAGERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, TECHNICAL_ADMIN);
     private static final Set<Role> WRITERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, Role.WELCOME_TEAM);
+    private static final Set<Role> PROTECTORS = EnumSet.of(SUPER_ADMIN, PASTOR, Role.CARE_TEAM);
     private static final String EVENT = "{\"title\":\" \",\"weeks\":1,\"publish\":false,\"version\":1}";
     private static final String TEXT = "{\"title\":\" \",\"version\":0}";
     private static final String VERSION = "{\"version\":1}";
@@ -90,6 +91,15 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /welcome/{slug}/publication", PASTORS, VERSION),
             rule("DELETE /welcome/{slug}/publication", PASTORS, ""),
             rule("PUT /welcome/order", PASTORS, "{\"slugs\":[]}"),
+            rule("GET /reports", PROTECTORS, ""),
+            rule("GET /reports/{id}", PROTECTORS, ""),
+            rule("POST /reports/{id}/assignment", PROTECTORS, VERSION),
+            rule("PUT /reports/{id}/account", PROTECTORS, VERSION),
+            rule("POST /reports/{id}/notes", PROTECTORS, "{\"text\":\"Prueba\"}"),
+            rule("PUT /reports/{id}/hidden-profile", PROTECTORS, "{\"text\":\"Prueba\"}"),
+            rule("DELETE /reports/{id}/hidden-profile", PROTECTORS, ""),
+            rule("POST /reports/{id}/closure", PROTECTORS, VERSION),
+            rule("POST /reports/{id}/reopening", PROTECTORS, "{\"reason\":\"Prueba\",\"version\":1}"),
             rule("GET /data-requests", OFFICE, ""),
             rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
 

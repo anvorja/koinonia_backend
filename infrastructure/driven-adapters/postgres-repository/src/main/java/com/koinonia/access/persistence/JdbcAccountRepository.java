@@ -86,6 +86,20 @@ class JdbcAccountRepository implements AccountRepository {
     }
 
     @Override
+    public Optional<Account> findByCode(String code) {
+        final List<Account> found = jdbc.sql("""
+                        SELECT id, identity_subject, display_name, status, verification
+                        FROM access.account
+                        WHERE right(id::text, 8) = :code
+                        LIMIT 2
+                        """)
+                .param("code", code.toLowerCase(Locale.ROOT))
+                .query(JdbcAccountRepository::toAccount)
+                .list();
+        return found.size() == 1 ? Optional.of(found.getFirst()) : Optional.empty();
+    }
+
+    @Override
     public List<Account> findWithRoles(Instant now, int limit) {
         return jdbc.sql("""
                         SELECT id, identity_subject, display_name, status, verification

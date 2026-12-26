@@ -208,6 +208,21 @@ La API trabaja con `koinonia_api`, que no puede cambiar tablas, borrar cuentas n
 
 El superadministrador y el pastor suspenden y reactivan cuentas en «Personas y roles». El efecto es inmediato, aunque la persona tenga la sesión abierta. El motivo es obligatorio y solo lo ven ellos. Cada cambio queda en `access.status_change`.
 
+### Denuncias y bloqueos
+
+Quien tenga una cuenta puede denunciar, aunque la iglesia todavía no la haya verificado.
+
+1. **Quién las ve:** pastores, equipo de protección y superadministradores, con segundo factor. Secretaría y el administrador técnico no.
+2. **Conflicto de interés:** nadie ve una denuncia sobre su propia cuenta ni la que envió. Quien denuncia puede pedir que no la vean los pastores o el equipo de protección. Mientras no se indique la cuenta denunciada, el sistema solo conoce el nombre escrito: ahí protege esa elección de quien denuncia.
+3. **Atenderla:** alguien se hace cargo, deja notas, indica la cuenta con su código y la termina con una respuesta. Solo decide quien la tiene a cargo, y otra persona del equipo puede tomarla. Una denuncia terminada se puede abrir de nuevo.
+4. **Medidas:** ocultar el perfil de la comunidad (cualquiera del equipo) o suspender la cuenta (pastores y superadministradores, ver [Suspender cuentas](#suspender-cuentas)).
+5. **Qué lee quien denuncia:** el estado y la respuesta. Nunca las medidas ni quién la atendió. A la persona denunciada no se le avisa.
+6. **Rastro:** `safety.report_event` guarda cada paso y `safety.report_access` cada lectura. La API no puede cambiarlos ni borrarlos.
+
+**Bloquear** aleja a las dos personas: ninguna ve el perfil de la otra, y la respuesta es la misma que para un perfil que no existe. Todo módulo que muestre o conecte personas debe preguntar antes a `Safeguards`.
+
+Todavía no se envía un aviso inmediato por las denuncias urgentes (violencia o un menor en riesgo): salen primero en la lista.
+
 ### Reglas de las claves
 
 Quien se registra necesita una clave de al menos 12 caracteres y distinta de su correo. Está en `passwordPolicy`, en el realm. En Cognito está en `koinonia_infra`; ahí la clave no se compara con el correo.
@@ -220,6 +235,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Usar un código de invitación | 10 en 15 minutos | `LIMIT_INVITATION_USE` |
 | Crear invitaciones | 60 por hora | `LIMIT_INVITATION_CREATION` |
 | Buscar personas | 120 en 10 minutos | `LIMIT_PEOPLE_SEARCH` |
+| Enviar denuncias | 10 al día | `LIMIT_SAFETY_REPORT` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

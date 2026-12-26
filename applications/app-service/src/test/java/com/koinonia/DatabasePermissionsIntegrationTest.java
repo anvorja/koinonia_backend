@@ -24,6 +24,9 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "DELETE FROM people.record_access",
         "TRUNCATE privacy.consent_event",
         "UPDATE privacy.policy SET body = 'x'",
+        "DELETE FROM safety.report",
+        "UPDATE safety.report_event SET note = 'x'",
+        "DELETE FROM safety.report_access",
         "DELETE FROM access.account",
         "DELETE FROM people.official_record",
         "DROP TABLE people.official_record",
@@ -46,14 +49,14 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
     void everyTableIsListedAndHistoryIsNeverRewritten() {
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
-                WHERE schemaname IN ('access', 'events', 'people', 'privacy', 'welcome')
+                WHERE schemaname IN ('access', 'events', 'people', 'privacy', 'safety', 'welcome')
                   AND NOT has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'SELECT')
                 """).query(String.class).list()).isEmpty();
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
                 WHERE tablename ~ '_(change|event|access|result)$'
                   AND tablename NOT IN ('temporary_access', 'church_event')
-                  AND schemaname IN ('access', 'events', 'people', 'privacy', 'welcome')
+                  AND schemaname IN ('access', 'events', 'people', 'privacy', 'safety', 'welcome')
                   AND has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'UPDATE, DELETE, TRUNCATE')
                 """).query(String.class).list()).isEmpty();
     }

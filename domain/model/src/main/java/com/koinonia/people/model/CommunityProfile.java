@@ -14,14 +14,17 @@ public record CommunityProfile(UUID accountId, String displayName, String about,
                                boolean member, Integer memberSinceYear, boolean baptized) {
 
     /** Decides whether someone can be seen. Any missing requirement hides them. */
-    public static Visibility visibility(boolean inCommunity, Set<Purpose> given, PersonalData own,
-                                        OfficialRecord official, LocalDate today) {
+    public static Visibility visibility(boolean inCommunity, boolean withheld, Set<Purpose> given,
+                                        PersonalData own, OfficialRecord official, LocalDate today) {
         final LocalDate birthDate = birthDate(own, official);
         if (birthDate != null && !Age.isAdult(birthDate, today)) {
             return Visibility.UNDERAGE;
         }
         if (!given.contains(Purpose.COMMUNITY_PROFILE)) {
             return Visibility.HIDDEN;
+        }
+        if (withheld) {
+            return Visibility.WITHHELD;
         }
         if (birthDate == null) {
             return Visibility.BIRTH_DATE_MISSING;
@@ -51,6 +54,8 @@ public record CommunityProfile(UUID accountId, String displayName, String about,
     public enum Visibility {
         VISIBLE,
         HIDDEN,
+        /** The church took it out of the community. */
+        WITHHELD,
         NOT_VERIFIED,
         BIRTH_DATE_MISSING,
         UNDERAGE

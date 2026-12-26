@@ -21,6 +21,7 @@ import com.koinonia.privacy.model.gateways.ConsentRepository;
 import com.koinonia.privacy.usecase.CheckConsentsUseCase;
 import com.koinonia.privacy.usecase.DecidePrivacyUseCase;
 import com.koinonia.privacy.usecase.ReadPolicyUseCase;
+import com.koinonia.safety.Safeguards;
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.ErrorKind;
 import com.koinonia.shared.UnitOfWork;
@@ -54,8 +55,9 @@ class PersonalDataUseCasesTest {
     private final CheckConsentsUseCase consents = new CheckConsentsUseCase(events, () -> policies);
     private final DecidePrivacyUseCase privacy = new DecidePrivacyUseCase(people, events, consents,
             List.of(new ErasePersonalDataUseCase(written, new InMemoryDeclarations())), direct, clock);
+    private final Protected safeguards = new Protected();
     private final ViewCommunityProfileUseCase profiles =
-            new ViewCommunityProfileUseCase(people, consents, written, records, clock);
+            new ViewCommunityProfileUseCase(people, consents, safeguards, written, records, clock);
     private final ManageOwnDataUseCase own = new ManageOwnDataUseCase(people, consents, written, records, requests,
             profiles, direct, clock);
     private final KeepRecordsUseCase office =
@@ -106,6 +108,14 @@ class PersonalDataUseCasesTest {
         assertThat(profiles.find("secretary", ana).neighborhood()).isNull();
         accept(Purpose.COMMUNITY_NEIGHBORHOOD);
         assertThat(profiles.find("secretary", ana).neighborhood()).isEqualTo("La Floresta");
+
+        safeguards.apart.add(secretary);
+        assertRejected("NOT_FOUND", () -> profiles.find("secretary", ana));
+        safeguards.apart.clear();
+        safeguards.hidden.add(ana);
+        assertRejected("NOT_FOUND", () -> profiles.find("secretary", ana));
+        assertThat(own.view("ana").community().visibility()).isEqualTo(Visibility.WITHHELD);
+        safeguards.hidden.clear();
 
         people.outside.add(secretary);
         assertRejected("NOT_FOUND", () -> profiles.find("secretary", ana));
@@ -329,6 +339,21 @@ class PersonalDataUseCasesTest {
         @Override
         public boolean resolve(DataRequest request, UUID resolvedBy) {
             return !answeredMeanwhile && stored.put(request.id(), request) != null;
+        }
+    }
+
+    private static final class Protected implements Safeguards {
+        private final List<UUID> apart = new ArrayList<>();
+        private final List<UUID> hidden = new ArrayList<>();
+
+        @Override
+        public boolean areApart(UUID one, UUID other) {
+            return apart.contains(one) || apart.contains(other);
+        }
+
+        @Override
+        public boolean isProfileHidden(UUID accountId) {
+            return hidden.contains(accountId);
         }
     }
 }

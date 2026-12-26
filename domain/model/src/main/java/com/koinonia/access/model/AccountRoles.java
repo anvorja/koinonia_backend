@@ -99,6 +99,15 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean attendsReports() {
+        return effective().stream().anyMatch(Role::attendsReports);
+    }
+
+    public AccountRoles requireReportReviewer() {
+        require(attendsReports());
+        return this;
+    }
+
     public boolean editsAgenda() {
         return effective().stream().anyMatch(Role::editsAgenda);
     }

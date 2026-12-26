@@ -4,5 +4,6 @@ package com.koinonia.access.model;
 public enum LimitedAction {
     INVITATION_USE,
     INVITATION_CREATION,
-    PEOPLE_SEARCH
+    PEOPLE_SEARCH,
+    SAFETY_REPORT
 }

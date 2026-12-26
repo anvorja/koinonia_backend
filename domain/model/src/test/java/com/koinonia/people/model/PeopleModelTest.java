@@ -121,7 +121,7 @@ class PeopleModelTest {
 
     private static Visibility visibility(boolean inCommunity, Set<Purpose> given, PersonalData own,
                                          OfficialRecord official) {
-        return CommunityProfile.visibility(inCommunity, given, own, official, TODAY);
+        return CommunityProfile.visibility(inCommunity, false, given, own, official, TODAY);
     }
 
     private static CommunityProfile profile(Set<Purpose> given, PersonalData own, OfficialRecord official) {
