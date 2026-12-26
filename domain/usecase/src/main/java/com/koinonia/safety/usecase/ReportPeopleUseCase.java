@@ -2,10 +2,14 @@ package com.koinonia.safety.usecase;
 
 import com.koinonia.access.People;
 import com.koinonia.access.Protection;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.safety.model.Avoid;
 import com.koinonia.safety.model.Report;
 import com.koinonia.safety.model.ReportCategory;
+import com.koinonia.safety.model.Reviewer;
 import com.koinonia.safety.model.gateways.ReportRepository;
+import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -17,12 +21,17 @@ public class ReportPeopleUseCase {
     private final People people;
     private final Protection protection;
     private final ReportRepository reports;
+    private final Notices notices;
+    private final UnitOfWork unitOfWork;
     private final Clock clock;
 
-    public ReportPeopleUseCase(People people, Protection protection, ReportRepository reports, Clock clock) {
+    public ReportPeopleUseCase(People people, Protection protection, ReportRepository reports,
+                               Notices notices, UnitOfWork unitOfWork, Clock clock) {
         this.people = people;
         this.protection = protection;
         this.reports = reports;
+        this.notices = notices;
+        this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
 
@@ -39,8 +48,20 @@ public class ReportPeopleUseCase {
                 accountId, written.avoid(), clock.instant());
         // Only the ones that can be stored count for the limit.
         protection.reporter(subject);
-        reports.add(report);
-        return report;
+        return unitOfWork.run(() -> {
+            reports.add(report);
+            if (report.category().isUrgent()) {
+                notices.send(NoticeKind.URGENT_REPORT, readers(report));
+            }
+            return report;
+        });
+    }
+
+    /** Only those who may read it: a notice would tell the others that it exists. */
+    private List<UUID> readers(Report report) {
+        return protection.protectors().stream()
+                .map(each -> new Reviewer(each.identity().id(), each.pastor(), each.careTeam()))
+                .filter(report::isVisibleTo).map(Reviewer::id).toList();
     }
 
     public record NewReport(ReportCategory category, String description, String person, UUID accountId, Avoid avoid) {

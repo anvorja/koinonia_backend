@@ -1,5 +1,6 @@
 package com.koinonia.access;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,6 +11,9 @@ public interface Protection {
 
     /** The caller, only if they attend reports. Fails otherwise. */
     Protector protector(String subject);
+
+    /** Everyone who attends reports today, to tell them that one arrived. */
+    List<Protector> protectors();
 
     /** @param code short code of the account, never part of a name */
     Optional<Identity> findByCode(String code);

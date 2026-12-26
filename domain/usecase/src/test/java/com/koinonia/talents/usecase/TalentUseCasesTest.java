@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
 import com.koinonia.people.CommunityMember;
 import com.koinonia.people.CommunityProfiles;
 import com.koinonia.privacy.Consents;
@@ -50,13 +52,15 @@ class TalentUseCasesTest {
     private final Church church = new Church();
     private final Talents talents = new Talents();
     private final Connections connections = new Connections();
+    private final SentNotices notices = new SentNotices();
     private final FindTalentsUseCase find =
             new FindTalentsUseCase(church, church, church, church, church, talents);
     private final ManageTalentsUseCase manage =
             new ManageTalentsUseCase(church, church, talents, find, new Direct());
     private final ReviewTalentsUseCase review = new ReviewTalentsUseCase(church, talents, new Direct(), clock);
     private final ConnectPeopleUseCase connect =
-            new ConnectPeopleUseCase(church, church, church, church, find, talents, connections, clock);
+            new ConnectPeopleUseCase(church, church, church, church, find, talents, connections,
+                    notices, new Direct(), clock);
     private final UUID ana = church.add("ana", "Laureles");
     private final UUID luis = church.add("luis", null);
 
@@ -175,6 +179,8 @@ class TalentUseCasesTest {
         rejected("PHONE_NEEDED", () -> connect.answer("ana", id, true, null, true));
         rejected("NOT_FOUND", () -> connect.answer("luis", id, true, null, false));
         connect.answer("ana", id, true, "Claro", false);
+        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.CONTACT_ASKED, ana),
+                new SentNotices.Sent(NoticeKind.CONTACT_ANSWERED, luis));
         assertThat(connect.list("ana").getFirst().phone()).isEqualTo("+573000000001");
         assertThat(connect.list("luis").getFirst()).satisfies(contact -> {
             assertThat(contact.sent()).isTrue();

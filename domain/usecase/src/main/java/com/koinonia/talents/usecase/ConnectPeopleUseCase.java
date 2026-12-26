@@ -3,8 +3,11 @@ package com.koinonia.talents.usecase;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.people.CommunityProfiles;
 import com.koinonia.safety.Safeguards;
+import com.koinonia.shared.UnitOfWork;
 import com.koinonia.talents.model.Connection;
 import com.koinonia.talents.model.ConnectionStatus;
 import com.koinonia.talents.model.Talent;
@@ -29,11 +32,14 @@ public class ConnectPeopleUseCase {
     private final FindTalentsUseCase findTalents;
     private final TalentRepository talents;
     private final ConnectionRepository connections;
+    private final Notices notices;
+    private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ConnectPeopleUseCase(People people, Quotas quotas, CommunityProfiles profiles, Safeguards safeguards,
                                 FindTalentsUseCase findTalents, TalentRepository talents,
-                                ConnectionRepository connections, Clock clock) {
+                                ConnectionRepository connections, Notices notices, UnitOfWork unitOfWork,
+                                Clock clock) {
         this.people = people;
         this.quotas = quotas;
         this.profiles = profiles;
@@ -41,6 +47,8 @@ public class ConnectPeopleUseCase {
         this.findTalents = findTalents;
         this.talents = talents;
         this.connections = connections;
+        this.notices = notices;
+        this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
 
@@ -70,16 +78,25 @@ public class ConnectPeopleUseCase {
         final Connection connection = Connection.ask(caller, talent, message, sharesPhone,
                 connections.findBetween(caller, talent.accountId()), clock.instant());
         quotas.askForContact(subject);
-        if (!connections.add(connection)) {
-            throw TalentException.changed();
-        }
+        unitOfWork.run(() -> {
+            if (!connections.add(connection)) {
+                throw TalentException.changed();
+            }
+            notices.send(NoticeKind.CONTACT_ASKED, List.of(connection.to()));
+            return connection;
+        });
     }
 
     public void answer(String subject, UUID id, boolean accepted, String text, boolean sharesPhone) {
         final UUID caller = people.caller(subject).id();
         final Connection current = find(caller, id);
         requirePhone(caller, accepted && sharesPhone);
-        save(current, current.answer(caller, accepted, text, sharesPhone, clock.instant()));
+        final Connection next = current.answer(caller, accepted, text, sharesPhone, clock.instant());
+        unitOfWork.run(() -> {
+            save(current, next);
+            notices.send(NoticeKind.CONTACT_ANSWERED, List.of(current.from()));
+            return next;
+        });
     }
 
     public void end(String subject, UUID id) {

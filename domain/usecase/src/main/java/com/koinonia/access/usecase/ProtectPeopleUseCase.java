@@ -9,21 +9,32 @@ import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.LimitedAction;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.gateways.AccountRepository;
+import com.koinonia.access.model.gateways.SuperAdmins;
+import java.time.Clock;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public class ProtectPeopleUseCase implements Protection {
+    private static final int MAX_PEOPLE = 1000;
+
     private final AccountRepository accounts;
     private final ResolveAccountUseCase resolveAccount;
     private final ResolveRolesUseCase resolveRoles;
     private final LimitAttemptsUseCase limitAttempts;
+    private final SuperAdmins superAdmins;
+    private final Clock clock;
 
     public ProtectPeopleUseCase(AccountRepository accounts, ResolveAccountUseCase resolveAccount,
-                                ResolveRolesUseCase resolveRoles, LimitAttemptsUseCase limitAttempts) {
+                                ResolveRolesUseCase resolveRoles, LimitAttemptsUseCase limitAttempts,
+                                SuperAdmins superAdmins, Clock clock) {
         this.accounts = accounts;
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
         this.limitAttempts = limitAttempts;
+        this.superAdmins = superAdmins;
+        this.clock = clock;
     }
 
     @Override
@@ -35,10 +46,15 @@ public class ProtectPeopleUseCase implements Protection {
 
     @Override
     public Protector protector(String subject) {
-        final AccountRoles caller = resolveRoles.ofCaller(resolveAccount.resolve(subject)).requireReportReviewer();
-        // What they are counts even while a role waits for the second factor.
-        return new Protector(identity(caller.account()), caller.held().contains(Role.PASTOR),
-                caller.held().contains(Role.CARE_TEAM));
+        return protector(resolveRoles.ofCaller(resolveAccount.resolve(subject)).requireReportReviewer());
+    }
+
+    @Override
+    public List<Protector> protectors() {
+        return Stream.concat(accounts.findWithRoles(clock.instant(), MAX_PEOPLE).stream(),
+                        superAdmins.subjects().stream().flatMap(subject -> accounts.findBySubject(subject).stream()))
+                .distinct().map(resolveRoles::of).filter(AccountRoles::attendsReports)
+                .map(ProtectPeopleUseCase::protector).toList();
     }
 
     @Override
@@ -51,6 +67,12 @@ public class ProtectPeopleUseCase implements Protection {
     @Override
     public boolean isSuspended(UUID accountId) {
         return accounts.findById(accountId).filter(account -> account.status() == AccountStatus.SUSPENDED).isPresent();
+    }
+
+    private static Protector protector(AccountRoles person) {
+        // What they are counts even while a role waits for the second factor.
+        return new Protector(identity(person.account()), person.held().contains(Role.PASTOR),
+                person.held().contains(Role.CARE_TEAM));
     }
 
     private static Identity identity(Account account) {

@@ -18,6 +18,8 @@ import com.koinonia.family.model.TieStatus;
 import com.koinonia.family.model.gateways.HomeRepository;
 import com.koinonia.family.model.gateways.MinorRepository;
 import com.koinonia.family.model.gateways.TieRepository;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
 import com.koinonia.people.MinorRecord;
 import com.koinonia.people.MinorRecords;
 import com.koinonia.privacy.Consents;
@@ -51,10 +53,11 @@ class FamilyUseCasesTest {
     private final Ties ties = new Ties();
     private final Minors minors = new Minors();
     private final Homes homes = new Homes();
+    private final SentNotices notices = new SentNotices();
     private final MeetFamilyUseCase meet = new MeetFamilyUseCase(church, church, church, church, church, church);
-    private final ManageTiesUseCase manageTies = new ManageTiesUseCase(meet, ties, new Direct(), clock);
+    private final ManageTiesUseCase manageTies = new ManageTiesUseCase(meet, ties, notices, new Direct(), clock);
     private final ManageHomeUseCase manageHome =
-            new ManageHomeUseCase(meet, homes, minors, church, new Direct(), clock);
+            new ManageHomeUseCase(meet, homes, minors, church, notices, new Direct(), clock);
     private final ManageMinorsUseCase manageMinors =
             new ManageMinorsUseCase(meet, church, minors, church, new Direct(), clock);
     private final ReviewMinorsUseCase review = new ReviewMinorsUseCase(church, minors, church, new Direct(), clock);
@@ -62,6 +65,15 @@ class FamilyUseCasesTest {
     private final UUID ana = church.add("ana");
     private final UUID luis = church.add("luis");
     private final UUID eva = church.add("eva");
+
+    @Test
+    void theOtherPersonIsToldThatSomethingWaits() {
+        manageTies.propose("ana", "luis", TieKind.SIBLING);
+        manageHome.open("ana", "Casa");
+        manageHome.invite("ana", "eva");
+        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.FAMILY_ASKED, luis),
+                new SentNotices.Sent(NoticeKind.HOME_INVITED, eva));
+    }
 
     @Test
     void aTieCountsOnlyWhenBothAgreeAndEitherEndsIt() {
@@ -383,6 +395,11 @@ class FamilyUseCasesTest {
 
         @Override
         public Identity reporter(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<Protector> protectors() {
             throw new UnsupportedOperationException();
         }
 

@@ -7,6 +7,8 @@ import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Protection;
 import com.koinonia.access.Protector;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
 import com.koinonia.safety.model.Avoid;
 import com.koinonia.safety.model.Report;
 import com.koinonia.safety.model.ReportCategory;
@@ -39,7 +41,9 @@ class SafetyUseCasesTest {
     private final Church church = new Church();
     private final Reports reports = new Reports();
     private final Guards guards = new Guards();
-    private final ReportPeopleUseCase report = new ReportPeopleUseCase(church, church, reports, clock);
+    private final SentNotices notices = new SentNotices();
+    private final ReportPeopleUseCase report = new ReportPeopleUseCase(church, church, reports,
+            notices, new Direct(), clock);
     private final BlockPeopleUseCase block = new BlockPeopleUseCase(church, guards, clock);
     private final CheckSafeguardsUseCase check = new CheckSafeguardsUseCase(guards);
     private final AttendReportsUseCase attend =
@@ -47,6 +51,16 @@ class SafetyUseCasesTest {
     private final UUID ana = church.add("ana");
     private final UUID luis = church.add("luis");
     private final UUID carer = church.add("carer");
+
+    @Test
+    void onlyAnUrgentReportIsToldAndOnlyToWhoMayReadIt() {
+        report.send("ana", written(luis));
+        assertThat(notices.all()).isEmpty();
+        report.send("ana", new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, null));
+        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.URGENT_REPORT, carer));
+        report.send("luis", new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, Avoid.CARE_TEAM));
+        assertThat(notices.all()).hasSize(1);
+    }
 
     @Test
     void eachPersonFollowsTheirOwnReports() {
@@ -161,6 +175,11 @@ class SafetyUseCasesTest {
         public Identity reporter(String subject) {
             counted++;
             return caller(subject);
+        }
+
+        @Override
+        public List<Protector> protectors() {
+            return List.of(protector("ana"), protector("carer"));
         }
 
         @Override

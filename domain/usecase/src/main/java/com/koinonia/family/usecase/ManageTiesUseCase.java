@@ -6,6 +6,8 @@ import com.koinonia.family.model.Tie;
 import com.koinonia.family.model.TieKind;
 import com.koinonia.family.model.TieStatus;
 import com.koinonia.family.model.gateways.TieRepository;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.util.List;
@@ -16,12 +18,15 @@ import java.util.UUID;
 public class ManageTiesUseCase {
     private final MeetFamilyUseCase meet;
     private final TieRepository ties;
+    private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
-    public ManageTiesUseCase(MeetFamilyUseCase meet, TieRepository ties, UnitOfWork unitOfWork, Clock clock) {
+    public ManageTiesUseCase(MeetFamilyUseCase meet, TieRepository ties, Notices notices, UnitOfWork unitOfWork,
+                             Clock clock) {
         this.meet = meet;
         this.ties = ties;
+        this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
@@ -48,6 +53,7 @@ public class ManageTiesUseCase {
             if (!ties.add(tie)) {
                 throw FamilyException.changed();
             }
+            notices.send(NoticeKind.FAMILY_ASKED, List.of(other));
             return tie;
         });
     }

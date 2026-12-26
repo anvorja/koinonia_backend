@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -39,7 +40,7 @@ class InvitationUseCasesTest {
     private final UnitOfWork unitOfWork = new Immediate();
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
     private final ResolveRolesUseCase resolveRoles =
-            new ResolveRolesUseCase(roles, "boss"::equals, () -> secondFactor, clock);
+            new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> secondFactor, clock);
     private final LimitAttemptsUseCase limitAttempts = new LimitAttemptsUseCase(new InMemoryAttempts(),
             action -> new AttemptLimit(3, Duration.ofMinutes(15)), clock);
     private final ManageInvitationsUseCase manage =

@@ -8,6 +8,8 @@ import com.koinonia.family.model.Minor;
 import com.koinonia.family.model.MinorStatus;
 import com.koinonia.family.model.gateways.HomeRepository;
 import com.koinonia.family.model.gateways.MinorRepository;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.people.MinorRecords;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
@@ -23,15 +25,17 @@ public class ManageHomeUseCase {
     private final HomeRepository homes;
     private final MinorRepository minors;
     private final MinorRecords records;
+    private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ManageHomeUseCase(MeetFamilyUseCase meet, HomeRepository homes, MinorRepository minors,
-                             MinorRecords records, UnitOfWork unitOfWork, Clock clock) {
+                             MinorRecords records, Notices notices, UnitOfWork unitOfWork, Clock clock) {
         this.meet = meet;
         this.homes = homes;
         this.minors = minors;
         this.records = records;
+        this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
@@ -69,7 +73,9 @@ public class ManageHomeUseCase {
         unitOfWork.run(() -> {
             meet.holdConsents(caller, other);
             requireRoom(caller, homeId);
-            return enter(HomeMember.invited(homeId, other, caller, clock.instant()));
+            final HomeMember invited = enter(HomeMember.invited(homeId, other, caller, clock.instant()));
+            notices.send(NoticeKind.HOME_INVITED, List.of(other));
+            return invited;
         });
     }
 
