@@ -12,7 +12,7 @@ class ModularityTest {
     @Test
     void everyBusinessModuleIsSeenWithAllItsLayers() {
         assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-                .contains("access", "events", "people", "privacy", "safety", "welcome", "shared");
+                .contains("access", "events", "people", "privacy", "safety", "talents", "welcome", "shared");
         assertThat(modules.getModuleByName("access").orElseThrow()
                 .contains("com.koinonia.access.persistence.JdbcAccountRepository")).isTrue();
     }

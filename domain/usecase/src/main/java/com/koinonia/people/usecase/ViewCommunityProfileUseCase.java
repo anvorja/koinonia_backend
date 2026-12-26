@@ -2,6 +2,8 @@ package com.koinonia.people.usecase;
 
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
+import com.koinonia.people.CommunityMember;
+import com.koinonia.people.CommunityProfiles;
 import com.koinonia.people.model.CommunityProfile;
 import com.koinonia.people.model.CommunityProfile.Visibility;
 import com.koinonia.people.model.OfficialRecord;
@@ -16,11 +18,12 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /** Builds what the community sees of someone, asking for their consent every time. */
-public class ViewCommunityProfileUseCase {
+public class ViewCommunityProfileUseCase implements CommunityProfiles {
     /** Birthdays start with the clock of the church. */
     static final ZoneId CHURCH_ZONE = ZoneId.of("America/Bogota");
 
@@ -48,9 +51,24 @@ public class ViewCommunityProfileUseCase {
         if (!people.isInCommunity(caller) || safeguards.areApart(caller, accountId)) {
             throw PeopleException.notFound();
         }
+        return seen(accountId).orElseThrow(PeopleException::notFound);
+    }
+
+    @Override
+    public Optional<CommunityMember> visible(UUID accountId) {
+        return seen(accountId).map(profile ->
+                new CommunityMember(accountId, profile.displayName(), profile.neighborhood()));
+    }
+
+    @Override
+    public Optional<String> phone(UUID accountId) {
+        return consents.given(accountId).contains(Purpose.PERSONAL_DATA)
+                ? personalData.find(accountId).map(PersonalData::phone) : Optional.empty();
+    }
+
+    private Optional<CommunityProfile> seen(UUID accountId) {
         return people.findAll(List.of(accountId)).stream().map(this::preview)
-                .filter(preview -> preview.visibility() == Visibility.VISIBLE).map(Preview::profile)
-                .findFirst().orElseThrow(PeopleException::notFound);
+                .filter(preview -> preview.visibility() == Visibility.VISIBLE).map(Preview::profile).findFirst();
     }
 
     /** The same for the person themselves, with the reason when nobody can see them. */

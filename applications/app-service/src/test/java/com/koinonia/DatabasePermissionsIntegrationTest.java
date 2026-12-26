@@ -49,14 +49,14 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
     void everyTableIsListedAndHistoryIsNeverRewritten() {
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
-                WHERE schemaname IN ('access', 'events', 'people', 'privacy', 'safety', 'welcome')
+                WHERE schemaname IN ('access', 'events', 'people', 'privacy', 'safety', 'talents', 'welcome')
                   AND NOT has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'SELECT')
                 """).query(String.class).list()).isEmpty();
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
                 WHERE tablename ~ '_(change|event|access|result)$'
                   AND tablename NOT IN ('temporary_access', 'church_event')
-                  AND schemaname IN ('access', 'events', 'people', 'privacy', 'safety', 'welcome')
+                  AND schemaname IN ('access', 'events', 'people', 'privacy', 'safety', 'talents', 'welcome')
                   AND has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'UPDATE, DELETE, TRUNCATE')
                 """).query(String.class).list()).isEmpty();
     }

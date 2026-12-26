@@ -39,7 +39,7 @@ class PrivacyChoicesTest {
         assertThat(all.given()).containsExactlyInAnyOrder(Purpose.values());
         assertThat(all.grant(Purpose.PERSONAL_DATA, 1)).isEmpty();
         assertThat(all.withdraw(Purpose.COMMUNITY_PROFILE)).containsExactly(Purpose.COMMUNITY_PROFILE,
-                Purpose.COMMUNITY_NEIGHBORHOOD, Purpose.COMMUNITY_MEMBERSHIP);
+                Purpose.COMMUNITY_NEIGHBORHOOD, Purpose.COMMUNITY_MEMBERSHIP, Purpose.COMMUNITY_TALENTS);
         assertThat(all.withdraw(Purpose.PERSONAL_DATA)).containsExactly(Purpose.values());
     }
 

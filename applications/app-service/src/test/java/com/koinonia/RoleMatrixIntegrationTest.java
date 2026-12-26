@@ -100,6 +100,9 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("DELETE /reports/{id}/hidden-profile", PROTECTORS, ""),
             rule("POST /reports/{id}/closure", PROTECTORS, VERSION),
             rule("POST /reports/{id}/reopening", PROTECTORS, "{\"reason\":\"Prueba\",\"version\":1}"),
+            rule("GET /talent-reviews", OFFICE, ""),
+            rule("POST /talent-reviews/{id}", OFFICE,
+                    "{\"accepted\":false,\"note\":\"Prueba\",\"version\":1}"),
             rule("GET /data-requests", OFFICE, ""),
             rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
 
