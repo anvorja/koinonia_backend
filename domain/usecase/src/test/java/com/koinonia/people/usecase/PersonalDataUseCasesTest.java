@@ -62,6 +62,7 @@ class PersonalDataUseCasesTest {
             profiles, direct, clock);
     private final KeepRecordsUseCase office =
             new KeepRecordsUseCase(people, consents, written, records, requests, direct, clock);
+    private final KeepMinorsUseCase minors = new KeepMinorsUseCase(consents, written, records, clock);
     private final UUID ana = people.add("ana").id();
     private final UUID secretary = people.add("secretary").id();
 
@@ -82,6 +83,40 @@ class PersonalDataUseCasesTest {
             assertThat(event.policyVersion()).isEqualTo(1);
             assertThat(event.actorId()).isEqualTo(ana);
         });
+    }
+
+    @Test
+    void theAgeComesFromTheRecordOrFromThePersonAndUnknownIsNotAdult() {
+        assertThat(minors.isAdult(ana)).isFalse();
+        accept(Purpose.PERSONAL_DATA);
+        own.save("ana", null, null, null, ADULT);
+        assertThat(minors.isAdult(ana)).isTrue();
+        assertThat(consents.policyVersion()).isEqualTo(1);
+        policies.add(policy(2, Purpose.PERSONAL_DATA));
+        assertThat(minors.isAdult(ana)).isFalse();
+        assertThat(consents.policyVersion()).isEqualTo(2);
+        policies.clear();
+        assertThat(consents.policyVersion()).isZero();
+    }
+
+    @Test
+    void theRecordOfAMinorIsKeptWithoutAnAccountUntilTheyAreAdults() {
+        final LocalDate child = LocalDate.of(2015, 3, 10);
+        final UUID id = minors.register("Sofía Prueba Ejemplo", child, "Registro civil", secretary, false);
+        assertThat(records.stored.get(id).accountId()).isNull();
+        assertThat(minors.find(id).orElseThrow().birthDate()).isEqualTo(child);
+        assertRejected("POSSIBLE_DUPLICATE", () ->
+                minors.register("Sofia Prueba", child, "Registro civil", secretary, false));
+        assertThat(minors.register("Sofia Prueba", child, "Registro civil", secretary, true)).isNotEqualTo(id);
+        assertThat(minors.similar("Sofía Prueba", child, secretary)).hasSize(2);
+        assertThat(records.reads).hasSize(2);
+        assertThat(minors.similar("Otro Nombre", child, secretary)).isEmpty();
+        final UUID adult = minors.register("Carlos Ejemplo", ADULT, "Registro civil", secretary, true);
+        assertThat(minors.find(adult)).isEmpty();
+        assertThat(minors.find(UUID.randomUUID())).isEmpty();
+        records.busy = true;
+        assertRejected("RECORD_CHANGED", () ->
+                minors.register("Otra Persona", child, "Registro civil", secretary, true));
     }
 
     @Test
