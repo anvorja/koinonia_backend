@@ -76,6 +76,35 @@ class ImportIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theFiguresHideTheSmallGroups() throws Exception {
+        final String[][] people = new String[12][];
+        for (int row = 0; row < people.length; row++) {
+            people[row] = new String[] {"K-" + row, "Persona", "Inventada " + (char) ('A' + row), "",
+                "k" + row + "@ejemplo.test", row < 10 ? "Miembro" : "Asistente", "", "", ""};
+        }
+        final long before = count("people.official_record");
+        final String job = upload(people);
+        confirm(job, text(send(HttpMethod.GET, SECRETARY, JOBS + "/" + job, "")), "");
+        final String figures = text(send(HttpMethod.GET, SECRETARY, "/admin/indicators", ""));
+        assertThat(JsonPath.<Integer>read(figures, "$.people").longValue()).isEqualTo(before + 12);
+        assertThat(JsonPath.<Integer>read(figures, "$.minimum")).isEqualTo(5);
+        assertThat(JsonPath.<Integer>read(figures, "$.lastImport.totals.created")).isEqualTo(12);
+        for (final String kind : List.of("NEWCOMER", "RECOGNIZED", "MEMBER", "INACTIVE")) {
+            final long exact = count("people.official_record WHERE membership = '" + kind + "'");
+            final Integer shown = JsonPath.read(figures, "$.membership." + kind);
+            if (exact > 0 && exact < 5) {
+                assertThat(shown).isNull();
+            } else if (shown != null) {
+                assertThat(shown.longValue()).isEqualTo(exact);
+            }
+        }
+        assertThat(JsonPath.<Integer>read(figures, "$.missing.BIRTH_DATE").longValue())
+                .isEqualTo(count("people.official_record WHERE birth_date IS NULL"));
+        assertThat(figures).doesNotContain("Inventada");
+        assertThat(send(HttpMethod.GET, MEMBER, "/admin/indicators", "")).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
     void aChangeInTheFileNeedsApproval() throws Exception {
         final String first = upload(ROSA, LUIS);
         confirm(first, text(send(HttpMethod.GET, SECRETARY, JOBS + "/" + first, "")), "");

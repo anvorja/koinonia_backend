@@ -4,6 +4,7 @@ import com.koinonia.people.model.Names;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.RecordChange;
 import com.koinonia.people.model.RecordFacts;
+import com.koinonia.people.model.RecordTotals;
 import com.koinonia.people.model.gateways.OfficialRecordRepository;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -45,6 +46,11 @@ class InMemoryRecords implements OfficialRecordRepository {
     @Override
     public int count(String name) {
         return search(name, Integer.MAX_VALUE, 0).size();
+    }
+
+    @Override
+    public RecordTotals totals() {
+        throw new UnsupportedOperationException();
     }
 
     @Override
