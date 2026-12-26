@@ -3,6 +3,7 @@ package com.koinonia.people.model.gateways;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.RecordChange;
 import com.koinonia.people.model.RecordFacts;
+import com.koinonia.people.model.RecordTotals;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -21,6 +22,8 @@ public interface OfficialRecordRepository {
     List<OfficialRecord> search(String name, int limit, int offset);
 
     int count(String name);
+
+    RecordTotals totals();
 
     /** Newest first. */
     List<RecordChange> history(UUID recordId);

@@ -73,6 +73,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
                     "{\"recordId\":\"0193f000-0000-7000-f000-000000000000\",\"note\":\"x\",\"version\":1}"),
             rule("POST /declarations/{accountId}/record", OFFICE, RECORD),
             rule("POST /declarations/{accountId}/rejection", OFFICE, "{\"reason\":\"x\",\"version\":1}"),
+            rule("GET /indicators", OFFICE, ""),
             rule("GET /records", OFFICE, ""),
             rule("POST /records", OFFICE, RECORD),
             rule("GET /records/{recordId}", OFFICE, ""),

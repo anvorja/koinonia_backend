@@ -1,8 +1,12 @@
 package com.koinonia.people.persistence;
 
+import com.koinonia.people.model.Baptism;
+import com.koinonia.people.model.Membership;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.RecordChange;
 import com.koinonia.people.model.RecordFacts;
+import com.koinonia.people.model.RecordTotals;
+import com.koinonia.people.model.RecordTotals.Missing;
 import com.koinonia.people.model.gateways.OfficialRecordRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,7 +16,10 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,6 +49,42 @@ class JdbcOfficialRecordRepository implements OfficialRecordRepository {
     public Optional<OfficialRecord> findByAccount(UUID accountId) {
         return jdbc.sql(SELECT + "WHERE account_id = :account").param(ACCOUNT, accountId)
                 .query(JdbcOfficialRecordRepository::toRecord).optional();
+    }
+
+    @Override
+    public RecordTotals totals() {
+        return jdbc.sql("""
+                        SELECT count(*) AS people,
+                               count(*) FILTER (WHERE birth_date IS NULL) AS birth_date,
+                               count(*) FILTER (WHERE email IS NULL) AS email,
+                               count(*) FILTER (WHERE neighborhood IS NULL) AS neighborhood,
+                               count(*) FILTER (WHERE account_id IS NULL) AS account,
+                               count(*) FILTER (WHERE account_id IS NOT NULL AND reviewed_at IS NULL) AS review
+                        FROM people.official_record
+                        """)
+                .query((row, index) -> new RecordTotals(row.getInt("people"),
+                        by("membership", Membership.class), by("baptism", Baptism.class), missing(row))).single();
+    }
+
+    private static Map<Missing, Integer> missing(ResultSet row) throws SQLException {
+        final Map<Missing, Integer> missing = new EnumMap<>(Missing.class);
+        for (final Missing each : Missing.values()) {
+            missing.put(each, row.getInt(each.name().toLowerCase(Locale.ROOT)));
+        }
+        return missing;
+    }
+
+    /** @param column a name written here, never one that arrives from outside */
+    private <K extends Enum<K>> Map<K, Integer> by(String column, Class<K> kind) {
+        final Map<K, Integer> parts = new EnumMap<>(kind);
+        for (final K each : kind.getEnumConstants()) {
+            parts.put(each, 0);
+        }
+        jdbc.sql("SELECT " + column + ", count(*) FROM people.official_record GROUP BY 1")
+                .query(row -> {
+                    parts.put(Enum.valueOf(kind, row.getString(1)), row.getInt(2));
+                });
+        return parts;
     }
 
     @Override

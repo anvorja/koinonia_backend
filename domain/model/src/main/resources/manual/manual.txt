@@ -250,6 +250,8 @@ Usa siempre el mismo id_origen para la misma persona: así se actualiza y no se 
 ## Dar acceso a Koinonía
 Desde la ficha, o al terminar una importación, crea la clave temporal. Es para adultos con correo registrado.
 La clave se muestra una sola vez. Entrégala solo a esa persona, en privado. Si la pierde o se vence, dale otra. Cuando ya eligió la suya, nadie puede cambiársela desde Koinonía.
+## Ver las cifras
+En «Cifras» está cuántas personas hay de cada membresía, el estado del bautismo y qué les falta a las fichas. No hay nombres. Cuando son menos de 5 personas no se dice el número, para que nadie adivine quiénes son; a veces se oculta también otra cifra, porque con una resta se descubriría la primera.
 ## Cuidar la información
 Abre solo las fichas que necesites: cada consulta queda registrada. No compartas capturas ni archivos con datos de las personas.
 
