@@ -3,9 +3,20 @@ package com.koinonia;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.model.Notice;
+import com.koinonia.notices.model.gateways.DeviceRepository;
+import com.koinonia.notices.model.gateways.NoticeRepository;
+import com.koinonia.notices.model.gateways.PushQueue;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -17,15 +28,23 @@ class NoticesIntegrationTest extends IntegrationTest {
     private static final String CARER = ID.formatted("9000", "09");
     private static final String CARER_ACCOUNT = ID.formatted("a000", "09");
     private static final String PASTOR = ID.formatted("9000", "10");
+    private static final String PASTOR_ACCOUNT = ID.formatted("a000", "10");
     private static final String SECRETARY = ID.formatted("9000", "11");
     private static final String ADMIN = ID.formatted("9000", "13");
     private static final String NOTICES = "/api/v1/me/notices";
+
+    @Autowired
+    private DeviceRepository devices;
+    @Autowired
+    private NoticeRepository notices;
+    @Autowired
+    private PushQueue queue;
 
     @BeforeEach
     @AfterEach
     void onlyTheSample() {
         jdbc.sql("TRUNCATE safety.report, safety.report_event, safety.report_access, "
-                + "safety.hidden_profile, notices.notice").update();
+                + "safety.hidden_profile, notices.notice, notices.device").update();
         jdbc.sql("DELETE FROM access.attempt").update();
     }
 
@@ -64,6 +83,53 @@ class NoticesIntegrationTest extends IntegrationTest {
         assertThat(unread(PASTOR)).isEqualTo(2);
         assertThat(read(CARER, "{}")).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(mvc.get().uri(NOTICES)).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void aPhoneIsOfTheLastWhoSignedInOnIt() {
+        assertThat(device(CARER, "", "phone")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(device(PASTOR, "", "phone")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(devices.findTokens(UUID.fromString(CARER_ACCOUNT))).isEmpty();
+        // Nobody silences the phone of another person.
+        assertThat(device(CARER, "/removal", "phone")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(devices.findTokens(UUID.fromString(PASTOR_ACCOUNT))).containsExactly("phone");
+        assertThat(device(PASTOR, "/removal", "phone")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(devices.findTokens(UUID.fromString(PASTOR_ACCOUNT))).isEmpty();
+        for (int phone = 0; phone < 12; phone++) {
+            assertThat(device(PASTOR, "", "phone" + phone)).hasStatus(HttpStatus.NO_CONTENT);
+        }
+        assertThat(devices.findTokens(UUID.fromString(PASTOR_ACCOUNT))).hasSize(10).contains("phone11")
+                .doesNotContain("phone0");
+        assertThat(device(PASTOR, "", " ")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void eachNoticeIsTakenOnceAndComesBackLaterUnlessItIsFinished() {
+        final UUID account = UUID.fromString(CARER_ACCOUNT);
+        final Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        final Instant since = now.minus(1, ChronoUnit.HOURS);
+        final Notice family = Notice.send(account, NoticeKind.FAMILY_ASKED, now.minusSeconds(60));
+        final Notice urgent = Notice.send(account, NoticeKind.URGENT_REPORT, now.minusSeconds(30));
+        notices.add(List.of(family, urgent, Notice.send(account, NoticeKind.URGENT_REPORT, since.minusSeconds(1))));
+
+        assertThat(queue.take(now, since, 2)).map(Notice::id).contains(urgent.id());
+        assertThat(queue.take(now, since, 2)).map(Notice::id).contains(family.id());
+        assertThat(queue.take(now, since, 2)).isEmpty();
+        queue.finish(urgent.id());
+        final Instant later = now.plusSeconds(31);
+        assertThat(queue.take(later, since, 2)).map(Notice::id).contains(family.id());
+        assertThat(queue.take(later.plusSeconds(600), since, 2)).isEmpty();
+
+        final Notice read = Notice.send(account, NoticeKind.VISIT_ASSIGNED, now);
+        notices.add(List.of(read));
+        notices.markRead(account, now, now);
+        assertThat(queue.take(later, since, 2)).isEmpty();
+    }
+
+    private MvcTestResult device(String subject, String path, String token) {
+        return mvc.method(path.isEmpty() ? HttpMethod.PUT : HttpMethod.POST).uri("/api/v1/me/device" + path)
+                .with(bearer(subject)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"" + token + "\"}").exchange();
     }
 
     private MvcTestResult get(String subject) {
