@@ -22,6 +22,8 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "DELETE FROM access.verification_change",
         "DELETE FROM people.official_record_change",
         "DELETE FROM people.record_access",
+        "UPDATE people.record_export SET reason = 'x'",
+        "DELETE FROM people.record_export_person",
         "TRUNCATE privacy.consent_event",
         "UPDATE privacy.policy SET body = 'x'",
         "DELETE FROM safety.report",

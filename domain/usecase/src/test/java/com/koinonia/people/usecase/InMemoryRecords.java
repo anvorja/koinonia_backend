@@ -1,5 +1,6 @@
 package com.koinonia.people.usecase;
 
+import com.koinonia.people.model.Membership;
 import com.koinonia.people.model.Names;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.RecordChange;
@@ -41,6 +42,11 @@ class InMemoryRecords implements OfficialRecordRepository {
     public List<OfficialRecord> search(String name, int limit, int offset) {
         return stored.values().stream().filter(each -> Names.fold(each.facts().legalName()).contains(name))
                 .skip(offset).limit(limit).toList();
+    }
+
+    @Override
+    public List<OfficialRecord> findByMembership(Collection<Membership> memberships) {
+        return stored.values().stream().filter(each -> memberships.contains(each.facts().membership())).toList();
     }
 
     @Override

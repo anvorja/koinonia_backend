@@ -36,4 +36,9 @@ public class CountUsesUseCase implements Quotas {
     public void moveHome(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.HOME_CHANGE);
     }
+
+    @Override
+    public void exportRecords(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.RECORD_EXPORT);
+    }
 }

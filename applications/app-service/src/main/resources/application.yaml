@@ -89,6 +89,9 @@ koinonia:
       home-change:
         attempts: ${LIMIT_HOME_CHANGE:5}
         period: 30d
+      record-export:
+        attempts: ${LIMIT_RECORD_EXPORT:10}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}
