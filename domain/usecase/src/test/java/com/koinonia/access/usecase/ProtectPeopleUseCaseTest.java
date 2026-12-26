@@ -25,7 +25,8 @@ class ProtectPeopleUseCaseTest {
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final ProtectPeopleUseCase protection = new ProtectPeopleUseCase(accounts,
-            new ResolveAccountUseCase(accounts), new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock),
+            new ResolveAccountUseCase(accounts),
+            new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock),
             new LimitAttemptsUseCase(new InMemoryAttempts(), action -> new AttemptLimit(2, Duration.ofDays(1)),
                     clock), () -> Set.of("boss"), clock);
 

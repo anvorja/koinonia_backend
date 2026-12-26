@@ -33,7 +33,8 @@ class RoleUseCasesTest {
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
-    private final ResolveRolesUseCase resolveRoles = new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock);
+    private final ResolveRolesUseCase resolveRoles =
+            new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock);
     private final FindAccountsUseCase find = new FindAccountsUseCase(accounts, roles, () -> Set.of("boss"),
             new LimitAttemptsUseCase(new InMemoryAttempts(), action -> new AttemptLimit(2, Duration.ofMinutes(1)),
                     clock), clock);

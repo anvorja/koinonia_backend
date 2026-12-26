@@ -28,7 +28,8 @@ class OpenAccountUseCaseTest {
     private final FakeProvider provider = new FakeProvider();
     private final InMemoryTemporaryAccess temporary = new InMemoryTemporaryAccess();
     private final OpenAccountUseCase open = new OpenAccountUseCase(accounts, provider, temporary,
-            new ResolveAccountUseCase(accounts), new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock),
+            new ResolveAccountUseCase(accounts),
+            new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock),
             new Immediate(), clock);
 
     @BeforeEach
