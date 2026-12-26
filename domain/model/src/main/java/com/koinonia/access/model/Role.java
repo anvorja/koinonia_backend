@@ -52,6 +52,11 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR;
     }
 
+    /** May read and attend what people report about others. */
+    public boolean attendsReports() {
+        return this == SUPER_ADMIN || this == PASTOR || this == CARE_TEAM;
+    }
+
     /** May confirm who a person is, by inviting them or by verifying their account. */
     public boolean verifiesPeople() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;

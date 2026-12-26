@@ -71,6 +71,9 @@ koinonia:
       people-search:
         attempts: ${LIMIT_PEOPLE_SEARCH:120}
         period: 10m
+      safety-report:
+        attempts: ${LIMIT_SAFETY_REPORT:10}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

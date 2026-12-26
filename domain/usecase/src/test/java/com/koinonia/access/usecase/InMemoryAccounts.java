@@ -71,6 +71,11 @@ class InMemoryAccounts implements AccountRepository {
     }
 
     @Override
+    public Optional<Account> findByCode(String code) {
+        return bySubject.values().stream().filter(account -> account.code().equalsIgnoreCase(code)).findFirst();
+    }
+
+    @Override
     public List<Account> findWithRoles(Instant now, int limit) {
         return bySubject.values().stream()
                 .filter(account -> !roles.findCurrent(List.of(account.id()), now).isEmpty()).limit(limit).toList();

@@ -19,6 +19,9 @@ public interface AccountRepository {
     /** Accounts whose name contains the text, ignoring case and accents, or whose code is exactly the text. */
     List<Account> search(String text, int limit);
 
+    /** Empty too when two accounts share the code, because nobody could tell which one it is. */
+    Optional<Account> findByCode(String code);
+
     /** Accounts with at least one role that has neither ended nor expired. */
     List<Account> findWithRoles(Instant now, int limit);
 

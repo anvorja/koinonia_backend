@@ -11,6 +11,7 @@ import com.koinonia.people.model.gateways.OfficialRecordRepository;
 import com.koinonia.people.model.gateways.PersonalDataRepository;
 import com.koinonia.privacy.Consents;
 import com.koinonia.privacy.Purpose;
+import com.koinonia.safety.Safeguards;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -25,14 +26,17 @@ public class ViewCommunityProfileUseCase {
 
     private final People people;
     private final Consents consents;
+    private final Safeguards safeguards;
     private final PersonalDataRepository personalData;
     private final OfficialRecordRepository records;
     private final Clock clock;
 
-    public ViewCommunityProfileUseCase(People people, Consents consents, PersonalDataRepository personalData,
-                                       OfficialRecordRepository records, Clock clock) {
+    public ViewCommunityProfileUseCase(People people, Consents consents, Safeguards safeguards,
+                                       PersonalDataRepository personalData, OfficialRecordRepository records,
+                                       Clock clock) {
         this.people = people;
         this.consents = consents;
+        this.safeguards = safeguards;
         this.personalData = personalData;
         this.records = records;
         this.clock = clock;
@@ -40,7 +44,8 @@ public class ViewCommunityProfileUseCase {
 
     /** Only the community looks at the community. Every refusal gives the same answer. */
     public CommunityProfile find(String subject, UUID accountId) {
-        if (!people.isInCommunity(people.caller(subject).id())) {
+        final UUID caller = people.caller(subject).id();
+        if (!people.isInCommunity(caller) || safeguards.areApart(caller, accountId)) {
             throw PeopleException.notFound();
         }
         return people.findAll(List.of(accountId)).stream().map(this::preview)
@@ -54,7 +59,8 @@ public class ViewCommunityProfileUseCase {
         final PersonalData own = given.contains(Purpose.PERSONAL_DATA)
                 ? personalData.find(person.id()).orElse(null) : null;
         final OfficialRecord official = records.findByAccount(person.id()).orElse(null);
-        return new Preview(CommunityProfile.visibility(people.isInCommunity(person.id()), given, own, official,
+        return new Preview(CommunityProfile.visibility(people.isInCommunity(person.id()),
+                safeguards.isProfileHidden(person.id()), given, own, official,
                 LocalDate.ofInstant(clock.instant(), CHURCH_ZONE)),
                 CommunityProfile.of(person.id(), person.displayName(), given, own, official));
     }
