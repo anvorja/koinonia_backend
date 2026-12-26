@@ -110,6 +110,17 @@ class ImportModelTest {
         assertThat(row.facts().birthDate()).isEqualTo("1990-05-14");
         assertThat(row.facts().neighborhood()).isEqualTo("Laureles");
         assertThat(row.facts().baptism()).isEqualTo(Baptism.CONFIRMED);
+        assertThat(row.facts().address()).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"direccion", "Dirección", "Domicilio"})
+    void theAddressIsOptionalAndLimited(String header) {
+        final ImportRow row = ImportRow.read(row(2, Map.of(header, " Calle 1 # 2-3 ")), TODAY);
+        assertThat(row.problems()).isEmpty();
+        assertThat(row.facts().address()).isEqualTo("Calle 1 # 2-3");
+        final String tooLong = "C".repeat(RecordFacts.ADDRESS_MAX + 1);
+        assertThat(ImportRow.read(row(3, Map.of(header, tooLong)), TODAY).isUsable()).isFalse();
     }
 
     @Test
