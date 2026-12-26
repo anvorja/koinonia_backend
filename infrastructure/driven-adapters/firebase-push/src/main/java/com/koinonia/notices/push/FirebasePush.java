@@ -84,7 +84,7 @@ class FirebasePush implements PushSender {
     private static Map<String, Object> message(String deviceToken, Notice notice) {
         final String id = notice.id().toString();
         return Map.of("message", Map.of(
-                "token", deviceToken,
+                "fid", deviceToken,
                 "notification", Map.of("title", notice.kind().title(), "body", notice.kind().text()),
                 "data", Map.of("kind", notice.kind().name()),
                 "android", Map.of("priority", "HIGH", "ttl", "3600s",
