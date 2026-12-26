@@ -57,7 +57,7 @@ class FirebasePushTest {
         google.expect(requestTo(TOKEN)).andRespond(withSuccess(GRANTED, MediaType.APPLICATION_JSON));
         google.expect(requestTo(SEND)).andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer t"))
                 .andExpect(content().json("""
-                        {"message":{"token":"phone","notification":{"title":"Denuncia urgente",
+                        {"message":{"fid":"phone","notification":{"title":"Denuncia urgente",
                          "body":"Hay una denuncia urgente por revisar."},"data":{"kind":"URGENT_REPORT"},
                          "android":{"priority":"HIGH","notification":{"channel_id":"avisos","tag":"%s"}}}}"""
                         .formatted(notice.id())))
