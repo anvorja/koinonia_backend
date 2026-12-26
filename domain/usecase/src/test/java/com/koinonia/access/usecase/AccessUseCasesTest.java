@@ -8,8 +8,8 @@ import com.koinonia.access.model.AccountNotActiveException;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.VerificationStatus;
 import java.time.Clock;
-import java.util.Set;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
