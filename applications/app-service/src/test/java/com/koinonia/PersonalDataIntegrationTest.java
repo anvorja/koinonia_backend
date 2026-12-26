@@ -34,7 +34,7 @@ class PersonalDataIntegrationTest extends IntegrationTest {
     void onlyTheSample() {
         jdbc.sql("TRUNCATE privacy.consent_event, people.personal_data, people.data_request, people.record_access")
                 .update();
-        jdbc.sql("DELETE FROM privacy.policy WHERE version > 1").update();
+        jdbc.sql("DELETE FROM privacy.policy WHERE title = 'Nueva'").update();
         jdbc.sql("DELETE FROM people.official_record_change WHERE version > 1").update();
         jdbc.sql("UPDATE people.official_record SET version = 1, reviewed_at = NULL, neighborhood = NULL, "
                 + "occupation = NULL").update();
@@ -42,8 +42,8 @@ class PersonalDataIntegrationTest extends IntegrationTest {
 
     @Test
     void anyoneReadsThePolicyButNobodyElseReadsTheChoicesOfAPerson() {
-        assertThat(mvc.get().uri("/api/v1/privacy/policy")).hasStatusOk().bodyJson().extractingPath("$.version")
-                .isEqualTo(1);
+        assertThat(mvc.get().uri("/api/v1/privacy/policy")).hasStatusOk().bodyJson().extractingPath("$.body")
+                .asString().contains("Quién cuida tus datos", "Talentos y contacto");
         assertThat(mvc.get().uri("/api/v1/me/privacy")).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(get(MEMBER, "/me/privacy")).hasStatusOk().bodyJson().extractingPath("$.choices[*].status")
                 .asArray().containsOnly("NOT_GIVEN");
@@ -85,11 +85,12 @@ class PersonalDataIntegrationTest extends IntegrationTest {
     void aNewVersionAsksAgainOnlyForWhatItChanged() {
         accept(MEMBER, "PERSONAL_DATA");
         accept(MEMBER, "CHURCH_CONTACT");
+        final int read = currentPolicy();
         jdbc.sql("INSERT INTO privacy.policy (version, title, body, renews, published_at) "
-                + "VALUES (2, 'Nueva', 'Texto', '{CHURCH_CONTACT}', now())").update();
+                + "SELECT max(version) + 1, 'Nueva', 'Texto', '{CHURCH_CONTACT}', now() FROM privacy.policy").update();
         assertThat(get(MEMBER, "/me/privacy")).bodyJson().extractingPath("$.choices[*].status").asArray()
                 .startsWith("GIVEN", "RENEWAL_NEEDED");
-        assertThat(decide(MEMBER, "CHURCH_CONTACT", true)).hasStatus(HttpStatus.CONFLICT);
+        assertThat(decide(MEMBER, "CHURCH_CONTACT", true, read)).hasStatus(HttpStatus.CONFLICT);
     }
 
     @Test
@@ -171,7 +172,12 @@ class PersonalDataIntegrationTest extends IntegrationTest {
     }
 
     private MvcTestResult decide(String who, String purpose, boolean granted) {
-        return put(who, "/me/privacy/" + purpose, "{\"granted\":" + granted + ",\"policyVersion\":1}");
+        return decide(who, purpose, granted, currentPolicy());
+    }
+
+    private MvcTestResult decide(String who, String purpose, boolean granted, int version) {
+        return put(who, "/me/privacy/" + purpose,
+                "{\"granted\":" + granted + ",\"policyVersion\":" + version + "}");
     }
 
     private static String file(String account) {

@@ -127,7 +127,7 @@ class TalentsIntegrationTest extends IntegrationTest {
 
     private void accept(String subject, String purpose, boolean granted) {
         assertThat(request(HttpMethod.PUT, subject, "/me/privacy/" + purpose,
-                "{\"granted\":" + granted + ",\"policyVersion\":1}")).hasStatusOk();
+                "{\"granted\":" + granted + ",\"policyVersion\":" + currentPolicy() + "}")).hasStatusOk();
     }
 
     private String add(String subject, String kind, String title, String terms) throws UnsupportedEncodingException {
