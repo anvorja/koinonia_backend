@@ -26,8 +26,8 @@ class JdbcNoticeRepository implements NoticeRepository {
     @Override
     public void add(List<Notice> notices) {
         // A handful of people at most.
-        notices.forEach(notice -> jdbc.sql("INSERT INTO notices.notice (id, account_id, kind, created_at) "
-                        + "VALUES (:id, :account, :kind, :at)")
+        notices.forEach(notice -> jdbc.sql("INSERT INTO notices.notice (id, account_id, kind, created_at, push_after) "
+                        + "VALUES (:id, :account, :kind, :at, :at)")
                 .param("id", notice.id())
                 .param(ACCOUNT, notice.accountId())
                 .param("kind", notice.kind().name())
@@ -60,7 +60,7 @@ class JdbcNoticeRepository implements NoticeRepository {
         return jdbc.sql("DELETE FROM notices.notice WHERE created_at < :when").param("when", utc(when)).update();
     }
 
-    private static Notice read(ResultSet row, int index) throws SQLException {
+    static Notice read(ResultSet row, int index) throws SQLException {
         final OffsetDateTime readAt = row.getObject("read_at", OffsetDateTime.class);
         return new Notice(row.getObject("id", UUID.class), row.getObject("account_id", UUID.class),
                 NoticeKind.valueOf(row.getString("kind")),

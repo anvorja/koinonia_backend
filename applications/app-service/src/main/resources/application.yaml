@@ -100,6 +100,9 @@ koinonia:
       admin-uri: ${IDENTITY_ADMIN_URI:}
       client-id: ${ACCOUNTS_CLIENT_ID:koinonia-accounts}
       client-secret: ${ACCOUNTS_CLIENT_SECRET:}
+  notices:
+    # Key of the service account of Firebase, in base64. Without it nothing reaches the phones and the rest works.
+    firebase-key: ${FIREBASE_KEY:}
 springdoc:
   api-docs:
     enabled: ${API_DOCS_ENABLED:false}
