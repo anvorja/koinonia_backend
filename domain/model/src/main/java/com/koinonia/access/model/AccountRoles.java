@@ -112,6 +112,15 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean reviewsPrayers() {
+        return effective().stream().anyMatch(Role::reviewsPrayers);
+    }
+
+    public AccountRoles requirePrayerReviewer() {
+        require(reviewsPrayers());
+        return this;
+    }
+
     public boolean editsAgenda() {
         return effective().stream().anyMatch(Role::editsAgenda);
     }

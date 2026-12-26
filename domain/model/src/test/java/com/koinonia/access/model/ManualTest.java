@@ -48,6 +48,7 @@ class ManualTest {
         assertThat(titles.contains("Suspender cuentas")).isEqualTo(role.suspendsPeople());
         assertThat(titles.contains("Organizar visitas")).isEqualTo(role.verifiesPeople());
         assertThat(titles.contains("Hacer una visita")).isEqualTo(role.visitsPeople());
+        assertThat(titles.contains("Leer las peticiones de oración")).isEqualTo(role.reviewsPrayers());
         assertThat(titles.contains("Atender denuncias")).isEqualTo(role.attendsReports());
     }
 

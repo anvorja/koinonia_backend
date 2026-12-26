@@ -116,6 +116,10 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("GET /visits/{id}/address", OFFICE, ""),
             rule("PUT /visits/{id}/visitor", OFFICE, "{\"code\":\"x\",\"version\":1}"),
             rule("POST /visits/{id}/end", OFFICE, VERSION),
+            rule("GET /prayers", PASTORS, ""),
+            rule("POST /prayers/{id}/publication", PASTORS, VERSION),
+            rule("POST /prayers/{id}/return", PASTORS, "{\"reason\":\"Prueba\",\"version\":1}"),
+            rule("POST /prayers/{id}/reception", PASTORS, VERSION),
             rule("GET /data-requests", OFFICE, ""),
             rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
 

@@ -13,7 +13,7 @@ Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos est�
 ## Moverte por la aplicación
 Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. En Perfil está todo lo tuyo.
 ## Tus avisos
-La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar y visitas asignadas. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
+La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas y novedades de tus peticiones de oración. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 ## Tu nombre y la apariencia
 En «Perfil» escribes el nombre con el que quieres que te vean. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
 
@@ -55,7 +55,7 @@ Tu teléfono, tu dirección exacta y tu fecha de nacimiento nunca se muestran a 
 ## Cambiar o corregir tus datos
 En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». La respuesta aparece ahí mismo.
 ## Borrar tus datos
-Si desactivas «Guardar mis datos», se borran lo que escribiste, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección y tu punto en el mapa, y se apagan los demás permisos. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
+Si desactivas «Guardar mis datos», se borran lo que escribiste, tus peticiones de oración, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección y tu punto en el mapa, y se apagan los demás permisos. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
 
 # Talentos y contactos | EVERYONE
 ## Mostrar lo que sabes hacer
@@ -97,6 +97,27 @@ En «Perfil», «Tus datos». La comunidad nunca la ve: es para que la iglesia p
 Esa persona ve tu dirección solo hasta que termina la visita. No hace falta que escribas el motivo. Si cambias de idea, cancélala.
 ## Si es una emergencia
 Llama primero al 123. Una visita puede tardar.
+
+# Oración | EVERYONE
+## Escribir una petición
+1. En «Oración», pulsa «Escribir una petición».
+2. Elige quién la lee: solo tú, los pastores, o la comunidad verificada.
+3. Escríbela. Si hablas de otra persona, no pongas su nombre ni detalles que ella no te permitió contar.
+Debes tener activo «Guardar mis datos». Puedes tener hasta 20.
+## Sin tu nombre
+Si eliges «No mostrar mi nombre», nadie lo ve, tampoco los pastores. El sistema sí guarda que es tuya, para que puedas cambiarla o borrarla. Cuida lo que cuentas: un detalle también puede decir quién eres.
+## Qué pasa después
+- Solo para ti: nadie más la ve.
+- Para los pastores: un pastor la lee y te avisa que la recibió.
+- Para la comunidad: un pastor la lee antes de publicarla. Si hay algo por cambiar, te dice qué. Publicada, se ve durante 7 días, y puedes dejarla una semana más.
+## Cambiarla, agradecer o borrarla
+En «Oración», «Tus peticiones», puedes cambiarla o contar un agradecimiento. Si es para la comunidad, un pastor la lee de nuevo. «Terminar» la quita de la vista de los demás. «Borrar» la elimina en ese momento y para siempre. Las terminadas se borran solas a los 90 días.
+## Tu lista para orar
+Pulsa «Guardar en mi lista» en las peticiones por las que quieres orar. Solo tú ves tu lista: nadie sabe quién guardó una petición ni cuántas personas lo hicieron. Si quieres, activa el recordatorio de los lunes.
+## Si una petición no debería estar ahí
+Pulsa «Pedir revisión». Un pastor la lee otra vez. Quien la escribió no sabe quién lo pidió.
+## Si es una emergencia
+Koinonía no atiende emergencias. Llama al 123. Una petición de oración puede tardar días en leerse.
 
 # Familia y hogar | EVERYONE
 ## Qué necesitas
@@ -331,6 +352,19 @@ Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el hi
 En «Personas y roles», busca a la persona, pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
 ## Reactivar
 Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
+
+# Leer las peticiones de oración | PASTOR
+## Publicar o devolver una
+1. En «Administración», abre «Peticiones de oración».
+2. Lee la petición completa. No la publiques si nombra a otra persona, cuenta algo íntimo de alguien o trae teléfonos, direcciones o cuentas.
+3. Pulsa «Publicar», o «Devolver» y escribe qué debe cambiar. La persona lee ese texto.
+La tuya la revisa otra persona.
+## Las que piden revisar de nuevo
+Aparecen primero. La comunidad las sigue viendo hasta que decidas.
+## Las que son solo para los pastores
+Pulsa «Ya la leí» y la persona recibe un aviso. No la cuentes a nadie más. El superadministrador no ve estas peticiones, a menos que también sea pastor.
+## Si alguien está en peligro
+Llama a la persona o a las autoridades. No esperes a responder por la aplicación.
 
 # Atender denuncias | PASTOR, CARE_TEAM
 ## Antes de empezar

@@ -288,6 +288,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Buscar en Cerca de Ti | 120 en 10 minutos | `LIMIT_NEARBY_SEARCH` |
 | Marcar la casa en el mapa | 5 en 30 días | `LIMIT_HOME_CHANGE` |
 | Exportar fichas a Excel | 10 al día | `LIMIT_RECORD_EXPORT` |
+| Escribir, cambiar o avisar sobre peticiones de oración | 30 al día | `LIMIT_PRAYER_REQUEST` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

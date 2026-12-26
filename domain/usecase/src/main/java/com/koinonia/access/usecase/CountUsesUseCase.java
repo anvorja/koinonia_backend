@@ -41,4 +41,9 @@ public class CountUsesUseCase implements Quotas {
     public void exportRecords(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.RECORD_EXPORT);
     }
+
+    @Override
+    public void askPrayer(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.PRAYER_REQUEST);
+    }
 }

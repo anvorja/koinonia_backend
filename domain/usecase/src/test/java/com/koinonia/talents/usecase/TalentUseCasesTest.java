@@ -328,6 +328,11 @@ class TalentUseCasesTest {
         }
 
         @Override
+        public void askPrayer(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void searchTalents(String subject) {
             searches++;
         }

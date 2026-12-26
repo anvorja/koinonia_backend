@@ -92,6 +92,9 @@ koinonia:
       record-export:
         attempts: ${LIMIT_RECORD_EXPORT:10}
         period: 24h
+      prayer-request:
+        attempts: ${LIMIT_PRAYER_REQUEST:30}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

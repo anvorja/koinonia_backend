@@ -1,6 +1,7 @@
 package com.koinonia.access.usecase;
 
 import com.koinonia.access.Identity;
+import com.koinonia.access.Pastors;
 import com.koinonia.access.Protection;
 import com.koinonia.access.Protector;
 import com.koinonia.access.model.Account;
@@ -16,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-public class ProtectPeopleUseCase implements Protection {
+public class ProtectPeopleUseCase implements Protection, Pastors {
     private static final int MAX_PEOPLE = 1000;
 
     private final AccountRepository accounts;
@@ -51,10 +52,27 @@ public class ProtectPeopleUseCase implements Protection {
 
     @Override
     public List<Protector> protectors() {
+        return team().filter(AccountRoles::attendsReports).map(ProtectPeopleUseCase::protector).toList();
+    }
+
+    @Override
+    public Pastor pastor(String subject) {
+        return pastor(resolveRoles.ofCaller(resolveAccount.resolve(subject)).requirePrayerReviewer());
+    }
+
+    @Override
+    public List<Pastor> all() {
+        return team().filter(AccountRoles::reviewsPrayers).map(ProtectPeopleUseCase::pastor).toList();
+    }
+
+    private static Pastor pastor(AccountRoles person) {
+        return new Pastor(person.account().id(), person.held().contains(Role.PASTOR));
+    }
+
+    private Stream<AccountRoles> team() {
         return Stream.concat(accounts.findWithRoles(clock.instant(), MAX_PEOPLE).stream(),
                         superAdmins.subjects().stream().flatMap(subject -> accounts.findBySubject(subject).stream()))
-                .distinct().map(resolveRoles::of).filter(AccountRoles::attendsReports)
-                .map(ProtectPeopleUseCase::protector).toList();
+                .distinct().map(resolveRoles::of);
     }
 
     @Override

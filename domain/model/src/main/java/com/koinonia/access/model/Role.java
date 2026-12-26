@@ -57,6 +57,11 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR || this == CARE_TEAM;
     }
 
+    /** May read what people ask to pray for before the community does. */
+    public boolean reviewsPrayers() {
+        return this == SUPER_ADMIN || this == PASTOR;
+    }
+
     /** May confirm who a person is, by inviting them or by verifying their account. */
     public boolean verifiesPeople() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
