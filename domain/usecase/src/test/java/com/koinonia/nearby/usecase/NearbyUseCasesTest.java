@@ -193,6 +193,11 @@ class NearbyUseCasesTest {
         }
 
         @Override
+        public void exportRecords(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void searchTalents(String subject) {
             throw new UnsupportedOperationException();
         }

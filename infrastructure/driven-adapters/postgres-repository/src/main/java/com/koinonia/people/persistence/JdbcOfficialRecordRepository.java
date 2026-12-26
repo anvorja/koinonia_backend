@@ -120,6 +120,13 @@ class JdbcOfficialRecordRepository implements OfficialRecordRepository {
     }
 
     @Override
+    public List<OfficialRecord> findByMembership(Collection<Membership> memberships) {
+        return jdbc.sql(SELECT + "WHERE membership = ANY (:memberships) ORDER BY search_name, id")
+                .param("memberships", memberships.stream().map(Membership::name).toArray(String[]::new))
+                .query(JdbcOfficialRecordRepository::toRecord).list();
+    }
+
+    @Override
     public int count(String name) {
         return jdbc.sql("SELECT count(*) FROM people.official_record " + BY_NAME).param("name", name)
                 .query(Integer.class).single();

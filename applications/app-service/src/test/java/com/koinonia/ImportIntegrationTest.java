@@ -9,9 +9,11 @@ import static org.mockito.Mockito.when;
 
 import com.jayway.jsonpath.JsonPath;
 import com.koinonia.access.usecase.CleanAccessUseCase;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -48,7 +50,8 @@ class ImportIntegrationTest extends IntegrationTest {
 
     @AfterEach
     void onlyTheSample() {
-        jdbc.sql("TRUNCATE people.import_job, people.import_row, people.import_result, people.record_access").update();
+        jdbc.sql("TRUNCATE people.import_job, people.import_row, people.import_result, people.record_access, "
+                + "people.record_export, people.record_export_person").update();
         jdbc.sql("DELETE FROM people.official_record_change WHERE record_id IN "
                 + "(SELECT id FROM people.official_record WHERE source_code IS NOT NULL)").update();
         jdbc.sql("DELETE FROM people.official_record WHERE source_code IS NOT NULL").update();
@@ -102,6 +105,34 @@ class ImportIntegrationTest extends IntegrationTest {
                 .isEqualTo(count("people.official_record WHERE birth_date IS NULL"));
         assertThat(figures).doesNotContain("Inventada");
         assertThat(send(HttpMethod.GET, MEMBER, "/admin/indicators", "")).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void aListLeavesOnlyWithAReasonAndLeavesEvidence() throws Exception {
+        final String job = upload(ROSA, LUIS);
+        confirm(job, text(send(HttpMethod.GET, SECRETARY, JOBS + "/" + job, "")), "");
+        final String asked = """
+                {"reason":"%s","memberships":["MEMBER","RECOGNIZED","NEWCOMER"],"fields":["EMAIL","NEIGHBORHOOD"]}""";
+        assertThat(send(HttpMethod.POST, MEMBER, "/admin/record-exports", asked.formatted("Invitar al retiro")))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(send(HttpMethod.POST, SECRETARY, "/admin/record-exports", asked.formatted("x")))
+                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(count("people.record_export")).isZero();
+
+        final MvcTestResult done =
+                send(HttpMethod.POST, SECRETARY, "/admin/record-exports", asked.formatted("Invitar al retiro"));
+        assertThat(done).hasStatusOk().headers().hasValue(HttpHeaders.CACHE_CONTROL, "no-store")
+                .hasValue(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"personas.xlsx\"");
+        final List<String> names = new ArrayList<>();
+        try (XSSFWorkbook book =
+                     new XSSFWorkbook(new ByteArrayInputStream(done.getResponse().getContentAsByteArray()))) {
+            book.getSheetAt(0).forEach(row -> names.add(row.getCell(0).getStringCellValue()));
+        }
+        assertThat(names).contains("Nombre", "Rosa Muñoz Ejemplo").doesNotContain("Luis Prueba Ejemplo");
+        assertThat(count("people.record_export_person")).isEqualTo(names.size() - 1);
+        assertThat(send(HttpMethod.GET, SECRETARY, "/admin/record-exports", "")).bodyJson().isLenientlyEqualTo("""
+                [{"reason":"Invitar al retiro","fields":["EMAIL","NEIGHBORHOOD"],"people":%d}]"""
+                .formatted(names.size() - 1));
     }
 
     @Test

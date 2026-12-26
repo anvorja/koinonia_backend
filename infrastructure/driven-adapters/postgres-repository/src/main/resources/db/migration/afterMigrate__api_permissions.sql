@@ -23,7 +23,7 @@ GRANT SELECT ON privacy.policy TO koinonia_api;
 
 -- History and evidence: they are written once.
 GRANT SELECT, INSERT ON access.status_change, access.verification_change, people.official_record_change,
-    people.record_access, people.import_result, privacy.consent_event, events.event_change,
+    people.record_access, people.record_export, people.record_export_person, people.import_result, privacy.consent_event, events.event_change,
     safety.report_event, safety.report_access, family.minor_event, visits.visit_event,
     talents.talent_review, welcome.content_change TO koinonia_api;
 

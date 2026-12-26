@@ -252,6 +252,11 @@ Desde la ficha, o al terminar una importación, crea la clave temporal. Es para 
 La clave se muestra una sola vez. Entrégala solo a esa persona, en privado. Si la pierde o se vence, dale otra. Cuando ya eligió la suya, nadie puede cambiársela desde Koinonía.
 ## Ver las cifras
 En «Cifras» está cuántas personas hay de cada membresía, el estado del bautismo y qué les falta a las fichas. No hay nombres. Cuando son menos de 5 personas no se dice el número, para que nadie adivine quiénes son; a veces se oculta también otra cifra, porque con una resta se descubriría la primera.
+## Exportar a Excel
+1. En «Fichas», pulsa «Exportar a Excel». Escribe para qué necesitas la lista y elige solo los datos que vas a usar.
+2. Descarga el archivo, guárdalo donde solo lo veas tú y bórralo al terminar.
+Solo salen personas que sabemos mayores de edad, y nunca la dirección ni la fecha de nacimiento. Si alguien no permite que la iglesia le escriba, su correo sale vacío.
+Queda registrado quién la descargó, cuándo, para qué y quiénes estaban en ella. Se pueden hacer 10 al día.
 ## Cuidar la información
 Abre solo las fichas que necesites: cada consulta queda registrada. No compartas capturas ni archivos con datos de las personas.
 

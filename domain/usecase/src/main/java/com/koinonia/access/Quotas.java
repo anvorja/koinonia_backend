@@ -12,4 +12,6 @@ public interface Quotas {
     void searchNearby(String subject);
 
     void moveHome(String subject);
+
+    void exportRecords(String subject);
 }

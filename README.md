@@ -287,6 +287,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Buscar a alguien por su código para la familia o el hogar | 20 en 24 horas | `LIMIT_FAMILY_REQUEST` |
 | Buscar en Cerca de Ti | 120 en 10 minutos | `LIMIT_NEARBY_SEARCH` |
 | Marcar la casa en el mapa | 5 en 30 días | `LIMIT_HOME_CHANGE` |
+| Exportar fichas a Excel | 10 al día | `LIMIT_RECORD_EXPORT` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

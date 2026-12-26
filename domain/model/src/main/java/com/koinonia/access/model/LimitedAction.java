@@ -10,5 +10,6 @@ public enum LimitedAction {
     CONTACT_REQUEST,
     FAMILY_REQUEST,
     NEARBY_SEARCH,
-    HOME_CHANGE
+    HOME_CHANGE,
+    RECORD_EXPORT
 }

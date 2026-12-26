@@ -1,5 +1,6 @@
 package com.koinonia.people.model.gateways;
 
+import com.koinonia.people.model.Membership;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.RecordChange;
 import com.koinonia.people.model.RecordFacts;
@@ -20,6 +21,9 @@ public interface OfficialRecordRepository {
 
     /** By name. @param name part of it, or empty for everyone */
     List<OfficialRecord> search(String name, int limit, int offset);
+
+    /** By name. */
+    List<OfficialRecord> findByMembership(Collection<Membership> memberships);
 
     int count(String name);
 
