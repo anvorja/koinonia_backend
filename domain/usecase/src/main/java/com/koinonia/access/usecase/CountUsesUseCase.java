@@ -1,0 +1,24 @@
+package com.koinonia.access.usecase;
+
+import com.koinonia.access.Quotas;
+import com.koinonia.access.model.LimitedAction;
+
+public class CountUsesUseCase implements Quotas {
+    private final ResolveAccountUseCase resolveAccount;
+    private final LimitAttemptsUseCase limitAttempts;
+
+    public CountUsesUseCase(ResolveAccountUseCase resolveAccount, LimitAttemptsUseCase limitAttempts) {
+        this.resolveAccount = resolveAccount;
+        this.limitAttempts = limitAttempts;
+    }
+
+    @Override
+    public void searchTalents(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.TALENT_SEARCH);
+    }
+
+    @Override
+    public void askForContact(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.CONTACT_REQUEST);
+    }
+}

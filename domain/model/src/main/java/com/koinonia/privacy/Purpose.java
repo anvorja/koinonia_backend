@@ -12,7 +12,9 @@ public enum Purpose {
     COMMUNITY_PROFILE(Audience.COMMUNITY, PERSONAL_DATA),
     COMMUNITY_NEIGHBORHOOD(Audience.COMMUNITY, COMMUNITY_PROFILE),
     /** Show the membership and the baptism that the church confirmed. */
-    COMMUNITY_MEMBERSHIP(Audience.COMMUNITY, COMMUNITY_PROFILE);
+    COMMUNITY_MEMBERSHIP(Audience.COMMUNITY, COMMUNITY_PROFILE),
+    /** Show the professions, trades, talents and interests, and let others ask for contact. */
+    COMMUNITY_TALENTS(Audience.COMMUNITY, COMMUNITY_PROFILE);
 
     private final Audience audience;
     private final Purpose parent;

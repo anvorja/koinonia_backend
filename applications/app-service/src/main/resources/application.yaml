@@ -74,6 +74,12 @@ koinonia:
       safety-report:
         attempts: ${LIMIT_SAFETY_REPORT:10}
         period: 24h
+      talent-search:
+        attempts: ${LIMIT_TALENT_SEARCH:120}
+        period: 10m
+      contact-request:
+        attempts: ${LIMIT_CONTACT_REQUEST:10}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

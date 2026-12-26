@@ -14,9 +14,9 @@ ALTER ROLE koinonia_api SET statement_timeout = '20s';
 ALTER ROLE koinonia_api SET idle_in_transaction_session_timeout = '60s';
 
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA public, access, events, people, privacy, safety, welcome FROM koinonia_api;
-GRANT USAGE ON SCHEMA access, events, people, privacy, safety, welcome TO koinonia_api;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, events, people, privacy, safety, welcome TO koinonia_api;
+REVOKE ALL ON ALL TABLES IN SCHEMA public, access, events, people, privacy, safety, talents, welcome FROM koinonia_api;
+GRANT USAGE ON SCHEMA access, events, people, privacy, safety, talents, welcome TO koinonia_api;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, events, people, privacy, safety, talents, welcome TO koinonia_api;
 
 -- Published by the church, outside the application.
 GRANT SELECT ON privacy.policy TO koinonia_api;
@@ -24,7 +24,8 @@ GRANT SELECT ON privacy.policy TO koinonia_api;
 -- History and evidence: they are written once.
 GRANT SELECT, INSERT ON access.status_change, access.verification_change, people.official_record_change,
     people.record_access, people.import_result, privacy.consent_event, events.event_change,
-    safety.report_event, safety.report_access, welcome.content_change TO koinonia_api;
+    safety.report_event, safety.report_access,
+    talents.talent_review, welcome.content_change TO koinonia_api;
 
 GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitation, access.role_assignment,
     access.scope, people.data_request, people.import_job, people.official_record,
@@ -33,4 +34,5 @@ GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitatio
 -- Temporary, drafts, or erased when the person asks for it.
 GRANT SELECT, INSERT, UPDATE, DELETE ON access.temporary_access, access.web_session, access.web_session_attributes,
     people.declaration, people.import_row, people.personal_data, events.church_event,
-    safety.block, safety.hidden_profile, welcome.draft TO koinonia_api;
+    safety.block, safety.hidden_profile,
+    talents.connection, talents.talent, welcome.draft TO koinonia_api;

@@ -223,6 +223,16 @@ Quien tenga una cuenta puede denunciar, aunque la iglesia todavía no la haya ve
 
 Todavía no se envía un aviso inmediato por las denuncias urgentes (violencia o un menor en riesgo): salen primero en la lista.
 
+### Talentos y contacto
+
+1. **Qué escribe cada persona:** hasta 12 profesiones, oficios, talentos o intereses, con su área y si los ofrece pagados, voluntarios, de las dos formas o de ninguna. Necesita el permiso «Guardar mis datos».
+2. **Quién los ve:** la comunidad verificada, solo si la persona activa «Mostrar mis talentos». Ese permiso depende de «Mostrar mi perfil», así que no aparecen menores ni perfiles ocultados. La búsqueda pregunta por cada persona en ese momento, y por barrio solo encuentra a quien muestra su barrio.
+3. **Comprobar una profesión u oficio:** la persona lo pide y muestra su documento en la oficina. Secretaría, pastores y superadministradores responden con segundo factor, nunca sobre lo suyo. Si cambia el texto, deja de estar comprobado. A la comunidad solo se le dice si está comprobado, nunca que está en espera o que no se pudo. El documento no se guarda; `talents.talent_review` conserva quién lo vio y qué era.
+4. **Pedir contacto:** quien escribe debe mostrar su perfil. La otra persona acepta o rechaza. Cada una decide si comparte su teléfono, que se ve solo después de aceptar y mientras no lo retire. No se copia: se lee de «Tus datos» cada vez.
+5. **Insistir:** solo puede haber una solicitud en espera entre dos personas. Después de un «no» hay que esperar 30 días, y si uno termina un contacto, los dos esperan ese tiempo.
+6. **Bloqueos:** al bloquear, dejan de verse los talentos y los contactos entre las dos personas.
+7. **Borrado:** al retirar «Guardar mis datos» se borran los talentos y las solicitudes. Queda la constancia de las comprobaciones.
+
 ### Reglas de las claves
 
 Quien se registra necesita una clave de al menos 12 caracteres y distinta de su correo. Está en `passwordPolicy`, en el realm. En Cognito está en `koinonia_infra`; ahí la clave no se compara con el correo.
@@ -236,6 +246,8 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Crear invitaciones | 60 por hora | `LIMIT_INVITATION_CREATION` |
 | Buscar personas | 120 en 10 minutos | `LIMIT_PEOPLE_SEARCH` |
 | Enviar denuncias | 10 al día | `LIMIT_SAFETY_REPORT` |
+| Buscar talentos | 120 en 10 minutos | `LIMIT_TALENT_SEARCH` |
+| Pedir contacto | 10 al día | `LIMIT_CONTACT_REQUEST` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|
