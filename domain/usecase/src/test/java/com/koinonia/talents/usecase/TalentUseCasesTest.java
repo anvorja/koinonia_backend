@@ -307,6 +307,16 @@ class TalentUseCasesTest {
         }
 
         @Override
+        public void searchNearby(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void moveHome(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void searchTalents(String subject) {
             searches++;
         }

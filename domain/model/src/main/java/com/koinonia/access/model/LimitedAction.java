@@ -8,5 +8,7 @@ public enum LimitedAction {
     SAFETY_REPORT,
     TALENT_SEARCH,
     CONTACT_REQUEST,
-    FAMILY_REQUEST
+    FAMILY_REQUEST,
+    NEARBY_SEARCH,
+    HOME_CHANGE
 }

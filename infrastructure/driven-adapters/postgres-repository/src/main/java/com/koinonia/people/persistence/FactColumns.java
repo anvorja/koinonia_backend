@@ -12,9 +12,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 /** The facts of a person have the same columns in every table that keeps them. */
 final class FactColumns {
     static final String NAMES = "legal_name, birth_date, membership, attending_since, member_since, baptism, "
-            + "baptized_on, email, neighborhood, occupation, campus";
+            + "baptized_on, email, neighborhood, occupation, campus, address";
     static final String VALUES = ":legalName, :birthDate, :membership, :attendingSince, :memberSince, :baptism, "
-            + ":baptizedOn, :email, :neighborhood, :occupation, :campus";
+            + ":baptizedOn, :email, :neighborhood, :occupation, :campus, :address";
 
     private FactColumns() {
     }
@@ -30,7 +30,8 @@ final class FactColumns {
                 .param("email", facts.email(), Types.VARCHAR)
                 .param("neighborhood", facts.neighborhood(), Types.VARCHAR)
                 .param("occupation", facts.occupation(), Types.VARCHAR)
-                .param("campus", facts.campus(), Types.VARCHAR);
+                .param("campus", facts.campus(), Types.VARCHAR)
+                .param("address", facts.address(), Types.VARCHAR);
     }
 
     static RecordFacts read(ResultSet row) throws SQLException {
@@ -38,6 +39,7 @@ final class FactColumns {
                 Membership.valueOf(row.getString("membership")), row.getObject("attending_since", LocalDate.class),
                 row.getObject("member_since", LocalDate.class), Baptism.valueOf(row.getString("baptism")),
                 row.getObject("baptized_on", LocalDate.class), row.getString("email"),
-                row.getString("neighborhood"), row.getString("occupation"), row.getString("campus"));
+                row.getString("neighborhood"), row.getString("occupation"), row.getString("campus"),
+                row.getString("address"));
     }
 }

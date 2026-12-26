@@ -8,4 +8,8 @@ public interface Quotas {
 
     /** Looks for someone by their code, to be family or to live together. */
     void askFamily(String subject);
+
+    void searchNearby(String subject);
+
+    void moveHome(String subject);
 }

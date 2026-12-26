@@ -12,15 +12,17 @@ import java.util.regex.Pattern;
  * What the church knows about a person, for its own administration. Nothing that can be calculated is here: see
  * {@link Figures}.
  *
+ * @param address    where the person lives, only for those who visit them; the community never gets it
  * @param baptizedOn may be unknown even when the baptism is confirmed
  */
 public record RecordFacts(String legalName, LocalDate birthDate, Membership membership, LocalDate attendingSince,
                           LocalDate memberSince, Baptism baptism, LocalDate baptizedOn, String email,
-                          String neighborhood, String occupation, String campus) {
+                          String neighborhood, String occupation, String campus, String address) {
     public static final int NAME_MAX = 120;
     private static final int NAME_MIN = 3;
     private static final int EMAIL_MAX = 160;
     private static final int TEXT_MAX = 80;
+    public static final int ADDRESS_MAX = 160;
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+");
 
     /** Checks and cleans a new state of the facts. */
@@ -43,7 +45,8 @@ public record RecordFacts(String legalName, LocalDate birthDate, Membership memb
         return new RecordFacts(Texts.required(legalName, NAME_MIN, NAME_MAX, "Nombre completo"), birthDate,
                 membership, attendingSince, memberSince, checkedBaptism(), baptizedOn, checkedEmail(),
                 Texts.optional(neighborhood, TEXT_MAX, "Sector o barrio"),
-                Texts.optional(occupation, TEXT_MAX, "Ocupación"), Texts.optional(campus, TEXT_MAX, "Sede"));
+                Texts.optional(occupation, TEXT_MAX, "Ocupación"), Texts.optional(campus, TEXT_MAX, "Sede"),
+                Texts.optional(address, ADDRESS_MAX, "Dirección"));
     }
 
     private Baptism checkedBaptism() {
@@ -67,7 +70,7 @@ public record RecordFacts(String legalName, LocalDate birthDate, Membership memb
     /** The part that the person knows better than the office. */
     public RecordFacts withOwnAnswers(String newNeighborhood, String newOccupation) {
         return new RecordFacts(legalName, birthDate, membership, attendingSince, memberSince, baptism, baptizedOn,
-                email, newNeighborhood, newOccupation, campus);
+                email, newNeighborhood, newOccupation, campus, address);
     }
 
     /** What an empty cell leaves out is not known to be false, so it erases nothing. */
@@ -79,7 +82,8 @@ public record RecordFacts(String legalName, LocalDate birthDate, Membership memb
                 relation.isOrWasMember() ? known(incoming.memberSince, memberSince) : null, water,
                 water == Baptism.CONFIRMED ? known(incoming.baptizedOn, baptizedOn) : null,
                 known(incoming.email, email), known(incoming.neighborhood, neighborhood),
-                known(incoming.occupation, occupation), known(incoming.campus, campus));
+                known(incoming.occupation, occupation), known(incoming.campus, campus),
+                known(incoming.address, address));
     }
 
     private static <T> T known(T incoming, T current) {
@@ -102,7 +106,7 @@ public record RecordFacts(String legalName, LocalDate birthDate, Membership memb
     /** In the order of {@link Field}. */
     private Object[] values() {
         return new Object[] {legalName, birthDate, membership, attendingSince, memberSince, baptism, baptizedOn,
-            email, neighborhood, occupation, campus};
+            email, neighborhood, occupation, campus, address};
     }
 
     private static String text(Object value) {
@@ -120,7 +124,8 @@ public record RecordFacts(String legalName, LocalDate birthDate, Membership memb
         EMAIL,
         NEIGHBORHOOD,
         OCCUPATION,
-        CAMPUS
+        CAMPUS,
+        ADDRESS
     }
 
     public record Difference(Field field, String before, String after) {

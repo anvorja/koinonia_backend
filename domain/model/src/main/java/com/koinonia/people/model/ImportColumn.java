@@ -15,6 +15,7 @@ public enum ImportColumn {
     SECTOR(false, "barrio"),
     OCUPACION(false, "profesion"),
     SEDE(false),
+    DIRECCION(false, "domicilio"),
     INICIO_CONGREGACION(false),
     INICIO_MEMBRESIA(false),
     BAUTISMO_CONFIRMADO(false, "bautismo");

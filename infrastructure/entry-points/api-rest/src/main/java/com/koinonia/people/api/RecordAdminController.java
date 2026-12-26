@@ -105,11 +105,11 @@ class RecordAdminController {
      */
     record RecordBody(String legalName, LocalDate birthDate, Membership membership, LocalDate attendingSince,
                       LocalDate memberSince, Baptism baptism, LocalDate baptizedOn, String email,
-                      String neighborhood, String occupation, String campus, int version, String note,
-                      boolean anyway) {
+                      String neighborhood, String occupation, String campus, String address, int version,
+                      String note, boolean anyway) {
         RecordFacts facts() {
             return new RecordFacts(legalName, birthDate, membership, attendingSince, memberSince, baptism,
-                    baptizedOn, email, neighborhood, occupation, campus);
+                    baptizedOn, email, neighborhood, occupation, campus, address);
         }
     }
 
@@ -148,7 +148,7 @@ class RecordAdminController {
                     file.person().map(Identity::code).orElse(null),
                     file.official().map(OfficialRecord::sourceCode).orElse(null), file.self(),
                     file.personal().map(data -> new ContactResponse(data.phone(), data.neighborhood(),
-                            data.birthDate(), file.mayContact())).orElse(null),
+                            data.birthDate(), data.address(), file.mayContact())).orElse(null),
                     file.official().map(record -> RecordResponse.of(record, file.today())).orElse(null),
                     file.history().stream().map(change -> new ChangeResponse(RecordResponse.of(change.result(), null),
                             change.note(), change.changedAt())).toList());
@@ -156,7 +156,7 @@ class RecordAdminController {
     }
 
     /** Written by the person, so the office must not take it as confirmed. */
-    record ContactResponse(String phone, String neighborhood, LocalDate birthDate, boolean mayContact) {
+    record ContactResponse(String phone, String neighborhood, LocalDate birthDate, String address, boolean mayContact) {
     }
 
     record ChangeResponse(RecordResponse result, String note, Instant changedAt) {

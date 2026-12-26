@@ -26,4 +26,14 @@ public class CountUsesUseCase implements Quotas {
     public void askFamily(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.FAMILY_REQUEST);
     }
+
+    @Override
+    public void searchNearby(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.NEARBY_SEARCH);
+    }
+
+    @Override
+    public void moveHome(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.HOME_CHANGE);
+    }
 }

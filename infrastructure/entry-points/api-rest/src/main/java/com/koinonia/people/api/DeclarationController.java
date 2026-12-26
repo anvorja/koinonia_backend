@@ -49,7 +49,7 @@ class DeclarationController {
                            Baptism baptism, String phone, String reference) {
         RecordFacts facts() {
             return new RecordFacts(legalName, birthDate, membership, attendingSince, null, baptism, null, null, null,
-                    null, null);
+                    null, null, null);
         }
     }
 

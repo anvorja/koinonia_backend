@@ -48,11 +48,12 @@ En «Perfil», «Privacidad», cada permiso se activa por separado. Puedes usar 
 - Mostrar mi barrio: solo el nombre del barrio.
 - Mostrar mi membresía y mi bautismo: solo lo que confirmó la iglesia.
 - Mostrar mis talentos: te encuentran por lo que sabes hacer.
-Tu teléfono, tu dirección y tu fecha de nacimiento nunca se muestran a la comunidad.
+- Aparecer en Cerca de Ti: te encuentran quienes viven cerca.
+Tu teléfono, tu dirección exacta y tu fecha de nacimiento nunca se muestran a la comunidad.
 ## Cambiar o corregir tus datos
 En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». La respuesta aparece ahí mismo.
 ## Borrar tus datos
-Si desactivas «Guardar mis datos», se borran lo que escribiste, tus talentos, tus contactos, tus parentescos y tu lugar en el hogar, y se apagan los demás permisos. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
+Si desactivas «Guardar mis datos», se borran lo que escribiste, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección y tu punto en el mapa, y se apagan los demás permisos. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
 
 # Talentos y contactos | EVERYONE
 ## Mostrar lo que sabes hacer
@@ -71,6 +72,29 @@ Puedes enviar 10 solicitudes al día. Si te dicen que no, debes esperar 30 días
 Tú decides en cada contacto. La otra persona lo ve solo si se aceptó la solicitud, y puedes retirarlo después.
 ## Cuídate
 La iglesia no garantiza la calidad de un trabajo. Acuerden antes las condiciones, no envíes dinero por adelantado y no compartas claves.
+
+# Cerca de Ti | EVERYONE
+## Para qué sirve
+Muestra qué personas de la comunidad viven cerca de ti, en tu misma cuadra o a pocos kilómetros. Solo aparece quien lo decide, y tú ves a los demás mientras también apareces.
+## Activarlo
+1. En «Cerca de Ti», mueve el mapa y marca dónde vives.
+2. Activa «Aparecer en Cerca de Ti» en «Privacidad».
+3. Elige hasta qué distancia buscar.
+No usamos el GPS para seguirte ni guardamos por dónde andas.
+## El punto no es tu casa
+En el mapa de los demás no está tu casa, sino un punto movido a propósito unos 40 metros, a veces más y a veces menos. Quienes viven en el mismo edificio comparten el punto. No cambia si repites la búsqueda.
+## Si te mudas
+Marca tu casa nueva. Se puede cambiar pocas veces al mes, para proteger a todos.
+
+# Tu dirección y las visitas | EVERYONE
+## Escribir tu dirección
+En «Perfil», «Tus datos». La comunidad nunca la ve: es para que la iglesia pueda visitarte.
+## Pedir una visita
+1. En «Perfil», «Visitas», pulsa «Quiero que me visiten».
+2. La oficina elige quién va, y ahí mismo ves su nombre.
+Esa persona ve tu dirección solo hasta que termina la visita. No hace falta que escribas el motivo. Si cambias de idea, cancélala.
+## Si es una emergencia
+Llama primero al 123. Una visita puede tardar.
 
 # Familia y hogar | EVERYONE
 ## Qué necesitas
@@ -137,7 +161,7 @@ Todos, menos administrador técnico y superadministrador. También puedes nombra
 
 # Rol: secretaría | SECRETARY
 ## Qué puedes hacer
-Verificar personas, llevar las fichas, importar desde Excel, dar acceso, responder solicitudes, comprobar profesiones, confirmar representantes de menores, publicar la agenda y escribir borradores de Primeros Pasos.
+Verificar personas, llevar las fichas, importar desde Excel, dar acceso, responder solicitudes, comprobar profesiones, confirmar representantes de menores, organizar visitas, publicar la agenda y escribir borradores de Primeros Pasos.
 ## Qué roles puedes dar
 Equipo de bienvenida, líder de ministerio, coordinador territorial y líder de grupo.
 ## Qué no puedes hacer
@@ -165,7 +189,7 @@ Todavía no hay listas de integrantes ni actividades del ministerio. Para cambia
 ## Qué puedes hacer
 En «Perfil», «Tus roles», ves el sector que coordinas. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese sector y no te da permisos sobre los grupos que estén en él.
 ## Qué no incluye todavía
-Todavía no hay mapas ni datos de las personas del sector. Para cambiar el nombre o los responsables, acude a la secretaría.
+Todavía no hay un mapa del sector ni datos de sus personas. Para cambiar el nombre o los responsables, acude a la secretaría.
 
 # Rol: líder de grupo | GROUP_LEADER
 ## Qué puedes hacer
@@ -219,6 +243,7 @@ Abre la ficha, pulsa «Editar» y escribe el motivo o soporte. El cambio queda e
 2. En «Importar desde Excel», elígelo y pulsa «Revisar el archivo». Todavía no cambia nada.
 3. Revisa las posibles repetidas y las que tienen cambios. Solo se guardan las que marques.
 4. Pulsa «Confirmar importación». Si nadie decide en 24 horas, se borra lo que traía el archivo.
+La columna direccion es opcional y solo sirve para las visitas.
 Usa siempre el mismo id_origen para la misma persona: así se actualiza y no se repite.
 ## Dar acceso a Koinonía
 Desde la ficha, o al terminar una importación, crea la clave temporal. Es para adultos con correo registrado.
@@ -237,6 +262,22 @@ Pide ver el diploma o la tarjeta profesional. Escribe cuál es y quién lo expid
 3. Si el menor ya tiene ficha, elígela. Si no, se crea una nueva.
 4. Escribe qué documento viste, sin el número, y pulsa «Confirmar».
 Si cambia la custodia, pulsa «Terminar representación»: el adulto deja de ver la ficha enseguida.
+
+# Organizar visitas | PASTOR, SECRETARY
+## Atender a quien pide una visita
+1. En «Visitas» está primero quien lleva más tiempo esperando.
+2. Escribe el código de la cuenta de quien va a ir. Debe tener un rol de pastor, secretaría, protección o líder.
+3. Cuando termine, pulsa «Ya se hizo». Si no se va a hacer, pulsa «Cancelar visita».
+## Abrir una para quien no usa la aplicación
+Desde su ficha, pulsa «Abrir una visita». Hazlo solo si la persona la pidió. La ficha debe tener la dirección.
+## Cuidar la dirección
+Cada vez que alguien la abre queda registrado. No la envíes por chat: quien va la ve en su cuenta. No escribas en ninguna parte la enfermedad de la persona.
+
+# Hacer una visita | PASTOR, SECRETARY, CARE_TEAM, MINISTRY_LEADER, TERRITORIAL_COORDINATOR, GROUP_LEADER
+## Ver a quién visitar
+En «Perfil», «Visitas», están las que te asignaron. Pulsa «Ver la dirección» cuando vayas a ir: queda registrado.
+## Al terminar
+Pulsa «Ya la visité». Desde ese momento dejas de ver la dirección. No la guardes ni la compartas.
 
 # Publicar la agenda | PASTOR, SECRETARY
 ## Crear un encuentro

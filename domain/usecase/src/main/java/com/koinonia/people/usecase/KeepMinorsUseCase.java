@@ -85,7 +85,7 @@ public class KeepMinorsUseCase implements MinorRecords {
 
     private static RecordFacts facts(String legalName, LocalDate birthDate) {
         return new RecordFacts(legalName, birthDate, Membership.NEWCOMER, null, null, Baptism.UNVERIFIED, null, null,
-                null, null, null);
+                null, null, null, null);
     }
 
     private static MinorRecord seen(OfficialRecord record) {

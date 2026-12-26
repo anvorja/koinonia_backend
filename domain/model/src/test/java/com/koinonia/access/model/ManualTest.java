@@ -46,6 +46,8 @@ class ManualTest {
         assertThat(titles.contains("Grupos, ministerios y sectores"))
                 .isEqualTo(role.grants().stream().anyMatch(Role::isScoped));
         assertThat(titles.contains("Suspender cuentas")).isEqualTo(role.suspendsPeople());
+        assertThat(titles.contains("Organizar visitas")).isEqualTo(role.verifiesPeople());
+        assertThat(titles.contains("Hacer una visita")).isEqualTo(role.visitsPeople());
         assertThat(titles.contains("Atender denuncias")).isEqualTo(role.attendsReports());
     }
 

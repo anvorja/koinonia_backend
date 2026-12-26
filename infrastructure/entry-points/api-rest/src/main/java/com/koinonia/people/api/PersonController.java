@@ -41,7 +41,8 @@ class PersonController {
 
     @PutMapping("/me/data")
     OwnDataResponse save(Principal principal, @RequestBody PersonalDataBody body) {
-        manageOwnData.save(principal.getName(), body.phone(), body.neighborhood(), body.about(), body.birthDate());
+        manageOwnData.save(principal.getName(), body.phone(), body.neighborhood(), body.about(), body.birthDate(),
+                body.address());
         return view(principal);
     }
 
@@ -62,9 +63,10 @@ class PersonController {
         return viewProfile.find(principal.getName(), accountId);
     }
 
-    record PersonalDataBody(String phone, String neighborhood, String about, LocalDate birthDate) {
+    record PersonalDataBody(String phone, String neighborhood, String about, LocalDate birthDate, String address) {
         static PersonalDataBody of(PersonalData data) {
-            return new PersonalDataBody(data.phone(), data.neighborhood(), data.about(), data.birthDate());
+            return new PersonalDataBody(data.phone(), data.neighborhood(), data.about(), data.birthDate(),
+                    data.address());
         }
     }
 

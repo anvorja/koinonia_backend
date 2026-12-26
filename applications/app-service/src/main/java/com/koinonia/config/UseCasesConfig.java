@@ -1,6 +1,8 @@
 package com.koinonia.config;
 
+import java.security.SecureRandom;
 import java.time.Clock;
+import java.util.random.RandomGenerator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -17,5 +19,11 @@ public class UseCasesConfig {
     @Bean
     Clock clock() {
         return Clock.systemUTC();
+    }
+
+    /** Nobody can guess what it gives next, not even with everything it gave before. */
+    @Bean
+    RandomGenerator random() {
+        return new SecureRandom();
     }
 }
