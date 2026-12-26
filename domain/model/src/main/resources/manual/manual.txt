@@ -12,6 +12,8 @@ Si la oficina de la iglesia te dio una clave temporal, ingresa con tu correo y e
 Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos están bien» o pide que corrijan lo que haga falta.
 ## Moverte por la aplicación
 Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. En Perfil está todo lo tuyo.
+## Tus avisos
+La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar y visitas asignadas. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 ## Tu nombre y la apariencia
 En «Perfil» escribes el nombre con el que quieres que te vean. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
 
@@ -325,7 +327,7 @@ Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conser
 
 # Atender denuncias | PASTOR, CARE_TEAM
 ## Antes de empezar
-Si alguien está en peligro, llama al 123 antes de seguir aquí. Las urgentes salen primero, pero todavía no llega un aviso: revisa la lista todos los días.
+Si alguien está en peligro, llama al 123 antes de seguir aquí. Las urgentes salen primero y te dejan un aviso en la campana, sin detalles. Las demás no avisan, y la campana solo se ve al entrar: revisa la lista todos los días.
 ## Atender una denuncia
 1. En «Denuncias», ábrela y pulsa «Hacerme cargo». La persona verá que está en revisión.
 2. Agrega notas. Solo las lee el equipo y no se pueden cambiar.

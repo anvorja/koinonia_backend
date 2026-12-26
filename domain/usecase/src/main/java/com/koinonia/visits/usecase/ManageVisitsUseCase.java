@@ -4,6 +4,8 @@ import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Protection;
 import com.koinonia.access.Visitors;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.people.HomeAddresses;
 import com.koinonia.people.HomeAddresses.Resident;
 import com.koinonia.privacy.Consents;
@@ -29,12 +31,13 @@ public class ManageVisitsUseCase implements PersonalDataHolder {
     private final Safeguards safeguards;
     private final HomeAddresses addresses;
     private final VisitRepository visits;
+    private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ManageVisitsUseCase(People people, Visitors visitors, Protection protection, Consents consents,
                                Safeguards safeguards, HomeAddresses addresses, VisitRepository visits,
-                               UnitOfWork unitOfWork, Clock clock) {
+                               Notices notices, UnitOfWork unitOfWork, Clock clock) {
         this.people = people;
         this.visitors = visitors;
         this.protection = protection;
@@ -42,6 +45,7 @@ public class ManageVisitsUseCase implements PersonalDataHolder {
         this.safeguards = safeguards;
         this.addresses = addresses;
         this.visits = visits;
+        this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
@@ -170,6 +174,9 @@ public class ManageVisitsUseCase implements PersonalDataHolder {
                 throw VisitException.changed();
             }
             visits.log(new VisitEvent(changed.id(), kind, by, changed.visitorId(), clock.instant()));
+            if (kind == VisitEvent.Kind.ASSIGNED) {
+                notices.send(NoticeKind.VISIT_ASSIGNED, List.of(changed.visitorId()));
+            }
             return changed;
         });
     }

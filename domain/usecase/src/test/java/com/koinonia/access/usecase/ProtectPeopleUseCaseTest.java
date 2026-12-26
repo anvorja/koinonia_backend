@@ -14,6 +14,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -24,9 +25,9 @@ class ProtectPeopleUseCaseTest {
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final ProtectPeopleUseCase protection = new ProtectPeopleUseCase(accounts,
-            new ResolveAccountUseCase(accounts), new ResolveRolesUseCase(roles, "boss"::equals, () -> true, clock),
+            new ResolveAccountUseCase(accounts), new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock),
             new LimitAttemptsUseCase(new InMemoryAttempts(), action -> new AttemptLimit(2, Duration.ofDays(1)),
-                    clock));
+                    clock), () -> Set.of("boss"), clock);
 
     @Test
     void onlyTheTeamAttendsReports() {
@@ -36,6 +37,8 @@ class ProtectPeopleUseCaseTest {
         give(carer, Role.CARE_TEAM);
         give(pastor, Role.PASTOR);
         give(store("secretary", AccountStatus.ACTIVE), Role.SECRETARY);
+        assertThat(protection.protectors()).extracting(each -> each.identity().id())
+                .contains(carer.id(), pastor.id()).hasSize(3);
         assertThat(protection.protector("carer")).satisfies(each -> {
             assertThat(each.identity().id()).isEqualTo(carer.id());
             assertThat(each.careTeam()).isTrue();

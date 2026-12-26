@@ -8,6 +8,8 @@ import com.koinonia.access.People;
 import com.koinonia.access.Protection;
 import com.koinonia.access.Protector;
 import com.koinonia.access.Visitors;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
 import com.koinonia.people.HomeAddresses;
 import com.koinonia.privacy.Consents;
 import com.koinonia.privacy.Purpose;
@@ -47,8 +49,9 @@ class VisitUseCasesTest {
 
     private final Church church = new Church();
     private final Visits visits = new Visits();
+    private final SentNotices notices = new SentNotices();
     private final ManageVisitsUseCase manage = new ManageVisitsUseCase(church, church, church, church, church, church,
-            visits, DIRECT, Clock.fixed(Instant.parse("2026-12-26T12:00:00Z"), ZoneOffset.UTC));
+            visits, notices, DIRECT, Clock.fixed(Instant.parse("2026-12-26T12:00:00Z"), ZoneOffset.UTC));
     private UUID ana;
     private UUID leader;
 
@@ -68,6 +71,7 @@ class VisitUseCasesTest {
         final Visit asked = manage.list("office").getFirst().visit();
         assertThat(manage.own("ana").orElseThrow().visitor()).isNull();
         manage.assign("office", asked.id(), " leader ", 1);
+        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.VISIT_ASSIGNED, leader));
         assertThat(manage.own("ana").orElseThrow().visitor()).isEqualTo("leader");
         assertThat(manage.assigned("leader")).singleElement()
                 .satisfies(each -> assertThat(each.name()).isEqualTo("Ana Prueba"));
@@ -229,6 +233,11 @@ class VisitUseCasesTest {
 
         @Override
         public Identity reporter(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<Protector> protectors() {
             throw new UnsupportedOperationException();
         }
 

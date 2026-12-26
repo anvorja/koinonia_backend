@@ -14,7 +14,7 @@ class ConfiguredSuperAdmins implements SuperAdmins {
     }
 
     @Override
-    public boolean includes(String subject) {
-        return subjects.contains(subject);
+    public Set<String> subjects() {
+        return subjects;
     }
 }

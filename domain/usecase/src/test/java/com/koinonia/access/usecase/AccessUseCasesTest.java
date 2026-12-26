@@ -8,6 +8,7 @@ import com.koinonia.access.model.AccountNotActiveException;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.VerificationStatus;
 import java.time.Clock;
+import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ class AccessUseCasesTest {
     private final ResolveAccountUseCase resolve = new ResolveAccountUseCase(accounts);
     private final RenameAccountUseCase rename = new RenameAccountUseCase(accounts, resolve);
     private final CheckCommunityAccessUseCase access = new CheckCommunityAccessUseCase(accounts,
-            new ResolveRolesUseCase(new InMemoryRoles(), "boss"::equals, () -> true, Clock.systemUTC()));
+            new ResolveRolesUseCase(new InMemoryRoles(), () -> Set.of("boss"), () -> true, Clock.systemUTC()));
 
     @Test
     void theFirstSignInCreatesOneVisitorAndTheNextOnesReuseIt() {
@@ -38,7 +39,7 @@ class AccessUseCasesTest {
     @Test
     void otherModulesLearnWhoSomeoneIsButOnlyTheOfficeKeepsRecords() {
         final IdentifyPeopleUseCase people = new IdentifyPeopleUseCase(accounts, resolve,
-                new ResolveRolesUseCase(new InMemoryRoles(), "boss"::equals, () -> true, Clock.systemUTC()));
+                new ResolveRolesUseCase(new InMemoryRoles(), () -> Set.of("boss"), () -> true, Clock.systemUTC()));
         store("ana", AccountStatus.ACTIVE, VerificationStatus.VERIFIED);
         store("boss", AccountStatus.ACTIVE, VerificationStatus.VERIFIED);
         store("luis", AccountStatus.ACTIVE, VerificationStatus.NOT_STARTED);
