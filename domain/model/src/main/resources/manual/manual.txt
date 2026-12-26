@@ -90,7 +90,7 @@ Marca tu casa nueva. Se puede cambiar pocas veces al mes, para proteger a todos.
 ## Escribir tu dirección
 En «Perfil», «Tus datos». La comunidad nunca la ve: es para que la iglesia pueda visitarte.
 ## Pedir una visita
-1. En «Perfil», «Visitas», pulsa «Quiero que me visiten».
+1. En «Perfil», «Visitas», revisa la dirección o escríbela ahí mismo, y pulsa «Quiero que me visiten».
 2. La oficina elige quién va, y ahí mismo ves su nombre.
 Esa persona ve tu dirección solo hasta que termina la visita. No hace falta que escribas el motivo. Si cambias de idea, cancélala.
 ## Si es una emergencia
