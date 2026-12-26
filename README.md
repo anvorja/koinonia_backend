@@ -246,6 +246,12 @@ Son tres cosas distintas, y ninguna lleva a la otra: el parentesco, la convivenc
 7. **Código que no se encuentra:** la respuesta es la misma si no existe, si la persona bloqueó, si no está verificada o si es menor. Hay un tope diario de búsquedas.
 8. **Borrado:** al retirar «Guardar mis datos» se borran parentescos, hogar y representaciones. `family.minor_event` conserva quién autorizó, confirmó o terminó, sin datos del menor.
 
+### Manual de usuario
+
+Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.
+
+**Si cambia una pantalla o un permiso, cambia su capítulo en el mismo PR.** `ManualTest` falla si un rol gana o pierde una tarea y el manual no lo dice.
+
 ### Reglas de las claves
 
 Quien se registra necesita una clave de al menos 12 caracteres y distinta de su correo. Está en `passwordPolicy`, en el realm. En Cognito está en `koinonia_infra`; ahí la clave no se compara con el correo.

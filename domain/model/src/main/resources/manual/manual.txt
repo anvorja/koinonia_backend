@@ -1,0 +1,298 @@
+# Empezar | EVERYONE
+## Para qué sirve Koinonía
+Es el lugar de encuentro de la iglesia. Cualquier persona puede leer Primeros Pasos y ver los encuentros públicos de la Agenda. Con una cuenta verificada se abre lo que es solo de la comunidad: encuentros internos, Talentos, y Familia y hogar.
+Funciona igual en la web y en la app del celular. Lo que es solo de la web está avisado en este manual.
+## Crear tu cuenta
+1. Pulsa «Ingresar» y elige crear una cuenta.
+2. Escribe tu correo y una clave de 12 caracteres o más.
+3. Escribe el código que te llega por correo. Puede tardar un minuto: revisa también el correo no deseado.
+4. Si pides otro código, usa el último que recibas.
+## Ingresar con una clave temporal
+Si la oficina de la iglesia te dio una clave temporal, ingresa con tu correo y esa clave. Te pedirá elegir una propia y la temporal dejará de servir. Vence a los 7 días: si se te pasó, pide otra en la oficina.
+Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos están bien» o pide que corrijan lo que haga falta.
+## Moverte por la aplicación
+Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. En Perfil está todo lo tuyo.
+## Tu nombre y la apariencia
+En «Perfil» escribes el nombre con el que quieres que te vean. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
+
+# Verificar tu cuenta | EVERYONE
+## Por qué hace falta
+Verificar significa que la iglesia confirmó que la cuenta es de quien dice ser. Hasta entonces puedes ver lo público, guardar tus datos y hacer una denuncia.
+## Con una invitación
+1. Abre el enlace que te dio la iglesia, o escribe el código en «Perfil», «Usar una invitación».
+2. Ingresa o crea tu cuenta.
+3. Confirma que quieres usarla.
+El código sirve una sola vez y vence a los 7 días.
+## Sin invitación
+1. En Inicio, pulsa «Pedir la verificación».
+2. Permite que la iglesia guarde tus datos, si todavía no lo hiciste.
+3. Escribe tu nombre completo, tu fecha de nacimiento y tu relación con la iglesia, y pulsa «Enviar a la iglesia».
+4. La oficina lo revisa y ves la respuesta en la misma página.
+Mientras esperas puedes corregir los datos o retirar la solicitud. Si no la aceptan, lees el motivo y puedes enviarla de nuevo.
+## Si tienes menos de 18 años
+La iglesia te registra en la oficina con el adulto que te representa. La comunidad nunca ve el perfil de una persona menor de edad.
+
+# Agenda y Primeros Pasos | EVERYONE
+## Ver los encuentros
+En «Agenda» están los próximos encuentros, con la hora de Colombia. Los que dicen «Solo para la comunidad» aparecen cuando tu cuenta está verificada. Si uno dice «Cancelado», no se hará.
+## Conocer la iglesia
+En «Primeros Pasos» hay textos cortos para quien llega por primera vez. Un pastor los aprueba antes de publicarlos.
+
+# Tus datos y tu privacidad | EVERYONE
+## Todo empieza apagado
+En «Perfil», «Privacidad», cada permiso se activa por separado. Puedes usar la aplicación sin activar ninguno y cambiar de opinión cuando quieras. Ahí mismo ves cómo te ve la comunidad.
+## Qué permite cada opción
+- Guardar mis datos: la iglesia conserva lo que escribes. Los demás permisos dependen de este.
+- Que la iglesia me contacte: pueden llamarte o escribirte al teléfono que dejaste.
+- Mostrar mi perfil: las personas verificadas ven tu nombre y tu presentación.
+- Mostrar mi barrio: solo el nombre del barrio.
+- Mostrar mi membresía y mi bautismo: solo lo que confirmó la iglesia.
+- Mostrar mis talentos: te encuentran por lo que sabes hacer.
+Tu teléfono, tu dirección y tu fecha de nacimiento nunca se muestran a la comunidad.
+## Cambiar o corregir tus datos
+En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». La respuesta aparece ahí mismo.
+## Borrar tus datos
+Si desactivas «Guardar mis datos», se borran lo que escribiste, tus talentos, tus contactos, tus parentescos y tu lugar en el hogar, y se apagan los demás permisos. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
+
+# Talentos y contactos | EVERYONE
+## Mostrar lo que sabes hacer
+1. En «Perfil», «Tus talentos», pulsa «Agregar».
+2. Elige qué es, escribe el nombre y el área, y di si lo ofreces como voluntario, con pago o de las dos formas.
+3. Para que la comunidad lo vea, activa «Mostrar mis talentos» en «Privacidad».
+Puedes tener hasta 12.
+## Pedir que la iglesia compruebe tu profesión
+Pulsa «Pedir comprobación» y lleva a la secretaría el diploma o la tarjeta profesional. No se guarda copia. Si después cambias el texto, hay que comprobarlo de nuevo.
+## Buscar a alguien y pedirle contacto
+1. En «Talentos», busca por palabra, área o barrio.
+2. Abre a la persona, pulsa «Pedir contacto» y cuéntale qué necesitas. Debes tener activo tu perfil.
+3. Verás su respuesta en «Contactos».
+Puedes enviar 10 solicitudes al día. Si te dicen que no, debes esperar 30 días para volver a escribirle.
+## Compartir tu teléfono
+Tú decides en cada contacto. La otra persona lo ve solo si se aceptó la solicitud, y puedes retirarlo después.
+## Cuídate
+La iglesia no garantiza la calidad de un trabajo. Acuerden antes las condiciones, no envíes dinero por adelantado y no compartas claves.
+
+# Familia y hogar | EVERYONE
+## Qué necesitas
+Ser mayor de edad, tener la cuenta verificada, escribir tu fecha de nacimiento y activar «Guardar mis datos». Se abre en «Perfil», «Familia y hogar».
+## Agregar a un familiar
+1. Pídele el código de su cuenta. Está en su perfil.
+2. Pulsa «Agregar familiar», escribe el código y elige qué es de ti.
+3. Cuando la otra persona lo confirme, queda guardado.
+Cada uno ve solo el nombre del otro. Cualquiera de los dos puede quitarlo.
+## Tu hogar
+Pulsa «Crear un hogar» y ponle un nombre, sin la dirección. Luego invita a los demás adultos con su código. Cada adulto entra si acepta y sale cuando quiere: nadie puede sacar a otro adulto. Cuando sale el último, el hogar se borra.
+## Representar a un menor
+1. Pulsa «Agregar menor», escribe sus datos y autoriza su uso.
+2. Lleva a la secretaría el documento que lo demuestra, como el registro civil o la sentencia.
+3. Cuando la oficina lo confirme, verás su ficha y podrás agregarlo a tu hogar.
+Las otras personas del hogar ven solo su primer nombre. La representación termina el día en que cumple 18 años.
+
+# Seguridad | EVERYONE
+## Si hay peligro ahora
+Llama primero al 123. Koinonía no reemplaza a las autoridades y las denuncias no se leen al instante.
+## Hacer una denuncia
+1. En «Perfil», «Seguridad», pulsa «Hacer una denuncia». También puedes hacerlo desde el perfil de la persona.
+2. Cuenta qué pasó y elige quién puede leerla. Si se trata de alguien de ese equipo, déjalo por fuera.
+3. En la misma página ves en qué va y la respuesta.
+No le avisamos a la persona denunciada. El equipo que la lee sí sabe que la enviaste tú.
+## Bloquear a alguien
+Abre su perfil y pulsa «Bloquear». Ninguno verá el perfil, los talentos ni los contactos del otro, y no le avisamos. Puedes desbloquear en «Perfil», «Seguridad».
+## Cuida tu cuenta
+Nadie de la iglesia te pedirá tu clave ni tus códigos. Si usas un equipo compartido, cierra la sesión en «Perfil».
+
+# Si algo no funciona | EVERYONE
+## No puedo ingresar
+Después de varios intentos fallidos hay que esperar unos minutos. Si olvidaste tu clave, elige recuperarla en la página de ingreso: llega un código a tu correo.
+## Dice que debo esperar
+Algunas acciones tienen un tope para proteger a la comunidad. El mensaje dice cuánto falta.
+## No encuentro a una persona por su código
+El mensaje es el mismo si el código está mal escrito o si esa persona no puede usar esa parte. Confirma el código con ella y pregúntale si su cuenta está verificada.
+## No veo algo que otra persona sí ve
+Revisa en «Perfil» que tu cuenta esté verificada. Si tienes un rol de administración, confirma tu ingreso con el código de tu app de autenticación.
+
+# Rol: superadministrador | SUPER_ADMIN
+## Qué puedes hacer
+Todo lo que permite Koinonía. Por eso este manual trae los capítulos de todos los roles. Puedes dar y quitar cualquier rol, menos el tuyo.
+## Quién te controla
+Tu rol no se da ni se quita desde la aplicación: se define en el servidor. Nadie puede suspenderte ni cambiarte roles desde aquí. En una instalación nueva, tú nombras al primer pastor.
+## Lo que tampoco puedes hacer
+Hay reglas que protegen a las personas y no tienen excepción:
+- Responder tu propia verificación, cambiar tu propia ficha, comprobar tu propia profesión o confirmar a un menor que tú representas.
+- Ver una denuncia sobre tu cuenta o que enviaste tú.
+- Ver la clave de alguien o leer de nuevo una clave temporal.
+- Activar un permiso de privacidad en nombre de otra persona.
+- Borrar el historial.
+Para esos casos debe actuar otra persona con el rol necesario.
+## Usa tu cuenta con cuidado
+Cada vez que abres una ficha o una denuncia queda registrado. Úsala para configurar y dar soporte, y deja el trabajo diario a la secretaría y a los pastores.
+## Si alguien pierde su app de autenticación
+Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito debe quitarle la app de autenticación a esa cuenta. Al ingresar de nuevo, la persona la configura otra vez. Antes confirma en persona que es ella.
+
+# Rol: pastor | PASTOR
+## Qué puedes hacer
+Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias y suspendes cuentas.
+## Qué roles puedes dar
+Todos, menos administrador técnico y superadministrador. También puedes nombrar a otro pastor.
+
+# Rol: secretaría | SECRETARY
+## Qué puedes hacer
+Verificar personas, llevar las fichas, importar desde Excel, dar acceso, responder solicitudes, comprobar profesiones, confirmar representantes de menores, publicar la agenda y escribir borradores de Primeros Pasos.
+## Qué roles puedes dar
+Equipo de bienvenida, líder de ministerio, coordinador territorial y líder de grupo.
+## Qué no puedes hacer
+No ves denuncias, no suspendes cuentas y no apruebas los textos de Primeros Pasos. Para eso acude a un pastor.
+## Tu día
+Empieza en «Administración», «Panel». Ahí está lo que espera respuesta. Atiende primero lo más antiguo.
+
+# Rol: equipo de protección | CARE_TEAM
+## Qué puedes hacer
+Leer y atender las denuncias, y ocultar un perfil de la comunidad cuando haga falta.
+## Qué no puedes hacer
+No suspendes cuentas: pídeselo a un pastor. Tampoco ves las fichas ni das roles.
+
+# Rol: equipo de bienvenida | WELCOME_TEAM
+## Qué puedes hacer
+Escribir los textos de Primeros Pasos. Quedan como borrador hasta que un pastor los aprueba.
+
+# Rol: líder de ministerio | MINISTRY_LEADER
+## Qué puedes hacer
+En «Perfil», «Tus roles», ves el ministerio que lideras. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese ministerio.
+## Qué no incluye todavía
+Todavía no hay listas de integrantes ni actividades del ministerio. Para cambiar el nombre o los responsables, acude a la secretaría.
+
+# Rol: coordinador territorial | TERRITORIAL_COORDINATOR
+## Qué puedes hacer
+En «Perfil», «Tus roles», ves el sector que coordinas. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese sector y no te da permisos sobre los grupos que estén en él.
+## Qué no incluye todavía
+Todavía no hay mapas ni datos de las personas del sector. Para cambiar el nombre o los responsables, acude a la secretaría.
+
+# Rol: líder de grupo | GROUP_LEADER
+## Qué puedes hacer
+En «Perfil», «Tus roles», ves el grupo que lideras. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese grupo.
+## Qué no incluye todavía
+Todavía no hay listas de integrantes, reuniones ni asistencia. Para cambiar el nombre o los responsables, acude a la secretaría.
+
+# Rol: administrador técnico | TECHNICAL_ADMIN
+## Qué puedes hacer
+Dar y quitar el rol de administrador técnico en «Personas y roles». No necesitas ser una persona verificada de la iglesia.
+## Qué no puedes hacer
+Ves el nombre y el código de las cuentas, pero no fichas, denuncias ni otros datos, y no das roles de la iglesia. Así, quien mantiene el sistema no entra a la vida de la comunidad.
+
+# Entrar a la administración | PASTOR, SECRETARY, CARE_TEAM, TECHNICAL_ADMIN
+## Confirmar tu ingreso
+Tu rol cuida información de otras personas, así que necesitas tu clave y un código que cambia cada 30 segundos. Sin ese código puedes ingresar, pero tu rol no funciona.
+## La primera vez
+1. Instala una app como Google Authenticator o Microsoft Authenticator.
+2. En la web, abre «Perfil» y pulsa «Confirmar con un código».
+3. Escanea el código QR y escribe los 6 números.
+4. Ingresa de nuevo con tu clave y el código. Si ya usaste un código, espera a que cambie.
+La app se configura en la web y después sirve también en el celular.
+## Dónde está
+La administración funciona solo en la web. En una pantalla grande aparece en el menú, y en una pequeña, dentro de «Perfil».
+## Si cambias de teléfono
+Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.
+
+# Verificar personas | PASTOR, SECRETARY
+## Responder una verificación
+1. En «Verificaciones», abre a quien lleva más tiempo esperando.
+2. Compara lo que declaró con las fichas parecidas.
+3. Si ya tiene ficha, pulsa «Es esta persona». Si no, «Crear una ficha nueva» y deja solo los datos que confirmaste.
+4. Escribe cómo confirmaste quién es. Queda en el historial.
+Si aparece un aviso de posible repetida, la verificación todavía no se guardó: revisa la otra ficha y confirma solo si es otra persona. Terminaste cuando desaparece de la lista.
+## No aceptar
+Pulsa «No aceptar» y escribe el motivo. La persona lo lee y puede corregir y enviar de nuevo.
+## Invitar a alguien que ya conoces
+1. En «Invitaciones», escribe para quién es y pulsa «Crear invitación».
+2. Copia el enlace o el código y envíaselo solo a esa persona. No se puede volver a ver.
+Sirve una vez y vence a los 7 días. Si te equivocaste, cancélala.
+## Verificar o retirar la verificación a mano
+En «Personas y roles», busca a la persona y confirma el código de su cuenta antes de cambiar algo: dos personas pueden llamarse igual. Si le retiras la verificación, deja de ver lo de la comunidad y sus roles dejan de funcionar.
+
+# Fichas y acceso | PASTOR, SECRETARY
+## Registrar a una persona
+En «Fichas», pulsa «Registrar una persona». Escribe solo lo que ella o un documento confirmó. Tener ficha no crea una cuenta ni muestra nada a la comunidad.
+## Cambiar datos oficiales
+Abre la ficha, pulsa «Editar» y escribe el motivo o soporte. El cambio queda en el historial. Tu propia ficha la debe cambiar otra persona.
+## Importar desde Excel
+1. Prepara un libro .xlsx de máximo 500 personas y 1 MB, con las columnas id_origen, nombres, apellidos y estado_membresia.
+2. En «Importar desde Excel», elígelo y pulsa «Revisar el archivo». Todavía no cambia nada.
+3. Revisa las posibles repetidas y las que tienen cambios. Solo se guardan las que marques.
+4. Pulsa «Confirmar importación». Si nadie decide en 24 horas, se borra lo que traía el archivo.
+Usa siempre el mismo id_origen para la misma persona: así se actualiza y no se repite.
+## Dar acceso a Koinonía
+Desde la ficha, o al terminar una importación, crea la clave temporal. Es para adultos con correo registrado.
+La clave se muestra una sola vez. Entrégala solo a esa persona, en privado. Si la pierde o se vence, dale otra. Cuando ya eligió la suya, nadie puede cambiársela desde Koinonía.
+## Cuidar la información
+Abre solo las fichas que necesites: cada consulta queda registrada. No compartas capturas ni archivos con datos de las personas.
+
+# Responder a las personas | PASTOR, SECRETARY
+## Solicitudes sobre datos
+En «Solicitudes sobre datos» están las correcciones y los borrados que piden las personas. Aceptar no cambia la ficha: haz primero el cambio y después responde. La persona lee lo que escribas.
+## Profesiones por comprobar
+Pide ver el diploma o la tarjeta profesional. Escribe cuál es y quién lo expidió, sin el número. No guardes copia. Si no se pudo, escribe el motivo: la persona lo lee.
+## Representantes de menores
+1. Pide el documento que demuestra quién responde por el menor, como el registro civil o la sentencia.
+2. En «Representantes de menores», pulsa «Vi el documento».
+3. Si el menor ya tiene ficha, elígela. Si no, se crea una nueva.
+4. Escribe qué documento viste, sin el número, y pulsa «Confirmar».
+Si cambia la custodia, pulsa «Terminar representación»: el adulto deja de ver la ficha enseguida.
+
+# Publicar la agenda | PASTOR, SECRETARY
+## Crear un encuentro
+1. En «Editar la agenda», pulsa «Crear un encuentro».
+2. Escribe el título, el lugar y las horas de Colombia. No escribas la dirección de una casa.
+3. Elige si lo ve cualquier persona o solo la comunidad verificada.
+4. Pulsa «Publicar», o «Guardar borrador» si falta algo.
+Si se repite cada semana, puedes crear hasta 12 a la vez. Cada uno se cambia aparte.
+## Cambiar o cancelar
+Abre el encuentro para cambiarlo. Uno publicado no se borra: se cancela y sigue en la agenda con el aviso. Puedes publicarlo de nuevo.
+
+# Escribir Primeros Pasos | PASTOR, SECRETARY, WELCOME_TEAM
+## Escribir un texto
+1. En la web, abre «Editar Primeros Pasos» y pulsa «Escribir un texto».
+2. Escribe el título, un resumen de una frase y el texto. Deja una línea en blanco entre párrafos.
+3. Pulsa «Guardar borrador».
+Nadie más lo ve hasta que un pastor lo apruebe. Si cambias uno que ya está publicado, se sigue leyendo el anterior mientras tanto.
+
+# Aprobar Primeros Pasos | PASTOR
+## Aprobar y publicar
+Abre el texto que dice «por aprobar», léelo completo y pulsa «Aprobar y publicar». Si alguien lo cambió mientras lo leías, tendrás que leer la versión nueva.
+## Ordenar o dejar de publicar
+En la lista puedes subir un texto para que se lea antes. Con «Dejar de publicarlo» vuelve a ser un borrador.
+
+# Dar y quitar roles | PASTOR, SECRETARY, TECHNICAL_ADMIN
+## Dar un rol
+1. En «Personas y roles», busca por nombre o código y confirma el código.
+2. Pulsa «Dar un rol» y elige cuál. Puedes ponerle un último día.
+3. El cambio aplica de inmediato.
+Da solo lo que la persona necesita. Nadie cambia sus propios roles.
+## Quitar un rol
+Pulsa «Quitar» junto al rol. La persona conserva su cuenta y deja de tener ese permiso al instante.
+
+# Grupos, ministerios y sectores | PASTOR, SECRETARY
+## Crear uno y elegir quién lo lidera
+Créalo en «Grupos, ministerios y sectores». Después, en «Personas y roles», dale a alguien el rol de líder o coordinador para ese grupo, ministerio o sector.
+## Cambiar el nombre o cerrarlo
+Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el historial.
+
+# Suspender cuentas | PASTOR
+## Suspender
+En «Personas y roles», busca a la persona, pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
+## Reactivar
+Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
+
+# Atender denuncias | PASTOR, CARE_TEAM
+## Antes de empezar
+Si alguien está en peligro, llama al 123 antes de seguir aquí. Las urgentes salen primero, pero todavía no llega un aviso: revisa la lista todos los días.
+## Atender una denuncia
+1. En «Denuncias», ábrela y pulsa «Hacerme cargo». La persona verá que está en revisión.
+2. Agrega notas. Solo las lee el equipo y no se pueden cambiar.
+3. Indica la cuenta denunciada con su código, si la conoces.
+4. Si hace falta, oculta su perfil. Suspender la cuenta le corresponde a un pastor.
+5. En «Terminar», elige cómo termina y escribe la respuesta. Quien denunció la lee: no cuentes las medidas ni datos de otras personas.
+Una denuncia terminada se puede abrir de nuevo.
+## Las que no ves
+No aparecen las denuncias sobre tu cuenta, las que enviaste tú ni las que alguien pidió no mostrarle a tu equipo.
+## Confidencialidad
+Abrir una denuncia deja registro. Habla de ella solo con el equipo que la atiende.

@@ -1,0 +1,63 @@
+package com.koinonia.access.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+class ManualTest {
+    private final Manual manual = Manual.load();
+
+    @Test
+    void whoHasNoRoleReadsOnlyWhatIsForEveryone() {
+        assertThat(titles(Set.of())).contains("Empezar", "Familia y hogar")
+                .noneMatch(title -> title.startsWith("Rol: "))
+                .doesNotContain("Entrar a la administración", "Atender denuncias");
+    }
+
+    @Test
+    void theSuperAdministratorReadsAllOfIt() {
+        assertThat(manual.chaptersFor(Set.of(Role.SUPER_ADMIN))).isEqualTo(manual.chapters());
+    }
+
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void everyRoleHasItsOwnChapterAndHowToReachItsPages(Role role) {
+        assertThat(manual.chapters()).filteredOn(chapter -> chapter.readers().equals(Set.of(role)))
+                .anyMatch(chapter -> chapter.title().startsWith("Rol: "));
+        assertThat(titles(Set.of(role)).contains("Entrar a la administración")).isEqualTo(role.needsSecondFactor());
+    }
+
+    /** If a permission changes, the manual has to change with it. */
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void explainsTheTasksEachRoleCanDoAndNoOther(Role role) {
+        final List<String> titles = titles(Set.of(role));
+        assertThat(titles.contains("Verificar personas")).isEqualTo(role.verifiesPeople());
+        assertThat(titles.contains("Fichas y acceso")).isEqualTo(role.verifiesPeople());
+        assertThat(titles.contains("Responder a las personas")).isEqualTo(role.verifiesPeople());
+        assertThat(titles.contains("Publicar la agenda")).isEqualTo(role.editsAgenda());
+        assertThat(titles.contains("Escribir Primeros Pasos")).isEqualTo(role.writesWelcome());
+        assertThat(titles.contains("Aprobar Primeros Pasos")).isEqualTo(role.approvesWelcome());
+        assertThat(titles.contains("Dar y quitar roles")).isEqualTo(!role.grants().isEmpty());
+        assertThat(titles.contains("Grupos, ministerios y sectores"))
+                .isEqualTo(role.grants().stream().anyMatch(Role::isScoped));
+        assertThat(titles.contains("Suspender cuentas")).isEqualTo(role.suspendsPeople());
+        assertThat(titles.contains("Atender denuncias")).isEqualTo(role.attendsReports());
+    }
+
+    @Test
+    void everyTopicHasATitleAndAText() {
+        assertThat(manual.chapters()).isNotEmpty().allSatisfy(chapter -> {
+            assertThat(chapter.topics()).isNotEmpty();
+            assertThat(chapter.topics()).allMatch(topic -> !topic.title().isBlank() && !topic.text().isBlank());
+        });
+    }
+
+    private List<String> titles(Set<Role> roles) {
+        return manual.chaptersFor(roles).stream().map(ManualChapter::title).toList();
+    }
+}
