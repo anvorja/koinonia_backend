@@ -62,6 +62,11 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
     }
 
+    /** May be sent to the home of someone who wants to be visited. */
+    public boolean visitsPeople() {
+        return attendsReports() || verifiesPeople() || isScoped();
+    }
+
     /** May publish and cancel what is in the agenda of the church. */
     public boolean editsAgenda() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;

@@ -174,7 +174,7 @@ class DeclarationUseCasesTest {
     }
 
     private static RecordFacts facts(String name, LocalDate birth, Baptism baptism) {
-        return new RecordFacts(name, birth, Membership.MEMBER, null, null, baptism, null, null, null, null, null);
+        return new RecordFacts(name, birth, Membership.MEMBER, null, null, baptism, null, null, null, null, null, null);
     }
 
     private static void assertRejected(String code, Runnable action) {

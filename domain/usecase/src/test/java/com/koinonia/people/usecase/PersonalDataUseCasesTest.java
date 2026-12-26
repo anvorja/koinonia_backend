@@ -68,9 +68,9 @@ class PersonalDataUseCasesTest {
 
     @Test
     void dataIsKeptOnlyWithConsentAndErasedWhenItIsWithdrawn() {
-        assertRejected("CONSENT_NEEDED", () -> own.save("ana", "3001234567", null, null, ADULT));
+        assertRejected("CONSENT_NEEDED", () -> own.save("ana", "3001234567", null, null, ADULT, null));
         accept(Purpose.PERSONAL_DATA, Purpose.CHURCH_CONTACT);
-        own.save("ana", "3001234567", null, null, ADULT);
+        own.save("ana", "3001234567", null, null, ADULT, null);
         assertThat(events.locked).contains(ana);
         assertThat(office.view("secretary", ana).personal()).isPresent();
         assertThat(office.view("secretary", ana).mayContact()).isTrue();
@@ -89,7 +89,7 @@ class PersonalDataUseCasesTest {
     void theAgeComesFromTheRecordOrFromThePersonAndUnknownIsNotAdult() {
         assertThat(minors.isAdult(ana)).isFalse();
         accept(Purpose.PERSONAL_DATA);
-        own.save("ana", null, null, null, ADULT);
+        own.save("ana", null, null, null, ADULT, null);
         assertThat(minors.isAdult(ana)).isTrue();
         assertThat(consents.policyVersion()).isEqualTo(1);
         policies.add(policy(2, Purpose.PERSONAL_DATA));
@@ -122,12 +122,12 @@ class PersonalDataUseCasesTest {
     @Test
     void aNewPolicyStopsTheUseWithoutErasing() {
         accept(Purpose.PERSONAL_DATA);
-        own.save("ana", "3001234567", null, null, ADULT);
+        own.save("ana", "3001234567", null, null, ADULT, null);
         policies.add(policy(2, Purpose.PERSONAL_DATA));
         assertThat(new ReadPolicyUseCase(() -> policies).current().version()).isEqualTo(2);
         assertThat(office.view("secretary", ana).personal()).isEmpty();
         assertThat(own.view("ana").personal()).isPresent();
-        assertRejected("CONSENT_NEEDED", () -> own.save("ana", null, null, null, null));
+        assertRejected("CONSENT_NEEDED", () -> own.save("ana", null, null, null, null, null));
         policies.clear();
         assertRejected("POLICY_NOT_FOUND", () -> new ReadPolicyUseCase(() -> policies).current());
     }
@@ -136,7 +136,7 @@ class PersonalDataUseCasesTest {
     void othersSeeAPersonOnlyAfterThatPersonDecides() {
         assertRejected("NOT_FOUND", () -> profiles.find("secretary", ana));
         accept(Purpose.PERSONAL_DATA);
-        own.save("ana", null, "La Floresta", null, ADULT);
+        own.save("ana", null, "La Floresta", null, ADULT, null);
         assertThat(own.view("ana").community().visibility()).isEqualTo(Visibility.HIDDEN);
         assertRejected("NOT_FOUND", () -> profiles.find("secretary", ana));
         accept(Purpose.COMMUNITY_PROFILE);
@@ -176,7 +176,7 @@ class PersonalDataUseCasesTest {
     void aMinorKnownByTheChurchCannotSaveAnotherAge() {
         accept(Purpose.PERSONAL_DATA);
         office.save("secretary", ana, facts(LocalDate.of(2012, 1, 1)), 0, "Registro civil");
-        assertRejected("UNDERAGE", () -> own.save("ana", null, null, null, ADULT));
+        assertRejected("UNDERAGE", () -> own.save("ana", null, null, null, ADULT, null));
         assertThat(written.byAccount).isEmpty();
     }
 
@@ -246,7 +246,7 @@ class PersonalDataUseCasesTest {
 
     static RecordFacts facts(LocalDate birthDate) {
         return new RecordFacts("Ana Prueba", birthDate, Membership.MEMBER, null, null, null, null, null, null, null,
-                null);
+                null, null);
     }
 
     private static Policy policy(int version, Purpose... renews) {

@@ -108,6 +108,11 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /minors/{id}/confirmation", OFFICE, "{\"note\":\"Prueba\",\"version\":1}"),
             rule("POST /minors/{id}/rejection", OFFICE, "{\"reason\":\"Prueba\",\"version\":1}"),
             rule("POST /minors/{id}/end", OFFICE, "{\"reason\":\"Prueba\"}"),
+            rule("GET /visits", OFFICE, ""),
+            rule("POST /visits", OFFICE, "{\"recordId\":\"0193f000-0000-7000-f000-000000000000\"}"),
+            rule("GET /visits/{id}/address", OFFICE, ""),
+            rule("PUT /visits/{id}/visitor", OFFICE, "{\"code\":\"x\",\"version\":1}"),
+            rule("POST /visits/{id}/end", OFFICE, VERSION),
             rule("GET /data-requests", OFFICE, ""),
             rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
 

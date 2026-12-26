@@ -2,6 +2,7 @@ package com.koinonia.access.usecase;
 
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
+import com.koinonia.access.Visitors;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.gateways.AccountRepository;
@@ -9,7 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
-public class IdentifyPeopleUseCase implements People {
+public class IdentifyPeopleUseCase implements People, Visitors {
     private final AccountRepository accounts;
     private final ResolveAccountUseCase resolveAccount;
     private final ResolveRolesUseCase resolveRoles;
@@ -40,6 +41,11 @@ public class IdentifyPeopleUseCase implements People {
     @Override
     public boolean isInCommunity(UUID accountId) {
         return accounts.findById(accountId).map(resolveRoles::of).filter(AccountRoles::canUseCommunity).isPresent();
+    }
+
+    @Override
+    public boolean mayVisit(UUID accountId) {
+        return accounts.findById(accountId).map(resolveRoles::of).filter(AccountRoles::visitsPeople).isPresent();
     }
 
     private static Identity identity(Account account) {

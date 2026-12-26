@@ -246,6 +246,23 @@ Son tres cosas distintas, y ninguna lleva a la otra: el parentesco, la convivenc
 7. **Código que no se encuentra:** la respuesta es la misma si no existe, si la persona bloqueó, si no está verificada o si es menor. Hay un tope diario de búsquedas.
 8. **Borrado:** al retirar «Guardar mis datos» se borran parentescos, hogar y representaciones. `family.minor_event` conserva quién autorizó, confirmó o terminó, sin datos del menor.
 
+### Cerca de Ti
+
+1. **Marcar la casa:** la persona la señala en el mapa. No se usa el GPS ni un servicio que convierta direcciones, así que nadie de fuera sabe dónde vive. Marcarla no muestra nada: aparecer es otro permiso, `COMMUNITY_NEARBY`, que depende de «Mostrar mi perfil». No aparecen menores ni perfiles ocultados.
+2. **El punto que ven los demás:** está desplazado alrededor de 40 metros, con distancia y dirección al azar. Se calcula una vez y queda guardado. Si cambiara en cada búsqueda, el promedio de muchas daría la casa.
+3. **Mismo edificio o unidad:** quienes marcan su casa a menos de 15 metros comparten el punto. Con uno distinto para cada persona, el promedio daría el edificio.
+4. **Distancias:** siempre van de la casa de quien busca al punto desplazado de la otra persona. La casa exacta de otra persona nunca entra en una búsqueda. Solo se dice el tramo: misma cuadra, 500 m, 1, 2 o 5 km.
+5. **Reciprocidad:** para ver hay que aparecer, y se busca solo desde la propia casa.
+6. **Contra quien quiera ubicar a alguien:** hay pocos cambios de casa al mes, y la API no le dice a nadie cuál es su propio punto. Con ese dato se podrían marcar casas falsas hasta coincidir con el punto de otra persona.
+
+### Dirección y visitas
+
+1. **Dirección:** la escribe la persona en «Tus datos» o la oficina en la ficha (columna `direccion` en el Excel). La comunidad nunca la recibe.
+2. **Pedir una visita:** la pide la persona, o la oficina desde una ficha. No se escribe el motivo: no hay dónde anotar un diagnóstico.
+3. **Quién va:** la oficina elige a alguien con un rol de pastor, secretaría, protección o líder. Esa persona lee la dirección solo mientras la visita está asignada y conserva su rol. El teléfono sale solo si la persona permite que la iglesia la contacte.
+4. **Rastro:** cada lectura queda en `visits.visit_event`, que la API no puede cambiar ni borrar. No guarda la dirección.
+5. **Borrado:** al retirar «Guardar mis datos» se borran la dirección que escribió y la casa marcada, y se cancela la visita. La dirección de la ficha oficial se pide borrar en «Tus datos».
+
 ### Manual de usuario
 
 Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.
@@ -268,6 +285,8 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Buscar talentos | 120 en 10 minutos | `LIMIT_TALENT_SEARCH` |
 | Pedir contacto | 10 al día | `LIMIT_CONTACT_REQUEST` |
 | Buscar a alguien por su código para la familia o el hogar | 20 en 24 horas | `LIMIT_FAMILY_REQUEST` |
+| Buscar en Cerca de Ti | 120 en 10 minutos | `LIMIT_NEARBY_SEARCH` |
+| Marcar la casa en el mapa | 5 en 30 días | `LIMIT_HOME_CHANGE` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

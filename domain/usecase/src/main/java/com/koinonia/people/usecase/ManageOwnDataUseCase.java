@@ -56,7 +56,8 @@ public class ManageOwnDataUseCase {
     }
 
     /** Saving publishes nothing: that is a separate decision. */
-    public void save(String subject, String phone, String neighborhood, String about, LocalDate birthDate) {
+    public void save(String subject, String phone, String neighborhood, String about, LocalDate birthDate,
+                     String address) {
         final UUID accountId = people.caller(subject).id();
         unitOfWork.run(() -> {
             // Data cannot be left behind by a consent withdrawn at the same time.
@@ -65,7 +66,7 @@ public class ManageOwnDataUseCase {
             }
             final Instant now = clock.instant();
             final LocalDate today = LocalDate.ofInstant(now, ViewCommunityProfileUseCase.CHURCH_ZONE);
-            final PersonalData written = PersonalData.write(phone, neighborhood, about, birthDate, today);
+            final PersonalData written = PersonalData.write(phone, neighborhood, about, birthDate, address, today);
             if (records.findByAccount(accountId).map(record -> record.facts().birthDate())
                     .filter(official -> !Age.isAdult(official, today)).isPresent()) {
                 throw PeopleException.underage();

@@ -90,6 +90,10 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean visitsPeople() {
+        return effective().stream().anyMatch(Role::visitsPeople);
+    }
+
     public boolean suspendsPeople() {
         return effective().stream().anyMatch(Role::suspendsPeople);
     }

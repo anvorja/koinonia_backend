@@ -70,10 +70,10 @@ class ImportModelTest {
         final LocalDate day = LocalDate.of(2020, 1, 10);
         assertInvalid(related(Membership.MEMBER, day, day.minusDays(1)), "antes de asistir");
         assertInvalid(new RecordFacts("Ana Prueba", null, Membership.MEMBER, null, null, Baptism.UNVERIFIED, day, null,
-                null, null, null), "bautismo confirmado");
+                null, null, null, null), "bautismo confirmado");
         assertInvalid(facts("Ana Prueba", null, "ana@ejemplo"), "correo");
         final RecordFacts clean = new RecordFacts("Ana Prueba", null, Membership.MEMBER, day, day, null, day,
-                " ANA@Ejemplo.test ", " Laureles ", "", "Norte").validate(TODAY);
+                " ANA@Ejemplo.test ", " Laureles ", "", "Norte", null).validate(TODAY);
         assertThat(clean.baptism()).isEqualTo(Baptism.CONFIRMED);
         assertThat(clean.email()).isEqualTo("ana@ejemplo.test");
         assertThat(clean.occupation()).isNull();
@@ -90,12 +90,12 @@ class ImportModelTest {
     void whatAFileLeavesEmptyErasesNothing() {
         final LocalDate day = LocalDate.of(2018, 3, 4);
         final RecordFacts current = new RecordFacts("Ana Prueba", day, Membership.MEMBER, day, day,
-                Baptism.CONFIRMED, day, "ana@ejemplo.test", "Laureles", "Docente", "Norte");
+                Baptism.CONFIRMED, day, "ana@ejemplo.test", "Laureles", "Docente", "Norte", null);
         final RecordFacts empty = new RecordFacts("Ana Prueba", null, Membership.MEMBER, null, null,
-                Baptism.UNVERIFIED, null, null, null, null, null);
+                Baptism.UNVERIFIED, null, null, null, null, null, null);
         assertThat(current.updatedWith(empty)).isEqualTo(current);
         final RecordFacts other = current.updatedWith(new RecordFacts("Ana Prueba", null, Membership.RECOGNIZED, null,
-                null, Baptism.NOT_BAPTIZED, null, null, "Belén", null, null));
+                null, Baptism.NOT_BAPTIZED, null, null, "Belén", null, null, null));
         assertThat(other.memberSince()).isNull();
         assertThat(other.baptizedOn()).isNull();
         assertThat(other.neighborhood()).isEqualTo("Belén");
@@ -154,10 +154,10 @@ class ImportModelTest {
         final OfficialRecord mine = record("K-3", facts("Clara Prueba", null, null), KEEPER);
         final OfficialRecord baptized = record("K-4", new RecordFacts("Dora Prueba", LocalDate.of(1990, 1, 1),
                 Membership.MEMBER, LocalDate.of(2015, 1, 1), null, Baptism.UNVERIFIED, null, null, null, null,
-                null), null);
+                null, null), null);
         final OfficialRecord noCode = record(null, facts("Eva Ejemplo", null, null), null);
         final RecordFacts tooEarly = new RecordFacts("Dora Prueba", null, Membership.MEMBER, null,
-                LocalDate.of(2010, 1, 1), Baptism.UNVERIFIED, null, null, null, null, null);
+                LocalDate.of(2010, 1, 1), Baptism.UNVERIFIED, null, null, null, null, null, null);
         final ImportReview review = review(List.of(usable(2, "K-1", ANA),
                 usable(3, "K-2", facts("Beto Prueba", LocalDate.of(1980, 1, 1), null)),
                 usable(4, "K-3", facts("Clara Otra", null, null)), usable(5, "K-4", tooEarly),
@@ -227,11 +227,11 @@ class ImportModelTest {
 
     private static RecordFacts facts(String name, LocalDate birthDate, String email) {
         return new RecordFacts(name, birthDate, Membership.MEMBER, null, null, Baptism.UNVERIFIED, null, email, null,
-                null, null);
+                null, null, null);
     }
 
     private static RecordFacts related(Membership membership, LocalDate attending, LocalDate member) {
         return new RecordFacts("Ana Prueba", null, membership, attending, member, Baptism.UNVERIFIED, null, null,
-                null, null, null);
+                null, null, null, null);
     }
 }

@@ -35,11 +35,11 @@ class PeopleModelTest {
 
     @Test
     void emptyDataIsAbsentDataAndLongTextIsRejected() {
-        final PersonalData empty = PersonalData.write(" ", null, "  ", null, TODAY);
-        assertThat(empty).isEqualTo(new PersonalData(null, null, null, null));
-        assertThat(PersonalData.write(null, " La  Floresta ", null, null, TODAY).neighborhood())
+        final PersonalData empty = PersonalData.write(" ", null, "  ", null, null, TODAY);
+        assertThat(empty).isEqualTo(new PersonalData(null, null, null, null, null));
+        assertThat(PersonalData.write(null, " La  Floresta ", null, null, null, TODAY).neighborhood())
                 .isEqualTo("La Floresta");
-        assertThatThrownBy(() -> PersonalData.write(null, "a".repeat(81), null, null, TODAY))
+        assertThatThrownBy(() -> PersonalData.write(null, "a".repeat(81), null, null, null, TODAY))
                 .hasMessageContaining("80");
     }
 
@@ -69,7 +69,7 @@ class PeopleModelTest {
 
     @Test
     void eachPieceIsShownOnlyWithItsOwnConsent() {
-        final PersonalData own = PersonalData.write("3001234567", "La Floresta", "Me gusta cantar", ADULT, TODAY);
+        final PersonalData own = PersonalData.write("3001234567", "La Floresta", "Me gusta cantar", ADULT, null, TODAY);
         final OfficialRecord official = record(ADULT, Membership.MEMBER, LocalDate.of(2019, 8, 18));
         final CommunityProfile bare = profile(Set.of(Purpose.COMMUNITY_PROFILE), own, official);
         assertThat(bare.about()).isEqualTo("Me gusta cantar");
@@ -116,7 +116,7 @@ class PeopleModelTest {
     }
 
     private static PersonalData write(String phone, LocalDate birthDate) {
-        return PersonalData.write(phone, null, null, birthDate, TODAY);
+        return PersonalData.write(phone, null, null, birthDate, null, TODAY);
     }
 
     private static Visibility visibility(boolean inCommunity, Set<Purpose> given, PersonalData own,
@@ -130,12 +130,12 @@ class PeopleModelTest {
 
     private static OfficialRecord record(LocalDate birthDate, Membership membership, LocalDate memberSince) {
         return new OfficialRecord(null, null, null, new RecordFacts("Ana  Prueba", birthDate, membership, null,
-                memberSince, memberSince == null ? null : Baptism.CONFIRMED, memberSince, null, null, null, null),
+                memberSince, memberSince == null ? null : Baptism.CONFIRMED, memberSince, null, null, null, null, null),
                 false, 0);
     }
 
     private static OfficialRecord named(String name) {
         return new OfficialRecord(null, null, null, new RecordFacts(name, null, Membership.MEMBER, null, null,
-                null, null, null, null, null, null), false, 0);
+                null, null, null, null, null, null, null), false, 0);
     }
 }

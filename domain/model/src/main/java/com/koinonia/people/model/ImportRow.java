@@ -80,7 +80,7 @@ public record ImportRow(int number, String sourceCode, String label, RecordFacts
                     date(ImportColumn.INICIO_CONGREGACION), date(ImportColumn.INICIO_MEMBRESIA),
                     option(ImportColumn.BAUTISMO_CONFIRMADO, BAPTISMS, "Sí, No o Sin verificar"), null,
                     text(ImportColumn.CORREO), text(ImportColumn.SECTOR), text(ImportColumn.OCUPACION),
-                    text(ImportColumn.SEDE));
+                    text(ImportColumn.SEDE), text(ImportColumn.DIRECCION));
             final RecordFacts valid = problems.isEmpty() ? validate(facts, today) : null;
             return new ImportRow(number, cut(code, 40), cut(name, RecordFacts.NAME_MAX), valid, problems);
         }

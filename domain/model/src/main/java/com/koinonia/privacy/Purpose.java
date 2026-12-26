@@ -14,7 +14,9 @@ public enum Purpose {
     /** Show the membership and the baptism that the church confirmed. */
     COMMUNITY_MEMBERSHIP(Audience.COMMUNITY, COMMUNITY_PROFILE),
     /** Show the professions, trades, talents and interests, and let others ask for contact. */
-    COMMUNITY_TALENTS(Audience.COMMUNITY, COMMUNITY_PROFILE);
+    COMMUNITY_TALENTS(Audience.COMMUNITY, COMMUNITY_PROFILE),
+    /** Appear near others, with a point on the map that is not the home. */
+    COMMUNITY_NEARBY(Audience.COMMUNITY, COMMUNITY_PROFILE);
 
     private final Audience audience;
     private final Purpose parent;
