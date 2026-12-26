@@ -182,6 +182,11 @@ class DeclarationUseCasesTest {
     }
 
     private static final class Allowed implements Consents {
+        @Override
+        public int policyVersion() {
+            return 1;
+        }
+
         private Set<Purpose> given = Set.of(Purpose.PERSONAL_DATA);
 
         @Override

@@ -272,6 +272,16 @@ class TalentUseCasesTest {
         }
 
         @Override
+        public int policyVersion() {
+            return 1;
+        }
+
+        @Override
+        public void askFamily(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public Identity caller(String subject) {
             return bySubject.get(subject);
         }

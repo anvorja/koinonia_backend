@@ -80,6 +80,9 @@ koinonia:
       contact-request:
         attempts: ${LIMIT_CONTACT_REQUEST:10}
         period: 24h
+      family-request:
+        attempts: ${LIMIT_FAMILY_REQUEST:20}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

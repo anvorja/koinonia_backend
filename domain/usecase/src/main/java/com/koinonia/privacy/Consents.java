@@ -9,4 +9,7 @@ public interface Consents {
 
     /** The same, and the answer cannot change until the current transaction ends. */
     Set<Purpose> givenUntilCommit(UUID accountId);
+
+    /** Version of the policy in force; 0 when none is published. */
+    int policyVersion();
 }

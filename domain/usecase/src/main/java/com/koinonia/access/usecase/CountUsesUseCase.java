@@ -21,4 +21,9 @@ public class CountUsesUseCase implements Quotas {
     public void askForContact(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.CONTACT_REQUEST);
     }
+
+    @Override
+    public void askFamily(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.FAMILY_REQUEST);
+    }
 }

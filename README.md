@@ -233,6 +233,19 @@ Todavía no se envía un aviso inmediato por las denuncias urgentes (violencia o
 6. **Bloqueos:** al bloquear, dejan de verse los talentos y los contactos entre las dos personas.
 7. **Borrado:** al retirar «Guardar mis datos» se borran los talentos y las solicitudes. Queda la constancia de las comprobaciones.
 
+### Familia y hogar
+
+Son tres cosas distintas, y ninguna lleva a la otra: el parentesco, la convivencia y la representación de un menor.
+
+1. **Quién participa:** adultos verificados que activaron «Guardar mis datos». `GET /me/family` dice en `needs` qué falta. Un menor nunca lo hace por su cuenta.
+2. **Parentesco:** una persona escribe el código de la otra y qué es de ella. Solo cuenta cuando la otra lo confirma, y cualquiera de las dos lo termina. Cada una ve el nombre de la otra y nada más: ni teléfono, ni barrio, ni ficha. Después de un «no» hay que esperar 30 días.
+3. **Hogar:** un nombre y quiénes viven ahí. No tiene dirección. Cada adulto entra al aceptar la invitación y sale cuando quiere; nadie saca a otro adulto ni manda en el hogar. Cuando sale el último adulto, se borra.
+4. **Menores:** un adulto declara a quién representa y autoriza el uso de sus datos con la política vigente. La oficina ve el documento (registro civil, sentencia) y confirma, une la ficha que ya existía o crea una. Nadie confirma su propio caso. Ser padre, madre, padrastro o cónyuge no basta sin ese paso.
+5. **Qué ve quien representa:** nombre, fecha de nacimiento, desde cuándo asiste y bautismo, leídos de la ficha. Desde el día en que cumple 18 no ve nada. En el hogar, los demás ven solo el primer nombre del menor.
+6. **Terminar:** lo hace el adulto o la oficina, por ejemplo si cambia la custodia. La ficha de la iglesia se conserva; para borrarla se pide en «Tus datos».
+7. **Código que no se encuentra:** la respuesta es la misma si no existe, si la persona bloqueó, si no está verificada o si es menor. Hay un tope diario de búsquedas.
+8. **Borrado:** al retirar «Guardar mis datos» se borran parentescos, hogar y representaciones. `family.minor_event` conserva quién autorizó, confirmó o terminó, sin datos del menor.
+
 ### Reglas de las claves
 
 Quien se registra necesita una clave de al menos 12 caracteres y distinta de su correo. Está en `passwordPolicy`, en el realm. En Cognito está en `koinonia_infra`; ahí la clave no se compara con el correo.
@@ -248,6 +261,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Enviar denuncias | 10 al día | `LIMIT_SAFETY_REPORT` |
 | Buscar talentos | 120 en 10 minutos | `LIMIT_TALENT_SEARCH` |
 | Pedir contacto | 10 al día | `LIMIT_CONTACT_REQUEST` |
+| Buscar a alguien por su código para la familia o el hogar | 20 en 24 horas | `LIMIT_FAMILY_REQUEST` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

@@ -5,4 +5,7 @@ public interface Quotas {
     void searchTalents(String subject);
 
     void askForContact(String subject);
+
+    /** Looks for someone by their code, to be family or to live together. */
+    void askFamily(String subject);
 }
