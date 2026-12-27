@@ -13,7 +13,11 @@ public enum NoticeKind {
     VISIT_ASSIGNED("Visita asignada", "Una persona espera tu visita."),
     PRAYER_WAITING("Petición de oración", "Una petición espera que la leas."),
     PRAYER_ANSWERED("Novedad en tu petición", "Una petición tuya cambió de estado."),
-    PRAYER_REMINDER("Tu lista de oración", "Tienes peticiones guardadas para orar esta semana.");
+    PRAYER_REMINDER("Tu lista de oración", "Tienes peticiones guardadas para orar esta semana."),
+    GROUP_WAITING("Propuesta de grupo", "Una propuesta de grupo espera que la leas."),
+    GROUP_HOST_ASKED("Un grupo en tu casa", "Te preguntan si quieres recibir un grupo en tu casa. Decide."),
+    GROUP_JOIN_ASKED("Solicitud de ingreso", "Una persona quiere entrar a tu grupo. Decide."),
+    GROUP_CHANGED("Novedad en un grupo", "Hay una novedad en un grupo tuyo o al que pediste entrar.");
 
     private final String title;
     private final String text;

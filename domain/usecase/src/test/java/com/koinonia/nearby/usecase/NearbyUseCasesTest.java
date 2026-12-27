@@ -198,6 +198,11 @@ class NearbyUseCasesTest {
         }
 
         @Override
+        public void askGroup(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void askPrayer(String subject) {
             throw new UnsupportedOperationException();
         }

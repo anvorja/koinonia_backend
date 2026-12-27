@@ -1,0 +1,189 @@
+package com.koinonia.groups.api;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.koinonia.access.Identity;
+import com.koinonia.groups.model.Group;
+import com.koinonia.groups.model.GroupStatus;
+import com.koinonia.groups.model.Membership;
+import com.koinonia.groups.usecase.EnterGroupsUseCase;
+import com.koinonia.groups.usecase.HostGroupsUseCase;
+import com.koinonia.groups.usecase.JoinGroupsUseCase;
+import com.koinonia.groups.usecase.LeadMembersUseCase;
+import com.koinonia.groups.usecase.ProposeGroupsUseCase;
+import java.security.Principal;
+import java.time.DayOfWeek;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Groups that meet in a home: finding them, proposing them and being part of them. */
+@RestController
+@RequestMapping("/api/v1")
+class GroupController {
+    private final JoinGroupsUseCase joinGroups;
+    private final ProposeGroupsUseCase proposeGroups;
+    private final HostGroupsUseCase hostGroups;
+    private final LeadMembersUseCase leadMembers;
+
+    GroupController(JoinGroupsUseCase joinGroups, ProposeGroupsUseCase proposeGroups, HostGroupsUseCase hostGroups,
+                    LeadMembersUseCase leadMembers) {
+        this.joinGroups = joinGroups;
+        this.proposeGroups = proposeGroups;
+        this.hostGroups = hostGroups;
+        this.leadMembers = leadMembers;
+    }
+
+    @GetMapping("/community/groups")
+    BoardResponse board(Principal principal) {
+        final JoinGroupsUseCase.Board board = joinGroups.board(principal.getName());
+        return new BoardResponse(board.groups().stream().map(CardResponse::of).toList(), board.need());
+    }
+
+    @PostMapping("/community/groups/{id}/membership")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void ask(Principal principal, @PathVariable UUID id, @RequestBody AskBody body) {
+        joinGroups.ask(principal.getName(), id, body.message());
+    }
+
+    @DeleteMapping("/community/groups/{id}/membership")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void leave(Principal principal, @PathVariable UUID id) {
+        joinGroups.leave(principal.getName(), id);
+    }
+
+    @GetMapping("/me/groups")
+    List<OwnResponse> mine(Principal principal) {
+        return joinGroups.mine(principal.getName()).stream().map(OwnResponse::of).toList();
+    }
+
+    @PostMapping("/groups/proposals")
+    @ResponseStatus(HttpStatus.CREATED)
+    CreatedResponse propose(Principal principal, @RequestBody ProposalBody body) {
+        return new CreatedResponse(proposeGroups.propose(principal.getName(), body.details(),
+                new ProposeGroupsUseCase.Home(body.hostCode(), body.place())).id());
+    }
+
+    @PutMapping("/groups/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void edit(Principal principal, @PathVariable UUID id, @RequestBody ProposalBody body) {
+        proposeGroups.edit(principal.getName(), id, body.details(), body.version());
+    }
+
+    @PutMapping("/groups/{id}/home")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void move(Principal principal, @PathVariable UUID id, @RequestBody HomeBody body) {
+        proposeGroups.move(principal.getName(), id, new ProposeGroupsUseCase.Home(body.hostCode(), body.place()),
+                body.version());
+    }
+
+    @DeleteMapping("/groups/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void withdraw(Principal principal, @PathVariable UUID id) {
+        proposeGroups.withdraw(principal.getName(), id);
+    }
+
+    /** Only the person who lives there. */
+    @PutMapping("/groups/{id}/hosting")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void host(Principal principal, @PathVariable UUID id, @RequestBody PlaceBody body) {
+        hostGroups.agree(principal.getName(), id, body.place());
+    }
+
+    @DeleteMapping("/groups/{id}/hosting")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void stopHosting(Principal principal, @PathVariable UUID id) {
+        hostGroups.leave(principal.getName(), id);
+    }
+
+    @GetMapping("/groups/{id}/members")
+    List<PersonResponse> people(Principal principal, @PathVariable UUID id) {
+        return leadMembers.people(principal.getName(), id).stream().map(PersonResponse::of).toList();
+    }
+
+    @PostMapping("/groups/{id}/members/{accountId}/answer")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void answer(Principal principal, @PathVariable UUID id, @PathVariable UUID accountId,
+                @RequestBody AnswerBody body) {
+        leadMembers.answer(principal.getName(), id, accountId, body.accepted());
+    }
+
+    @DeleteMapping("/groups/{id}/members/{accountId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void remove(Principal principal, @PathVariable UUID id, @PathVariable UUID accountId) {
+        leadMembers.remove(principal.getName(), id, accountId);
+    }
+
+    record AskBody(String message) {
+    }
+
+    record AnswerBody(boolean accepted) {
+    }
+
+    record PlaceBody(String place) {
+    }
+
+    record HomeBody(String hostCode, String place, int version) {
+    }
+
+    record ProposalBody(String name, String about, String zone, DayOfWeek day, LocalTime time, int capacity,
+                        String hostCode, String place, int version) {
+        Group.Details details() {
+            return new Group.Details(name, about, zone, day, time, capacity);
+        }
+    }
+
+    record CreatedResponse(UUID id) {
+    }
+
+    record BoardResponse(List<CardResponse> groups, EnterGroupsUseCase.Need need) {
+    }
+
+    record CardResponse(UUID id, String name, String about, String zone, DayOfWeek day,
+                        @JsonFormat(pattern = "HH:mm") LocalTime time, int spots, List<String> leaders,
+                        Membership.Status status, boolean leading) {
+        static CardResponse of(JoinGroupsUseCase.Card card) {
+            final Group.Details details = card.group().details();
+            return new CardResponse(card.group().id(), card.name(), details.about(), details.zone(), details.day(),
+                    details.time(), card.spots(), card.leaders().stream().map(Identity::displayName).toList(),
+                    card.status(), card.leading());
+        }
+    }
+
+    /** @param place {@code null} when nobody wrote it or this person may not know it */
+    record OwnResponse(UUID id, String name, String about, String zone, DayOfWeek day,
+                       @JsonFormat(pattern = "HH:mm") LocalTime time, int capacity, int spots,
+                       List<String> leaders, String host, boolean hostAgreed, String place, GroupStatus state,
+                       String note, Membership.Status status, boolean leading, boolean hosting, boolean proposed,
+                       int waiting, int version) {
+        static OwnResponse of(JoinGroupsUseCase.Own own) {
+            final Group group = own.group();
+            final Group.Details details = group.details();
+            return new OwnResponse(group.id(), own.name(), details.about(), details.zone(), details.day(),
+                    details.time(), details.capacity(), own.spots(),
+                    own.leaders().stream().map(Identity::displayName).toList(),
+                    own.host() == null ? null : own.host().displayName(), group.hostAgreed(), own.place(),
+                    group.status(), own.proposed() ? group.note() : null, own.status(), own.leading(), own.hosting(),
+                    own.proposed(), own.waiting(), group.version());
+        }
+    }
+
+    record PersonResponse(UUID accountId, String name, String code, Membership.Status status, String message,
+                          Instant since) {
+        static PersonResponse of(LeadMembersUseCase.Person person) {
+            return new PersonResponse(person.identity().id(), person.identity().displayName(),
+                    person.identity().code(), person.membership().status(), person.membership().message(),
+                    person.membership().changedAt());
+        }
+    }
+}

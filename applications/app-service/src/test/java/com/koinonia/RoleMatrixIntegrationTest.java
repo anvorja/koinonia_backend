@@ -120,6 +120,10 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /prayers/{id}/publication", PASTORS, VERSION),
             rule("POST /prayers/{id}/return", PASTORS, "{\"reason\":\"Prueba\",\"version\":1}"),
             rule("POST /prayers/{id}/reception", PASTORS, VERSION),
+            rule("GET /groups", PASTORS, ""),
+            rule("POST /groups/{id}/approval", PASTORS, VERSION),
+            rule("POST /groups/{id}/return", PASTORS, "{\"reason\":\"Prueba\",\"version\":1}"),
+            rule("POST /groups/{id}/rejection", PASTORS, "{\"reason\":\"Prueba\",\"version\":1}"),
             rule("GET /data-requests", OFFICE, ""),
             rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
 

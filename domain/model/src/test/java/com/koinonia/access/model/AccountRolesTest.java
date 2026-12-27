@@ -189,6 +189,17 @@ class AccountRolesTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void onlyThePastorsDecideAboutGroupsAndPrayers() {
+        final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
+        assertThat(pastor.requireGroupApprover().requirePrayerReviewer().requireReportReviewer()).isSameAs(pastor);
+        final AccountRoles secretary = with(VerificationStatus.VERIFIED, Role.SECRETARY);
+        assertThatThrownBy(secretary::requireGroupApprover).hasMessageContaining("permiso");
+        assertThatThrownBy(secretary::requirePrayerReviewer).hasMessageContaining("permiso");
+        assertThatThrownBy(secretary::requireReportReviewer).hasMessageContaining("permiso");
+        assertThat(with(VerificationStatus.VERIFIED, Role.TECHNICAL_ADMIN).approvesGroups()).isFalse();
+    }
+
     private static AccountRoles with(VerificationStatus verification, Role... roles) {
         return roles(AccountStatus.ACTIVE, verification, roles);
     }

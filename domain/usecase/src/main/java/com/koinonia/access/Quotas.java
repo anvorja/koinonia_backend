@@ -16,4 +16,7 @@ public interface Quotas {
     void exportRecords(String subject);
 
     void askPrayer(String subject);
+
+    /** Proposes or changes a group, looks for who hosts it, or asks to join one. */
+    void askGroup(String subject);
 }

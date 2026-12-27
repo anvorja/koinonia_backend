@@ -121,6 +121,15 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean approvesGroups() {
+        return effective().stream().anyMatch(Role::approvesGroups);
+    }
+
+    public AccountRoles requireGroupApprover() {
+        require(approvesGroups());
+        return this;
+    }
+
     public boolean editsAgenda() {
         return effective().stream().anyMatch(Role::editsAgenda);
     }

@@ -62,6 +62,11 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR;
     }
 
+    /** May decide that a group speaks for the church. */
+    public boolean approvesGroups() {
+        return this == SUPER_ADMIN || this == PASTOR;
+    }
+
     /** May confirm who a person is, by inviting them or by verifying their account. */
     public boolean verifiesPeople() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
