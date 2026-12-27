@@ -43,7 +43,7 @@ class SafetyController {
     @ResponseStatus(HttpStatus.CREATED)
     OwnReportResponse report(Principal principal, @RequestBody ReportBody body) {
         return OwnReportResponse.of(reportPeople.send(principal.getName(), new ReportPeopleUseCase.NewReport(
-                body.category(), body.description(), body.person(), body.accountId(), body.avoid())));
+                body.category(), body.description(), body.person(), body.accountId(), body.talentId(), body.avoid())));
     }
 
     @GetMapping("/blocks")
@@ -64,7 +64,8 @@ class SafetyController {
     }
 
     /** Its text never reaches a log. */
-    record ReportBody(ReportCategory category, String description, String person, UUID accountId, Avoid avoid) {
+    record ReportBody(ReportCategory category, String description, String person, UUID accountId, UUID talentId,
+                      Avoid avoid) {
         @Override
         public String toString() {
             return "ReportBody[hidden]";

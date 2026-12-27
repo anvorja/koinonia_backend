@@ -8,12 +8,13 @@ import java.util.UUID;
  *
  * @param person      who it is about, in the words of the reporter
  * @param accountId   account it is about, once it is known; {@code null} until then
+ * @param talent      the talent it is about, as it was read when it was reported; {@code null} if it is about none
  * @param responsible who attends it; {@code null} until someone takes it
  * @param answer      what the reporter reads when it ends
  */
 public record Report(UUID id, UUID reporterId, ReportCategory category, String description, String person,
-                     UUID accountId, Avoid avoid, ReportStatus status, UUID responsible, ReportOutcome outcome,
-                     String answer, Instant createdAt, int version) {
+                     UUID accountId, String talent, Avoid avoid, ReportStatus status, UUID responsible,
+                     ReportOutcome outcome, String answer, Instant createdAt, int version) {
     public static final int DESCRIPTION_MAX = 2000;
     public static final int PERSON_MAX = 200;
     public static final int NOTE_MAX = 1000;
@@ -21,7 +22,7 @@ public record Report(UUID id, UUID reporterId, ReportCategory category, String d
     private static final int NOTE_MIN = 5;
 
     public static Report send(UUID reporterId, ReportCategory category, String description, String person,
-                              UUID accountId, Avoid avoid, Instant now) {
+                              UUID accountId, String talent, Avoid avoid, Instant now) {
         if (category == null) {
             throw SafetyException.invalid("Elige qué pasó.");
         }
@@ -34,7 +35,7 @@ public record Report(UUID id, UUID reporterId, ReportCategory category, String d
         }
         return new Report(UUID.randomUUID(), reporterId, category,
                 text(description, DESCRIPTION_MIN, DESCRIPTION_MAX, "Qué pasó"), who.isEmpty() ? null : who, accountId,
-                avoid == null ? Avoid.NOBODY : avoid, ReportStatus.RECEIVED, null, null, null, now, 1);
+                talent, avoid == null ? Avoid.NOBODY : avoid, ReportStatus.RECEIVED, null, null, null, now, 1);
     }
 
     /** Nobody attends what they sent or what is about them, nor what the reporter asked to keep from them. */
@@ -50,8 +51,8 @@ public record Report(UUID id, UUID reporterId, ReportCategory category, String d
         if (reviewer.equals(responsible)) {
             throw SafetyException.status("Ya tienes a cargo esta denuncia.");
         }
-        return new Report(id, reporterId, category, description, person, accountId, avoid, ReportStatus.IN_REVIEW,
-                reviewer, null, null, createdAt, version + 1);
+        return new Report(id, reporterId, category, description, person, accountId, talent, avoid,
+                ReportStatus.IN_REVIEW, reviewer, null, null, createdAt, version + 1);
     }
 
     /** @param account who it is about; {@code null} to undo a mistake */
@@ -60,8 +61,8 @@ public record Report(UUID id, UUID reporterId, ReportCategory category, String d
         if (reporterId.equals(account) || reviewer.equals(account)) {
             throw SafetyException.invalid("Esa cuenta es de quien denuncia o la tuya. Revisa el código.");
         }
-        return new Report(id, reporterId, category, description, person, account, avoid, status, responsible, outcome,
-                answer, createdAt, version + 1);
+        return new Report(id, reporterId, category, description, person, account, talent, avoid, status, responsible,
+                outcome, answer, createdAt, version + 1);
     }
 
     public Report close(UUID reviewer, ReportOutcome result, String message) {
@@ -69,7 +70,7 @@ public record Report(UUID id, UUID reporterId, ReportCategory category, String d
         if (result == null) {
             throw SafetyException.invalid("Elige cómo termina.");
         }
-        return new Report(id, reporterId, category, description, person, accountId, avoid, ReportStatus.CLOSED,
+        return new Report(id, reporterId, category, description, person, accountId, talent, avoid, ReportStatus.CLOSED,
                 responsible, result, note(message, "Respuesta"), createdAt, version + 1);
     }
 
@@ -78,8 +79,8 @@ public record Report(UUID id, UUID reporterId, ReportCategory category, String d
         if (status != ReportStatus.CLOSED) {
             throw SafetyException.status("Esta denuncia sigue abierta.");
         }
-        return new Report(id, reporterId, category, description, person, accountId, avoid, ReportStatus.IN_REVIEW,
-                reviewer, null, null, createdAt, version + 1);
+        return new Report(id, reporterId, category, description, person, accountId, talent, avoid,
+                ReportStatus.IN_REVIEW, reviewer, null, null, createdAt, version + 1);
     }
 
     public Report requireAttendedBy(UUID reviewer) {
