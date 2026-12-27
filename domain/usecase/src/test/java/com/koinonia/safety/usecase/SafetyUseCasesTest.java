@@ -41,9 +41,10 @@ class SafetyUseCasesTest {
     private final Church church = new Church();
     private final Reports reports = new Reports();
     private final Guards guards = new Guards();
+    private final Map<UUID, String> talents = new LinkedHashMap<>();
     private final SentNotices notices = new SentNotices();
     private final ReportPeopleUseCase report = new ReportPeopleUseCase(church, church, reports,
-            notices, new Direct(), clock);
+            (account, talent) -> Optional.ofNullable(talents.get(talent)), notices, new Direct(), clock);
     private final BlockPeopleUseCase block = new BlockPeopleUseCase(church, guards, clock);
     private final CheckSafeguardsUseCase check = new CheckSafeguardsUseCase(guards);
     private final AttendReportsUseCase attend =
@@ -56,10 +57,22 @@ class SafetyUseCasesTest {
     void onlyAnUrgentReportIsToldAndOnlyToWhoMayReadIt() {
         report.send("ana", written(luis));
         assertThat(notices.all()).isEmpty();
-        report.send("ana", new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, null));
+        report.send("ana", new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, null, null));
         assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.URGENT_REPORT, carer));
-        report.send("luis", new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, Avoid.CARE_TEAM));
+        report.send("luis", new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, null, Avoid.CARE_TEAM));
         assertThat(notices.all()).hasSize(1);
+    }
+
+    @Test
+    void theTalentIsKeptAsItWasRead() {
+        final UUID talent = UUID.randomUUID();
+        talents.put(talent, "Contadora");
+        final Report about = report.send("ana", about(luis, talent));
+        talents.put(talent, "Otra cosa");
+        assertThat(about.talent()).isEqualTo("Contadora");
+        assertThat(attend.view("carer", about.id()).report().talent()).isEqualTo("Contadora");
+        assertThat(report.send("ana", about(luis, UUID.randomUUID())).talent()).isNull();
+        assertThat(report.send("ana", about(null, talent)).talent()).isNull();
     }
 
     @Test
@@ -70,7 +83,8 @@ class SafetyUseCasesTest {
         assertThat(report.list("luis")).isEmpty();
         assertThat(report.send("ana", written(UUID.randomUUID())).accountId()).isNull();
         assertThat(church.counted).isEqualTo(2);
-        rejected("INVALID_REPORT", () -> report.send("ana", new NewReport(null, "Algo que pasó", null, null, null)));
+        rejected("INVALID_REPORT", () -> report.send("ana",
+                new NewReport(null, "Algo que pasó", null, null, null, null)));
         assertThat(church.counted).isEqualTo(2);
     }
 
@@ -107,10 +121,10 @@ class SafetyUseCasesTest {
     @Test
     void theQueueHidesWhatIsAboutTheOneWhoLooks() {
         report.send("ana", written(carer));
-        report.send("ana", new NewReport(ReportCategory.OTHER, "Algo que pasó", null, null, Avoid.CARE_TEAM));
+        report.send("ana", new NewReport(ReportCategory.OTHER, "Algo que pasó", null, null, null, Avoid.CARE_TEAM));
         final Report normal = report.send("ana", written(luis));
         final Report urgent = report.send("ana",
-                new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, null));
+                new NewReport(ReportCategory.VIOLENCE, "Algo que pasó", null, null, null, null));
         assertThat(attend.list("carer", false)).extracting(listed -> listed.report().id())
                 .containsExactly(urgent.id(), normal.id());
         assertThat(attend.list("carer", true)).isEmpty();
@@ -132,8 +146,12 @@ class SafetyUseCasesTest {
         rejected("TOO_MANY_BLOCKS", () -> block.block("ana", luis));
     }
 
+    private static NewReport about(UUID accountId, UUID talentId) {
+        return new NewReport(ReportCategory.FRAUD, "Algo que pasó", null, accountId, talentId, null);
+    }
+
     private static NewReport written(UUID accountId) {
-        return new NewReport(ReportCategory.HARASSMENT, "Algo que pasó", "Alguien", accountId, Avoid.NOBODY);
+        return new NewReport(ReportCategory.HARASSMENT, "Algo que pasó", "Alguien", accountId, null, Avoid.NOBODY);
     }
 
     private static void rejected(String code, Runnable action) {

@@ -124,14 +124,16 @@ class ReportAdminController {
     }
 
     record ReportResponse(UUID id, ReportCategory category, boolean urgent, String description, String person,
-                          Avoid avoid, ReportStatus status, ReportOutcome outcome, String answer, Instant createdAt,
-                          int version, PersonResponse reporter, PersonResponse account, String responsible,
+                          String talent, Avoid avoid, ReportStatus status, ReportOutcome outcome, String answer,
+                          Instant createdAt, int version, PersonResponse reporter, PersonResponse account,
+                          String responsible,
                           boolean mine, boolean suspended, boolean profileHidden, List<StepResponse> steps) {
         static ReportResponse of(AttendReportsUseCase.ReportFile file) {
             final Report report = file.report();
             return new ReportResponse(report.id(), report.category(), report.category().isUrgent(),
-                    report.description(), report.person(), report.avoid(), report.status(), report.outcome(),
-                    report.answer(), report.createdAt(), report.version(), PersonResponse.of(file.reporter()),
+                    report.description(), report.person(), report.talent(), report.avoid(), report.status(),
+                    report.outcome(), report.answer(), report.createdAt(), report.version(),
+                    PersonResponse.of(file.reporter()),
                     PersonResponse.of(file.account()),
                     file.responsible() == null ? null : file.responsible().displayName(), file.mine(),
                     file.suspended(), file.profileHidden(), file.steps().stream().map(StepResponse::of).toList());

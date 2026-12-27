@@ -21,8 +21,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 class JdbcReportRepository implements ReportRepository {
-    private static final String SELECT = "SELECT id, reporter_id, category, description, person, account_id, avoid, "
-            + "status, responsible, outcome, answer, created_at, version FROM safety.report";
+    private static final String SELECT = "SELECT id, reporter_id, category, description, person, account_id, talent, "
+            + "avoid, status, responsible, outcome, answer, created_at, version FROM safety.report";
     private final JdbcClient jdbc;
 
     JdbcReportRepository(JdbcClient jdbc) {
@@ -32,10 +32,10 @@ class JdbcReportRepository implements ReportRepository {
     @Override
     public void add(Report report) {
         jdbc.sql("""
-                        INSERT INTO safety.report (id, reporter_id, category, description, person, account_id, avoid,
-                                                   status, created_at, version)
-                        VALUES (:id, :reporter, :category, :description, :person, :account, :avoid, :status, :at,
-                                :version)
+                        INSERT INTO safety.report (id, reporter_id, category, description, person, account_id, talent,
+                                                   avoid, status, created_at, version)
+                        VALUES (:id, :reporter, :category, :description, :person, :account, :talent, :avoid, :status,
+                                :at, :version)
                         """)
                 .param("id", report.id())
                 .param("reporter", report.reporterId())
@@ -43,6 +43,7 @@ class JdbcReportRepository implements ReportRepository {
                 .param("description", report.description())
                 .param("person", report.person(), Types.VARCHAR)
                 .param("account", report.accountId(), Types.OTHER)
+                .param("talent", report.talent(), Types.VARCHAR)
                 .param("avoid", report.avoid().name())
                 .param("status", report.status().name())
                 .param("at", utc(report.createdAt()))
@@ -122,7 +123,8 @@ class JdbcReportRepository implements ReportRepository {
         return new Report(row.getObject("id", UUID.class), row.getObject("reporter_id", UUID.class),
                 ReportCategory.valueOf(row.getString("category")), row.getString("description"),
                 row.getString("person"), row.getObject("account_id", UUID.class),
-                Avoid.valueOf(row.getString("avoid")), ReportStatus.valueOf(row.getString("status")),
+                row.getString("talent"), Avoid.valueOf(row.getString("avoid")),
+                ReportStatus.valueOf(row.getString("status")),
                 row.getObject("responsible", UUID.class), outcome == null ? null : ReportOutcome.valueOf(outcome),
                 row.getString("answer"), instant(row, "created_at"), row.getInt("version"));
     }

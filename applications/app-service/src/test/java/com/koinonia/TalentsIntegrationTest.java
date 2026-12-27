@@ -21,6 +21,7 @@ class TalentsIntegrationTest extends IntegrationTest {
     private static final String VISITOR = ID.formatted("9000", "03");
     private static final String LEADER = ID.formatted("9000", "05");
     private static final String LEADER_ACCOUNT = ID.formatted("a000", "05");
+    private static final String CARER = ID.formatted("9000", "09");
     private static final String SECRETARY = ID.formatted("9000", "11");
     private static final String OWN = "/me/talents";
     private static final String SEARCH = "/community/talents";
@@ -83,6 +84,22 @@ class TalentsIntegrationTest extends IntegrationTest {
         assertThat(get(MEMBER, SEARCH)).bodyText().contains("Médica", "\"verified\":false");
         assertThat(request(HttpMethod.DELETE, MEMBER, OWN + "/" + id, "")).hasStatus(HttpStatus.NOT_FOUND);
         assertThat(request(HttpMethod.DELETE, LEADER, OWN + "/" + id, "")).hasStatus(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
+    void aReportedTalentIsReadByTheTeamAsItWas() throws Exception {
+        show(LEADER);
+        final String id = add(LEADER, "TRADE", "Electricista", "PAID");
+        final String report = "{\"category\":\"FRAUD\",\"description\":\"Pide dinero por adelantado\","
+                + "\"accountId\":\"" + LEADER_ACCOUNT + "\",\"talentId\":\"" + id + "\",\"avoid\":\"NOBODY\"}";
+        final MvcTestResult sent = post(MEMBER, "/safety/reports", report);
+        assertThat(sent).hasStatus(HttpStatus.CREATED).bodyText().doesNotContain("Electricista");
+        assertThat(request(HttpMethod.DELETE, LEADER, OWN + "/" + id, "")).hasStatus(HttpStatus.NO_CONTENT);
+        final String one = "/admin/reports/" + JsonPath.read(text(sent), "$.id");
+        assertThat(get(CARER, one)).hasStatusOk().bodyJson().extractingPath("$.talent").asString()
+                .startsWith("Electricista");
+        assertThat(get(CARER, "/admin/reports")).bodyText().doesNotContain("Electricista");
+        jdbc.sql("TRUNCATE safety.report, safety.report_event, safety.report_access, safety.hidden_profile").update();
     }
 
     @Test

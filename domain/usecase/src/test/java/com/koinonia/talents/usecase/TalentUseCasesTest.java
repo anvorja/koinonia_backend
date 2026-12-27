@@ -65,6 +65,20 @@ class TalentUseCasesTest {
     private final UUID luis = church.add("luis", null);
 
     @Test
+    void aTalentIsDescribedOnlyAsOneOfItsOwner() {
+        final DescribeTalentUseCase describe = new DescribeTalentUseCase(talents);
+        final Talent plain = Talent.write(ana, draft("Oficio"));
+        final Talent told = Talent.write(ana, new Talent.Draft(TalentKind.TRADE, TalentCategory.HOME_REPAIR,
+                "Plomera", "Arreglo fugas", Terms.PAID));
+        talents.add(plain);
+        talents.add(told);
+        assertThat(describe.describe(ana, plain.id())).contains("Oficio");
+        assertThat(describe.describe(ana, told.id())).contains("Plomera\nArreglo fugas");
+        assertThat(describe.describe(luis, told.id())).isEmpty();
+        assertThat(describe.describe(ana, UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
     void eachPersonWritesOnlyTheirOwn() {
         church.given.remove(luis);
         rejected("CONSENT_NEEDED", () -> manage.add("luis", draft("Plomero")));

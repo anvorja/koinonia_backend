@@ -150,8 +150,9 @@ Las otras personas del hogar ven solo su primer nombre. La representación termi
 Llama primero al 123. Koinonía no reemplaza a las autoridades y las denuncias no se leen al instante.
 ## Hacer una denuncia
 1. En «Perfil», «Seguridad», pulsa «Hacer una denuncia». También puedes hacerlo desde el perfil de la persona.
-2. Cuenta qué pasó y elige quién puede leerla. Si se trata de alguien de ese equipo, déjalo por fuera.
-3. En la misma página ves en qué va y la respuesta.
+2. Si lo que te preocupa es un talento, por ejemplo un servicio que parece una estafa, abre el perfil de la persona y pulsa «Denunciar este talento» debajo de él. Guardamos cómo está escrito en ese momento, aunque después lo cambien o lo borren.
+3. Cuenta qué pasó y elige quién puede leerla. Si se trata de alguien de ese equipo, déjalo por fuera.
+4. En «Perfil», «Seguridad», ves en qué va y la respuesta.
 No le avisamos a la persona denunciada. El equipo que la lee sí sabe que la enviaste tú.
 ## Bloquear a alguien
 Abre su perfil y pulsa «Bloquear». Ninguno verá el perfil, los talentos ni los contactos del otro, y no le avisamos. Puedes desbloquear en «Perfil», «Seguridad».
@@ -386,6 +387,7 @@ Si alguien está en peligro, llama al 123 antes de seguir aquí. Las urgentes sa
 4. Si hace falta, oculta su perfil. Suspender la cuenta le corresponde a un pastor.
 5. En «Terminar», elige cómo termina y escribe la respuesta. Quien denunció la lee: no cuentes las medidas ni datos de otras personas.
 Una denuncia terminada se puede abrir de nuevo.
+Cuando es por un talento, en «Talento denunciado» lees cómo estaba escrito al enviarla. La persona pudo cambiarlo después.
 ## Las que no ves
 No aparecen las denuncias sobre tu cuenta, las que enviaste tú ni las que alguien pidió no mostrarle a tu equipo.
 ## Confidencialidad

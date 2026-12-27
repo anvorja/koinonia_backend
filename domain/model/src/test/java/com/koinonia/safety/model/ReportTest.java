@@ -27,8 +27,8 @@ class ReportTest {
         invalid(() -> send(Avoid.NOBODY, null, null));
         invalid(() -> send(Avoid.NOBODY, "x".repeat(Report.DESCRIPTION_MAX + 1), null));
         invalid(() -> send(Avoid.NOBODY, "Algo que pasó", "x".repeat(Report.PERSON_MAX + 1)));
-        invalid(() -> Report.send(reporter, null, "Algo que pasó", null, null, null, NOW));
-        invalid(() -> Report.send(reporter, ReportCategory.FRAUD, "Algo que pasó", null, reporter, null, NOW));
+        invalid(() -> Report.send(reporter, null, "Algo que pasó", null, null, null, null, NOW));
+        invalid(() -> Report.send(reporter, ReportCategory.FRAUD, "Algo que pasó", null, reporter, null, null, NOW));
     }
 
     @Test
@@ -78,7 +78,7 @@ class ReportTest {
     }
 
     private Report send(Avoid avoid, String description, String person) {
-        return Report.send(reporter, ReportCategory.HARASSMENT, description, person, reported, avoid, NOW);
+        return Report.send(reporter, ReportCategory.HARASSMENT, description, person, reported, null, avoid, NOW);
     }
 
     private static void invalid(Runnable action) {
