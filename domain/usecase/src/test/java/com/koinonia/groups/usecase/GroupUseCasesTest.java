@@ -376,6 +376,9 @@ class GroupUseCasesTest {
         assertThat(organize.agenda("ana", id).meetings().getFirst().replies().going()).containsExactly("beto");
         organize.answer("beto", id, thursday, false);
         assertThat(organize.agenda("ana", id).meetings().getFirst().replies().notGoing()).containsExactly("beto");
+        church.bySubject.put("beto", new Identity(beto, null, "beto"));
+        assertThat(organize.agenda("ana", id).meetings().getFirst().replies().notGoing())
+                .containsExactly("Sin nombre");
         organize.answer("beto", id, thursday, null);
         assertThat(meetings.answers).isEmpty();
         refused("NOT_FOUND", () -> organize.answer("carla", id, thursday, true));

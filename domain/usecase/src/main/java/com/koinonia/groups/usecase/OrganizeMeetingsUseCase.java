@@ -20,6 +20,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -151,7 +152,8 @@ public class OrganizeMeetingsUseCase {
 
     private static List<String> namesOf(List<Attendance> said, Map<UUID, Identity> names, boolean going) {
         return said.stream().filter(each -> each.going() == going)
-                .flatMap(each -> Stream.ofNullable(names.get(each.accountId()))).map(Identity::displayName)
+                .flatMap(each -> Stream.ofNullable(names.get(each.accountId())))
+                .map(each -> Objects.requireNonNullElse(each.displayName(), "Sin nombre"))
                 .sorted(String.CASE_INSENSITIVE_ORDER).toList();
     }
 
