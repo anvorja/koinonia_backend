@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -50,6 +51,16 @@ class ConnectionController {
         connectPeople.end(principal.getName(), id);
     }
 
+    @PutMapping("/{id}/result")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void result(Principal principal, @PathVariable UUID id, @RequestBody ResultBody body) {
+        connectPeople.result(principal.getName(), id, body.done());
+    }
+
+    /** @param done {@code null} to say nothing */
+    record ResultBody(Boolean done) {
+    }
+
     record AskBody(UUID talentId, String message, boolean sharePhone) {
     }
 
@@ -58,18 +69,21 @@ class ConnectionController {
 
     /**
      * @param accountId {@code null} when the other person no longer shows their profile
+     * @param done      whether it was done, as the caller says; {@code null} if they do not say
+     * @param otherDone the same, from the other person
      * @param sharing   the caller lets the other person see their phone, or will if it is accepted
      */
     record ContactResponse(UUID id, boolean sent, UUID accountId, String displayName, String talent, String message,
                            ConnectionStatus status, String answer, String phone, boolean sharing,
-                           Instant createdAt) {
+                           Instant createdAt, Boolean done, Boolean otherDone) {
         static ContactResponse of(ConnectPeopleUseCase.Contact contact) {
             final Connection connection = contact.connection();
             return new ContactResponse(connection.id(), contact.sent(),
                     contact.reachable() ? contact.other().id() : null, contact.other().displayName(),
                     connection.talent(), connection.message(), connection.status(), connection.answer(),
                     contact.phone(), contact.sent() ? connection.fromPhone() : connection.toPhone(),
-                    connection.createdAt());
+                    connection.createdAt(), contact.sent() ? connection.fromDone() : connection.toDone(),
+                    contact.sent() ? connection.toDone() : connection.fromDone());
         }
     }
 }

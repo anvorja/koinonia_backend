@@ -47,6 +47,21 @@ class ConnectionTest {
     }
 
     @Test
+    void eachOneSaysOnlyTheirPartOfTheResult() {
+        final Connection asked = ask(ANA, LUIS);
+        rejected("TALENT_CHANGED", () -> asked.result(ANA, true));
+        rejected("NOT_FOUND", () -> asked.result(UUID.randomUUID(), true));
+        final Connection said = asked.answer(LUIS, true, null, true, NOW).result(ANA, true);
+        assertThat(said.fromDone()).isTrue();
+        assertThat(said.toDone()).isNull();
+        assertThat(said.showsPhoneTo(ANA)).isTrue();
+        final Connection both = said.end(ANA, NOW).result(LUIS, false);
+        assertThat(both.fromDone()).isTrue();
+        assertThat(both.toDone()).isFalse();
+        assertThat(both.result(ANA, null).fromDone()).isNull();
+    }
+
+    @Test
     void nobodyInsists() {
         final Connection asked = ask(ANA, LUIS);
         rejected("ALREADY_ASKED", () -> ask(ANA, LUIS, asked));

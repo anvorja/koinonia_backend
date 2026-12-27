@@ -12,10 +12,12 @@ import java.util.UUID;
  * @param fromPhone the one who asks shares their phone if it is accepted
  * @param toPhone   the one who accepts shares their phone
  * @param answer    what the one who decides wrote; may be {@code null}
+ * @param fromDone  the one who asked says whether it was done; {@code null} if they do not say
+ * @param toDone    the same, from the other person
  */
 public record Connection(UUID id, UUID from, UUID to, String talent, String message, boolean fromPhone,
                          boolean toPhone, ConnectionStatus status, String answer, Instant createdAt,
-                         Instant closedAt) {
+                         Instant closedAt, Boolean fromDone, Boolean toDone) {
     /** After a no, nobody insists for a while. */
     public static final Duration REST = Duration.ofDays(30);
     private static final int MESSAGE_MIN = 10;
@@ -26,7 +28,7 @@ public record Connection(UUID id, UUID from, UUID to, String talent, String mess
         final String clean = Texts.required(message, MESSAGE_MIN, MESSAGE_MAX, "Mensaje");
         before.forEach(each -> each.requireRoom(from, now));
         return new Connection(UUID.randomUUID(), from, talent.accountId(), talent.title(), clean, sharesPhone, false,
-                ConnectionStatus.PENDING, null, now, null);
+                ConnectionStatus.PENDING, null, now, null, null, null);
     }
 
     public Connection answer(UUID person, boolean accepted, String text, boolean sharesPhone, Instant now) {
@@ -38,7 +40,7 @@ public record Connection(UUID id, UUID from, UUID to, String talent, String mess
         }
         return new Connection(id, from, to, talent, message, fromPhone, accepted && sharesPhone,
                 accepted ? ConnectionStatus.ACCEPTED : ConnectionStatus.REJECTED,
-                Texts.optional(text, MESSAGE_MAX, "Respuesta"), createdAt, now);
+                Texts.optional(text, MESSAGE_MAX, "Respuesta"), createdAt, now, null, null);
     }
 
     /** Takes back the request, or stops sharing after it was accepted. */
@@ -52,7 +54,20 @@ public record Connection(UUID id, UUID from, UUID to, String talent, String mess
         }
         return new Connection(id, from, to, talent, message, false, false,
                 status == ConnectionStatus.PENDING ? ConnectionStatus.WITHDRAWN : ConnectionStatus.ENDED, answer,
-                createdAt, now);
+                createdAt, now, fromDone, toDone);
+    }
+
+    /** Each one says only their part, and may change it. @param done {@code null} to say nothing */
+    public Connection result(UUID person, Boolean done) {
+        final boolean mine = person.equals(from);
+        if (!mine && !person.equals(to)) {
+            throw TalentException.connectionNotFound();
+        }
+        if (status != ConnectionStatus.ACCEPTED && status != ConnectionStatus.ENDED) {
+            throw TalentException.changed();
+        }
+        return new Connection(id, from, to, talent, message, fromPhone, toPhone, status, answer, createdAt, closedAt,
+                mine ? done : fromDone, mine ? toDone : done);
     }
 
     public UUID other(UUID person) {
