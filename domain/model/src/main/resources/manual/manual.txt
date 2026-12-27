@@ -70,10 +70,13 @@ Pulsa «Pedir comprobación» y lleva a la secretaría el diploma o la tarjeta p
 1. En «Talentos», busca por palabra, área o barrio.
 2. Abre a la persona, pulsa «Pedir contacto» y cuéntale qué necesitas. Debes tener activo tu perfil.
 3. Verás su respuesta en «Contactos».
-## Anotar si el servicio se hizo
-Es opcional. En «Contactos», cuando ya están en contacto o después de terminarlo, pulsa «Sí se hizo» o «No se hizo». Por ejemplo, la persona vino y arregló la llave: «Sí se hizo». Puedes cambiarlo o quitarlo.
-Solo lo ven ustedes dos. No es una calificación, no aparece en el perfil y la iglesia no lo usa para comparar a nadie. Si hubo un problema serio, haz una denuncia.
 Puedes enviar 10 solicitudes al día. Si te dicen que no, debes esperar 30 días para volver a escribirle.
+## Anotar si el servicio se hizo
+Sirve para que los dos recuerden cómo quedó lo que acordaron. Es opcional.
+1. En «Talentos», pulsa «Contactos» y busca a la persona. Aparece cuando ya están en contacto, y también después de terminarlo.
+2. En «¿Se hizo lo que acordaron?», pulsa «Sí se hizo» o «No se hizo». Ejemplo: vino y arregló la llave, entonces «Sí se hizo».
+3. Para cambiar tu respuesta, pulsa la otra. Para quitarla, pulsa otra vez la que está marcada.
+Cada uno pone la suya y ve la del otro. Nadie más las ve: no es una calificación ni aparece en el perfil. Si hubo un problema serio, haz una denuncia.
 ## Compartir tu teléfono
 Tú decides en cada contacto. La otra persona lo ve solo si se aceptó la solicitud, y puedes retirarlo después.
 ## Cuídate
