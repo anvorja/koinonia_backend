@@ -17,7 +17,8 @@ class AccountRolesTest {
     private static final Instant NOW = Instant.parse("2026-12-25T12:00:00Z");
 
     @ParameterizedTest
-    @EnumSource(value = Role.class, names = {"SUPER_ADMIN", "PASTOR", "SECRETARY", "TECHNICAL_ADMIN"},
+    @EnumSource(value = Role.class, names = {"SUPER_ADMIN", "PASTOR", "SECRETARY", "CHURCH_ADMIN",
+            "TECHNICAL_ADMIN"},
             mode = EnumSource.Mode.EXCLUDE)
     void mostRolesGiveNoAuthorityOverTheRolesOfOthers(Role role) {
         final AccountRoles caller = with(VerificationStatus.VERIFIED, role);
@@ -31,6 +32,20 @@ class AccountRolesTest {
                 .containsExactly(Role.TECHNICAL_ADMIN);
         assertThat(with(VerificationStatus.VERIFIED, Role.PASTOR).grantable())
                 .contains(Role.PASTOR, Role.SECRETARY).doesNotContain(Role.TECHNICAL_ADMIN);
+    }
+
+    @Test
+    void theChurchAdministratorOnlyChoosesWhoServes() {
+        final AccountRoles admin = with(VerificationStatus.VERIFIED, Role.CHURCH_ADMIN);
+        assertThat(admin.grantable()).containsExactlyInAnyOrder(Role.PASTOR, Role.SECRETARY, Role.CARE_TEAM,
+                Role.WELCOME_TEAM, Role.MINISTRY_LEADER, Role.TERRITORIAL_COORDINATOR, Role.GROUP_LEADER);
+        assertThat(admin.verifiesPeople() || admin.suspendsPeople() || admin.attendsReports()
+                || admin.reviewsPrayers() || admin.approvesGroups() || admin.visitsPeople()).isFalse();
+        assertThat(Stream.of(Role.values()).filter(role -> role.grants().contains(Role.CHURCH_ADMIN)))
+                .containsExactly(Role.SUPER_ADMIN);
+        final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
+        assertThatThrownBy(() -> pastor.requireCanSuspend(admin)).hasMessageContaining("permiso");
+        assertThat(with(VerificationStatus.REVOKED, Role.CHURCH_ADMIN).effective()).isEmpty();
     }
 
     @Test

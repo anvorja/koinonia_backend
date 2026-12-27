@@ -16,6 +16,8 @@ public enum Role {
     MINISTRY_LEADER(ScopeKind.MINISTRY),
     TERRITORIAL_COORDINATOR(ScopeKind.SECTOR),
     GROUP_LEADER(ScopeKind.GROUP),
+    /** Changes who serves in the church, such as a new pastor, without reading the data of anyone. */
+    CHURCH_ADMIN(null),
     TECHNICAL_ADMIN(null);
 
     private final ScopeKind scopeKind;
@@ -44,7 +46,7 @@ public enum Role {
     /** Gives power over other people or reaches their data, so a stolen password must not be enough to use it. */
     public boolean needsSecondFactor() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY || this == CARE_TEAM
-                || this == TECHNICAL_ADMIN;
+                || this == CHURCH_ADMIN || this == TECHNICAL_ADMIN;
     }
 
     /** May take away the access of a whole account, and give it back. */
@@ -95,11 +97,13 @@ public enum Role {
     /**
      * Roles that someone with this role may give or remove. The technical side and the pastoral side never mix, except
      * for the super administrator, who gives any role. Nobody gives that one: it comes from the server configuration.
+     * Only that person names a church administrator, who could otherwise be replaced by a pastor of their choice.
      */
     public Set<Role> grants() {
         return switch (this) {
             case SUPER_ADMIN -> EnumSet.complementOf(EnumSet.of(SUPER_ADMIN));
-            case PASTOR -> EnumSet.complementOf(EnumSet.of(SUPER_ADMIN, TECHNICAL_ADMIN));
+            case PASTOR, CHURCH_ADMIN ->
+                    EnumSet.complementOf(EnumSet.of(SUPER_ADMIN, CHURCH_ADMIN, TECHNICAL_ADMIN));
             case SECRETARY -> EnumSet.of(WELCOME_TEAM, MINISTRY_LEADER, TERRITORIAL_COORDINATOR, GROUP_LEADER);
             case TECHNICAL_ADMIN -> EnumSet.of(TECHNICAL_ADMIN);
             default -> EnumSet.noneOf(Role.class);

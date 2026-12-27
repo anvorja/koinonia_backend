@@ -231,7 +231,7 @@ Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito 
 ## Qué puedes hacer
 Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias y suspendes cuentas.
 ## Qué roles puedes dar
-Todos, menos administrador técnico y superadministrador. También puedes nombrar a otro pastor.
+Todos, menos administrador de la iglesia, administrador técnico y superadministrador. También puedes nombrar a otro pastor.
 
 # Rol: secretaría | SECRETARY
 ## Qué puedes hacer
@@ -291,13 +291,29 @@ En «Reuniones», debajo de cada fecha, ves quién dijo que va y quién no puede
 ## Si suspenden tu grupo
 En «Tus grupos» lees el motivo. No puedes aceptar personas ni cambiar reuniones hasta que lo reactiven.
 
+# Rol: administrador de la iglesia | CHURCH_ADMIN
+## Qué puedes hacer
+Decides quién sirve y en qué. Si cambia el pastor o hace falta un líder nuevo, lo haces tú en «Personas y roles». También creas y cierras grupos, ministerios y sectores.
+## Qué roles puedes dar y quitar
+Pastor, secretaría, equipo de protección, equipo de bienvenida, líder de ministerio, coordinador territorial y líder de grupo.
+## Cambiar al pastor
+1. En «Personas y roles», busca a la persona nueva y dale el rol «Pastor».
+2. Busca a la persona anterior y pulsa «Quitar» junto a «Pastor».
+Hazlo en ese orden para que la iglesia no quede sin pastor.
+## Si la persona todavía no puede recibir un rol
+Su cuenta debe estar verificada. Pídele a la secretaría o a un pastor que la verifique.
+## Qué no puedes hacer
+No ves fichas, denuncias ni peticiones de oración. No verificas personas, no suspendes cuentas y no cambias tus propios roles.
+## Quién te nombra
+Solo el superadministrador te da o te quita este rol.
+
 # Rol: administrador técnico | TECHNICAL_ADMIN
 ## Qué puedes hacer
 Dar y quitar el rol de administrador técnico en «Personas y roles». No necesitas ser una persona verificada de la iglesia.
 ## Qué no puedes hacer
 Ves el nombre y el código de las cuentas, pero no fichas, denuncias ni otros datos, y no das roles de la iglesia. Así, quien mantiene el sistema no entra a la vida de la comunidad.
 
-# Entrar a la administración | PASTOR, SECRETARY, CARE_TEAM, TECHNICAL_ADMIN
+# Entrar a la administración | PASTOR, SECRETARY, CARE_TEAM, CHURCH_ADMIN, TECHNICAL_ADMIN
 ## Confirmar tu ingreso
 Tu rol cuida información de otras personas, así que necesitas tu clave y un código que cambia cada 30 segundos. Sin ese código puedes ingresar, pero tu rol no funciona.
 ## La primera vez
@@ -403,7 +419,7 @@ Abre el texto que dice «por aprobar», léelo completo y pulsa «Aprobar y publ
 ## Ordenar o dejar de publicar
 En la lista puedes subir un texto para que se lea antes. Con «Dejar de publicarlo» vuelve a ser un borrador.
 
-# Dar y quitar roles | PASTOR, SECRETARY, TECHNICAL_ADMIN
+# Dar y quitar roles | PASTOR, SECRETARY, CHURCH_ADMIN, TECHNICAL_ADMIN
 ## Dar un rol
 1. En «Personas y roles», busca por nombre o código y confirma el código.
 2. Pulsa «Dar un rol» y elige cuál. Puedes ponerle un último día.
@@ -412,7 +428,7 @@ Da solo lo que la persona necesita. Nadie cambia sus propios roles.
 ## Quitar un rol
 Pulsa «Quitar» junto al rol. La persona conserva su cuenta y deja de tener ese permiso al instante.
 
-# Grupos, ministerios y sectores | PASTOR, SECRETARY
+# Grupos, ministerios y sectores | PASTOR, SECRETARY, CHURCH_ADMIN
 ## Crear uno y elegir quién lo lidera
 Créalo en «Grupos, ministerios y sectores». Después, en «Personas y roles», dale a alguien el rol de líder o coordinador para ese grupo, ministerio o sector.
 ## Cambiar el nombre o cerrarlo
