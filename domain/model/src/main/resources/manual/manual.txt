@@ -14,6 +14,7 @@ Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos est�
 Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. En Perfil está todo lo tuyo.
 ## Tus avisos
 La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas y novedades de tus peticiones de oración. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
+En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos, usa los ajustes de tu celular.
 ## Tu nombre y la apariencia
 En «Perfil» escribes el nombre con el que quieres que te vean. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
 
@@ -368,7 +369,7 @@ Llama a la persona o a las autoridades. No esperes a responder por la aplicació
 
 # Atender denuncias | PASTOR, CARE_TEAM
 ## Antes de empezar
-Si alguien está en peligro, llama al 123 antes de seguir aquí. Las urgentes salen primero y te dejan un aviso en la campana, sin detalles. Las demás no avisan, y la campana solo se ve al entrar: revisa la lista todos los días.
+Si alguien está en peligro, llama al 123 antes de seguir aquí. Las urgentes salen primero y te dejan un aviso en la campana, sin detalles. Si activaste los avisos en tu celular, también llegan ahí. Las demás no avisan: revisa la lista todos los días.
 ## Atender una denuncia
 1. En «Denuncias», ábrela y pulsa «Hacerme cargo». La persona verá que está en revisión.
 2. Agrega notas. Solo las lee el equipo y no se pueden cambiar.
