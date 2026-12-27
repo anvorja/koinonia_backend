@@ -65,6 +65,19 @@ class RoleAdminIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theChurchAdministratorReplacesThePastorAndNobodyElseNamesOne() {
+        final String admin = "0193f000-0000-7000-9000-000000000014";
+        assertThat(grant(admin, 1, "{\"role\":\"PASTOR\"}")).hasStatus(HttpStatus.CREATED);
+        assertThat(revoke(admin, 10, currentRole(10))).hasStatus(HttpStatus.NO_CONTENT);
+        for (final String role : new String[] {"SUPER_ADMIN", "TECHNICAL_ADMIN", "CHURCH_ADMIN"}) {
+            assertThat(grant(admin, 4, "{\"role\":\"" + role + "\"}")).hasStatus(HttpStatus.FORBIDDEN);
+        }
+        assertThat(grant(admin, 14, "{\"role\":\"PASTOR\"}")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(grant(MEMBER, 4, "{\"role\":\"CHURCH_ADMIN\"}")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(grant(SUPER_ADMIN, 4, "{\"role\":\"CHURCH_ADMIN\"}")).hasStatus(HttpStatus.CREATED);
+    }
+
+    @Test
     void theSuperAdminNamesTheFirstPastorAndNobodyControlsThem() {
         assertThat(grant(SUPER_ADMIN, 1, "{\"role\":\"PASTOR\"}")).hasStatus(HttpStatus.CREATED);
         assertThat(grant(SUPER_ADMIN, 2, "{\"role\":\"TECHNICAL_ADMIN\"}")).hasStatus(HttpStatus.NOT_FOUND);

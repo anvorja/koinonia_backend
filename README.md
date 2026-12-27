@@ -38,6 +38,7 @@ Hay un usuario por cada rol. Existen solo en el entorno local y sus datos son fi
 | `proteccion@ejemplo.test` | Equipo de protección | Verificado | Sí |
 | `pastor@ejemplo.test` | Pastor | Verificado | Sí |
 | `secretaria@ejemplo.test` | Secretaría | Verificado | Sí |
+| `administracion@ejemplo.test` | Administrador de la iglesia | Verificado | Sí |
 | `admin@ejemplo.test` | Administrador técnico | Sin iniciar | No |
 | `superadmin@ejemplo.test` | Superadministrador | Sin iniciar | Sí |
 
@@ -48,7 +49,8 @@ Visitante, nuevo congregante, congregante y miembro no son roles, sino la relaci
 | Rol | Puede dar y quitar |
 |---|---|
 | Superadministrador | Todos |
-| Pastor | Todos, menos administrador técnico |
+| Pastor | Todos, menos administrador de la iglesia y administrador técnico |
+| Administrador de la iglesia | Los mismos que el pastor. Lo nombra solo el superadministrador, y no ve fichas, denuncias ni oración |
 | Secretaría | Bienvenida, líder de ministerio, coordinador territorial y líder de grupo |
 | Administrador técnico | Solo administrador técnico |
 

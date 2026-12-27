@@ -1,5 +1,6 @@
 package com.koinonia;
 
+import static com.koinonia.access.model.Role.CHURCH_ADMIN;
 import static com.koinonia.access.model.Role.PASTOR;
 import static com.koinonia.access.model.Role.SECRETARY;
 import static com.koinonia.access.model.Role.SUPER_ADMIN;
@@ -36,7 +37,9 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> OFFICE = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY);
     private static final Set<Role> PASTORS = EnumSet.of(SUPER_ADMIN, PASTOR);
-    private static final Set<Role> MANAGERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, TECHNICAL_ADMIN);
+    private static final Set<Role> MANAGERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, CHURCH_ADMIN,
+            TECHNICAL_ADMIN);
+    private static final Set<Role> ORGANIZERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, CHURCH_ADMIN);
     private static final Set<Role> WRITERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, Role.WELCOME_TEAM);
     private static final Set<Role> PROTECTORS = EnumSet.of(SUPER_ADMIN, PASTOR, Role.CARE_TEAM);
     private static final String EVENT = "{\"title\":\" \",\"weeks\":1,\"publish\":false,\"version\":1}";
@@ -58,10 +61,10 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("GET /invitations", OFFICE, ""),
             rule("POST /invitations", OFFICE, "{\"invitee\":\"Matriz\"}"),
             rule("DELETE /invitations/{invitationId}", OFFICE, ""),
-            rule("GET /scopes", OFFICE, ""),
-            rule("POST /scopes", OFFICE, "{\"kind\":\"GROUP\",\"name\":\"a\"}"),
-            rule("PATCH /scopes/{id}", OFFICE, "{\"name\":\"Matriz\"}"),
-            rule("DELETE /scopes/{id}", OFFICE, ""),
+            rule("GET /scopes", ORGANIZERS, ""),
+            rule("POST /scopes", ORGANIZERS, "{\"kind\":\"GROUP\",\"name\":\"a\"}"),
+            rule("PATCH /scopes/{id}", ORGANIZERS, "{\"name\":\"Matriz\"}"),
+            rule("DELETE /scopes/{id}", ORGANIZERS, ""),
             rule("POST /import-jobs", OFFICE, ""),
             rule("GET /import-jobs", OFFICE, ""),
             rule("GET /import-jobs/{id}", OFFICE, ""),
@@ -139,7 +142,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Map<String, Set<Role>> PEOPLE = Map.ofEntries(
             person(1), person(3), person(5, Role.GROUP_LEADER), person(6, Role.TERRITORIAL_COORDINATOR),
             person(7, Role.MINISTRY_LEADER), person(8, Role.WELCOME_TEAM), person(9, Role.CARE_TEAM),
-            person(10, PASTOR), person(11, SECRETARY), person(12, TECHNICAL_ADMIN), person(13, SUPER_ADMIN));
+            person(10, PASTOR), person(11, SECRETARY), person(12, TECHNICAL_ADMIN), person(13, SUPER_ADMIN),
+            person(14, CHURCH_ADMIN));
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
