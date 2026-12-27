@@ -7,6 +7,7 @@ import com.koinonia.access.Identity;
 import com.koinonia.access.Pastors;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.groups.GroupMates;
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.notices.SentNotices;
 import com.koinonia.prayer.model.Audience;
@@ -56,10 +57,10 @@ class PrayerUseCasesTest {
     private final SentNotices notices = new SentNotices();
     /** A Saturday. */
     private final Moment clock = new Moment(Instant.parse("2026-12-26T15:00:00Z"));
-    private final WritePrayersUseCase write = new WritePrayersUseCase(church, church, church, church, prayers,
-            notices, DIRECT, clock);
-    private final PrayTogetherUseCase together = new PrayTogetherUseCase(church, church, church, church, prayers,
-            lists, notices, DIRECT, clock);
+    private final WritePrayersUseCase write = new WritePrayersUseCase(church, church, church, church, church,
+            prayers, notices, DIRECT, clock);
+    private final PrayTogetherUseCase together = new PrayTogetherUseCase(church, church, church, church, church,
+            prayers, lists, notices, DIRECT, clock);
     private final ReviewPrayersUseCase review = new ReviewPrayersUseCase(church, church, prayers, notices, DIRECT,
             clock);
     private final ErasePrayersUseCase erase = new ErasePrayersUseCase(prayers, lists, clock);
@@ -242,6 +243,43 @@ class PrayerUseCasesTest {
         assertThat(erase.deleteOld()).isOne();
     }
 
+    @Test
+    void aGroupReadsItsOwnAndAPastorOnlyIfTheyAsk() {
+        final UUID group = UUID.randomUUID();
+        church.mates.put(ana, group);
+        church.mates.put(beto, group);
+        rejected("NOT_IN_GROUP", () -> write.write("pastor", shared(group)));
+        assertThat(write.groups("ana")).containsEntry(group, "Norte");
+        final UUID id = write.write("ana", shared(group)).id();
+        assertThat(notices.all()).isEmpty();
+        assertThat(together.view("beto").prayers()).singleElement()
+                .satisfies(each -> assertThat(each.group()).isEqualTo("Norte"));
+        assertThat(together.view("pastor").prayers()).isEmpty();
+        rejected("NOT_FOUND", () -> together.save("pastor", id));
+        rejected("NOT_FOUND", () -> review.giveBack("pastor", id, "Quita el nombre", 1));
+        assertThat(review.waiting("pastor")).isEmpty();
+        together.save("beto", id);
+        together.flag("beto", id);
+        assertThat(told(NoticeKind.PRAYER_WAITING)).containsExactly(pastor);
+        assertThat(review.waiting("boss")).isEmpty();
+        assertThat(review.waiting("pastor")).hasSize(1);
+        review.giveBack("pastor", id, "Quita el nombre", 2);
+        assertThat(together.view("beto").prayers()).isEmpty();
+        write.edit("ana", id, shared(group), 3);
+        assertThat(together.view("beto").prayers()).isEmpty();
+        assertThat(told(NoticeKind.PRAYER_WAITING)).containsExactly(pastor, pastor);
+        review.publish("pastor", id, 4);
+        assertThat(together.view("beto").prayers()).hasSize(1);
+        church.mates.remove(ana);
+        assertThat(together.view("beto").prayers()).isEmpty();
+        rejected("NOT_FOUND", () -> together.save("beto", id));
+        rejected("NOT_IN_GROUP", () -> write.renew("ana", id, 5));
+    }
+
+    private static Prayer.Draft shared(UUID group) {
+        return new Prayer.Draft(Audience.GROUP, group, false, "Por mi salud", null);
+    }
+
     private UUID published(String subject) {
         final UUID id = write(subject, Audience.COMMUNITY, false);
         review.publish("pastor", id, 1);
@@ -253,7 +291,7 @@ class PrayerUseCasesTest {
     }
 
     private static Prayer.Draft draft(Audience audience, boolean anonymous) {
-        return new Prayer.Draft(audience, anonymous, "Por mi salud", null);
+        return new Prayer.Draft(audience, null, anonymous, "Por mi salud", null);
     }
 
     private List<UUID> told(NoticeKind kind) {
@@ -289,15 +327,27 @@ class PrayerUseCasesTest {
     }
 
     /** Everything that the other modules answer. */
-    private static final class Church implements People, Pastors, Quotas, Consents, Safeguards {
+    private static final class Church implements People, Pastors, Quotas, Consents, Safeguards,
+            GroupMates {
         private final Map<String, Identity> bySubject = new HashMap<>();
         /** Whether each one reads what is only for the pastors. */
         private final Map<UUID, Boolean> pastors = new LinkedHashMap<>();
         private final Set<UUID> outside = new HashSet<>();
         private final Set<UUID> hidden = new HashSet<>();
         private final Set<Purpose> consents = EnumSet.of(Purpose.PERSONAL_DATA);
+        private final Map<UUID, UUID> mates = new HashMap<>();
         private boolean apart;
         private int asked;
+
+        @Override
+        public Map<UUID, String> groupsOf(UUID accountId) {
+            return mates.containsKey(accountId) ? Map.of(mates.get(accountId), "Norte") : Map.of();
+        }
+
+        @Override
+        public Set<UUID> peopleOf(UUID groupId) {
+            return mates.keySet();
+        }
 
         UUID add(String subject) {
             final UUID id = UUID.randomUUID();
@@ -424,7 +474,15 @@ class PrayerUseCasesTest {
 
         @Override
         public List<Prayer> findShown(Instant now, int limit) {
-            return all.values().stream().filter(each -> each.isShown(now)).limit(limit).toList();
+            return all.values().stream().filter(each -> each.isShown(now) && each.groupId() == null).limit(limit)
+                    .toList();
+        }
+
+        @Override
+        public List<Prayer> findShownIn(Collection<UUID> groupIds, Instant now, int limit) {
+            return all.values().stream().filter(each -> each.isShown(now) && each.groupId() != null)
+                    .filter(each -> groupIds.contains(each.groupId()))
+                    .limit(limit).toList();
         }
 
         @Override

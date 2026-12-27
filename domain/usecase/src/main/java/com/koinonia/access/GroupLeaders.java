@@ -19,6 +19,12 @@ public interface GroupLeaders {
      */
     void open(UUID groupId, String name, UUID leaderId, UUID approvedBy);
 
+    /**
+     * The only leader from now on, in the current transaction. Fails when the church closed the group, or when that
+     * person cannot lead.
+     */
+    void replace(UUID groupId, UUID leaderId, UUID changedBy);
+
     /** Those of these groups that are still open, with who can lead them today. */
     Map<UUID, Led> find(Collection<UUID> groupIds);
 

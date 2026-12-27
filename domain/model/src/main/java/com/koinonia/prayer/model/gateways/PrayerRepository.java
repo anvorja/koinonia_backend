@@ -3,6 +3,7 @@ package com.koinonia.prayer.model.gateways;
 import com.koinonia.prayer.model.Prayer;
 import com.koinonia.prayer.model.PrayerEvent;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +16,9 @@ public interface PrayerRepository {
 
     /** What the community may see now, newest first. */
     List<Prayer> findShown(Instant now, int limit);
+
+    /** The same, for those of these groups. */
+    List<Prayer> findShownIn(Collection<UUID> groupIds, Instant now, int limit);
 
     /** What waits for a pastor, oldest first: to review, or written for them. */
     List<Prayer> findWaiting(Instant now);

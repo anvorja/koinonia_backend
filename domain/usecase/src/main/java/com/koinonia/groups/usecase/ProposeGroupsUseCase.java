@@ -4,6 +4,7 @@ import com.koinonia.access.GroupLeaders;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupException;
 import com.koinonia.groups.model.GroupStatus;
+import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.notices.NoticeKind;
@@ -11,8 +12,10 @@ import com.koinonia.notices.Notices;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 /** Prepares a group and finds a home for it. Until it is official only who proposed it changes it; then, its leader. */
 public class ProposeGroupsUseCase {
@@ -96,14 +99,28 @@ public class ProposeGroupsUseCase {
             enter.holdConsents(held);
             final Group current = groups.findForChange(id).filter(each -> isInCharge(caller, each))
                     .orElseThrow(GroupException::notFound);
-            if (current.version() != version || !groups.update(change.apply(current))) {
+            if (current.version() != version) {
                 throw GroupException.changed();
             }
-            if (current.isOfficial() && current.hostId() != null && !current.isHostedBy(caller)) {
-                notices.send(NoticeKind.GROUP_CHANGED, List.of(current.hostId()));
+            final Group next = change.apply(current);
+            if (!groups.update(next)) {
+                throw GroupException.changed();
+            }
+            if (current.isOfficial()) {
+                final Stream<UUID> host = Stream.ofNullable(current.hostId()).filter(each -> !each.equals(caller));
+                notices.send(NoticeKind.GROUP_CHANGED, Stream.concat(host, travellers(current, next)).toList());
             }
             return id;
         });
+    }
+
+    /** Those who would arrive on another day, at another time or at another home. */
+    private Stream<UUID> travellers(Group before, Group after) {
+        final boolean same = before.details().day() == after.details().day()
+                && before.details().time().equals(after.details().time())
+                && Objects.equals(before.hostId(), after.hostId()) && Objects.equals(before.place(), after.place());
+        return same || before.isPaused() ? Stream.empty()
+                : members.findByGroup(before.id()).stream().filter(Membership::isIn).map(Membership::accountId);
     }
 
     private boolean isInCharge(UUID caller, Group group) {

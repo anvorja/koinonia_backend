@@ -13,9 +13,11 @@ import java.util.UUID;
  * @param hostAgreed that person said yes, and wrote the place
  * @param place      address of the home, only for those who meet there; {@code null} until the host agrees
  * @param note       why it was returned or rejected, for who proposed it
+ * @param pausedWhy  why the church stopped it for a while, for its leader; {@code null} when it goes on
  */
 public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, boolean hostAgreed, String place,
-                    GroupStatus status, String note, Instant createdAt, Instant changedAt, int version) {
+                    GroupStatus status, String note, String pausedWhy, Instant createdAt, Instant changedAt,
+                    int version) {
     public static final int MAX_PROPOSALS = 3;
     private static final int NAME_MIN = 2;
     private static final int NAME_MAX = 80;
@@ -32,13 +34,13 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
     /** The person who proposes it offers their own home. */
     public static Group atHome(UUID proposedBy, Details details, String place, Instant now) {
         return new Group(UUID.randomUUID(), proposedBy, details.checked(), proposedBy, true, cleanPlace(place),
-                GroupStatus.PROPOSED, null, now, now, 1);
+                GroupStatus.PROPOSED, null, null, now, now, 1);
     }
 
     /** Someone else has to agree before anybody approves it. */
     public static Group hostedBy(UUID host, UUID proposedBy, Details details, Instant now) {
         return new Group(UUID.randomUUID(), proposedBy, details.checked(), host, false, null, GroupStatus.PROPOSED,
-                null, now, now, 1);
+                null, null, now, now, 1);
     }
 
     /** The pastor reads again whatever changes before the approval. The name of an official one is not changed here. */
@@ -60,23 +62,25 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
     public Group moveTo(UUID host, String address, Instant now) {
         requireOpen();
         return new Group(id, proposedBy, details, host, address != null, address == null ? null : cleanPlace(address),
-                isOfficial() ? status : GroupStatus.PROPOSED, null, createdAt, now, version + 1);
+                isOfficial() ? status : GroupStatus.PROPOSED, null, pausedWhy, createdAt, now, version + 1);
     }
 
     /** The host agrees, or corrects the address. */
     public Group open(String address, Instant now) {
         requireOpen();
-        return new Group(id, proposedBy, details, hostId, true, cleanPlace(address), status, note, createdAt, now,
-                version + 1);
+        return new Group(id, proposedBy, details, hostId, true, cleanPlace(address), status, note, pausedWhy,
+                createdAt, now, version + 1);
     }
 
     /** The host said no or changed their mind: the address is forgotten at once. */
     public Group withoutHost(Instant now) {
-        return new Group(id, proposedBy, details, null, false, null, status, note, createdAt, now, version + 1);
+        return new Group(id, proposedBy, details, null, false, null, status, note, pausedWhy, createdAt, now,
+                version + 1);
     }
 
     public Group withoutProposer(Instant now) {
-        return new Group(id, null, details, hostId, hostAgreed, place, status, note, createdAt, now, version + 1);
+        return new Group(id, null, details, hostId, hostAgreed, place, status, note, pausedWhy, createdAt, now,
+                version + 1);
     }
 
     public Group approve(Instant now) {
@@ -95,6 +99,25 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
     public Group reject(String why, Instant now) {
         requireProposed();
         return with(details, GroupStatus.REJECTED, cleanNote(why), now);
+    }
+
+    /** Nobody finds it nor sees where it meets until it goes on. */
+    public Group pause(String why, Instant now) {
+        if (!isOfficial() || isPaused()) {
+            throw GroupException.changed();
+        }
+        return paused(cleanNote(why), now);
+    }
+
+    public Group resume(Instant now) {
+        if (!isPaused()) {
+            throw GroupException.changed();
+        }
+        return paused(null, now);
+    }
+
+    public boolean isPaused() {
+        return pausedWhy != null;
     }
 
     public boolean isOfficial() {
@@ -119,7 +142,13 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
     }
 
     private Group with(Details next, GroupStatus after, String why, Instant now) {
-        return new Group(id, proposedBy, next, hostId, hostAgreed, place, after, why, createdAt, now, version + 1);
+        return new Group(id, proposedBy, next, hostId, hostAgreed, place, after, why, pausedWhy, createdAt, now,
+                version + 1);
+    }
+
+    private Group paused(String why, Instant now) {
+        return new Group(id, proposedBy, details, hostId, hostAgreed, place, status, note, why, createdAt, now,
+                version + 1);
     }
 
     private static String cleanPlace(String given) {

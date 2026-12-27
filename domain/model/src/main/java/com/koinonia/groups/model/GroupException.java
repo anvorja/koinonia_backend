@@ -51,6 +51,25 @@ public final class GroupException extends DomainException {
         return new GroupException("OWN_GROUP", ErrorKind.FORBIDDEN, "Tu propuesta la debe revisar otra persona.");
     }
 
+    public static GroupException ownPause() {
+        return new GroupException("OWN_GROUP", ErrorKind.FORBIDDEN,
+                "Tú lideras este grupo: lo debe reactivar otra persona autorizada.");
+    }
+
+    public static GroupException ownLeadership() {
+        return new GroupException("OWN_GROUP", ErrorKind.FORBIDDEN,
+                "No puedes ponerte como líder. Pídeselo a otra persona autorizada.");
+    }
+
+    public static GroupException paused() {
+        return new GroupException("GROUP_PAUSED", ErrorKind.CONFLICT, "Este grupo está suspendido por ahora.");
+    }
+
+    public static GroupException noMeeting() {
+        return new GroupException("NO_MEETING", ErrorKind.CONFLICT,
+                "Ese día ya no hay reunión. Actualiza la página.");
+    }
+
     public static GroupException tooMany() {
         return new GroupException("TOO_MANY_GROUPS", ErrorKind.CONFLICT,
                 "Puedes tener hasta " + Group.MAX_PROPOSALS + " propuestas a la vez. Retira alguna primero.");

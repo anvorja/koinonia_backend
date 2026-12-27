@@ -30,7 +30,7 @@ class PrayerTest {
     @Test
     void whatChangesIsReviewedAgain() {
         final Prayer edited = write(Audience.COMMUNITY, false).publish(NOW)
-                .edit(new Prayer.Draft(Audience.COMMUNITY, false, "Por mi salud", " Ya estoy bien "), LATER);
+                .edit(new Prayer.Draft(Audience.COMMUNITY, null, false, "Por mi salud", " Ya estoy bien "), LATER);
         assertThat(edited.status()).isEqualTo(PrayerStatus.IN_REVIEW);
         assertThat(edited.thanks()).isEqualTo("Ya estoy bien");
         assertThat(edited.until()).isNull();
@@ -55,6 +55,26 @@ class PrayerTest {
     }
 
     @Test
+    void aGroupReadsItAtOnceUntilSomeoneAsksToReviewIt() {
+        final UUID group = UUID.randomUUID();
+        final Prayer.Draft draft = new Prayer.Draft(Audience.GROUP, group, false, "Por mi salud", null);
+        final Prayer written = Prayer.write(UUID.randomUUID(), draft, NOW);
+        assertThat(written.isShown(NOW)).isTrue();
+        assertThat(written.groupId()).isEqualTo(group);
+        assertThat(written.isInReview()).isFalse();
+        assertThat(written.edit(draft, LATER).until()).isEqualTo(LATER.plus(Prayer.CYCLE));
+        final Prayer flagged = written.flag(LATER);
+        assertThat(flagged.isInReview()).isTrue();
+        assertThat(flagged.edit(draft, LATER).status()).isEqualTo(PrayerStatus.IN_REVIEW);
+        assertThat(flagged.edit(draft, LATER).edit(draft, LATER).isShown(LATER)).isFalse();
+        assertThat(flagged.giveBack("Quita el nombre", LATER).edit(draft, LATER).isInReview()).isTrue();
+        assertThat(written.edit(new Prayer.Draft(Audience.ONLY_ME, group, false, "Por mi salud", null), LATER)
+                .groupId()).isNull();
+        assertThatThrownBy(() -> write(Audience.GROUP, false)).hasMessageContaining("grupo");
+        assertThat(PrayerException.notInGroup()).hasMessageContaining("grupo");
+    }
+
+    @Test
     void oneForThePastorsIsReceivedOnce() {
         final Prayer written = write(Audience.PASTORS, false);
         assertThat(written.status()).isEqualTo(PrayerStatus.OPEN);
@@ -73,16 +93,16 @@ class PrayerTest {
         assertThat(write(Audience.ONLY_ME, true).anonymous()).isFalse();
         for (final String text : new String[] {null, " a ", "a".repeat(601)}) {
             assertThatThrownBy(() -> Prayer.write(UUID.randomUUID(),
-                    new Prayer.Draft(Audience.PASTORS, false, text, null), NOW)).hasMessageContaining("Petición");
+                    new Prayer.Draft(Audience.PASTORS, null, false, text, null), NOW)).hasMessageContaining("Petición");
         }
         assertThatThrownBy(() -> write(null, false)).hasMessageContaining("quién");
         assertThatThrownBy(() -> Prayer.write(UUID.randomUUID(),
-                new Prayer.Draft(Audience.PASTORS, false, "Por mi salud", "ya"), NOW))
+                new Prayer.Draft(Audience.PASTORS, null, false, "Por mi salud", "ya"), NOW))
                 .hasMessageContaining("Agradecimiento");
     }
 
     private static Prayer write(Audience audience, boolean anonymous) {
-        return Prayer.write(UUID.randomUUID(), new Prayer.Draft(audience, anonymous, " Por mi salud ", " "), NOW);
+        return Prayer.write(UUID.randomUUID(), new Prayer.Draft(audience, null, anonymous, " Por mi salud ", " "), NOW);
     }
 
     private static void changed(ThrowingCallable action) {

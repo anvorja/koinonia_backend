@@ -4,6 +4,7 @@ import com.koinonia.access.Identity;
 import com.koinonia.access.Pastors;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.groups.GroupMates;
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.notices.Notices;
 import com.koinonia.prayer.model.Prayer;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** What the community reads, and the list that each person keeps for themselves. */
 public class PrayTogetherUseCase {
@@ -37,6 +39,7 @@ public class PrayTogetherUseCase {
     private final Pastors pastors;
     private final Quotas quotas;
     private final Safeguards safeguards;
+    private final GroupMates mates;
     private final PrayerRepository prayers;
     private final PrayerListRepository lists;
     private final Notices notices;
@@ -44,12 +47,13 @@ public class PrayTogetherUseCase {
     private final Clock clock;
 
     public PrayTogetherUseCase(People people, Pastors pastors, Quotas quotas, Safeguards safeguards,
-                               PrayerRepository prayers, PrayerListRepository lists, Notices notices,
+                               GroupMates mates, PrayerRepository prayers, PrayerListRepository lists, Notices notices,
                                UnitOfWork unitOfWork, Clock clock) {
         this.people = people;
         this.pastors = pastors;
         this.quotas = quotas;
         this.safeguards = safeguards;
+        this.mates = mates;
         this.prayers = prayers;
         this.lists = lists;
         this.notices = notices;
@@ -61,14 +65,22 @@ public class PrayTogetherUseCase {
         final UUID caller = requireCommunity(subject);
         final Set<UUID> saved = lists.saved(caller);
         final Map<UUID, Boolean> visible = new HashMap<>();
-        final List<Prayer> shown = prayers.findShown(clock.instant(), SHOWN).stream()
+        final Map<UUID, String> groups = mates.groupsOf(caller);
+        final Map<UUID, Set<UUID>> inside = new HashMap<>();
+        groups.keySet().forEach(id -> inside.put(id, mates.peopleOf(id)));
+        // Those of their groups go first: they are fewer, and closer.
+        final List<Prayer> shown = Stream.concat(
+                        prayers.findShownIn(groups.keySet(), clock.instant(), SHOWN).stream()
+                                .filter(each -> inside.get(each.groupId()).contains(each.accountId())),
+                        prayers.findShown(clock.instant(), SHOWN).stream())
                 .filter(each -> visible.computeIfAbsent(each.accountId(), author -> isVisible(caller, author)))
                 .toList();
         final Map<UUID, String> names = new HashMap<>();
         people.findAll(shown.stream().filter(each -> !each.anonymous()).map(Prayer::accountId).distinct().toList())
                 .forEach(author -> names.put(author.id(), author.displayName()));
         return new Board(shown.stream().map(each -> new Shown(each, each.anonymous() ? null
-                : names.get(each.accountId()), each.accountId().equals(caller), saved.contains(each.id()))).toList(),
+                : names.get(each.accountId()), each.groupId() == null ? null : groups.get(each.groupId()),
+                each.accountId().equals(caller), saved.contains(each.id()))).toList(),
                 lists.isReminded(caller));
     }
 
@@ -100,11 +112,13 @@ public class PrayTogetherUseCase {
             final Prayer prayer = requireShown(caller, id);
             if (!prayer.flagged()) {
                 final Instant now = clock.instant();
-                if (!prayers.update(prayer.flag(now))) {
+                final Prayer asked = prayer.flag(now);
+                if (!prayers.update(asked)) {
                     throw PrayerException.changed();
                 }
                 prayers.log(new PrayerEvent(id, PrayerEvent.Kind.FLAGGED, caller, now));
-                notices.send(NoticeKind.PRAYER_WAITING, pastors.all().stream().map(Pastors.Pastor::id)
+                notices.send(NoticeKind.PRAYER_WAITING, pastors.all().stream()
+                        .filter(each -> ReviewPrayersUseCase.mayRead(each, asked)).map(Pastors.Pastor::id)
                         .filter(each -> !each.equals(prayer.accountId())).toList());
             }
             return id;
@@ -132,7 +146,13 @@ public class PrayTogetherUseCase {
 
     private Prayer requireShown(UUID caller, UUID id) {
         final Optional<Prayer> found = prayers.find(id).filter(each -> each.isShown(clock.instant()));
-        return found.filter(each -> isVisible(caller, each.accountId())).orElseThrow(PrayerException::notFound);
+        return found.filter(each -> isVisible(caller, each.accountId())).filter(each -> isShared(caller, each))
+                .orElseThrow(PrayerException::notFound);
+    }
+
+    private boolean isShared(UUID caller, Prayer prayer) {
+        return prayer.groupId() == null || mates.groupsOf(caller).containsKey(prayer.groupId())
+                && mates.peopleOf(prayer.groupId()).contains(prayer.accountId());
     }
 
     /** The same rules with and without a name, so hiding it does not hide someone who was blocked. */
@@ -153,7 +173,10 @@ public class PrayTogetherUseCase {
     public record Board(List<Shown> prayers, boolean reminded) {
     }
 
-    /** @param author {@code null} when the author did not want to be named */
-    public record Shown(Prayer prayer, String author, boolean own, boolean saved) {
+    /**
+     * @param author {@code null} when the author did not want to be named
+     * @param group  who else reads it; {@code null} when it is the whole community
+     */
+    public record Shown(Prayer prayer, String author, String group, boolean own, boolean saved) {
     }
 }

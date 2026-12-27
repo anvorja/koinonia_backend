@@ -4,18 +4,22 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.koinonia.access.Identity;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupStatus;
+import com.koinonia.groups.model.Meeting;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.usecase.EnterGroupsUseCase;
 import com.koinonia.groups.usecase.HostGroupsUseCase;
 import com.koinonia.groups.usecase.JoinGroupsUseCase;
 import com.koinonia.groups.usecase.LeadMembersUseCase;
+import com.koinonia.groups.usecase.OrganizeMeetingsUseCase;
 import com.koinonia.groups.usecase.ProposeGroupsUseCase;
 import java.security.Principal;
 import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,13 +39,15 @@ class GroupController {
     private final ProposeGroupsUseCase proposeGroups;
     private final HostGroupsUseCase hostGroups;
     private final LeadMembersUseCase leadMembers;
+    private final OrganizeMeetingsUseCase organizeMeetings;
 
     GroupController(JoinGroupsUseCase joinGroups, ProposeGroupsUseCase proposeGroups, HostGroupsUseCase hostGroups,
-                    LeadMembersUseCase leadMembers) {
+                    LeadMembersUseCase leadMembers, OrganizeMeetingsUseCase organizeMeetings) {
         this.joinGroups = joinGroups;
         this.proposeGroups = proposeGroups;
         this.hostGroups = hostGroups;
         this.leadMembers = leadMembers;
+        this.organizeMeetings = organizeMeetings;
     }
 
     @GetMapping("/community/groups")
@@ -124,6 +130,38 @@ class GroupController {
         leadMembers.remove(principal.getName(), id, accountId);
     }
 
+    /** For those who are in, lead it or host it. */
+    @GetMapping("/groups/{id}/meetings")
+    AgendaResponse meetings(Principal principal, @PathVariable UUID id) {
+        final OrganizeMeetingsUseCase.Agenda agenda = organizeMeetings.agenda(principal.getName(), id);
+        return new AgendaResponse(agenda.meetings().stream().map(MeetingResponse::of).toList(), agenda.leading(),
+                agenda.member());
+    }
+
+    @PutMapping("/groups/{id}/meetings/{day}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void plan(Principal principal, @PathVariable UUID id,
+              @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
+              @RequestBody MeetingBody body) {
+        organizeMeetings.change(principal.getName(), id, day,
+                new Meeting.Change(body.time(), body.topic(), body.cancelled()));
+    }
+
+    @PutMapping("/groups/{id}/meetings/{day}/attendance")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void attend(Principal principal, @PathVariable UUID id,
+                @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
+                @RequestBody AttendanceBody body) {
+        organizeMeetings.answer(principal.getName(), id, day, body.going());
+    }
+
+    @DeleteMapping("/groups/{id}/meetings/{day}/attendance")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void forgetAttendance(Principal principal, @PathVariable UUID id,
+                          @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day) {
+        organizeMeetings.answer(principal.getName(), id, day, null);
+    }
+
     record AskBody(String message) {
     }
 
@@ -164,8 +202,8 @@ class GroupController {
     record OwnResponse(UUID id, String name, String about, String zone, DayOfWeek day,
                        @JsonFormat(pattern = "HH:mm") LocalTime time, int capacity, int spots,
                        List<String> leaders, String host, boolean hostAgreed, String place, GroupStatus state,
-                       String note, Membership.Status status, boolean leading, boolean hosting, boolean proposed,
-                       int waiting, int version) {
+                       boolean paused, String pausedWhy, String note, Membership.Status status,
+                       boolean leading, boolean hosting, boolean proposed, int waiting, int version) {
         static OwnResponse of(JoinGroupsUseCase.Own own) {
             final Group group = own.group();
             final Group.Details details = group.details();
@@ -173,8 +211,29 @@ class GroupController {
                     details.time(), details.capacity(), own.spots(),
                     own.leaders().stream().map(Identity::displayName).toList(),
                     own.host() == null ? null : own.host().displayName(), group.hostAgreed(), own.place(),
-                    group.status(), own.proposed() ? group.note() : null, own.status(), own.leading(), own.hosting(),
+                    group.status(), group.isPaused(), own.leading() ? group.pausedWhy() : null,
+                    own.proposed() ? group.note() : null, own.status(), own.leading(), own.hosting(),
                     own.proposed(), own.waiting(), group.version());
+        }
+    }
+
+    /** @param time {@code null} for the usual one */
+    record MeetingBody(LocalTime time, String topic, boolean cancelled) {
+    }
+
+    record AttendanceBody(boolean going) {
+    }
+
+    record AgendaResponse(List<MeetingResponse> meetings, boolean leading, boolean member) {
+    }
+
+    /** @param replies only for the leader; {@code null} for the others */
+    record MeetingResponse(LocalDate day, @JsonFormat(pattern = "HH:mm") LocalTime time, String topic, boolean extra,
+                           boolean cancelled, Boolean going, OrganizeMeetingsUseCase.Replies replies) {
+        static MeetingResponse of(OrganizeMeetingsUseCase.Planned planned) {
+            final Meeting meeting = planned.meeting();
+            return new MeetingResponse(meeting.day(), planned.time(), meeting.topic(), meeting.extra(),
+                    meeting.cancelled(), planned.going(), planned.replies());
         }
     }
 

@@ -13,6 +13,9 @@ public record GroupEvent(UUID groupId, Kind kind, UUID by, Instant when) {
         HOST_LEFT,
         MEMBER_ACCEPTED,
         MEMBER_DECLINED,
-        MEMBER_REMOVED
+        MEMBER_REMOVED,
+        PAUSED,
+        RESUMED,
+        LEADER_CHANGED
     }
 }

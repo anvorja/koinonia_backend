@@ -4,7 +4,6 @@ import com.koinonia.access.Pastors;
 import com.koinonia.access.People;
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.notices.Notices;
-import com.koinonia.prayer.model.Audience;
 import com.koinonia.prayer.model.Prayer;
 import com.koinonia.prayer.model.PrayerEvent;
 import com.koinonia.prayer.model.PrayerException;
@@ -78,10 +77,17 @@ public class ReviewPrayersUseCase {
         });
     }
 
-    /** Who administers the application reviews what will be public, never what is for the pastors. */
-    private static boolean mayRead(Pastors.Pastor pastor, Prayer prayer) {
-        return prayer.audience() == Audience.COMMUNITY
-                || prayer.audience() == Audience.PASTORS && pastor.readsPrivate();
+    /**
+     * Who administers the application reviews what will be public, never what is for the pastors or for a group. A
+     * pastor reads one of a group only when somebody there asked for it.
+     */
+    static boolean mayRead(Pastors.Pastor pastor, Prayer prayer) {
+        return switch (prayer.audience()) {
+            case COMMUNITY -> true;
+            case PASTORS -> pastor.readsPrivate();
+            case GROUP -> pastor.readsPrivate() && prayer.isInReview();
+            case ONLY_ME -> false;
+        };
     }
 
     /** @param author {@code null} when the author did not want to be named */

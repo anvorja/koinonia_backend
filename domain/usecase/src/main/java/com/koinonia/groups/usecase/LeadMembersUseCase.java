@@ -74,6 +74,8 @@ public class LeadMembersUseCase {
         unitOfWork.run(() -> {
             groups.findForChange(id).orElseThrow(GroupException::notFound);
             members.find(id, accountId).filter(Membership::isIn).orElseThrow(GroupException::notFound);
+            // Deleting it first takes away what they said about the next meetings.
+            members.delete(id, accountId);
             members.save(new Membership(id, accountId, Membership.Status.DECLINED, null, now));
             groups.log(new GroupEvent(id, GroupEvent.Kind.MEMBER_REMOVED, leader, now));
             notices.send(NoticeKind.GROUP_CHANGED, List.of(accountId));
@@ -82,6 +84,9 @@ public class LeadMembersUseCase {
     }
 
     private void requireAble(UUID accountId, Group group) {
+        if (group.isPaused()) {
+            throw GroupException.paused();
+        }
         if (!enter.isInCommunity(accountId) || enter.areApart(accountId, group.hostId())) {
             throw GroupException.notReady("Esa persona no puede entrar por ahora.");
         }

@@ -33,6 +33,11 @@ public final class PrayerException extends DomainException {
                 "Esto se abre cuando la iglesia verifica tu cuenta.");
     }
 
+    public static PrayerException notInGroup() {
+        return new PrayerException("NOT_IN_GROUP", ErrorKind.CONFLICT,
+                "Ahora no puedes compartir peticiones con ese grupo. Elige otra opción.");
+    }
+
     public static PrayerException tooMany() {
         return new PrayerException("TOO_MANY_PRAYERS", ErrorKind.CONFLICT,
                 "Puedes tener hasta " + Prayer.MAX_PER_PERSON + ". Borra alguna antes de escribir otra.");

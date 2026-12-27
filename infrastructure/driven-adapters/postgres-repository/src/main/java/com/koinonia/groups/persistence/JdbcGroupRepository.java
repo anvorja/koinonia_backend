@@ -71,9 +71,10 @@ class JdbcGroupRepository implements GroupRepository {
     public void add(Group group) {
         write("""
                 INSERT INTO groups.church_group (id, proposed_by, name, about, zone, day, starts_at, capacity, host_id,
-                                                 host_agreed, place, status, note, created_at, changed_at, version)
+                                                 host_agreed, place, status, note, paused_why, created_at,
+                                                 changed_at, version)
                 VALUES (:id, :proposedBy, :name, :about, :zone, :day, :time, :capacity, :host, :agreed, :place,
-                        :status, :note, :created, :changed, :version)
+                        :status, :note, :paused, :created, :changed, :version)
                 """, group);
     }
 
@@ -82,8 +83,8 @@ class JdbcGroupRepository implements GroupRepository {
         return write("""
                 UPDATE groups.church_group SET proposed_by = :proposedBy, name = :name, about = :about, zone = :zone,
                     day = :day, starts_at = :time, capacity = :capacity, host_id = :host, host_agreed = :agreed,
-                    place = :place, status = :status, note = :note, created_at = :created, changed_at = :changed,
-                    version = :version
+                    place = :place, status = :status, note = :note, paused_why = :paused,
+                    created_at = :created, changed_at = :changed, version = :version
                 WHERE id = :id AND version = :version - 1
                 """, group) == 1;
     }
@@ -96,6 +97,7 @@ class JdbcGroupRepository implements GroupRepository {
                 .param("capacity", details.capacity()).param("host", group.hostId(), Types.OTHER)
                 .param("agreed", group.hostAgreed()).param("place", group.place(), Types.VARCHAR)
                 .param("status", group.status().name()).param("note", group.note(), Types.VARCHAR)
+                .param("paused", group.pausedWhy(), Types.VARCHAR)
                 .param("created", utc(group.createdAt())).param("changed", utc(group.changedAt()))
                 .param("version", group.version()).update();
     }
@@ -129,6 +131,7 @@ class JdbcGroupRepository implements GroupRepository {
                         row.getInt("capacity")),
                 row.getObject("host_id", UUID.class), row.getBoolean("host_agreed"), row.getString("place"),
                 GroupStatus.valueOf(row.getString("status")), row.getString("note"),
+                row.getString("paused_why"),
                 row.getObject("created_at", OffsetDateTime.class).toInstant(),
                 row.getObject("changed_at", OffsetDateTime.class).toInstant(), row.getInt("version"));
     }

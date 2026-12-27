@@ -35,6 +35,6 @@ GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitatio
 GRANT SELECT, INSERT, UPDATE, DELETE ON access.temporary_access, access.web_session, access.web_session_attributes,
     people.declaration, people.import_row, people.personal_data, events.church_event,
     safety.block, safety.hidden_profile, family.home, family.home_member, family.minor, family.tie, nearby.home,
-    groups.church_group, groups.membership,
+    groups.attendance, groups.church_group, groups.meeting, groups.membership,
     notices.device, notices.notice, prayer.prayer, prayer.reminder, prayer.saved,
     talents.connection, talents.talent, welcome.draft TO koinonia_api;

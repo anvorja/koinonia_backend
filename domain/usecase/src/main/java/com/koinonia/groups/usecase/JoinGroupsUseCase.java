@@ -90,8 +90,9 @@ public class JoinGroupsUseCase {
             result.add(new Own(group, group.isOfficial() ? led.name() : group.details().name(),
                     spots(group, taken), led == null ? List.of() : led.leaders(),
                     knowsHost && group.hostId() != null ? names.get(group.hostId()) : null,
-                    inside ? group.place() : null, status, leading, group.isHostedBy(caller),
-                    caller.equals(group.proposedBy()), leading ? waiting(group.id()) : 0));
+                    inside && (!group.isPaused() || group.isHostedBy(caller)) ? group.place() : null, status,
+                    leading, group.isHostedBy(caller), caller.equals(group.proposedBy()),
+                    leading ? waiting(group.id()) : 0));
         }
         return result.stream().sorted(Comparator.comparing(Own::name, String.CASE_INSENSITIVE_ORDER)).toList();
     }
@@ -136,7 +137,7 @@ public class JoinGroupsUseCase {
 
     /** A group is open, has somebody in charge, and nobody there was blocked by this person or the other way around. */
     private boolean mayMeet(UUID caller, Group group, GroupLeaders.Led led) {
-        return led != null && !enter.areApart(caller, group.hostId())
+        return led != null && !group.isPaused() && !enter.areApart(caller, group.hostId())
                 && led.leaders().stream().noneMatch(leader -> enter.areApart(caller, leader.id()));
     }
 
@@ -164,7 +165,7 @@ public class JoinGroupsUseCase {
 
     /**
      * @param host    {@code null} when nobody hosts it or the reader may not know who
-     * @param place   {@code null} when the reader may not know it
+     * @param place   {@code null} when the reader may not know it; while it is paused only its host does
      * @param waiting how many asked to join, only for the leader
      */
     public record Own(Group group, String name, int spots, List<Identity> leaders, Identity host, String place,

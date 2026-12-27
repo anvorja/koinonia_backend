@@ -107,7 +107,7 @@ Llama primero al 123. Una visita puede tardar.
 
 # Oración | EVERYONE
 ## Para qué sirve
-Aquí pides oración y oras por otras personas. Tú decides quién lee cada petición. Las de la comunidad las ven solo las cuentas verificadas; si la tuya todavía no lo está, puedes escribir para ti o para los pastores.
+Aquí pides oración y oras por otras personas. Tú decides quién lee cada petición. Las de la comunidad las ven solo las cuentas verificadas, y las de tu grupo, solo las personas de ese grupo; si la tuya todavía no lo está, puedes escribir para ti o para los pastores.
 ## Escribir una petición
 1. En Inicio, baja hasta «Oración» y ábrela.
 2. Pulsa «Tus peticiones» y después «Escribir una petición».
@@ -117,6 +117,7 @@ Debes tener activo «Guardar mis datos» en «Perfil», «Privacidad». Puedes t
 ## Cuál opción elegir
 - Solo yo: para tus notas personales. Ejemplo: «Quiero ser más paciente en casa».
 - Los pastores: para algo delicado. Ejemplo: «Estoy pasando por una tristeza grande».
+- Mi grupo: para que ore contigo tu grupo en hogares. Ejemplo: «Por mi cita médica del lunes». Solo aparece si estás en un grupo.
 - La comunidad verificada: para que muchos oren contigo. Ejemplo: «Por mi entrevista de trabajo del jueves».
 Si hablas de otra persona, no pongas su nombre ni detalles que ella no te permitió contar.
 ## Sin tu nombre
@@ -124,6 +125,7 @@ Si eliges «No mostrar mi nombre», nadie lo ve, tampoco los pastores. El sistem
 ## Qué pasa después
 - Solo para ti: nadie más la ve.
 - Para los pastores: cuando un pastor la lee, recibes un aviso.
+- Para tu grupo: la ven de una vez el líder, quien recibe el grupo en su casa y quienes ya entraron, durante 7 días. Nadie la revisa antes. Si te sales del grupo o la iglesia lo suspende, deja de verse.
 - Para la comunidad: un pastor o el superadministrador la lee antes de publicarla. Si hay algo por cambiar, te dice qué: pulsa «Cambiar», corrígela y guárdala. Publicada, se ve durante 7 días. Con «Dejarla 7 días desde hoy» se queda más tiempo.
 En «Tus peticiones» siempre ves en qué va cada una.
 ## Cambiarla, agradecer o borrarla
@@ -131,7 +133,7 @@ En «Oración», «Tus peticiones», pulsa «Cambiar» para corregirla o contar 
 ## Tu lista para orar
 Pulsa «Guardar en mi lista» en las peticiones por las que quieres orar. Solo tú ves tu lista: nadie sabe quién guardó una petición ni cuántas personas lo hicieron. Para ver solo esas, elige «Mi lista» en el celular o «Ver solo mi lista» en la web. Si activas «Recordarme los lunes», recibes un aviso a la semana.
 ## Si una petición no debería estar ahí
-Pulsa «Pedir revisión». Un pastor la lee otra vez. Quien la escribió no sabe quién lo pidió.
+Pulsa «Pedir revisión» y un pastor la lee. Con las de un grupo pasa igual: es el único caso en que un pastor que no es del grupo puede leerlas. Quien la escribió no sabe quién lo pidió.
 ## Si es una emergencia
 Koinonía no atiende emergencias. Llama al 123. Una petición de oración puede tardar días en leerse.
 
@@ -144,6 +146,13 @@ Son personas de la iglesia que se reúnen cada semana en una casa para leer la B
 3. Pulsa «Pedir ingreso». Si quieres, cuéntale algo al líder.
 4. Cuando te acepte, recibes un aviso. En «Tus grupos» ves la dirección.
 Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
+## Ver las próximas reuniones
+1. En «Tus grupos», pulsa «Reuniones».
+2. Mira las fechas, la hora y el tema. Si el líder canceló una, dice «Cancelada».
+3. Si quieres, pulsa «Voy a ir» o «No puedo». No es obligatorio, y puedes cambiarlo o quitarlo con «Quitar mi respuesta».
+Tu respuesta la ve solo el líder, con tu nombre. Se borra al día siguiente de la reunión. Nadie anota quién asistió.
+## Si el grupo está suspendido
+La iglesia puede detener un grupo por un tiempo. Mientras tanto no hay reuniones y no se muestra la dirección. Sigues en el grupo: cuando se reactive, recibes un aviso.
 ## Quién ve la dirección
 Solo quien ya entró al grupo, su líder, quien recibe el grupo en su casa y el pastor que lo aprueba. Los demás ven el barrio. Si te sales, dejas de verla en Koinonía.
 ## Quién sabe que estás en un grupo
@@ -260,7 +269,7 @@ Todavía no hay un mapa del sector ni datos de sus personas. Para cambiar el nom
 ## Qué puedes hacer
 En «Perfil», «Tus roles», ves el grupo que lideras. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese grupo.
 ## Qué no incluye todavía
-Todavía no hay calendario de reuniones ni asistencia. Para cambiar el nombre o los responsables, acude a la secretaría.
+Para cambiar el nombre acude a la secretaría, y para cambiar de líder, a un pastor.
 
 # Dirigir tu grupo | GROUP_LEADER
 ## Aceptar a quien quiere entrar
@@ -270,7 +279,17 @@ A quien no aceptas no le decimos el motivo, y puede volver a pedirlo en 30 días
 ## Retirar a alguien
 En «Personas del grupo», pulsa «Retirar». Deja de ver la dirección en ese momento.
 ## Cambiar el día, la hora, los cupos o la casa
-En «Tus grupos», pulsa «Cambiar» o «Cambiar la casa». Avísales a las personas del grupo. El nombre lo cambia la oficina.
+En «Tus grupos», pulsa «Cambiar» o «Cambiar la casa». Si cambia el día, la hora o la casa, las personas del grupo reciben un aviso para que miren. El nombre lo cambia la oficina.
+## Organizar las reuniones
+En «Tus grupos», pulsa «Reuniones». Las de cada semana aparecen solas.
+- Para poner un tema o cambiar la hora de un día, pulsa «Cambiar» en esa fecha.
+- Si un día no se reúnen, pulsa «Cancelar reunión». Si te equivocaste, pulsa «Volver a programarla».
+- Para reunirse otro día, pulsa «Agregar una reunión» y elige la fecha.
+Las personas del grupo reciben un aviso cuando cancelas, agregas o cambias la hora. Si solo cambias el tema, no.
+## Saber quiénes van
+En «Reuniones», debajo de cada fecha, ves quién dijo que va y quién no puede. Responder es voluntario: no le reclames a quien no respondió. Se borra al día siguiente.
+## Si suspenden tu grupo
+En «Tus grupos» lees el motivo. No puedes aceptar personas ni cambiar reuniones hasta que lo reactiven.
 
 # Rol: administrador técnico | TECHNICAL_ADMIN
 ## Qué puedes hacer
@@ -412,7 +431,14 @@ Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conser
 3. Decide: «Aprobar», «Pedir un cambio» o «No aprobar». Las dos últimas piden un motivo, que lee quien lo propuso.
 Si falta que alguien confirme su casa, todavía no puedes aprobarla. La tuya la debe aprobar otra persona.
 ## Qué pasa al aprobar
-El grupo aparece en la comunidad sin la dirección, y quien lo propuso queda como líder. Para cambiar de líder, usa «Personas y roles».
+El grupo aparece en la comunidad sin la dirección, y quien lo propuso queda como líder.
+## Cambiar el líder
+1. En «Propuestas de grupos», baja hasta «Grupos de la iglesia».
+2. En el grupo, pulsa «Cambiar líder» y escribe el código de la persona. Está en su perfil.
+3. Confirma. El líder anterior deja de serlo en ese momento, y los dos reciben un aviso.
+La persona nueva debe ser mayor de edad, estar verificada y tener activo «Guardar mis datos». No puedes ponerte tú.
+## Suspender un grupo por un tiempo
+En «Grupos de la iglesia», pulsa «Suspender» y escribe el motivo, sin detalles íntimos: lo lee el líder. Nadie encuentra el grupo ni ve la dirección hasta que pulses «Reactivar». Si tú lo lideras, lo debe reactivar otra persona.
 ## Cerrar un grupo
 En «Grupos, ministerios y sectores», ciérralo. Deja de verse en ese momento, y su dirección y su lista de personas se borran en el siguiente día.
 
