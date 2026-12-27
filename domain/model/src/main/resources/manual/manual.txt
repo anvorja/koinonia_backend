@@ -117,7 +117,7 @@ Debes tener activo «Guardar mis datos» en «Perfil», «Privacidad». Puedes t
 ## Cuál opción elegir
 - Solo yo: para tus notas personales. Ejemplo: «Quiero ser más paciente en casa».
 - Los pastores: para algo delicado. Ejemplo: «Estoy pasando por una tristeza grande».
-- Mi grupo: para que ore contigo tu grupo en hogares. Ejemplo: «Por mi mamá, que está enferma». Solo aparece si estás en un grupo.
+- Mi grupo: para que ore contigo tu grupo en hogares. Ejemplo: «Por mi cita médica del lunes». Solo aparece si estás en un grupo.
 - La comunidad verificada: para que muchos oren contigo. Ejemplo: «Por mi entrevista de trabajo del jueves».
 Si hablas de otra persona, no pongas su nombre ni detalles que ella no te permitió contar.
 ## Sin tu nombre
