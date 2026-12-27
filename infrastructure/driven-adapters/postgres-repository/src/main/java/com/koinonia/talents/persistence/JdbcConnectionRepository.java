@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JdbcConnectionRepository implements ConnectionRepository {
     private static final String SELECT = "SELECT id, from_id, to_id, talent, message, from_phone, to_phone, status, "
-            + "answer, created_at, closed_at FROM talents.connection";
+            + "answer, created_at, closed_at, from_done, to_done FROM talents.connection";
     private final JdbcClient jdbc;
 
     JdbcConnectionRepository(JdbcClient jdbc) {
@@ -64,6 +64,15 @@ class JdbcConnectionRepository implements ConnectionRepository {
     }
 
     @Override
+    public void saveResult(Connection connection, UUID person) {
+        final boolean from = person.equals(connection.from());
+        jdbc.sql("UPDATE talents.connection SET " + (from ? "from_done" : "to_done") + " = :done WHERE id = :id")
+                .param("done", from ? connection.fromDone() : connection.toDone(), Types.BOOLEAN)
+                .param("id", connection.id())
+                .update();
+    }
+
+    @Override
     public Optional<Connection> findById(UUID id) {
         return jdbc.sql(SELECT + " WHERE id = :id").param("id", id).query(JdbcConnectionRepository::toConnection)
                 .optional();
@@ -96,7 +105,8 @@ class JdbcConnectionRepository implements ConnectionRepository {
                 row.getBoolean("from_phone"), row.getBoolean("to_phone"),
                 ConnectionStatus.valueOf(row.getString("status")), row.getString("answer"),
                 row.getObject("created_at", OffsetDateTime.class).toInstant(),
-                closed == null ? null : closed.toInstant());
+                closed == null ? null : closed.toInstant(), row.getObject("from_done", Boolean.class),
+                row.getObject("to_done", Boolean.class));
     }
 
     private static OffsetDateTime utc(Instant instant) {

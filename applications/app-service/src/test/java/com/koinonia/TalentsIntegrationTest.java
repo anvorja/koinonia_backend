@@ -120,6 +120,17 @@ class TalentsIntegrationTest extends IntegrationTest {
         assertThat(get(LEADER, CONTACTS)).bodyText().contains("+573001234567");
         assertThat(get(MEMBER, CONTACTS)).bodyText().contains("ACCEPTED", "Claro").doesNotContain("+57");
 
+        assertThat(request(HttpMethod.PUT, SECRETARY, one + "/result", "{\"done\":true}"))
+                .hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(request(HttpMethod.PUT, MEMBER, one + "/result", "{\"done\":true}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(request(HttpMethod.PUT, LEADER, one + "/result", "{\"done\":false}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(MEMBER, CONTACTS)).bodyText().contains("\"done\":true", "\"otherDone\":false");
+        assertThat(request(HttpMethod.PUT, LEADER, one + "/result", "{\"done\":null}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(MEMBER, CONTACTS)).bodyText().contains("\"done\":true", "\"otherDone\":null");
+
         assertThat(request(HttpMethod.PUT, LEADER, "/safety/blocks/" + MEMBER_ACCOUNT, ""))
                 .hasStatus(HttpStatus.NO_CONTENT);
         assertThat(get(LEADER, CONTACTS)).bodyText().isEqualTo("[]");

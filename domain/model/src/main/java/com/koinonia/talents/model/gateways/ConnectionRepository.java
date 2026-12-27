@@ -13,6 +13,9 @@ public interface ConnectionRepository {
     /** @return {@code false}, without changing anything, when it no longer had that status */
     boolean update(Connection connection, ConnectionStatus expected);
 
+    /** Saves only what that person says, so that two answers at once do not erase each other. */
+    void saveResult(Connection connection, UUID person);
+
     Optional<Connection> findById(UUID id);
 
     /** Newest first. */

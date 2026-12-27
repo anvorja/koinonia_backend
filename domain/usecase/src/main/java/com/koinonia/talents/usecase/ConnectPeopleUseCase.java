@@ -105,6 +105,12 @@ public class ConnectPeopleUseCase {
         save(current, current.end(caller, clock.instant()));
     }
 
+    /** @param done {@code null} to say nothing */
+    public void result(String subject, UUID id, Boolean done) {
+        final UUID caller = people.caller(subject).id();
+        connections.saveResult(find(caller, id).result(caller, done), caller);
+    }
+
     private Contact contact(UUID caller, Connection connection, Identity other) {
         final boolean reachable = profiles.visible(other.id()).isPresent();
         return new Contact(connection, caller.equals(connection.from()), other, reachable,

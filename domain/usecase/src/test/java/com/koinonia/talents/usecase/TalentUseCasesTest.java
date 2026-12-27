@@ -193,6 +193,8 @@ class TalentUseCasesTest {
         rejected("PHONE_NEEDED", () -> connect.answer("ana", id, true, null, true));
         rejected("NOT_FOUND", () -> connect.answer("luis", id, true, null, false));
         connect.answer("ana", id, true, "Claro", false);
+        connect.result("ana", id, true);
+        assertThat(connect.list("luis").getFirst().connection().toDone()).isTrue();
         assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.CONTACT_ASKED, ana),
                 new SentNotices.Sent(NoticeKind.CONTACT_ANSWERED, luis));
         assertThat(connect.list("ana").getFirst().phone()).isEqualTo("+573000000001");
@@ -458,6 +460,11 @@ class TalentUseCasesTest {
         @Override
         public boolean update(Connection connection, ConnectionStatus expected) {
             return add(connection);
+        }
+
+        @Override
+        public void saveResult(Connection connection, UUID person) {
+            add(connection);
         }
 
         @Override
