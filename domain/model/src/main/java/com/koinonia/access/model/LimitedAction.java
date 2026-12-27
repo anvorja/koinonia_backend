@@ -11,5 +11,6 @@ public enum LimitedAction {
     FAMILY_REQUEST,
     NEARBY_SEARCH,
     HOME_CHANGE,
-    RECORD_EXPORT
+    RECORD_EXPORT,
+    PRAYER_REQUEST
 }

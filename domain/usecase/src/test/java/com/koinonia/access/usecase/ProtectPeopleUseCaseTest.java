@@ -3,6 +3,7 @@ package com.koinonia.access.usecase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.koinonia.access.Pastors;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.AttemptLimit;
@@ -48,6 +49,19 @@ class ProtectPeopleUseCaseTest {
         assertThat(protection.protector("pastor").pastor()).isTrue();
         assertThat(protection.protector("boss").pastor()).isFalse();
         assertThatThrownBy(() -> protection.protector("secretary")).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void theAdministratorReviewsPrayersButNotThePrivateOnes() {
+        final Account pastor = store("pastor", AccountStatus.ACTIVE);
+        final Account boss = store("boss", AccountStatus.ACTIVE);
+        give(pastor, Role.PASTOR);
+        give(store("carer", AccountStatus.ACTIVE), Role.CARE_TEAM);
+        assertThat(protection.all()).containsExactlyInAnyOrder(new Pastors.Pastor(pastor.id(), true),
+                new Pastors.Pastor(boss.id(), false));
+        assertThat(protection.pastor("pastor").readsPrivate()).isTrue();
+        assertThat(protection.pastor("boss").readsPrivate()).isFalse();
+        assertThatThrownBy(() -> protection.pastor("carer")).isInstanceOf(DomainException.class);
     }
 
     @Test

@@ -14,4 +14,6 @@ public interface Quotas {
     void moveHome(String subject);
 
     void exportRecords(String subject);
+
+    void askPrayer(String subject);
 }
