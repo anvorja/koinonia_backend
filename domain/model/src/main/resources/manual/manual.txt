@@ -11,7 +11,7 @@ Funciona igual en la web y en la app del celular. Lo que es solo de la web está
 Si la oficina de la iglesia te dio una clave temporal, ingresa con tu correo y esa clave. Te pedirá elegir una propia y la temporal dejará de servir. Vence a los 7 días: si se te pasó, pide otra en la oficina.
 Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos están bien» o pide que corrijan lo que haga falta.
 ## Moverte por la aplicación
-Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. En Perfil está todo lo tuyo.
+Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. Oración está en Inicio, más abajo de los encuentros; en un computador también está en el menú. En Perfil está todo lo tuyo.
 ## Tus avisos
 La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas y novedades de tus peticiones de oración. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos, usa los ajustes de tu celular.
@@ -100,21 +100,30 @@ Esa persona ve tu dirección solo hasta que termina la visita. No hace falta que
 Llama primero al 123. Una visita puede tardar.
 
 # Oración | EVERYONE
+## Para qué sirve
+Aquí pides oración y oras por otras personas. Tú decides quién lee cada petición. Las de la comunidad las ven solo las cuentas verificadas; si la tuya todavía no lo está, puedes escribir para ti o para los pastores.
 ## Escribir una petición
-1. En «Oración», pulsa «Escribir una petición».
-2. Elige quién la lee: solo tú, los pastores, o la comunidad verificada.
-3. Escríbela. Si hablas de otra persona, no pongas su nombre ni detalles que ella no te permitió contar.
-Debes tener activo «Guardar mis datos». Puedes tener hasta 20.
+1. En Inicio, baja hasta «Oración» y ábrela.
+2. Pulsa «Tus peticiones» y después «Escribir una petición».
+3. En «¿Quién puede leerla?», elige una opción.
+4. Escribe tu petición y pulsa «Guardar».
+Debes tener activo «Guardar mis datos» en «Perfil», «Privacidad». Puedes tener hasta 20.
+## Cuál opción elegir
+- Solo yo: para tus notas personales. Ejemplo: «Quiero ser más paciente en casa».
+- Los pastores: para algo delicado. Ejemplo: «Estoy pasando por una tristeza grande».
+- La comunidad verificada: para que muchos oren contigo. Ejemplo: «Por mi entrevista de trabajo del jueves».
+Si hablas de otra persona, no pongas su nombre ni detalles que ella no te permitió contar.
 ## Sin tu nombre
 Si eliges «No mostrar mi nombre», nadie lo ve, tampoco los pastores. El sistema sí guarda que es tuya, para que puedas cambiarla o borrarla. Cuida lo que cuentas: un detalle también puede decir quién eres.
 ## Qué pasa después
 - Solo para ti: nadie más la ve.
-- Para los pastores: un pastor la lee y te avisa que la recibió.
-- Para la comunidad: un pastor la lee antes de publicarla. Si hay algo por cambiar, te dice qué. Publicada, se ve durante 7 días, y puedes dejarla una semana más.
+- Para los pastores: cuando un pastor la lee, recibes un aviso.
+- Para la comunidad: un pastor o el superadministrador la lee antes de publicarla. Si hay algo por cambiar, te dice qué: pulsa «Cambiar», corrígela y guárdala. Publicada, se ve durante 7 días. Con «Dejarla 7 días desde hoy» se queda más tiempo.
+En «Tus peticiones» siempre ves en qué va cada una.
 ## Cambiarla, agradecer o borrarla
-En «Oración», «Tus peticiones», puedes cambiarla o contar un agradecimiento. Si es para la comunidad, un pastor la lee de nuevo. «Terminar» la quita de la vista de los demás. «Borrar» la elimina en ese momento y para siempre. Las terminadas se borran solas a los 90 días.
+En «Oración», «Tus peticiones», pulsa «Cambiar» para corregirla o contar un agradecimiento. Si es para la comunidad, deja de verse hasta que la lean de nuevo. «Terminar» la quita de la vista de los demás. «Borrar» la elimina en ese momento y para siempre. Las terminadas se borran solas a los 90 días.
 ## Tu lista para orar
-Pulsa «Guardar en mi lista» en las peticiones por las que quieres orar. Solo tú ves tu lista: nadie sabe quién guardó una petición ni cuántas personas lo hicieron. Si quieres, activa el recordatorio de los lunes.
+Pulsa «Guardar en mi lista» en las peticiones por las que quieres orar. Solo tú ves tu lista: nadie sabe quién guardó una petición ni cuántas personas lo hicieron. Para ver solo esas, elige «Mi lista» en el celular o «Ver solo mi lista» en la web. Si activas «Recordarme los lunes», recibes un aviso a la semana.
 ## Si una petición no debería estar ahí
 Pulsa «Pedir revisión». Un pastor la lee otra vez. Quien la escribió no sabe quién lo pidió.
 ## Si es una emergencia
@@ -356,7 +365,7 @@ Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conser
 
 # Leer las peticiones de oración | PASTOR
 ## Publicar o devolver una
-1. En «Administración», abre «Peticiones de oración».
+1. En la web, en «Administración», abre «Peticiones de oración». En la app del celular solo te llega el aviso.
 2. Lee la petición completa. No la publiques si nombra a otra persona, cuenta algo íntimo de alguien o trae teléfonos, direcciones o cuentas.
 3. Pulsa «Publicar», o «Devolver» y escribe qué debe cambiar. La persona lee ese texto.
 La tuya la revisa otra persona.
