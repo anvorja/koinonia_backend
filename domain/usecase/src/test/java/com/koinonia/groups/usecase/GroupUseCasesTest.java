@@ -11,7 +11,6 @@ import com.koinonia.access.Protector;
 import com.koinonia.access.Quotas;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupEvent;
-import com.koinonia.groups.model.GroupException;
 import com.koinonia.groups.model.GroupStatus;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
