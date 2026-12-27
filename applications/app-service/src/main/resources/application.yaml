@@ -95,6 +95,9 @@ koinonia:
       prayer-request:
         attempts: ${LIMIT_PRAYER_REQUEST:30}
         period: 24h
+      group-request:
+        attempts: ${LIMIT_GROUP_REQUEST:20}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

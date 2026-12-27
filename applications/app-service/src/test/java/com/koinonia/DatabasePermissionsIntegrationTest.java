@@ -33,6 +33,7 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "UPDATE visits.visit_event SET kind = 'x'",
         "DELETE FROM visits.visit",
         "DELETE FROM prayer.prayer_event",
+        "DELETE FROM groups.group_event",
         "DELETE FROM people.official_record",
         "DROP TABLE people.official_record",
         "ALTER TABLE privacy.consent_event DISABLE TRIGGER ALL",
@@ -54,16 +55,16 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
     void everyTableIsListedAndHistoryIsNeverRewritten() {
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
-                WHERE schemaname IN ('access', 'events', 'family', 'nearby', 'notices', 'people', 'prayer', 'privacy',
-                                     'safety', 'talents', 'visits', 'welcome')
+                WHERE schemaname IN ('access', 'events', 'family', 'groups', 'nearby', 'notices', 'people', 'prayer',
+                                     'privacy', 'safety', 'talents', 'visits', 'welcome')
                   AND NOT has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'SELECT')
                 """).query(String.class).list()).isEmpty();
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
                 WHERE tablename ~ '_(change|event|access|result)$'
                   AND tablename NOT IN ('temporary_access', 'church_event')
-                  AND schemaname IN ('access', 'events', 'family', 'nearby', 'notices', 'people', 'prayer', 'privacy',
-                                     'safety', 'talents', 'visits', 'welcome')
+                  AND schemaname IN ('access', 'events', 'family', 'groups', 'nearby', 'notices', 'people', 'prayer',
+                                     'privacy', 'safety', 'talents', 'visits', 'welcome')
                   AND has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'UPDATE, DELETE, TRUNCATE')
                 """).query(String.class).list()).isEmpty();
     }

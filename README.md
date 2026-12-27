@@ -71,7 +71,7 @@ Líder de grupo, líder de ministerio y coordinador territorial se dan para un g
 - Un líder ve solo el suyo. Cualquier otro identificador responde 404, exista o no.
 - Todavía no hay jerarquía: coordinar un sector no da permisos sobre los grupos que estén en él.
 
-Los módulos que vengan (grupos, voluntariado, territorio) deben usar el mismo identificador y preguntar con `AccountRoles.leads(id)`.
+Los módulos que vengan (voluntariado, territorio) deben usar el mismo identificador y preguntar con `AccountRoles.leads(id)`.
 
 ### Publicar la agenda y Primeros Pasos
 
@@ -246,6 +246,22 @@ Son tres cosas distintas, y ninguna lleva a la otra: el parentesco, la convivenc
 7. **Código que no se encuentra:** la respuesta es la misma si no existe, si la persona bloqueó, si no está verificada o si es menor. Hay un tope diario de búsquedas.
 8. **Borrado:** al retirar «Guardar mis datos» se borran parentescos, hogar y representaciones. `family.minor_event` conserva quién autorizó, confirmó o terminó, sin datos del menor.
 
+### Grupos en hogares
+
+Un miembro verificado y mayor de edad propone un grupo, y un pastor o el superadministrador lo aprueba. La secretaría no aprueba, y nadie aprueba el suyo. Al aprobarlo se crea en `access.scope` con el mismo identificador, y quien lo propuso recibe el rol de líder de ese grupo: el nombre y los líderes salen de ahí.
+
+| Quién | Qué ve |
+|---|---|
+| Comunidad verificada | Nombre, tema, barrio, día, hora, cupos y líder |
+| Quien ya entró | Además, la dirección y quién recibe el grupo |
+| Líder | Además, quién entró y quién lo pidió |
+| Quien aprueba | La propuesta completa, con los grupos del mismo barrio |
+
+- **La casa:** solo quien vive ahí escribe la dirección, y la retira cuando quiera. La base rechaza una dirección sin esa confirmación.
+- **Los cupos:** aceptar bloquea la fila del grupo, así que el último cupo se da una sola vez.
+- **Los bloqueos:** quien bloqueó al líder o al anfitrión no ve el grupo, y si ya estaba dentro deja de ver la dirección.
+- **El borrado:** retirar «Guardar mis datos» borra la dirección, las solicitudes y las propuestas. Un grupo cerrado se borra en la limpieza diaria. Quedan las decisiones, sin direcciones, en `groups.group_event`.
+
 ### Cerca de Ti
 
 1. **Marcar la casa:** la persona la señala en el mapa. No se usa el GPS ni un servicio que convierta direcciones, así que nadie de fuera sabe dónde vive. Marcarla no muestra nada: aparecer es otro permiso, `COMMUNITY_NEARBY`, que depende de «Mostrar mi perfil». No aparecen menores ni perfiles ocultados.
@@ -289,6 +305,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Marcar la casa en el mapa | 5 en 30 días | `LIMIT_HOME_CHANGE` |
 | Exportar fichas a Excel | 10 al día | `LIMIT_RECORD_EXPORT` |
 | Escribir, cambiar o avisar sobre peticiones de oración | 30 al día | `LIMIT_PRAYER_REQUEST` |
+| Proponer o cambiar un grupo, buscar quién lo recibe o pedir ingreso | 20 al día | `LIMIT_GROUP_REQUEST` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

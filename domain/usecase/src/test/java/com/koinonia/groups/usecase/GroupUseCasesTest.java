@@ -1,0 +1,705 @@
+package com.koinonia.groups.usecase;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.koinonia.access.GroupLeaders;
+import com.koinonia.access.Identity;
+import com.koinonia.access.People;
+import com.koinonia.access.Protection;
+import com.koinonia.access.Protector;
+import com.koinonia.access.Quotas;
+import com.koinonia.groups.model.Group;
+import com.koinonia.groups.model.GroupEvent;
+import com.koinonia.groups.model.GroupStatus;
+import com.koinonia.groups.model.Membership;
+import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.MembershipRepository;
+import com.koinonia.groups.usecase.ProposeGroupsUseCase.Home;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
+import com.koinonia.people.MinorRecord;
+import com.koinonia.people.MinorRecords;
+import com.koinonia.privacy.Consents;
+import com.koinonia.privacy.Purpose;
+import com.koinonia.safety.Safeguards;
+import com.koinonia.shared.DomainException;
+import com.koinonia.shared.ErrorKind;
+import com.koinonia.shared.UnitOfWork;
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class GroupUseCasesTest {
+    private static final UnitOfWork DIRECT = new UnitOfWork() {
+        @Override
+        public <T> T run(Supplier<T> work) {
+            return work.get();
+        }
+    };
+    private static final String PLACE = "Calle falsa 123";
+    private static final Home OWN_HOME = new Home(null, PLACE);
+
+    private final Church church = new Church();
+    private final Groups groups = new Groups();
+    private final Members members = new Members();
+    private final SentNotices notices = new SentNotices();
+    private final Moment clock = new Moment(Instant.parse("2026-12-27T15:00:00Z"));
+    private final EnterGroupsUseCase enter = new EnterGroupsUseCase(church, church, church, church, church, church);
+    private final ProposeGroupsUseCase propose = new ProposeGroupsUseCase(enter, church, groups, members, notices,
+            DIRECT, clock);
+    private final HostGroupsUseCase host = new HostGroupsUseCase(enter, church, groups, notices, DIRECT, clock);
+    private final ReviewGroupsUseCase review = new ReviewGroupsUseCase(enter, church, groups, members, notices,
+            DIRECT, clock);
+    private final JoinGroupsUseCase join = new JoinGroupsUseCase(enter, church, groups, members, notices, DIRECT,
+            clock);
+    private final LeadMembersUseCase lead = new LeadMembersUseCase(enter, church, groups, members, notices, DIRECT,
+            clock);
+    private final EraseGroupsUseCase erase = new EraseGroupsUseCase(groups, members, church, clock);
+    private UUID ana;
+    private UUID beto;
+    private UUID carla;
+    private UUID pastor;
+
+    @BeforeEach
+    void aCommunityWithAPastor() {
+        ana = church.add("ana");
+        beto = church.add("beto");
+        carla = church.add("carla");
+        pastor = church.add("pastor");
+        church.approvers.add(pastor);
+    }
+
+    @Test
+    void onlyVerifiedAdultsThatLetTheChurchKeepTheirDataTakePart() {
+        church.outside.add(ana);
+        refused("COMMUNITY_ONLY", () -> join.board("ana"));
+        refused("COMMUNITY_ONLY", () -> propose.propose("ana", details("Norte", 2), OWN_HOME));
+        church.outside.clear();
+        church.silent.add(ana);
+        assertThat(join.board("ana").need()).isEqualTo(EnterGroupsUseCase.Need.CONSENT);
+        refused("NOT_READY", () -> propose.propose("ana", details("Norte", 2), OWN_HOME));
+        church.silent.clear();
+        church.minors.add(ana);
+        assertThat(join.board("ana").need()).isEqualTo(EnterGroupsUseCase.Need.ADULT);
+        refused("NOT_READY", () -> propose.propose("ana", details("Norte", 2), OWN_HOME));
+        church.minors.clear();
+        assertThat(join.board("ana").need()).isNull();
+    }
+
+    @Test
+    void aProposalIsNotOfficialUntilThePastorApprovesIt() {
+        final UUID id = propose.propose("ana", details("Norte", 2), OWN_HOME).id();
+        assertThat(told(NoticeKind.GROUP_WAITING)).containsExactly(pastor);
+        assertThat(join.board("beto").groups()).isEmpty();
+        assertThat(join.mine("beto")).isEmpty();
+        refused("NOT_FOUND", () -> join.ask("beto", id, null));
+        refused("FORBIDDEN", () -> review.waiting("beto"));
+        refused("FORBIDDEN", () -> review.approve("ana", id, 1));
+        final ReviewGroupsUseCase.Waiting waiting = review.waiting("pastor").getFirst();
+        assertThat(waiting.proposer().id()).isEqualTo(ana);
+        assertThat(waiting.host().id()).isEqualTo(ana);
+        assertThat(waiting.own()).isFalse();
+        assertThat(waiting.neighbors()).isEmpty();
+        refused("GROUP_CHANGED", () -> review.approve("pastor", id, 9));
+        review.approve("pastor", id, 1);
+        assertThat(told(NoticeKind.GROUP_CHANGED)).containsExactly(ana);
+        assertThat(groups.kinds()).containsExactly(GroupEvent.Kind.APPROVED);
+        final JoinGroupsUseCase.Card card = join.board("beto").groups().getFirst();
+        assertThat(card.leaders()).extracting(Identity::id).containsExactly(ana);
+        assertThat(card.spots()).isEqualTo(2);
+        assertThat(card.leading()).isFalse();
+        assertThat(join.board("ana").groups().getFirst().leading()).isTrue();
+        refused("GROUP_CHANGED", () -> review.approve("pastor", id, 2));
+        propose.propose("beto", details("Otro", 5), OWN_HOME);
+        assertThat(review.waiting("pastor").getFirst().neighbors())
+                .containsExactly(new ReviewGroupsUseCase.Neighbor("Norte", 2));
+    }
+
+    @Test
+    void nobodyApprovesTheirOwnAndTheReasonReachesWhoProposed() {
+        final UUID own = propose.propose("pastor", details("Mío", 2), OWN_HOME).id();
+        assertThat(told(NoticeKind.GROUP_WAITING)).isEmpty();
+        assertThat(review.waiting("pastor").getFirst().own()).isTrue();
+        refused("OWN_GROUP", () -> review.approve("pastor", own, 1));
+        final UUID id = propose.propose("ana", details("Norte", 2), OWN_HOME).id();
+        review.giveBack("pastor", id, "Cambia la hora", 1);
+        assertThat(mine("ana", id).group().note()).isEqualTo("Cambia la hora");
+        refused("GROUP_CHANGED", () -> propose.edit("ana", id, details("Norte", 4), 1));
+        propose.edit("ana", id, details("Norte", 4), 2);
+        assertThat(told(NoticeKind.GROUP_WAITING)).containsExactly(pastor, pastor);
+        review.reject("pastor", id, "Ya hay otro cerca", 3);
+        refused("NOT_FOUND", () -> review.reject("pastor", UUID.randomUUID(), "Ya hay otro", 1));
+        refused("NOT_FOUND", () -> review.approve("pastor", UUID.randomUUID(), 1));
+        clock.pass(Duration.ofDays(91));
+        assertThat(erase.deleteOld()).isOne();
+        assertThat(groups.find(id)).isEmpty();
+    }
+
+    @Test
+    void someoneElseHostsOnlyIfTheyAgree() {
+        refused("PERSON_NOT_FOUND", () -> propose.propose("ana", details("Norte", 2), new Home("nadie", null)));
+        refused("INVALID_GROUP", () -> propose.propose("ana", details("Norte", 2), new Home("ana", null)));
+        church.apart.add(Set.of(ana, beto));
+        refused("PERSON_NOT_FOUND", () -> propose.propose("ana", details("Norte", 2), new Home("beto", null)));
+        church.apart.clear();
+        church.minors.add(beto);
+        refused("PERSON_NOT_FOUND", () -> propose.propose("ana", details("Norte", 2), new Home("beto", null)));
+        church.minors.clear();
+        final UUID id = propose.propose("ana", details("Norte", 2), new Home(" beto ", null)).id();
+        assertThat(told(NoticeKind.GROUP_HOST_ASKED)).containsExactly(beto);
+        assertThat(told(NoticeKind.GROUP_WAITING)).isEmpty();
+        refused("NO_HOST", () -> review.approve("pastor", id, 1));
+        refused("NOT_FOUND", () -> host.agree("carla", id, PLACE));
+        host.agree("beto", id, PLACE);
+        assertThat(told(NoticeKind.GROUP_WAITING)).containsExactly(pastor);
+        assertThat(told(NoticeKind.GROUP_CHANGED)).containsExactly(ana);
+        assertThat(mine("ana", id).place()).isNull();
+        assertThat(mine("ana", id).host().id()).isEqualTo(beto);
+        assertThat(mine("beto", id).place()).isEqualTo(PLACE);
+        host.agree("beto", id, "Carrera falsa 9");
+        assertThat(told(NoticeKind.GROUP_CHANGED)).hasSize(1);
+        host.leave("beto", id);
+        assertThat(groups.find(id).orElseThrow().place()).isNull();
+        refused("NO_HOST", () -> review.approve("pastor", id, 4));
+        assertThat(review.waiting("pastor").getFirst().host()).isNull();
+        propose.edit("ana", id, details("Norte", 3), 4);
+        propose.move("ana", id, new Home("carla", null), 5);
+        assertThat(told(NoticeKind.GROUP_HOST_ASKED)).containsExactly(beto, carla);
+        propose.move("ana", id, OWN_HOME, 6);
+        church.outside.add(ana);
+        refused("NO_HOST", () -> review.approve("pastor", id, 7));
+        church.outside.clear();
+        review.approve("pastor", id, 7);
+        assertThat(mine("ana", id).place()).isEqualTo(PLACE);
+        refused("INVALID_GROUP", () -> propose.move("ana", id, new Home("", null), 8));
+    }
+
+    @Test
+    void thePlaceIsOnlyForThoseWhoAreInAndTheLastSpotIsGivenOnce() {
+        final UUID id = official("ana", 2);
+        final UUID dario = church.add("dario");
+        for (final String each : List.of("beto", "carla", "dario")) {
+            join.ask(each, id, "Hola");
+        }
+        assertThat(told(NoticeKind.GROUP_JOIN_ASKED)).containsExactly(ana, ana, ana);
+        refused("ASK_LATER", () -> join.ask("beto", id, null));
+        refused("INVALID_GROUP", () -> join.ask("ana", id, null));
+        assertThat(mine("beto", id).place()).isNull();
+        assertThat(mine("beto", id).host()).isNull();
+        assertThat(mine("ana", id).waiting()).isEqualTo(3);
+        assertThat(lead.people("ana", id)).hasSize(3);
+        refused("NOT_FOUND", () -> lead.people("beto", id));
+        refused("NOT_FOUND", () -> lead.answer("beto", id, beto, true));
+        refused("NOT_FOUND", () -> lead.answer("ana", id, pastor, true));
+        lead.answer("ana", id, beto, true);
+        lead.answer("ana", id, carla, true);
+        refused("GROUP_FULL", () -> lead.answer("ana", id, dario, true));
+        refused("GROUP_CHANGED", () -> lead.answer("ana", id, carla, false));
+        assertThat(mine("beto", id).place()).isEqualTo(PLACE);
+        assertThat(join.board("beto").groups().getFirst().spots()).isZero();
+        assertThat(join.board("beto").groups().getFirst().status()).isEqualTo(Membership.Status.IN);
+        refused("GROUP_FULL", () -> join.ask("pastor", id, null));
+        refused("INVALID_GROUP", () -> propose.edit("ana", id, details("Norte", 1), 2));
+        lead.answer("ana", id, dario, false);
+        assertThat(told(NoticeKind.GROUP_CHANGED)).contains(beto, carla, dario);
+
+        join.leave("beto", id);
+        assertThat(join.mine("beto")).isEmpty();
+        join.leave("dario", id);
+        refused("ASK_LATER", () -> join.ask("dario", id, null));
+        lead.remove("ana", id, carla);
+        assertThat(mine("carla", id).place()).isNull();
+        refused("NOT_FOUND", () -> lead.remove("ana", id, carla));
+        clock.pass(Duration.ofDays(31));
+        join.ask("carla", id, null);
+        assertThat(erase.deleteOld()).isOne();
+        assertThat(groups.kinds()).contains(GroupEvent.Kind.MEMBER_ACCEPTED, GroupEvent.Kind.MEMBER_DECLINED,
+                GroupEvent.Kind.MEMBER_REMOVED);
+    }
+
+    @Test
+    void moreSpotsThanPeopleAreNeeded() {
+        final UUID id = official("ana", 3);
+        for (final String each : List.of("beto", "carla", "pastor")) {
+            join.ask(each, id, null);
+        }
+        lead.answer("ana", id, beto, true);
+        lead.answer("ana", id, carla, true);
+        lead.answer("ana", id, pastor, true);
+        refused("INVALID_GROUP", () -> propose.edit("ana", id, details("Norte", 2), 2));
+        propose.edit("ana", id, details("Norte", 5), 2);
+        assertThat(join.board("beto").groups().getFirst().spots()).isEqualTo(2);
+    }
+
+    @Test
+    void aBlockHidesTheGroupAndTheHome() {
+        final UUID id = propose.propose("ana", details("Norte", 4), new Home("carla", null)).id();
+        host.agree("carla", id, PLACE);
+        review.approve("pastor", id, 2);
+        refused("INVALID_GROUP", () -> join.ask("carla", id, null));
+        join.ask("beto", id, null);
+        church.apart.add(Set.of(beto, carla));
+        refused("NOT_READY", () -> lead.answer("ana", id, beto, true));
+        church.apart.clear();
+        church.outside.add(beto);
+        refused("NOT_READY", () -> lead.answer("ana", id, beto, true));
+        church.outside.clear();
+        lead.answer("ana", id, beto, true);
+        assertThat(mine("beto", id).place()).isEqualTo(PLACE);
+        church.apart.add(Set.of(beto, carla));
+        assertThat(mine("beto", id).place()).isNull();
+        assertThat(mine("beto", id).host()).isNull();
+        assertThat(join.board("beto").groups()).isEmpty();
+        church.apart.clear();
+        church.apart.add(Set.of(ana, pastor));
+        assertThat(join.board("pastor").groups()).isEmpty();
+        refused("NOT_FOUND", () -> join.ask("pastor", id, null));
+        // Whoever hosts an official one tells its leaders when they stop.
+        final int before = told(NoticeKind.GROUP_CHANGED).size();
+        propose.edit("ana", id, details("Norte", 5), 3);
+        host.leave("carla", id);
+        assertThat(told(NoticeKind.GROUP_CHANGED).subList(before, before + 2)).containsExactly(carla, ana);
+        assertThat(mine("beto", id).place()).isNull();
+        host.leave("ana", propose.propose("ana", details("Sur", 4), OWN_HOME).id());
+    }
+
+    @Test
+    void someoneMayKeepThreeProposalsAndWithdrawThem() {
+        UUID id = null;
+        for (int number = 0; number < 3; number++) {
+            id = propose.propose("ana", details("Norte " + number, 2), OWN_HOME).id();
+        }
+        final UUID last = id;
+        refused("TOO_MANY_GROUPS", () -> propose.propose("ana", details("Norte", 2), OWN_HOME));
+        refused("NOT_FOUND", () -> propose.withdraw("beto", last));
+        refused("NOT_FOUND", () -> propose.edit("beto", last, details("Norte", 2), 1));
+        propose.withdraw("ana", last);
+        propose.propose("ana", details("Norte", 2), OWN_HOME);
+        final UUID official = official("beto", 2);
+        refused("NOT_FOUND", () -> propose.withdraw("beto", official));
+        groups.busy = true;
+        refused("GROUP_CHANGED", () -> propose.edit("beto", official, details("Norte", 2), 2));
+        refused("GROUP_CHANGED", () -> host.leave("beto", official));
+        final UUID other = groups.findProposed().getFirst().id();
+        refused("GROUP_CHANGED", () -> review.reject("pastor", other, "Ya hay otro", 1));
+        groups.busy = false;
+        church.silent.add(ana);
+        refused("GROUP_CHANGED", () -> review.approve("pastor", other, 1));
+    }
+
+    @Test
+    void forgettingAPersonTakesTheirHomeAndTheirPlaceInEachGroup() {
+        final UUID official = official("ana", 4);
+        final UUID proposal = propose.propose("ana", details("Sur", 2), OWN_HOME).id();
+        final UUID hosted = propose.propose("beto", details("Este", 2), new Home("ana", null)).id();
+        host.agree("ana", hosted, PLACE);
+        join.ask("beto", official, "Hola");
+        erase.erase(ana);
+        assertThat(groups.find(proposal)).isEmpty();
+        assertThat(groups.find(hosted).orElseThrow().place()).isNull();
+        assertThat(groups.find(official).orElseThrow().place()).isNull();
+        assertThat(groups.find(official).orElseThrow().proposedBy()).isNull();
+        erase.erase(beto);
+        assertThat(members.all).isEmpty();
+        assertThat(groups.find(hosted)).isEmpty();
+        // Its new leader does not depend on who proposed it.
+        assertThat(join.mine("ana")).hasSize(1);
+        church.led.clear();
+        assertThat(join.mine("ana")).isEmpty();
+        assertThat(join.board("beto").groups()).isEmpty();
+        assertThat(erase.deleteOld()).isOne();
+        assertThat(groups.all).isEmpty();
+    }
+
+    @Test
+    void oneThatTheChurchClosedIsNotShownToThoseWhoWereIn() {
+        final UUID id = official("ana", 2);
+        join.ask("beto", id, null);
+        lead.answer("ana", id, beto, true);
+        church.led.clear();
+        assertThat(join.mine("beto")).isEmpty();
+        assertThat(join.mine("ana")).isEmpty();
+        refused("NOT_FOUND", () -> join.ask("carla", id, null));
+        host.leave("ana", id);
+        assertThat(new Home("x", PLACE).toString()).doesNotContain("falsa");
+        assertThat(groups.find(id).orElseThrow().place()).isNull();
+    }
+
+    private UUID official(String leader, int capacity) {
+        final UUID id = propose.propose(leader, details("Norte", capacity), OWN_HOME).id();
+        review.approve("pastor", id, 1);
+        return id;
+    }
+
+    private JoinGroupsUseCase.Own mine(String subject, UUID id) {
+        final JoinGroupsUseCase.Own own = join.mine(subject).stream().filter(each -> each.group().id().equals(id))
+                .findFirst().orElseThrow();
+        assertThat(own.toString()).doesNotContain("falsa");
+        return own;
+    }
+
+    private List<UUID> told(NoticeKind kind) {
+        return notices.all().stream().filter(each -> each.kind() == kind).map(SentNotices.Sent::accountId).toList();
+    }
+
+    private static Group.Details details(String name, int capacity) {
+        return new Group.Details(name, "Leemos la Biblia y oramos", "Centro", DayOfWeek.THURSDAY,
+                LocalTime.of(19, 30), capacity);
+    }
+
+    private static void refused(String code, ThrowingCallable action) {
+        assertThatThrownBy(action).isInstanceOfSatisfying(DomainException.class,
+                failure -> assertThat(failure.getCode()).isEqualTo(code));
+    }
+
+    private static final class Moment extends Clock {
+        private Instant now;
+
+        Moment(Instant now) {
+            this.now = now;
+        }
+
+        void pass(Duration time) {
+            now = now.plus(time);
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return now;
+        }
+    }
+
+    /** Everything that the other modules answer. */
+    private static final class Church implements People, Protection, Quotas, Consents, Safeguards, MinorRecords,
+            GroupLeaders {
+        private final Map<String, Identity> bySubject = new LinkedHashMap<>();
+        private final Set<UUID> outside = new HashSet<>();
+        private final Set<UUID> silent = new HashSet<>();
+        private final Set<UUID> minors = new HashSet<>();
+        private final Set<Set<UUID>> apart = new HashSet<>();
+        private final Set<UUID> approvers = new HashSet<>();
+        private final Map<UUID, UUID> led = new HashMap<>();
+        private final Map<UUID, String> names = new HashMap<>();
+
+        UUID add(String subject) {
+            final UUID id = UUID.randomUUID();
+            bySubject.put(subject, new Identity(id, subject, subject));
+            return id;
+        }
+
+        @Override
+        public Identity caller(String subject) {
+            return bySubject.get(subject);
+        }
+
+        @Override
+        public List<Identity> findAll(Collection<UUID> ids) {
+            return bySubject.values().stream().filter(each -> ids.contains(each.id())).toList();
+        }
+
+        @Override
+        public boolean isInCommunity(UUID id) {
+            return !outside.contains(id);
+        }
+
+        @Override
+        public Optional<Identity> findByCode(String code) {
+            return Optional.ofNullable(bySubject.get(code));
+        }
+
+        @Override
+        public void askGroup(String subject) {
+            assertThat(bySubject).containsKey(subject);
+        }
+
+        @Override
+        public Set<Purpose> given(UUID accountId) {
+            return silent.contains(accountId) ? Set.of() : Set.of(Purpose.PERSONAL_DATA);
+        }
+
+        @Override
+        public Set<Purpose> givenUntilCommit(UUID accountId) {
+            return given(accountId);
+        }
+
+        @Override
+        public boolean areApart(UUID one, UUID other) {
+            return apart.contains(Set.of(one, other));
+        }
+
+        @Override
+        public boolean isAdult(UUID accountId) {
+            return !minors.contains(accountId);
+        }
+
+        @Override
+        public Identity approver(String subject) {
+            final Identity caller = caller(subject);
+            if (!approvers.contains(caller.id())) {
+                throw new DomainException("FORBIDDEN", ErrorKind.FORBIDDEN, "No") {
+                };
+            }
+            return caller;
+        }
+
+        @Override
+        public List<UUID> approvers() {
+            return List.copyOf(approvers);
+        }
+
+        @Override
+        public void open(UUID groupId, String name, UUID leaderId, UUID approvedBy) {
+            led.put(groupId, leaderId);
+            names.put(groupId, name);
+        }
+
+        @Override
+        public Map<UUID, Led> find(Collection<UUID> groupIds) {
+            return groupIds.stream().filter(led::containsKey).collect(Collectors.toMap(id -> id,
+                    id -> new Led(names.get(id), findAll(List.of(led.get(id))))));
+        }
+
+        @Override
+        public List<UUID> ledBy(UUID accountId) {
+            return led.entrySet().stream().filter(each -> each.getValue().equals(accountId)).map(Map.Entry::getKey)
+                    .toList();
+        }
+
+        @Override
+        public Identity recordKeeper(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Identity reporter(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Protector protector(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<Protector> protectors() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean isSuspended(UUID accountId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void searchTalents(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void askForContact(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void askFamily(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void searchNearby(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void moveHome(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void exportRecords(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void askPrayer(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public int policyVersion() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean isProfileHidden(UUID accountId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<MinorRecord> find(UUID recordId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<MinorRecord> similar(String legalName, LocalDate birthDate, UUID readBy) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public UUID register(String legalName, LocalDate birthDate, String support, UUID keeper, boolean anyway) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    private static final class Groups implements GroupRepository {
+        private final Map<UUID, Group> all = new LinkedHashMap<>();
+        private final List<GroupEvent> events = new ArrayList<>();
+        private boolean busy;
+
+        List<GroupEvent.Kind> kinds() {
+            return events.stream().map(GroupEvent::kind).toList();
+        }
+
+        @Override
+        public Optional<Group> find(UUID id) {
+            return Optional.ofNullable(all.get(id));
+        }
+
+        @Override
+        public Optional<Group> findForChange(UUID id) {
+            return find(id);
+        }
+
+        @Override
+        public List<Group> findAll(Collection<UUID> ids) {
+            return all.values().stream().filter(each -> ids.contains(each.id())).toList();
+        }
+
+        @Override
+        public List<Group> findOfficial() {
+            return all.values().stream().filter(Group::isOfficial).toList();
+        }
+
+        @Override
+        public List<Group> findProposed() {
+            return all.values().stream().filter(each -> each.status() == GroupStatus.PROPOSED).toList();
+        }
+
+        @Override
+        public List<Group> findByAccount(UUID accountId) {
+            return all.values().stream()
+                    .filter(each -> accountId.equals(each.proposedBy()) || each.isHostedBy(accountId)).toList();
+        }
+
+        @Override
+        public void add(Group group) {
+            all.put(group.id(), group);
+        }
+
+        @Override
+        public boolean update(Group group) {
+            final boolean fresh = !busy && all.get(group.id()).version() == group.version() - 1;
+            if (fresh) {
+                all.put(group.id(), group);
+            }
+            return fresh;
+        }
+
+        @Override
+        public void delete(UUID id) {
+            all.remove(id);
+        }
+
+        @Override
+        public int deleteRejectedBefore(Instant when) {
+            final int before = all.size();
+            all.values().removeIf(each -> each.status() == GroupStatus.REJECTED && each.changedAt().isBefore(when));
+            return before - all.size();
+        }
+
+        @Override
+        public void log(GroupEvent event) {
+            events.add(event);
+        }
+    }
+
+    private static final class Members implements MembershipRepository {
+        private final Map<List<UUID>, Membership> all = new LinkedHashMap<>();
+
+        @Override
+        public Optional<Membership> find(UUID groupId, UUID accountId) {
+            return Optional.ofNullable(all.get(List.of(groupId, accountId)));
+        }
+
+        @Override
+        public List<Membership> findByGroup(UUID groupId) {
+            return all.values().stream().filter(each -> each.groupId().equals(groupId))
+                    .filter(each -> each.status() != Membership.Status.DECLINED).toList();
+        }
+
+        @Override
+        public List<Membership> findByAccount(UUID accountId) {
+            return all.values().stream().filter(each -> each.accountId().equals(accountId)).toList();
+        }
+
+        @Override
+        public Map<UUID, Integer> count(Collection<UUID> groupIds) {
+            return all.values().stream().filter(Membership::isIn).filter(each -> groupIds.contains(each.groupId()))
+                    .collect(Collectors.toMap(Membership::groupId, each -> 1, Integer::sum));
+        }
+
+        @Override
+        public void save(Membership membership) {
+            all.put(List.of(membership.groupId(), membership.accountId()), membership);
+        }
+
+        @Override
+        public void delete(UUID groupId, UUID accountId) {
+            all.remove(List.of(groupId, accountId));
+        }
+
+        @Override
+        public void deleteAll(UUID accountId) {
+            all.values().removeIf(each -> each.accountId().equals(accountId));
+        }
+
+        @Override
+        public int deleteDeclinedBefore(Instant when) {
+            final int before = all.size();
+            all.values().removeIf(each -> each.status() == Membership.Status.DECLINED
+                    && each.changedAt().isBefore(when));
+            return before - all.size();
+        }
+    }
+}

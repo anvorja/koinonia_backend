@@ -1,0 +1,167 @@
+package com.koinonia.groups.model;
+
+import java.time.DayOfWeek;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.util.UUID;
+
+/**
+ * People that meet in a home. Once official it shares its id with the scope that its leaders have in charge.
+ *
+ * @param proposedBy {@code null} when that person asked the church to forget them
+ * @param hostId     who offers the home; {@code null} while there is nobody
+ * @param hostAgreed that person said yes, and wrote the place
+ * @param place      address of the home, only for those who meet there; {@code null} until the host agrees
+ * @param note       why it was returned or rejected, for who proposed it
+ */
+public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, boolean hostAgreed, String place,
+                    GroupStatus status, String note, Instant createdAt, Instant changedAt, int version) {
+    public static final int MAX_PROPOSALS = 3;
+    private static final int NAME_MIN = 2;
+    private static final int NAME_MAX = 80;
+    private static final int ABOUT_MIN = 10;
+    private static final int ABOUT_MAX = 500;
+    private static final int ZONE_MAX = 80;
+    private static final int PLACE_MIN = 5;
+    private static final int PLACE_MAX = 200;
+    private static final int NOTE_MIN = 5;
+    private static final int NOTE_MAX = 300;
+    private static final int CAPACITY_MIN = 2;
+    private static final int CAPACITY_MAX = 50;
+
+    /** The person who proposes it offers their own home. */
+    public static Group atHome(UUID proposedBy, Details details, String place, Instant now) {
+        return new Group(UUID.randomUUID(), proposedBy, details.checked(), proposedBy, true, cleanPlace(place),
+                GroupStatus.PROPOSED, null, now, now, 1);
+    }
+
+    /** Someone else has to agree before anybody approves it. */
+    public static Group hostedBy(UUID host, UUID proposedBy, Details details, Instant now) {
+        return new Group(UUID.randomUUID(), proposedBy, details.checked(), host, false, null, GroupStatus.PROPOSED,
+                null, now, now, 1);
+    }
+
+    /** The pastor reads again whatever changes before the approval. The name of an official one is not changed here. */
+    public Group edit(Details given, Instant now) {
+        final Details clean = given.checked();
+        if (status == GroupStatus.OFFICIAL) {
+            return with(new Details(details.name(), clean.about(), clean.zone(), clean.day(), clean.time(),
+                    clean.capacity()), status, note, now);
+        }
+        requireOpen();
+        return with(clean, GroupStatus.PROPOSED, null, now);
+    }
+
+    /**
+     * To another home. The pastor reads it again if it was not official yet.
+     *
+     * @param address only when the person who asks for it offers their own; {@code null} when the host has to agree
+     */
+    public Group moveTo(UUID host, String address, Instant now) {
+        requireOpen();
+        return new Group(id, proposedBy, details, host, address != null, address == null ? null : cleanPlace(address),
+                isOfficial() ? status : GroupStatus.PROPOSED, null, createdAt, now, version + 1);
+    }
+
+    /** The host agrees, or corrects the address. */
+    public Group open(String address, Instant now) {
+        requireOpen();
+        return new Group(id, proposedBy, details, hostId, true, cleanPlace(address), status, note, createdAt, now,
+                version + 1);
+    }
+
+    /** The host said no or changed their mind: the address is forgotten at once. */
+    public Group withoutHost(Instant now) {
+        return new Group(id, proposedBy, details, null, false, null, status, note, createdAt, now, version + 1);
+    }
+
+    public Group withoutProposer(Instant now) {
+        return new Group(id, null, details, hostId, hostAgreed, place, status, note, createdAt, now, version + 1);
+    }
+
+    public Group approve(Instant now) {
+        requireProposed();
+        if (!hostAgreed) {
+            throw GroupException.noHost();
+        }
+        return with(details, GroupStatus.OFFICIAL, null, now);
+    }
+
+    public Group giveBack(String why, Instant now) {
+        requireProposed();
+        return with(details, GroupStatus.RETURNED, cleanNote(why), now);
+    }
+
+    public Group reject(String why, Instant now) {
+        requireProposed();
+        return with(details, GroupStatus.REJECTED, cleanNote(why), now);
+    }
+
+    public boolean isOfficial() {
+        return status == GroupStatus.OFFICIAL;
+    }
+
+    public boolean isHostedBy(UUID accountId) {
+        return accountId.equals(hostId);
+    }
+
+    /** One that was rejected stays as it was. */
+    private void requireOpen() {
+        if (status == GroupStatus.REJECTED) {
+            throw GroupException.changed();
+        }
+    }
+
+    private void requireProposed() {
+        if (status != GroupStatus.PROPOSED) {
+            throw GroupException.changed();
+        }
+    }
+
+    private Group with(Details next, GroupStatus after, String why, Instant now) {
+        return new Group(id, proposedBy, next, hostId, hostAgreed, place, after, why, createdAt, now, version + 1);
+    }
+
+    private static String cleanPlace(String given) {
+        return clean(given, PLACE_MIN, PLACE_MAX, "Dirección");
+    }
+
+    private static String cleanNote(String given) {
+        return clean(given, NOTE_MIN, NOTE_MAX, "Motivo");
+    }
+
+    private static String clean(String given, int min, int max, String name) {
+        final String clean = given == null ? "" : given.strip();
+        if (clean.length() < min || clean.length() > max) {
+            throw GroupException.invalid(name + ": escribe entre " + min + " y " + max + " caracteres.");
+        }
+        return clean;
+    }
+
+    /** The address never reaches a log. */
+    @Override
+    public String toString() {
+        return "Group[" + id + ", " + status + "]";
+    }
+
+    /**
+     * What the community may read. It never has the address.
+     *
+     * @param zone     neighborhood, or part of the city
+     * @param capacity how many may join, without counting who leads and who hosts
+     */
+    public record Details(String name, String about, String zone, DayOfWeek day, LocalTime time, int capacity) {
+        Details checked() {
+            if (day == null || time == null) {
+                throw GroupException.invalid("Elige el día y la hora en que se reúnen.");
+            }
+            if (capacity < CAPACITY_MIN || capacity > CAPACITY_MAX) {
+                throw GroupException.invalid("Cupos: escribe un número entre " + CAPACITY_MIN + " y " + CAPACITY_MAX
+                        + ".");
+            }
+            return new Details(clean(name, NAME_MIN, NAME_MAX, "Nombre").replaceAll("\\s+", " "),
+                    clean(about, ABOUT_MIN, ABOUT_MAX, "De qué se trata"),
+                    clean(zone, NAME_MIN, ZONE_MAX, "Barrio").replaceAll("\\s+", " "), day, time, capacity);
+        }
+    }
+}

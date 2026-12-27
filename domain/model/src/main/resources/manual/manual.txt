@@ -135,6 +135,31 @@ Pulsa «Pedir revisión». Un pastor la lee otra vez. Quien la escribió no sabe
 ## Si es una emergencia
 Koinonía no atiende emergencias. Llama al 123. Una petición de oración puede tardar días en leerse.
 
+# Grupos en hogares | EVERYONE
+## Para qué sirve
+Son personas de la iglesia que se reúnen cada semana en una casa para leer la Biblia, orar y acompañarse. Cada grupo lo aprueba un pastor. Son para mayores de edad con la cuenta verificada.
+## Entrar a un grupo
+1. En Inicio, baja hasta «Grupos en hogares» y ábrelo.
+2. Mira el barrio, el día, la hora y los cupos de cada grupo.
+3. Pulsa «Pedir ingreso». Si quieres, cuéntale algo al líder.
+4. Cuando te acepte, recibes un aviso. En «Tus grupos» ves la dirección.
+Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
+## Quién ve la dirección
+Solo quien ya entró al grupo, su líder, quien recibe el grupo en su casa y el pastor que lo aprueba. Los demás ven el barrio. Si te sales, dejas de verla en Koinonía.
+## Quién sabe que estás en un grupo
+Tu líder ve tu nombre. Los demás participantes no ven la lista en la aplicación.
+## Salir de un grupo
+En «Tus grupos», pulsa «Salir del grupo». Si todavía no te han respondido, pulsa «Retirar mi solicitud». Nadie te pide explicaciones.
+## Proponer un grupo
+1. En «Grupos en hogares», pulsa «Tus grupos» y después «Proponer un grupo».
+2. Escribe el nombre, de qué se trata, el barrio, el día, la hora y los cupos. Los cupos son para quienes entren: no te cuentes tú.
+3. Elige dónde se reúnen. Si es en tu casa, escribe la dirección. Si es en casa de otra persona, escribe su código.
+4. Pulsa «Enviar propuesta».
+Nadie más ve el grupo hasta que un pastor lo apruebe. Cuando lo aprueba, tú quedas como líder. Si te pide un cambio, lo lees en «Tus grupos»: pulsa «Cambiar», corrígelo y envíalo. Si te arrepientes, pulsa «Retirar la propuesta» y la borramos.
+## Recibir un grupo en tu casa
+Si alguien propone tu casa, recibes un aviso. En «Tus grupos», escribe tu dirección y pulsa «Sí, recibirlo en mi casa». Si no quieres, pulsa «No puedo»: es tu decisión.
+Puedes pulsar «Dejar de recibirlo» cuando quieras. Tu dirección se borra en ese momento.
+
 # Familia y hogar | EVERYONE
 ## Qué necesitas
 Ser mayor de edad, tener la cuenta verificada, escribir tu fecha de nacimiento y activar «Guardar mis datos». Se abre en «Perfil», «Familia y hogar».
@@ -235,7 +260,17 @@ Todavía no hay un mapa del sector ni datos de sus personas. Para cambiar el nom
 ## Qué puedes hacer
 En «Perfil», «Tus roles», ves el grupo que lideras. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese grupo.
 ## Qué no incluye todavía
-Todavía no hay listas de integrantes, reuniones ni asistencia. Para cambiar el nombre o los responsables, acude a la secretaría.
+Todavía no hay calendario de reuniones ni asistencia. Para cambiar el nombre o los responsables, acude a la secretaría.
+
+# Dirigir tu grupo | GROUP_LEADER
+## Aceptar a quien quiere entrar
+1. En «Grupos en hogares», «Tus grupos», abre «Personas del grupo».
+2. Pulsa «Aceptar» o «No aceptar». Si aceptas, esa persona ve la dirección.
+A quien no aceptas no le decimos el motivo, y puede volver a pedirlo en 30 días.
+## Retirar a alguien
+En «Personas del grupo», pulsa «Retirar». Deja de ver la dirección en ese momento.
+## Cambiar el día, la hora, los cupos o la casa
+En «Tus grupos», pulsa «Cambiar» o «Cambiar la casa». Avísales a las personas del grupo. El nombre lo cambia la oficina.
 
 # Rol: administrador técnico | TECHNICAL_ADMIN
 ## Qué puedes hacer
@@ -369,6 +404,17 @@ Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el hi
 En «Personas y roles», busca a la persona, pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
 ## Reactivar
 Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
+
+# Aprobar grupos | PASTOR
+## Leer una propuesta
+1. En la web, abre «Administración» y entra a «Propuestas de grupos».
+2. Mira quién lo propone, en casa de quién sería y qué grupos hay ya en el mismo barrio, con sus cupos.
+3. Decide: «Aprobar», «Pedir un cambio» o «No aprobar». Las dos últimas piden un motivo, que lee quien lo propuso.
+Si falta que alguien confirme su casa, todavía no puedes aprobarla. La tuya la debe aprobar otra persona.
+## Qué pasa al aprobar
+El grupo aparece en la comunidad sin la dirección, y quien lo propuso queda como líder. Para cambiar de líder, usa «Personas y roles».
+## Cerrar un grupo
+En «Grupos, ministerios y sectores», ciérralo. Deja de verse en ese momento, y su dirección y su lista de personas se borran en el siguiente día.
 
 # Leer las peticiones de oración | PASTOR
 ## Publicar o devolver una
