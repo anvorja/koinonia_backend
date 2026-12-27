@@ -4,6 +4,7 @@ import com.koinonia.access.GroupLeaders;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.MeetingRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.privacy.PersonalDataHolder;
 import java.time.Clock;
@@ -19,13 +20,15 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
 
     private final GroupRepository groups;
     private final MembershipRepository members;
+    private final MeetingRepository meetings;
     private final GroupLeaders leaders;
     private final Clock clock;
 
-    public EraseGroupsUseCase(GroupRepository groups, MembershipRepository members, GroupLeaders leaders,
-                              Clock clock) {
+    public EraseGroupsUseCase(GroupRepository groups, MembershipRepository members, MeetingRepository meetings,
+                              GroupLeaders leaders, Clock clock) {
         this.groups = groups;
         this.members = members;
+        this.meetings = meetings;
         this.leaders = leaders;
         this.clock = clock;
     }
@@ -52,7 +55,7 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
         members.deleteAll(accountId);
     }
 
-    /** Those that the church closed, those it rejected a while ago, and the answers that nobody waits for. */
+    /** Those that the church closed or rejected a while ago, the answers that nobody waits for and past meetings. */
     public int deleteOld() {
         final Instant now = clock.instant();
         final List<UUID> official = groups.findOfficial().stream().map(Group::id).toList();
@@ -60,6 +63,7 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
         final List<UUID> closed = official.stream().filter(id -> !open.contains(id)).toList();
         closed.forEach(groups::delete);
         return closed.size() + groups.deleteRejectedBefore(now.minus(KEPT))
-                + members.deleteDeclinedBefore(now.minus(Membership.WAIT));
+                + members.deleteDeclinedBefore(now.minus(Membership.WAIT))
+                + meetings.deleteBefore(OrganizeMeetingsUseCase.today(clock));
     }
 }

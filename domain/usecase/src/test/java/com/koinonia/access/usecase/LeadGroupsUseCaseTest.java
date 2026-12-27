@@ -75,6 +75,21 @@ class LeadGroupsUseCaseTest {
         assertThat(leaders.ledBy(guest.id())).isEmpty();
     }
 
+    @Test
+    void anotherPersonTakesTheirPlace() {
+        final Account ana = store("ana", VerificationStatus.VERIFIED);
+        final Account beto = store("beto", VerificationStatus.VERIFIED);
+        final Account guest = store("guest", VerificationStatus.NOT_STARTED);
+        final UUID group = UUID.randomUUID();
+        assertThatThrownBy(() -> leaders.replace(group, beto.id(), null)).isInstanceOf(DomainException.class);
+        leaders.open(group, "Grupo Norte", ana.id(), null);
+        assertThatThrownBy(() -> leaders.replace(group, guest.id(), null)).isInstanceOf(DomainException.class);
+        leaders.replace(group, beto.id(), ana.id());
+        assertThat(leaders.ledBy(ana.id())).isEmpty();
+        assertThat(leaders.find(List.of(group)).get(group).leaders()).extracting(Identity::id)
+                .containsExactly(beto.id());
+    }
+
     private Account store(String subject, VerificationStatus verification) {
         return accounts.createIfAbsent(new Account(UUID.randomUUID(), subject, subject, AccountStatus.ACTIVE,
                 verification));

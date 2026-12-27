@@ -3,6 +3,7 @@ package com.koinonia.prayer.usecase;
 import com.koinonia.access.Pastors;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.groups.GroupMates;
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.notices.Notices;
 import com.koinonia.prayer.model.Audience;
@@ -14,6 +15,7 @@ import com.koinonia.privacy.Purpose;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
@@ -23,17 +25,20 @@ public class WritePrayersUseCase {
     private final Pastors pastors;
     private final Quotas quotas;
     private final Consents consents;
+    private final GroupMates mates;
     private final PrayerRepository prayers;
     private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public WritePrayersUseCase(People people, Pastors pastors, Quotas quotas, Consents consents,
-                               PrayerRepository prayers, Notices notices, UnitOfWork unitOfWork, Clock clock) {
+                               GroupMates mates, PrayerRepository prayers, Notices notices,
+                               UnitOfWork unitOfWork, Clock clock) {
         this.people = people;
         this.pastors = pastors;
         this.quotas = quotas;
         this.consents = consents;
+        this.mates = mates;
         this.prayers = prayers;
         this.notices = notices;
         this.unitOfWork = unitOfWork;
@@ -42,6 +47,11 @@ public class WritePrayersUseCase {
 
     public List<Prayer> own(String subject) {
         return prayers.findByAccount(people.caller(subject).id());
+    }
+
+    /** Name of each group that this person may share one with. */
+    public Map<UUID, String> groups(String subject) {
+        return mates.groupsOf(people.caller(subject).id());
     }
 
     public Prayer write(String subject, Prayer.Draft draft) {
@@ -107,6 +117,10 @@ public class WritePrayersUseCase {
         if (prayer.audience() == Audience.COMMUNITY && !people.isInCommunity(prayer.accountId())) {
             throw PrayerException.onlyCommunity();
         }
+        if (prayer.audience() == Audience.GROUP
+                && !mates.groupsOf(prayer.accountId()).containsKey(prayer.groupId())) {
+            throw PrayerException.notInGroup();
+        }
     }
 
     private void requireConsent(UUID caller) {
@@ -116,10 +130,10 @@ public class WritePrayersUseCase {
     }
 
     private void tellPastors(Prayer prayer) {
-        if (prayer.audience() != Audience.ONLY_ME) {
+        if (prayer.audience() == Audience.PASTORS || prayer.isInReview()) {
             notices.send(NoticeKind.PRAYER_WAITING, pastors.all().stream()
-                    .filter(each -> prayer.audience() == Audience.COMMUNITY || each.readsPrivate())
-                    .map(Pastors.Pastor::id).filter(each -> !each.equals(prayer.accountId())).toList());
+                    .filter(each -> ReviewPrayersUseCase.mayRead(each, prayer)).map(Pastors.Pastor::id)
+                    .filter(each -> !each.equals(prayer.accountId())).toList());
         }
     }
 }

@@ -11,6 +11,7 @@ import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,8 +42,18 @@ class JdbcPrayerRepository implements PrayerRepository {
 
     @Override
     public List<Prayer> findShown(Instant now, int limit) {
-        return jdbc.sql(SELECT + "WHERE status = 'PUBLISHED' AND until > :now ORDER BY until DESC, id LIMIT :limit")
+        return jdbc.sql(SELECT + "WHERE status = 'PUBLISHED' AND audience = 'COMMUNITY' AND until > :now "
+                        + "ORDER BY until DESC, id LIMIT :limit")
                 .param("now", utc(now)).param("limit", limit).query(JdbcPrayerRepository::read).list();
+    }
+
+    @Override
+    public List<Prayer> findShownIn(Collection<UUID> groupIds, Instant now, int limit) {
+        return groupIds.isEmpty() ? List.of()
+                : jdbc.sql(SELECT + "WHERE status = 'PUBLISHED' AND group_id IN (:groups) AND until > :now "
+                                + "ORDER BY until DESC, id LIMIT :limit")
+                        .param("groups", groupIds).param("now", utc(now)).param("limit", limit)
+                        .query(JdbcPrayerRepository::read).list();
     }
 
     @Override
@@ -58,27 +69,28 @@ class JdbcPrayerRepository implements PrayerRepository {
     @Override
     public void add(Prayer prayer) {
         write("""
-                INSERT INTO prayer.prayer (id, account_id, audience, anonymous, body, thanks, status, note, until,
-                                           flagged, created_at, changed_at, version)
-                VALUES (:id, :account, :audience, :anonymous, :body, :thanks, :status, :note, :until, :flagged,
-                        :created, :changed, :version)
+                INSERT INTO prayer.prayer (id, account_id, audience, group_id, anonymous, body, thanks, status, note,
+                                           until, flagged, created_at, changed_at, version)
+                VALUES (:id, :account, :audience, :group, :anonymous, :body, :thanks, :status, :note, :until,
+                        :flagged, :created, :changed, :version)
                 """, prayer);
     }
 
     @Override
     public boolean update(Prayer prayer) {
         return write("""
-                UPDATE prayer.prayer SET audience = :audience, anonymous = :anonymous, body = :body, thanks = :thanks,
-                    status = :status, note = :note, until = :until, flagged = :flagged, created_at = :created,
-                    changed_at = :changed, version = :version
+                UPDATE prayer.prayer SET audience = :audience, group_id = :group, anonymous = :anonymous, body = :body,
+                    thanks = :thanks, status = :status, note = :note, until = :until, flagged = :flagged,
+                    created_at = :created, changed_at = :changed, version = :version
                 WHERE id = :id AND account_id = :account AND version = :version - 1
                 """, prayer) == 1;
     }
 
     private int write(String sql, Prayer prayer) {
         return jdbc.sql(sql).param("id", prayer.id()).param(ACCOUNT, prayer.accountId())
-                .param("audience", prayer.audience().name()).param("anonymous", prayer.anonymous())
-                .param("body", prayer.text()).param("thanks", prayer.thanks(), Types.VARCHAR)
+                .param("audience", prayer.audience().name()).param("group", prayer.groupId(), Types.OTHER)
+                .param("anonymous", prayer.anonymous()).param("body", prayer.text())
+                .param("thanks", prayer.thanks(), Types.VARCHAR)
                 .param("status", prayer.status().name()).param("note", prayer.note(), Types.VARCHAR)
                 .param("until", prayer.until() == null ? null : utc(prayer.until()), Types.TIMESTAMP_WITH_TIMEZONE)
                 .param("flagged", prayer.flagged()).param("created", utc(prayer.createdAt()))
@@ -121,7 +133,8 @@ class JdbcPrayerRepository implements PrayerRepository {
 
     private static Prayer read(ResultSet row, int index) throws SQLException {
         return new Prayer(row.getObject("id", UUID.class), row.getObject("account_id", UUID.class),
-                Audience.valueOf(row.getString("audience")), row.getBoolean("anonymous"), row.getString("body"),
+                Audience.valueOf(row.getString("audience")), row.getObject("group_id", UUID.class),
+                row.getBoolean("anonymous"), row.getString("body"),
                 row.getString("thanks"), PrayerStatus.valueOf(row.getString("status")), row.getString("note"),
                 instant(row, "until"), row.getBoolean("flagged"), instant(row, "created_at"),
                 instant(row, "changed_at"), row.getInt("version"));

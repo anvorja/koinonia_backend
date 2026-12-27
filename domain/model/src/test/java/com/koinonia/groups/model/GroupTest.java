@@ -77,6 +77,23 @@ class GroupTest {
     }
 
     @Test
+    void anOfficialOneStopsForAWhileAndGoesOn() {
+        final Group proposed = Group.atHome(ana, DETAILS, "Calle falsa 123", NOW);
+        assertThatThrownBy(() -> proposed.pause("Falta alguien", NOW)).isInstanceOf(GroupException.class);
+        final Group official = proposed.approve(NOW);
+        assertThatThrownBy(() -> official.resume(NOW)).isInstanceOf(GroupException.class);
+        assertThatThrownBy(() -> official.pause("no", NOW)).isInstanceOf(GroupException.class);
+        final Group paused = official.pause(" Falta alguien ", NOW);
+        assertThat(paused.pausedWhy()).isEqualTo("Falta alguien");
+        assertThat(paused.isOfficial()).isTrue();
+        assertThat(paused.edit(DETAILS, NOW).withoutHost(NOW).isPaused()).isTrue();
+        assertThatThrownBy(() -> paused.pause("Falta alguien", NOW)).isInstanceOf(GroupException.class);
+        final Group resumed = paused.resume(NOW);
+        assertThat(resumed.isPaused()).isFalse();
+        assertThat(resumed.version()).isEqualTo(4);
+    }
+
+    @Test
     void incompleteDetailsAreExplained() {
         for (final Group.Details wrong : List.of(details("a", 8), details(null, 8), details("Norte", 1),
                 details("Norte", 51), details("x".repeat(81), 8),
@@ -111,11 +128,12 @@ class GroupTest {
     void everyRefusalTellsTheReaderWhatToDo() {
         assertThat(List.of(GroupException.notFound(), GroupException.personNotFound()))
                 .extracting(GroupException::getKind).containsOnly(ErrorKind.NOT_FOUND);
-        assertThat(List.of(GroupException.onlyCommunity(), GroupException.ownGroup()))
+        assertThat(List.of(GroupException.onlyCommunity(), GroupException.ownGroup(),
+                GroupException.ownPause(), GroupException.ownLeadership()))
                 .extracting(GroupException::getKind).containsOnly(ErrorKind.FORBIDDEN);
         assertThat(List.of(GroupException.full(), GroupException.askLater(), GroupException.tooMany(),
-                GroupException.notReady("Falta algo"))).extracting(GroupException::getKind)
-                .containsOnly(ErrorKind.CONFLICT);
+                GroupException.paused(), GroupException.noMeeting(), GroupException.notReady("Falta algo")))
+                .extracting(GroupException::getKind).containsOnly(ErrorKind.CONFLICT);
         assertThat(GroupException.tooMany()).hasMessageContaining("3");
         assertThat(new GroupEvent(ana, GroupEvent.Kind.APPROVED, beto, NOW).by()).isEqualTo(beto);
     }

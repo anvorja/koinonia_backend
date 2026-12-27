@@ -7,6 +7,7 @@ import com.koinonia.prayer.usecase.PrayTogetherUseCase;
 import com.koinonia.prayer.usecase.WritePrayersUseCase;
 import java.security.Principal;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -67,6 +68,14 @@ class PrayerController {
         return writePrayers.own(principal.getName()).stream().map(OwnResponse::of).toList();
     }
 
+    /** Where the caller may share one. */
+    @GetMapping("/me/prayer-groups")
+    List<GroupResponse> groups(Principal principal) {
+        return writePrayers.groups(principal.getName()).entrySet().stream()
+                .map(each -> new GroupResponse(each.getKey(), each.getValue()))
+                .sorted(Comparator.comparing(GroupResponse::name, String.CASE_INSENSITIVE_ORDER)).toList();
+    }
+
     @PostMapping("/me/prayers")
     @ResponseStatus(HttpStatus.CREATED)
     OwnResponse write(Principal principal, @RequestBody PrayerBody body) {
@@ -97,36 +106,42 @@ class PrayerController {
         writePrayers.delete(principal.getName(), id);
     }
 
+    record GroupResponse(UUID id, String name) {
+    }
+
     record ReminderBody(boolean wanted) {
     }
 
     record VersionBody(int version) {
     }
 
-    record PrayerBody(Audience audience, boolean anonymous, String text, String thanks, int version) {
+    record PrayerBody(Audience audience, UUID groupId, boolean anonymous, String text, String thanks, int version) {
         Prayer.Draft draft() {
-            return new Prayer.Draft(audience, anonymous, text, thanks);
+            return new Prayer.Draft(audience, groupId, anonymous, text, thanks);
         }
     }
 
     record BoardResponse(List<ShownResponse> prayers, boolean reminded) {
     }
 
-    /** @param author {@code null} when the author did not want to be named */
-    record ShownResponse(UUID id, String text, String thanks, String author, Instant until, boolean own,
-                         boolean saved) {
+    /**
+     * @param author {@code null} when the author did not want to be named
+     * @param group  who else reads it; {@code null} when it is the whole community
+     */
+    record ShownResponse(UUID id, String text, String thanks, String author, String group, Instant until,
+                         boolean own, boolean saved) {
         static ShownResponse of(PrayTogetherUseCase.Shown shown) {
             final Prayer prayer = shown.prayer();
-            return new ShownResponse(prayer.id(), prayer.text(), prayer.thanks(), shown.author(), prayer.until(),
-                    shown.own(), shown.saved());
+            return new ShownResponse(prayer.id(), prayer.text(), prayer.thanks(), shown.author(), shown.group(),
+                    prayer.until(), shown.own(), shown.saved());
         }
     }
 
-    record OwnResponse(UUID id, Audience audience, boolean anonymous, String text, String thanks,
-                       PrayerStatus status, String note, Instant until, Instant createdAt, int version) {
+    record OwnResponse(UUID id, Audience audience, UUID groupId, boolean anonymous, String text,
+                       String thanks, PrayerStatus status, String note, Instant until, Instant createdAt, int version) {
         static OwnResponse of(Prayer prayer) {
-            return new OwnResponse(prayer.id(), prayer.audience(), prayer.anonymous(), prayer.text(),
-                    prayer.thanks(), prayer.status(), prayer.note(), prayer.until(), prayer.createdAt(),
+            return new OwnResponse(prayer.id(), prayer.audience(), prayer.groupId(), prayer.anonymous(),
+                    prayer.text(), prayer.thanks(), prayer.status(), prayer.note(), prayer.until(), prayer.createdAt(),
                     prayer.version());
         }
     }

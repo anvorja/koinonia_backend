@@ -9,11 +9,14 @@ import com.koinonia.access.People;
 import com.koinonia.access.Protection;
 import com.koinonia.access.Protector;
 import com.koinonia.access.Quotas;
+import com.koinonia.groups.model.Attendance;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupEvent;
 import com.koinonia.groups.model.GroupStatus;
+import com.koinonia.groups.model.Meeting;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.MeetingRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.groups.usecase.ProposeGroupsUseCase.Home;
 import com.koinonia.notices.NoticeKind;
@@ -63,6 +66,7 @@ class GroupUseCasesTest {
     private final Church church = new Church();
     private final Groups groups = new Groups();
     private final Members members = new Members();
+    private final Meetings meetings = new Meetings();
     private final SentNotices notices = new SentNotices();
     private final Moment clock = new Moment(Instant.parse("2026-12-27T15:00:00Z"));
     private final EnterGroupsUseCase enter = new EnterGroupsUseCase(church, church, church, church, church, church);
@@ -75,7 +79,12 @@ class GroupUseCasesTest {
             clock);
     private final LeadMembersUseCase lead = new LeadMembersUseCase(enter, church, groups, members, notices, DIRECT,
             clock);
-    private final EraseGroupsUseCase erase = new EraseGroupsUseCase(groups, members, church, clock);
+    private final EraseGroupsUseCase erase = new EraseGroupsUseCase(groups, members, meetings, church, clock);
+    private final MeetMatesUseCase mates = new MeetMatesUseCase(church, groups, members);
+    private final OrganizeMeetingsUseCase organize = new OrganizeMeetingsUseCase(enter, church, mates, groups,
+            members, meetings, notices, DIRECT, clock);
+    private final SuperviseGroupsUseCase supervise = new SuperviseGroupsUseCase(enter, church, groups, members,
+            notices, DIRECT, clock);
     private UUID ana;
     private UUID beto;
     private UUID carla;
@@ -346,6 +355,145 @@ class GroupUseCasesTest {
         assertThat(groups.find(id).orElseThrow().place()).isNull();
     }
 
+    @Test
+    void eachOneSaysWhetherTheyGoAndOnlyTheLeaderReadsTheNames() {
+        final UUID id = withBeto();
+        final LocalDate thursday = LocalDate.of(2026, 12, 31);
+        assertThat(organize.agenda("beto", id)).satisfies(each -> {
+            assertThat(each.leading()).isFalse();
+            assertThat(each.member()).isTrue();
+            assertThat(each.meetings()).hasSize(4);
+            assertThat(each.meetings().getFirst().time()).isEqualTo(LocalTime.of(19, 30));
+            assertThat(each.meetings().getFirst().going()).isNull();
+        });
+        refused("NOT_FOUND", () -> organize.agenda("carla", id));
+        refused("NOT_FOUND", () -> organize.agenda("ana", UUID.randomUUID()));
+        organize.answer("beto", id, thursday, true);
+        assertThat(organize.agenda("beto", id).meetings().getFirst()).satisfies(each -> {
+            assertThat(each.going()).isTrue();
+            assertThat(each.replies()).isNull();
+        });
+        assertThat(organize.agenda("ana", id).meetings().getFirst().replies().going()).containsExactly("beto");
+        organize.answer("beto", id, thursday, false);
+        assertThat(organize.agenda("ana", id).meetings().getFirst().replies().notGoing()).containsExactly("beto");
+        organize.answer("beto", id, thursday, null);
+        assertThat(meetings.answers).isEmpty();
+        refused("NOT_FOUND", () -> organize.answer("carla", id, thursday, true));
+        refused("NOT_FOUND", () -> organize.answer("ana", id, thursday, true));
+        refused("NO_MEETING", () -> organize.answer("beto", id, thursday.plusDays(1), true));
+        organize.answer("beto", id, thursday, true);
+        clock.pass(Duration.ofDays(6));
+        assertThat(erase.deleteOld()).isOne();
+    }
+
+    @Test
+    void theLeaderCancelsMovesAndAddsMeetings() {
+        final UUID id = withBeto();
+        final LocalDate thursday = LocalDate.of(2026, 12, 31);
+        organize.answer("beto", id, thursday, true);
+        final int before = told(NoticeKind.GROUP_CHANGED).size();
+        refused("NOT_FOUND", () -> organize.change("beto", id, thursday, meeting(null, true)));
+        organize.change("ana", id, thursday, new Meeting.Change(null, "Salmo 23", false));
+        assertThat(told(NoticeKind.GROUP_CHANGED)).hasSize(before);
+        organize.change("ana", id, thursday, meeting(null, true));
+        assertThat(told(NoticeKind.GROUP_CHANGED).subList(before, before + 1)).containsExactly(beto);
+        assertThat(meetings.answers).isEmpty();
+        refused("NO_MEETING", () -> organize.answer("beto", id, thursday, true));
+        organize.change("ana", id, thursday, meeting(LocalTime.of(18, 0), false));
+        assertThat(organize.agenda("beto", id).meetings().getFirst().time()).isEqualTo(LocalTime.of(18, 0));
+        organize.change("ana", id, thursday, meeting(null, false));
+        refused("NO_MEETING", () -> organize.change("ana", id, thursday.minusDays(1), meeting(null, true)));
+        organize.change("ana", id, thursday.minusDays(1), meeting(null, false));
+        assertThat(told(NoticeKind.GROUP_CHANGED)).hasSize(before + 4);
+        organize.answer("beto", id, thursday.minusDays(1), true);
+        propose.edit("ana", id, new Group.Details("Norte", "Leemos la Biblia y oramos", "Centro", DayOfWeek.FRIDAY,
+                LocalTime.of(19, 30), 4), 2);
+        assertThat(told(NoticeKind.GROUP_CHANGED)).hasSize(before + 5);
+        propose.move("ana", id, new Home(null, "Carrera falsa 9"), 3);
+        assertThat(told(NoticeKind.GROUP_CHANGED)).hasSize(before + 6);
+    }
+
+    @Test
+    void aPausedGroupIsNotFoundAndItsHomeIsNotShown() {
+        final UUID id = withBeto();
+        join.ask("carla", id, null);
+        refused("FORBIDDEN", () -> supervise.official("ana"));
+        assertThat(supervise.official("pastor")).singleElement().satisfies(each -> {
+            assertThat(each.people()).isOne();
+            assertThat(each.leaders()).containsExactly("ana");
+            assertThat(each.own()).isFalse();
+            assertThat(each.toString()).doesNotContain("falsa");
+        });
+        refused("GROUP_CHANGED", () -> supervise.pause("pastor", id, "Falta alguien", 9));
+        supervise.pause("pastor", id, "Falta alguien", 2);
+        assertThat(told(NoticeKind.GROUP_CHANGED)).contains(ana, beto);
+        assertThat(join.board("beto").groups()).isEmpty();
+        assertThat(mine("beto", id).place()).isNull();
+        assertThat(mine("ana", id).place()).isEqualTo(PLACE);
+        assertThat(mates.groupsOf(beto)).isEmpty();
+        assertThat(mates.peopleOf(id)).isEmpty();
+        refused("NOT_FOUND", () -> organize.agenda("beto", id));
+        refused("GROUP_PAUSED", () -> organize.answer("beto", id, LocalDate.of(2026, 12, 31), true));
+        refused("GROUP_PAUSED", () -> lead.answer("ana", id, carla, true));
+        final int before = told(NoticeKind.GROUP_CHANGED).size();
+        propose.move("ana", id, new Home(null, "Carrera falsa 9"), 3);
+        assertThat(told(NoticeKind.GROUP_CHANGED)).hasSize(before);
+        church.led.put(id, pastor);
+        refused("OWN_GROUP", () -> supervise.resume("pastor", id, 4));
+        church.led.put(id, ana);
+        supervise.resume("pastor", id, 4);
+        assertThat(mine("beto", id).place()).isEqualTo("Carrera falsa 9");
+        assertThat(groups.kinds()).contains(GroupEvent.Kind.PAUSED, GroupEvent.Kind.RESUMED);
+        refused("NOT_FOUND", () -> supervise.pause("pastor", UUID.randomUUID(), "Falta alguien", 1));
+    }
+
+    @Test
+    void anotherPersonLeadsAndTheFirstOneStopsAtOnce() {
+        final UUID id = propose.propose("ana", details("Norte", 4), new Home("carla", null)).id();
+        host.agree("carla", id, PLACE);
+        review.approve("pastor", id, 2);
+        join.ask("beto", id, null);
+        lead.answer("ana", id, beto, true);
+        assertThat(mates.peopleOf(id)).containsExactlyInAnyOrder(ana, beto, carla);
+        assertThat(mates.groupsOf(carla)).containsEntry(id, "Norte");
+        refused("FORBIDDEN", () -> supervise.changeLeader("ana", id, "beto"));
+        refused("OWN_GROUP", () -> supervise.changeLeader("pastor", id, "pastor"));
+        refused("PERSON_NOT_FOUND", () -> supervise.changeLeader("pastor", id, "nadie"));
+        refused("INVALID_GROUP", () -> supervise.changeLeader("pastor", id, "ana"));
+        church.minors.add(beto);
+        refused("PERSON_NOT_FOUND", () -> supervise.changeLeader("pastor", id, "beto"));
+        church.minors.clear();
+        church.apart.add(Set.of(beto, carla));
+        refused("PERSON_NOT_FOUND", () -> supervise.changeLeader("pastor", id, "beto"));
+        church.apart.clear();
+        supervise.changeLeader("pastor", id, " beto ");
+        assertThat(mates.peopleOf(id)).containsExactlyInAnyOrder(beto, carla);
+        assertThat(mates.groupsOf(ana)).isEmpty();
+        assertThat(members.all).isEmpty();
+        assertThat(mine("ana", id).place()).isNull();
+        assertThat(mine("beto", id).leading()).isTrue();
+        assertThat(told(NoticeKind.GROUP_CHANGED)).contains(ana, beto, carla);
+        assertThat(groups.kinds()).contains(GroupEvent.Kind.LEADER_CHANGED);
+        host.leave("carla", id);
+        assertThat(mates.peopleOf(id)).containsExactly(beto);
+        supervise.changeLeader("pastor", id, "ana");
+        church.led.clear();
+        assertThat(mates.peopleOf(id)).isEmpty();
+        assertThat(supervise.official("pastor")).isEmpty();
+        refused("NOT_FOUND", () -> supervise.changeLeader("pastor", id, "beto"));
+    }
+
+    private UUID withBeto() {
+        final UUID id = official("ana", 4);
+        join.ask("beto", id, null);
+        lead.answer("ana", id, beto, true);
+        return id;
+    }
+
+    private static Meeting.Change meeting(LocalTime time, boolean cancelled) {
+        return new Meeting.Change(time, null, cancelled);
+    }
+
     private UUID official(String leader, int capacity) {
         final UUID id = propose.propose(leader, details("Norte", capacity), OWN_HOME).id();
         review.approve("pastor", id, 1);
@@ -482,6 +630,11 @@ class GroupUseCasesTest {
         public void open(UUID groupId, String name, UUID leaderId, UUID approvedBy) {
             led.put(groupId, leaderId);
             names.put(groupId, name);
+        }
+
+        @Override
+        public void replace(UUID groupId, UUID leaderId, UUID changedBy) {
+            led.put(groupId, leaderId);
         }
 
         @Override
@@ -651,6 +804,48 @@ class GroupUseCasesTest {
         @Override
         public void log(GroupEvent event) {
             events.add(event);
+        }
+    }
+
+    private static final class Meetings implements MeetingRepository {
+        private final Map<LocalDate, Meeting> changed = new HashMap<>();
+        private final Map<List<Object>, Attendance> answers = new HashMap<>();
+
+        @Override
+        public List<Meeting> findFrom(UUID groupId, LocalDate day) {
+            return List.copyOf(changed.values());
+        }
+
+        @Override
+        public void save(Meeting meeting) {
+            changed.put(meeting.day(), meeting);
+        }
+
+        @Override
+        public List<Attendance> findAnswers(UUID groupId, LocalDate from) {
+            return List.copyOf(answers.values());
+        }
+
+        @Override
+        public void saveAnswer(Attendance answer) {
+            answers.put(List.of(answer.accountId(), answer.day()), answer);
+        }
+
+        @Override
+        public void deleteAnswer(UUID groupId, UUID accountId, LocalDate day) {
+            answers.remove(List.of(accountId, day));
+        }
+
+        @Override
+        public void deleteAnswers(UUID groupId, LocalDate day) {
+            answers.values().removeIf(each -> each.day().equals(day));
+        }
+
+        @Override
+        public int deleteBefore(LocalDate day) {
+            final int before = answers.size();
+            answers.values().removeIf(each -> each.day().isBefore(day));
+            return before - answers.size();
         }
     }
 

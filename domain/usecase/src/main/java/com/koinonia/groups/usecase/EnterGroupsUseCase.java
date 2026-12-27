@@ -71,15 +71,35 @@ public class EnterGroupsUseCase {
 
     /** @throws GroupException the same one for whoever does not exist, cannot host or is blocked */
     UUID findHost(UUID caller, String code) {
-        final UUID found = protection.findByCode(code == null ? "" : code.strip()).map(Identity::id)
-                .orElseThrow(GroupException::personNotFound);
+        final UUID found = findPerson(code);
         if (found.equals(caller)) {
             throw GroupException.invalid("Ese es tu propio código. Si es en tu casa, elige «En mi casa».");
         }
-        if (!people.isInCommunity(found) || need(found).isPresent() || safeguards.areApart(caller, found)) {
+        if (!isReady(found) || safeguards.areApart(caller, found)) {
             throw GroupException.personNotFound();
         }
         return found;
+    }
+
+    /** @throws GroupException the same one for whoever does not exist and for whoever cannot lead */
+    UUID findLeader(UUID caller, String code) {
+        final UUID found = findPerson(code);
+        if (found.equals(caller)) {
+            throw GroupException.ownLeadership();
+        }
+        if (!isReady(found)) {
+            throw GroupException.personNotFound();
+        }
+        return found;
+    }
+
+    private UUID findPerson(String code) {
+        return protection.findByCode(code == null ? "" : code.strip()).map(Identity::id)
+                .orElseThrow(GroupException::personNotFound);
+    }
+
+    private boolean isReady(UUID accountId) {
+        return people.isInCommunity(accountId) && need(accountId).isEmpty();
     }
 
     /**

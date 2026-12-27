@@ -50,7 +50,7 @@ public class ReviewGroupsUseCase {
                 .flatMap(each -> Stream.of(each.proposedBy(), each.hostId())).filter(id -> id != null).toList());
         return proposed.stream().map(each -> new Waiting(each, names.get(each.proposedBy()),
                 each.hostId() == null ? null : names.get(each.hostId()), caller.equals(each.proposedBy()),
-                official.stream().filter(other -> open.containsKey(other.id()))
+                official.stream().filter(other -> open.containsKey(other.id()) && !other.isPaused())
                         .filter(other -> other.details().zone().equalsIgnoreCase(each.details().zone()))
                         .map(other -> new Neighbor(open.get(other.id()).name(),
                                 other.details().capacity() - taken.getOrDefault(other.id(), 0))).toList())).toList();

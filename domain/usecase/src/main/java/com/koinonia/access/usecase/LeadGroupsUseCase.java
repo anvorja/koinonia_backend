@@ -61,14 +61,33 @@ public class LeadGroupsUseCase implements GroupLeaders {
 
     @Override
     public void open(UUID groupId, String name, UUID leaderId, UUID approvedBy) {
+        lockAndRequireAble(leaderId);
+        final Instant now = clock.instant();
+        scopes.save(new Scope(groupId, ScopeKind.GROUP, Scope.cleanName(name)), approvedBy, now);
+        give(groupId, leaderId, approvedBy, now);
+    }
+
+    @Override
+    public void replace(UUID groupId, UUID leaderId, UUID changedBy) {
+        lockAndRequireAble(leaderId);
+        if (scopes.findAll(List.of(groupId)).stream().noneMatch(scope -> scope.kind() == ScopeKind.GROUP)) {
+            throw RoleChangeException.notFound();
+        }
+        final Instant now = clock.instant();
+        roles.endAllIn(groupId, changedBy, now);
+        give(groupId, leaderId, changedBy, now);
+    }
+
+    private void lockAndRequireAble(UUID leaderId) {
         roles.lockChanges();
         final Account leader = accounts.findById(leaderId).orElseThrow(RoleChangeException::notFound);
         if (!resolveRoles.of(leader).canHold(Role.GROUP_LEADER)) {
             throw RoleChangeException.cannotHold();
         }
-        final Instant now = clock.instant();
-        scopes.save(new Scope(groupId, ScopeKind.GROUP, Scope.cleanName(name)), approvedBy, now);
-        roles.save(new RoleAssignment(UUID.randomUUID(), leaderId, Role.GROUP_LEADER, groupId, approvedBy, now, null));
+    }
+
+    private void give(UUID groupId, UUID leaderId, UUID givenBy, Instant now) {
+        roles.save(new RoleAssignment(UUID.randomUUID(), leaderId, Role.GROUP_LEADER, groupId, givenBy, now, null));
     }
 
     @Override

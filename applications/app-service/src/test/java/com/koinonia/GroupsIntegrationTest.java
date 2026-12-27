@@ -5,6 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import com.koinonia.groups.usecase.EraseGroupsUseCase;
 import java.io.UnsupportedEncodingException;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,7 +42,8 @@ class GroupsIntegrationTest extends IntegrationTest {
     @BeforeEach
     @AfterEach
     void onlyTheSample() {
-        jdbc.sql("TRUNCATE groups.church_group, groups.membership, groups.group_event, safety.block, notices.notice, "
+        jdbc.sql("TRUNCATE groups.church_group, groups.membership, groups.group_event, groups.meeting, "
+                + "groups.attendance, prayer.prayer, prayer.prayer_event, prayer.saved, safety.block, notices.notice, "
                 + "privacy.consent_event, people.personal_data").update();
         jdbc.sql("DELETE FROM access.role_assignment WHERE granted_by IS NOT NULL").update();
         jdbc.sql("DELETE FROM access.scope WHERE created_by IS NOT NULL").update();
@@ -144,6 +149,109 @@ class GroupsIntegrationTest extends IntegrationTest {
                 .hasStatus(HttpStatus.NO_CONTENT);
         assertThat(get(CARER, BOARD)).bodyText().doesNotContain("Grupo Prueba");
         assertThat(post(CARER, BOARD + "/" + official + "/membership", "{}")).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void theLeaderPlansAndOnlyTheirPeopleReadIt() throws Exception {
+        final String id = groupWithTwo();
+        final LocalDate next = LocalDate.now(ZoneId.of("America/Bogota"))
+                .with(TemporalAdjusters.nextOrSame(DayOfWeek.THURSDAY));
+        final String meeting = "/groups/" + id + "/meetings/" + next;
+        assertThat(get(LEADER, "/groups/" + id + "/meetings")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(get(WELCOMER, "/groups/" + id + "/meetings")).bodyText().contains("\"day\":\"" + next + "\"",
+                "\"time\":\"19:30\"", "\"replies\":null", "\"member\":true");
+        assertThat(request(HttpMethod.PUT, WELCOMER, meeting + "/attendance", "{\"going\":true}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(MEMBER, "/groups/" + id + "/meetings")).bodyText().contains("{\"going\":[\"Camilo");
+        assertThat(get(CARER, "/groups/" + id + "/meetings")).bodyText().doesNotContain("Camilo");
+        assertThat(request(HttpMethod.PUT, WELCOMER, meeting, "{\"cancelled\":true}"))
+                .hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(request(HttpMethod.PUT, MEMBER, meeting,
+                "{\"time\":\"18:00\",\"topic\":\"Salmo 23\",\"cancelled\":false}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(CARER, "/groups/" + id + "/meetings")).bodyText().contains("18:00", "Salmo 23");
+        assertThat(request(HttpMethod.DELETE, WELCOMER, meeting + "/attendance", ""))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(count("groups.attendance")).isZero();
+        for (final String each : new String[] {WELCOMER, CARER}) {
+            assertThat(request(HttpMethod.PUT, each, meeting + "/attendance", "{\"going\":false}"))
+                    .hasStatus(HttpStatus.NO_CONTENT);
+        }
+        // Leaving, or being taken out, takes the answers away.
+        assertThat(request(HttpMethod.DELETE, WELCOMER, BOARD + "/" + id + "/membership", ""))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(request(HttpMethod.DELETE, MEMBER, "/groups/" + id + "/members/" + CARER_ACCOUNT, ""))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(count("groups.attendance")).isZero();
+        assertThat(request(HttpMethod.PUT, MEMBER, meeting, "{\"cancelled\":true}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(request(HttpMethod.PUT, MEMBER, "/groups/" + id + "/meetings/nunca", "{\"cancelled\":true}"))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+        jdbc.sql("UPDATE groups.meeting SET day = day - 30").update();
+        assertThat(erase.deleteOld()).isOne();
+    }
+
+    @Test
+    void theChurchPausesAGroupAndChangesWhoLeadsIt() throws Exception {
+        final String id = groupWithTwo();
+        final String official = QUEUE + "/" + id;
+        assertThat(get(PASTOR, QUEUE + "/official")).bodyText().contains("Grupo Prueba", "\"people\":2", "Marcela")
+                .doesNotContain("falsa", "Camilo");
+        assertThat(post(PASTOR, official + "/pause", "{\"reason\":\"Falta alguien\",\"version\":2}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(WELCOMER, BOARD)).bodyText().doesNotContain("Grupo Prueba");
+        assertThat(get(WELCOMER, "/me/groups")).bodyText().contains("\"paused\":true", "\"pausedWhy\":null")
+                .doesNotContain("falsa", "Falta alguien");
+        assertThat(get(MEMBER, "/me/groups")).bodyText().contains("Falta alguien");
+        assertThat(post(PASTOR, official + "/resumption", version(3))).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(WELCOMER, "/me/groups")).bodyText().contains(PLACE);
+
+        final String code = CARER_ACCOUNT.substring(CARER_ACCOUNT.length() - 8).toUpperCase();
+        assertThat(request(HttpMethod.PUT, PASTOR, official + "/leader", "{\"code\":\"" + code + "\"}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(MEMBER, "/groups/" + id + "/members")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(get(CARER, "/groups/" + id + "/members")).bodyText().contains("Camilo").doesNotContain("Gloria");
+        assertThat(get(LEADER, BOARD)).bodyText().contains("Gloria").doesNotContain("Marcela");
+        assertThat(count("groups.group_event WHERE kind IN ('PAUSED', 'RESUMED', 'LEADER_CHANGED')")).isEqualTo(3);
+    }
+
+    @Test
+    void aPrayerForTheGroupStaysInTheGroup() throws Exception {
+        final String id = groupWithTwo();
+        final String prayer = "{\"audience\":\"GROUP\",\"groupId\":\"" + id
+                + "\",\"anonymous\":false,\"text\":\"Por mi secreto\"}";
+        assertThat(post(LEADER, "/me/prayers", prayer)).hasStatus(HttpStatus.CONFLICT);
+        assertThat(get(LEADER, "/me/prayer-groups")).bodyText().doesNotContain(id);
+        assertThat(get(WELCOMER, "/me/prayer-groups")).bodyText().contains(id, "Grupo Prueba");
+        final MvcTestResult written = post(WELCOMER, "/me/prayers", prayer);
+        assertThat(written).hasStatus(HttpStatus.CREATED);
+        final String board = "/community/prayers";
+        assertThat(get(CARER, board)).bodyText().contains("secreto", "\"group\":\"Grupo Prueba\"");
+        assertThat(get(MEMBER, board)).bodyText().contains("secreto");
+        assertThat(get(LEADER, board)).bodyText().doesNotContain("secreto");
+        assertThat(get(PASTOR, board)).bodyText().doesNotContain("secreto");
+        assertThat(get(PASTOR, "/admin/prayers")).bodyText().doesNotContain("secreto");
+        final String prayerId = JsonPath.read(written.getResponse().getContentAsString(), "$.id");
+        assertThat(post(CARER, board + "/" + prayerId + "/flag", "")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(PASTOR, "/admin/prayers")).bodyText().contains("secreto");
+        assertThat(request(HttpMethod.DELETE, WELCOMER, BOARD + "/" + id + "/membership", ""))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(CARER, board)).bodyText().doesNotContain("secreto");
+    }
+
+    /** Led by the member in their own home, with the welcomer and the carer in it. */
+    private String groupWithTwo() throws Exception {
+        for (final String each : new String[] {MEMBER, LEADER, WELCOMER, CARER}) {
+            ready(each);
+        }
+        final String id = propose(MEMBER, "Grupo Prueba", "", PLACE);
+        assertThat(post(PASTOR, QUEUE + "/" + id + "/approval", version(1))).hasStatus(HttpStatus.NO_CONTENT);
+        for (final String each : new String[] {WELCOMER, CARER}) {
+            assertThat(post(each, BOARD + "/" + id + "/membership", "{}")).hasStatus(HttpStatus.NO_CONTENT);
+        }
+        assertThat(answer(id, WELCOMER_ACCOUNT, true)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(answer(id, CARER_ACCOUNT, true)).hasStatus(HttpStatus.NO_CONTENT);
+        return id;
     }
 
     private void ready(String subject) {
