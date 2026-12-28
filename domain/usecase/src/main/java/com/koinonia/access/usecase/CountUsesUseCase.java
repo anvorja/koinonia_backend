@@ -51,4 +51,9 @@ public class CountUsesUseCase implements Quotas {
     public void askGroup(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.GROUP_REQUEST);
     }
+
+    @Override
+    public void signUpForEvent(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.EVENT_SIGN_UP);
+    }
 }

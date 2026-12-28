@@ -64,6 +64,27 @@ class ChurchEventTest {
         assertThat(EventException.changed()).hasMessageContaining("Otra persona");
     }
 
+    @Test
+    void theCapacityIsOptionalAndForgottenWithoutSignUp() {
+        assertThat(withSignUp(true, 30).spots(28)).isEqualTo(2);
+        assertThat(withSignUp(true, 30).spots(40)).isZero();
+        assertThat(withSignUp(true, null).spots(40)).isNull();
+        assertThat(withSignUp(false, 30).details().capacity()).isNull();
+        for (final int wrong : new int[] {0, 5001}) {
+            assertThatThrownBy(() -> withSignUp(true, wrong)).hasMessageContaining("cupos");
+        }
+        final ChurchEvent published = withSignUp(true, 30).publish(BEFORE);
+        assertThat(published.takesSignUps(BEFORE)).isTrue();
+        assertThat(published.takesSignUps(published.startsAt())).isFalse();
+        assertThat(published.cancel().takesSignUps(BEFORE)).isFalse();
+        assertThat(published.details().weeksLater(1).signUp()).isTrue();
+    }
+
+    private static ChurchEvent withSignUp(boolean open, Integer capacity) {
+        return ChurchEvent.draft(new EventDetails("Retiro", null, null, START, START.plusHours(2),
+                EventAudience.PUBLIC, open, capacity));
+    }
+
     private static EventDetails culto() {
         return details("Culto", null, null, START, START.plusHours(2), EventAudience.PUBLIC);
     }

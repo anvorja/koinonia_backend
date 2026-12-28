@@ -590,6 +590,10 @@ class GroupUseCasesTest {
         }
 
         @Override
+        public void signUpForEvent(String subject) {
+        }
+
+        @Override
         public void askGroup(String subject) {
             assertThat(bySubject).containsKey(subject);
         }

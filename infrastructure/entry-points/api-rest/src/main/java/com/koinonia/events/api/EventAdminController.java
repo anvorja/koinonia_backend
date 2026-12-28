@@ -4,6 +4,7 @@ import com.koinonia.events.model.ChurchEvent;
 import com.koinonia.events.model.EventAudience;
 import com.koinonia.events.model.EventDetails;
 import com.koinonia.events.model.EventStatus;
+import com.koinonia.events.usecase.AttendEventsUseCase;
 import com.koinonia.events.usecase.ManageEventsUseCase;
 import java.security.Principal;
 import java.time.LocalDateTime;
@@ -26,21 +27,24 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/admin/events")
 class EventAdminController {
     private final ManageEventsUseCase manageEvents;
+    private final AttendEventsUseCase attendEvents;
 
-    EventAdminController(ManageEventsUseCase manageEvents) {
+    EventAdminController(ManageEventsUseCase manageEvents, AttendEventsUseCase attendEvents) {
         this.manageEvents = manageEvents;
+        this.attendEvents = attendEvents;
     }
 
     @GetMapping
     List<ManagedEventResponse> list(Principal principal) {
-        return manageEvents.list(principal.getName()).stream().map(ManagedEventResponse::of).toList();
+        return manageEvents.list(principal.getName()).stream()
+                .map(each -> ManagedEventResponse.of(each.event(), each.signedUp())).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     List<ManagedEventResponse> create(Principal principal, @RequestBody NewEventBody body) {
         return manageEvents.create(principal.getName(), body.event().details(), body.weeks(), body.publish()).stream()
-                .map(ManagedEventResponse::of).toList();
+                .map(each -> ManagedEventResponse.of(each, 0)).toList();
     }
 
     @PutMapping("/{id}")
@@ -68,18 +72,30 @@ class EventAdminController {
         manageEvents.delete(principal.getName(), id, version);
     }
 
+    @GetMapping("/{id}/sign-ups")
+    List<GuestResponse> guests(Principal principal, @PathVariable UUID id) {
+        return attendEvents.guests(principal.getName(), id).stream().map(GuestResponse::of).toList();
+    }
+
+    @PutMapping("/{id}/sign-ups/{accountId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void mark(Principal principal, @PathVariable UUID id, @PathVariable UUID accountId,
+              @RequestBody AttendanceBody body) {
+        attendEvents.mark(principal.getName(), id, accountId, body.came());
+    }
+
     /** The hours have no zone: they are those of the church. */
     record EventBody(String title, String description, String place, LocalDateTime startsAt, LocalDateTime endsAt,
-                     EventAudience audience, int version) {
+                     EventAudience audience, boolean signUp, Integer capacity, int version) {
         EventDetails details() {
-            return new EventDetails(title, description, place, startsAt, endsAt, audience);
+            return new EventDetails(title, description, place, startsAt, endsAt, audience, signUp, capacity);
         }
     }
 
     record NewEventBody(String title, String description, String place, LocalDateTime startsAt, LocalDateTime endsAt,
-                        EventAudience audience, int weeks, boolean publish) {
+                        EventAudience audience, boolean signUp, Integer capacity, int weeks, boolean publish) {
         EventBody event() {
-            return new EventBody(title, description, place, startsAt, endsAt, audience, 0);
+            return new EventBody(title, description, place, startsAt, endsAt, audience, signUp, capacity, 0);
         }
     }
 
@@ -87,11 +103,24 @@ class EventAdminController {
     }
 
     record ManagedEventResponse(UUID id, String title, String description, String place, LocalDateTime startsAt,
-                                LocalDateTime endsAt, EventAudience audience, EventStatus status, int version) {
-        static ManagedEventResponse of(ChurchEvent event) {
+                                LocalDateTime endsAt, EventAudience audience, EventStatus status, int version,
+                                boolean signUp, Integer capacity, int signedUp) {
+        static ManagedEventResponse of(ChurchEvent event, int signedUp) {
             final EventDetails details = event.details();
             return new ManagedEventResponse(event.id(), details.title(), details.description(), details.place(),
-                    details.startsAt(), details.endsAt(), details.audience(), event.status(), event.version());
+                    details.startsAt(), details.endsAt(), details.audience(), event.status(), event.version(),
+                    details.signUp(), details.capacity(), signedUp);
         }
+    }
+
+    /** @param came {@code null} when nobody wrote it down */
+    record GuestResponse(UUID accountId, String name, String code, Boolean came) {
+        static GuestResponse of(AttendEventsUseCase.Guest guest) {
+            return new GuestResponse(guest.person().id(), guest.person().displayName(), guest.person().code(),
+                    guest.came());
+        }
+    }
+
+    record AttendanceBody(Boolean came) {
     }
 }

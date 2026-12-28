@@ -309,6 +309,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Escribir, cambiar o avisar sobre peticiones de oración | 30 al día | `LIMIT_PRAYER_REQUEST` |
 | Proponer o cambiar un grupo, buscar quién lo recibe o pedir ingreso | 20 al día | `LIMIT_GROUP_REQUEST` |
 | Enviar o corregir la solicitud de verificación | 20 al día | `LIMIT_VERIFICATION_REQUEST` |
+| Inscribirse en encuentros | 40 al día | `LIMIT_EVENT_SIGN_UP` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

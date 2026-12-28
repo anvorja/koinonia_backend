@@ -20,7 +20,8 @@ public enum NoticeKind {
     GROUP_WAITING("Propuesta de grupo", "Una propuesta de grupo espera que la leas."),
     GROUP_HOST_ASKED("Un grupo en tu casa", "Te preguntan si quieres recibir un grupo en tu casa. Decide."),
     GROUP_JOIN_ASKED("Solicitud de ingreso", "Una persona quiere entrar a tu grupo. Decide."),
-    GROUP_CHANGED("Novedad en un grupo", "Hay una novedad en un grupo tuyo o al que pediste entrar.");
+    GROUP_CHANGED("Novedad en un grupo", "Hay una novedad en un grupo tuyo o al que pediste entrar."),
+    EVENT_CHANGED("Cambio en un encuentro", "Cambió o se canceló un encuentro en el que te inscribiste.");
 
     private final String title;
     private final String text;

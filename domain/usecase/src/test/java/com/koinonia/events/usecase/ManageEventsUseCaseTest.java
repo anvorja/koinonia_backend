@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -15,7 +17,11 @@ import com.koinonia.events.model.EventAudience;
 import com.koinonia.events.model.EventDetails;
 import com.koinonia.events.model.EventException;
 import com.koinonia.events.model.EventStatus;
+import com.koinonia.events.model.SignUp;
 import com.koinonia.events.model.gateways.ChurchEventRepository;
+import com.koinonia.events.model.gateways.SignUpRepository;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.time.Instant;
@@ -35,12 +41,16 @@ class ManageEventsUseCaseTest {
             new EventDetails("Culto", null, null, START, START.plusHours(2), EventAudience.PUBLIC);
     private final Publishers publishers = mock(Publishers.class);
     private final ChurchEventRepository events = mock(ChurchEventRepository.class);
-    private final ManageEventsUseCase useCase = new ManageEventsUseCase(publishers, events, new UnitOfWork() {
+    private final SignUpRepository signUps = mock(SignUpRepository.class);
+    private final Notices notices = mock(Notices.class);
+    private final UnitOfWork unitOfWork = new UnitOfWork() {
         @Override
         public <T> T run(Supplier<T> work) {
             return work.get();
         }
-    }, Clock.fixed(NOW, ZoneOffset.UTC));
+    };
+    private final ManageEventsUseCase useCase = new ManageEventsUseCase(publishers, events, signUps, notices,
+            unitOfWork, Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
     void anEditor() {
@@ -84,8 +94,27 @@ class ManageEventsUseCaseTest {
         assertThat(List.of(published.version())).containsExactly(2);
     }
 
+    @Test
+    void whoSignedUpIsToldOnlyWhatChangesTheirPlans() {
+        final UUID guest = UUID.randomUUID();
+        final ChurchEvent published = stored(ChurchEvent.draft(CULTO).publish(NOW));
+        when(signUps.findByEvent(published.id())).thenReturn(List.of(new SignUp(published.id(), guest, NOW, null)));
+        final EventDetails renamed = new EventDetails("Culto especial", null, null, START, START.plusHours(3),
+                EventAudience.PUBLIC, true, 5);
+        useCase.edit("ana", published.id(), renamed, 2);
+        verify(notices, never()).send(any(), any());
+        useCase.edit("ana", published.id(), CULTO.weeksLater(1), 2);
+        useCase.edit("ana", published.id(), new EventDetails("Culto", null, "Sede", START, START.plusHours(2),
+                EventAudience.PUBLIC), 2);
+        useCase.cancel("ana", published.id(), 2);
+        verify(notices, times(3)).send(NoticeKind.EVENT_CHANGED, List.of(guest));
+        assertThatThrownBy(() -> useCase.edit("ana", published.id(), new EventDetails("Culto", null, null, START,
+                START.plusHours(2), EventAudience.COMMUNITY), 2)).hasMessageContaining("inscritas");
+    }
+
     private ChurchEvent stored(ChurchEvent event) {
         when(events.findById(event.id())).thenReturn(Optional.of(event));
+        when(events.findForChange(event.id())).thenReturn(Optional.of(event));
         return event;
     }
 }

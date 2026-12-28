@@ -101,6 +101,9 @@ koinonia:
       verification-request:
         attempts: ${LIMIT_VERIFICATION_REQUEST:20}
         period: 24h
+      event-sign-up:
+        attempts: ${LIMIT_EVENT_SIGN_UP:40}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

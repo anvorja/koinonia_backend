@@ -434,6 +434,10 @@ class FamilyUseCasesTest {
         }
 
         @Override
+        public void signUpForEvent(String subject) {
+        }
+
+        @Override
         public void askGroup(String subject) {
             throw new UnsupportedOperationException();
         }
