@@ -12,6 +12,8 @@ Si la oficina de la iglesia te dio una clave temporal, ingresa con tu correo y e
 Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos están bien» o pide que corrijan lo que haga falta.
 ## Moverte por la aplicación
 Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. Oración está en Inicio, más abajo de los encuentros; en un computador también está en el menú. En Perfil está todo lo tuyo.
+En un computador, el menú está a la izquierda y se hace angosto con «Contraer el menú», abajo. Para llegar rápido a cualquier parte, pulsa «Buscar una sección», arriba, o las teclas Ctrl y K, y escribe su nombre.
+«Perfil» se abre al tocar tu nombre, arriba a la derecha. Ahí mismo cambias la apariencia, abres este manual y cierras la sesión. En una pantalla pequeña, «Perfil» está abajo, en la barra.
 ## Tus avisos
 La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas, la respuesta a tu verificación, novedades de tus peticiones de oración y cambios en los encuentros en los que te inscribiste. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos, usa los ajustes de tu celular.
@@ -206,7 +208,7 @@ Nadie de la iglesia te pedirá tu clave ni tus códigos. Si usas un equipo compa
 
 # Si algo no funciona | EVERYONE
 ## Con qué correo ingresas
-En la web, abre «Perfil» y mira «Tu cuenta». En una pantalla grande también está abajo en el menú, junto a tu nombre. En la app del celular aparece en «Perfil» cuando tengas la versión más reciente. Solo tú lo ves ahí.
+En la web, abre «Perfil» y mira «Tu cuenta». En una pantalla grande también está arriba a la derecha, debajo de tu nombre. En la app del celular aparece en «Perfil» cuando tengas la versión más reciente. Solo tú lo ves ahí.
 ## No puedo ingresar
 Después de varios intentos fallidos hay que esperar unos minutos. Si olvidaste tu clave, elige recuperarla en la página de ingreso: llega un código a tu correo.
 ## Dice que debo esperar
@@ -334,6 +336,13 @@ Tu rol cuida información de otras personas, así que necesitas tu clave y un c�
 La app se configura en la web y después sirve también en el celular.
 ## Dónde está
 La administración funciona solo en la web. En una pantalla grande aparece en el menú, y en una pequeña, dentro de «Perfil».
+Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para ver lo que tiene:
+- «Comprobaciones»: verificaciones, profesiones por comprobar y representantes de menores.
+- «Fichas y datos»: fichas, importar desde Excel, invitaciones, solicitudes sobre datos y cifras.
+- «Cuidado»: denuncias, peticiones de oración y visitas.
+- «Publicaciones»: editar la agenda y editar Primeros Pasos.
+- «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
+Solo ves lo que tu rol puede abrir. El número amarillo junto a un grupo dice cuánto espera respuesta dentro de él.
 ## Si cambias de teléfono
 Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.
 
@@ -474,7 +483,7 @@ Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conser
 
 # Aprobar grupos | PASTOR
 ## Leer una propuesta
-1. En la web, abre «Administración» y entra a «Propuestas de grupos».
+1. En la web, en «Administración», abre «Roles y grupos» y entra a «Propuestas de grupos».
 2. Mira quién lo propone, en casa de quién sería y qué grupos hay ya en el mismo barrio, con sus cupos.
 3. Decide: «Aprobar», «Pedir un cambio» o «No aprobar». Las dos últimas piden un motivo, que lee quien lo propuso.
 Si falta que alguien confirme su casa, todavía no puedes aprobarla. La tuya la debe aprobar otra persona.
@@ -492,7 +501,7 @@ En «Grupos, ministerios y sectores», ciérralo. Deja de verse en ese momento, 
 
 # Leer las peticiones de oración | PASTOR
 ## Publicar o devolver una
-1. En la web, en «Administración», abre «Peticiones de oración». En la app del celular solo te llega el aviso.
+1. En la web, en «Administración», abre «Cuidado» y entra a «Peticiones de oración». En la app del celular solo te llega el aviso.
 2. Lee la petición completa. No la publiques si nombra a otra persona, cuenta algo íntimo de alguien o trae teléfonos, direcciones o cuentas.
 3. Pulsa «Publicar», o «Devolver» y escribe qué debe cambiar. La persona lee ese texto.
 La tuya la revisa otra persona.
