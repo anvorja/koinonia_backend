@@ -335,7 +335,7 @@ Tu rol cuida información de otras personas, así que necesitas tu clave y un c�
 4. Ingresa de nuevo con tu clave y el código. Si ya usaste un código, espera a que cambie.
 La app se configura en la web y después sirve también en el celular.
 ## Dónde está
-La administración funciona solo en la web. En una pantalla grande aparece en el menú, y en una pequeña, dentro de «Perfil».
+La administración completa está en la web. En una pantalla grande aparece en el menú, y en una pequeña, dentro de «Perfil».
 Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para ver lo que tiene:
 - «Comprobaciones»: verificaciones, profesiones por comprobar y representantes de menores.
 - «Fichas y datos»: fichas, importar desde Excel, invitaciones, solicitudes sobre datos y cifras.
@@ -343,6 +343,9 @@ Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para
 - «Publicaciones»: editar la agenda y editar Primeros Pasos.
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
 Solo ves lo que tu rol puede abrir. El número amarillo junto a un grupo dice cuánto espera respuesta dentro de él.
+## En la app del celular
+Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: ver cuántos pendientes hay, atender denuncias y suspender o reactivar una cuenta. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
+Además del código, pulsa «Desbloquear» y usa tu huella o la clave de tu celular. La pide otra vez si dejas la app más de un minuto. Si tu celular no tiene bloqueo, ponle uno en sus ajustes. Koinonía nunca recibe tu huella.
 ## Si cambias de teléfono
 Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.
 
@@ -480,6 +483,7 @@ Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el hi
 # Suspender cuentas | PASTOR
 ## Suspender
 En «Personas y roles», busca a la persona, abre «Más opciones», pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
+En la app del celular está en «Perfil», «Administración», «Suspender o reactivar».
 ## Reactivar
 Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
 
@@ -517,6 +521,7 @@ Llama a la persona o a las autoridades. No esperes a responder por la aplicació
 # Atender denuncias | PASTOR, CARE_TEAM
 ## Antes de empezar
 Si alguien está en peligro, llama al 123 antes de seguir aquí. Las urgentes salen primero y te dejan un aviso en la campana, sin detalles. Si activaste los avisos en tu celular, también llegan ahí. Las demás no avisan: revisa la lista todos los días.
+En la app del celular están en «Perfil», «Administración», «Denuncias», con los mismos pasos. También se abren al tocar el aviso de una denuncia urgente.
 ## Atender una denuncia
 1. En «Denuncias», ábrela y pulsa «Hacerme cargo». La persona verá que está en revisión.
 2. Agrega notas. Solo las lee el equipo y no se pueden cambiar.
