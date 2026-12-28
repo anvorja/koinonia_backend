@@ -117,6 +117,11 @@ class JdbcAccountRepository implements AccountRepository {
     }
 
     @Override
+    public int count() {
+        return jdbc.sql("SELECT count(*) FROM access.account").query(Integer.class).single();
+    }
+
+    @Override
     public Account createIfAbsent(Account account) {
         jdbc.sql("""
                         INSERT INTO access.account (id, identity_subject, display_name, status, verification)

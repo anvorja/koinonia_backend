@@ -1,5 +1,6 @@
 package com.koinonia.people.api;
 
+import com.koinonia.access.RoleHolders;
 import com.koinonia.people.model.Baptism;
 import com.koinonia.people.model.ImportJob;
 import com.koinonia.people.model.Membership;
@@ -31,10 +32,10 @@ class IndicatorController {
     /** @param minimum a null figure is hidden: it is about fewer people than this, or would give another one away */
     record IndicatorsResponse(int minimum, Integer people, Map<Membership, Integer> membership,
                               Map<Baptism, Integer> baptism, Map<Missing, Integer> missing,
-                              LastImport lastImport, Instant at) {
+                              RoleHolders.Count roles, LastImport lastImport, Instant at) {
         static IndicatorsResponse of(ViewIndicatorsUseCase.Indicators found) {
             return new IndicatorsResponse(SmallCells.MINIMUM, found.people(), found.membership(), found.baptism(),
-                    found.missing(), found.lastImport().map(LastImport::of).orElse(null), found.at());
+                    found.missing(), found.roles(), found.lastImport().map(LastImport::of).orElse(null), found.at());
         }
     }
 

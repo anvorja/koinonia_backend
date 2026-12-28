@@ -82,6 +82,11 @@ class InMemoryAccounts implements AccountRepository {
     }
 
     @Override
+    public int count() {
+        return bySubject.size();
+    }
+
+    @Override
     public Optional<Account> findBySubject(String subject) {
         return Optional.ofNullable(bySubject.get(subject));
     }

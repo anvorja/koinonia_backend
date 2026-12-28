@@ -1,6 +1,7 @@
 package com.koinonia.people.api;
 
 import com.koinonia.access.Identity;
+import com.koinonia.access.RoleHolders;
 import com.koinonia.people.api.DeclarationController.DeclarationResponse;
 import com.koinonia.people.model.Baptism;
 import com.koinonia.people.model.DataRequest;
@@ -18,6 +19,8 @@ import java.security.Principal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -39,10 +42,12 @@ class RecordAdminController {
 
     private final KeepRecordsUseCase keepRecords;
     private final GiveAccessUseCase giveAccess;
+    private final RoleHolders roles;
 
-    RecordAdminController(KeepRecordsUseCase keepRecords, GiveAccessUseCase giveAccess) {
+    RecordAdminController(KeepRecordsUseCase keepRecords, GiveAccessUseCase giveAccess, RoleHolders roles) {
         this.keepRecords = keepRecords;
         this.giveAccess = giveAccess;
+        this.roles = roles;
     }
 
     @GetMapping("/accounts/{accountId}/record")
@@ -60,8 +65,10 @@ class RecordAdminController {
     FoundResponse search(Principal principal, @RequestParam(defaultValue = "") String name,
                          @RequestParam(defaultValue = "0") int page) {
         final KeepRecordsUseCase.Found found = keepRecords.search(principal.getName(), name, page);
-        return new FoundResponse(found.total(), KeepRecordsUseCase.PAGE,
-                found.page().stream().map(RecordItem::of).toList());
+        final Map<UUID, List<String>> held = roles.rolesOf(found.page().stream().map(OfficialRecord::accountId)
+                .filter(Objects::nonNull).toList());
+        return new FoundResponse(found.total(), KeepRecordsUseCase.PAGE, found.page().stream()
+                .map(record -> RecordItem.of(record, held)).toList());
     }
 
     /** Someone who does not use the application yet. */
@@ -141,10 +148,11 @@ class RecordAdminController {
     }
 
     record RecordItem(UUID id, String legalName, Membership membership, String campus, String sourceCode,
-                      boolean hasAccount) {
-        static RecordItem of(OfficialRecord record) {
+                      boolean hasAccount, List<String> roles) {
+        static RecordItem of(OfficialRecord record, Map<UUID, List<String>> held) {
             return new RecordItem(record.id(), record.facts().legalName(), record.facts().membership(),
-                    record.facts().campus(), record.sourceCode(), record.accountId() != null);
+                    record.facts().campus(), record.sourceCode(), record.accountId() != null,
+                    record.accountId() == null ? List.of() : held.getOrDefault(record.accountId(), List.of()));
         }
     }
 

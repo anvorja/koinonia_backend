@@ -23,6 +23,11 @@ class InMemoryRoles implements RoleAssignmentRepository {
     }
 
     @Override
+    public List<RoleAssignment> findAllCurrent(Instant now) {
+        return stored.stream().filter(role -> role.isCurrent(now)).toList();
+    }
+
+    @Override
     public List<RoleAssignment> findCurrentIn(Collection<UUID> scopeIds, Instant now) {
         return stored.stream().filter(role -> role.scopeId() != null && scopeIds.contains(role.scopeId()))
                 .filter(role -> role.isCurrent(now)).toList();

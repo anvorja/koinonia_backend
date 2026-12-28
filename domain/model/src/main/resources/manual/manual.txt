@@ -385,6 +385,7 @@ La clave temporal dura 7 días. Si la pierde o se vence antes de entrar, pulsa �
 Cuando la ficha dice «Ya ingresa con su propia clave», no hay nada que hacer. Nadie de la iglesia puede verla ni cambiarla: si la olvida, la recupera desde la pantalla de ingreso con un código que llega a su correo.
 ## Ver las cifras
 En «Cifras» está cuántas personas hay de cada membresía, el estado del bautismo y qué les falta a las fichas. No hay nombres. Cuando son menos de 5 personas no se dice el número, para que nadie adivine quiénes son; a veces se oculta también otra cifra, porque con una resta se descubriría la primera.
+En «Roles» está cuántas personas con cuenta tienen algún rol, cuántas no tienen ninguno y cuántas hay en cada uno. Ese número siempre se dice, porque los roles ya se ven en «Personas y roles». Quien tiene dos roles cuenta en los dos.
 ## Exportar a Excel
 1. En «Fichas», pulsa «Exportar a Excel». Escribe para qué necesitas la lista y elige solo los datos que vas a usar.
 2. Descarga el archivo, guárdalo donde solo lo veas tú y bórralo al terminar.
@@ -455,6 +456,7 @@ En la lista puedes subir un texto para que se lea antes. Con «Dejar de publicar
 # Dar y quitar roles | PASTOR, SECRETARY, CHURCH_ADMIN, TECHNICAL_ADMIN
 ## Ver quién tiene roles
 Al abrir «Personas y roles» ves a todas las personas con algún rol y cuál tienen. Quien no tiene ninguno aparece cuando lo buscas por nombre o código.
+Pastores y secretaría también ven el rol de cada persona en la lista de «Fichas», y cuántas hay de cada uno en «Cifras».
 ## Dar un rol desde la ficha
 Es el camino más corto para un pastor o la secretaría:
 1. En «Fichas», abre a la persona.

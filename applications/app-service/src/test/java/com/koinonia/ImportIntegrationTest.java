@@ -75,7 +75,7 @@ class ImportIntegrationTest extends IntegrationTest {
         assertThat(confirm(again, text(send(HttpMethod.GET, SECRETARY, JOBS + "/" + again, "")), "")).bodyJson()
                 .extractingPath("$.totals.skipped").isEqualTo(2);
         assertThat(send(HttpMethod.GET, SECRETARY, "/admin/records?name=munoz", "")).bodyJson().isLenientlyEqualTo("""
-                {"total":1,"items":[{"legalName":"Rosa Muñoz Ejemplo","sourceCode":"K-1","hasAccount":false}]}""");
+                {"total":1,"items":[{"legalName":"Rosa Muñoz Ejemplo","sourceCode":"K-1","hasAccount":false,"roles":[]}]}""");
     }
 
     @Test
@@ -103,6 +103,10 @@ class ImportIntegrationTest extends IntegrationTest {
         }
         assertThat(JsonPath.<Integer>read(figures, "$.missing.BIRTH_DATE").longValue())
                 .isEqualTo(count("people.official_record WHERE birth_date IS NULL"));
+        assertThat(JsonPath.<Integer>read(figures, "$.roles.with") + JsonPath.<Integer>read(figures, "$.roles.without"))
+                .isEqualTo((int) count("access.account"));
+        assertThat(JsonPath.<Integer>read(figures, "$.roles.byRole.SECRETARY").longValue())
+                .isEqualTo(count("access.role_assignment WHERE role = 'SECRETARY' AND ended_at IS NULL"));
         assertThat(figures).doesNotContain("Inventada");
         assertThat(send(HttpMethod.GET, MEMBER, "/admin/indicators", "")).hasStatus(HttpStatus.FORBIDDEN);
     }
