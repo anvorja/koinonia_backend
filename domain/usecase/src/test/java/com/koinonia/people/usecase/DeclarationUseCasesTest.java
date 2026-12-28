@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.koinonia.access.CommunityVerifier;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
 import com.koinonia.people.model.Baptism;
 import com.koinonia.people.model.Declaration;
 import com.koinonia.people.model.Membership;
@@ -20,6 +22,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -37,10 +40,12 @@ class DeclarationUseCasesTest {
     private final Verifier verifier = new Verifier();
     private final InMemoryRecords records = new InMemoryRecords();
     private final InMemoryDeclarations declarations = new InMemoryDeclarations();
+    private final SentNotices notices = new SentNotices();
     private final DeclareUseCase declare =
             new DeclareUseCase(people, consents, declarations, new Direct(), clock);
     private final AnswerDeclarationsUseCase answer =
-            new AnswerDeclarationsUseCase(people, verifier, declarations, records, new Direct(), clock);
+            new AnswerDeclarationsUseCase(people, verifier, declarations, records, notices,
+                    new Direct(), clock);
     private final UUID ana = people.add("ana").id();
     private final UUID secretary = people.add("secretary").id();
 
@@ -76,6 +81,7 @@ class DeclarationUseCasesTest {
         assertRejected("INVALID_DATA", () -> answer.reject("secretary", ana, " ", 2));
         answer.reject("secretary", ana, "No la conocemos", 2);
         assertThat(declare.view("ana")).get().extracting(Declaration::answer).isEqualTo("No la conocemos");
+        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.ACCOUNT_ANSWERED, ana));
         assertThat(answer.open("secretary")).isEmpty();
         assertRejected("DECLARATION_CHANGED", () -> answer.review("secretary", ana));
         assertThat(send(BIRTH)).satisfies(sent -> {
@@ -139,11 +145,14 @@ class DeclarationUseCasesTest {
         send(BIRTH);
         final RecordFacts confirmed = facts("Ana Prueba", BIRTH, Baptism.UNVERIFIED);
         assertRejected("ADULTS_ONLY", () -> answer.register("secretary", ana,
-                facts("Ana Prueba", null, null), SUPPORT, 1, false));
+                facts("Ana Prueba", null, null), checked(false), 1));
         final UUID similar = record("Ana Prueba", BIRTH, null);
         assertRejected("POSSIBLE_DUPLICATE",
-                () -> answer.register("secretary", ana, confirmed, SUPPORT, 1, false));
-        answer.register("secretary", ana, confirmed, SUPPORT, 1, true);
+                () -> answer.register("secretary", ana, confirmed, checked(false), 1));
+        assertThat(verifier.verified).isEmpty();
+        assertThat(notices.all()).isEmpty();
+        answer.register("secretary", ana, confirmed, checked(true), 1);
+        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.ACCOUNT_VERIFIED, ana));
         assertThat(records.findByAccount(ana)).get().satisfies(created -> {
             assertThat(created.id()).isNotEqualTo(similar);
             assertThat(created.facts().baptism()).isEqualTo(Baptism.UNVERIFIED);
@@ -152,7 +161,29 @@ class DeclarationUseCasesTest {
         send(BIRTH);
         records.busy = true;
         assertRejected("RECORD_ALREADY_LINKED",
-                () -> answer.register("secretary", ana, confirmed, SUPPORT, 1, true));
+                () -> answer.register("secretary", ana, confirmed, checked(true), 1));
+    }
+
+    @Test
+    void whatWasDeclaredIsNotKeptWithoutCheckingItOneByOne() {
+        send(BIRTH);
+        final RecordFacts declared = facts("Ana Prueba", BIRTH, Baptism.CONFIRMED);
+        assertRejected("INVALID_DATA", () -> answer.register("secretary", ana, declared,
+                new AnswerDeclarationsUseCase.Check(SUPPORT, Set.of(), true), 1));
+        send(BIRTH);
+        assertRejected("INVALID_DATA", () -> answer.register("secretary", ana, declared, checked(true),
+                declarations.stored.get(ana).version()));
+        assertThat(verifier.verified).isEmpty();
+        send(BIRTH);
+        answer.register("secretary", ana, declared,
+                new AnswerDeclarationsUseCase.Check(SUPPORT, EnumSet.allOf(RecordFacts.Field.class), true),
+                declarations.stored.get(ana).version());
+        assertThat(records.findByAccount(ana).orElseThrow().facts().baptism()).isEqualTo(Baptism.CONFIRMED);
+    }
+
+    private static AnswerDeclarationsUseCase.Check checked(boolean anyway) {
+        return new AnswerDeclarationsUseCase.Check(SUPPORT, Set.of(RecordFacts.Field.LEGAL_NAME,
+                RecordFacts.Field.BIRTH_DATE, RecordFacts.Field.MEMBERSHIP), anyway);
     }
 
     @Test

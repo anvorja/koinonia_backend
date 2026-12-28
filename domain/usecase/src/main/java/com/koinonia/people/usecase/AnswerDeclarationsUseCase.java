@@ -3,6 +3,8 @@ package com.koinonia.people.usecase;
 import com.koinonia.access.CommunityVerifier;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.people.model.Age;
 import com.koinonia.people.model.Declaration;
 import com.koinonia.people.model.Names;
@@ -18,6 +20,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -31,15 +34,18 @@ public class AnswerDeclarationsUseCase {
     private final CommunityVerifier verifier;
     private final DeclarationRepository declarations;
     private final OfficialRecordRepository records;
+    private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public AnswerDeclarationsUseCase(People people, CommunityVerifier verifier, DeclarationRepository declarations,
-                                     OfficialRecordRepository records, UnitOfWork unitOfWork, Clock clock) {
+                                     OfficialRecordRepository records, Notices notices, UnitOfWork unitOfWork,
+                                     Clock clock) {
         this.people = people;
         this.verifier = verifier;
         this.declarations = declarations;
         this.records = records;
+        this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
@@ -85,7 +91,7 @@ public class AnswerDeclarationsUseCase {
             if (!accountId.equals(record.accountId()) && !records.link(recordId, accountId, now)) {
                 throw PeopleException.alreadyLinked();
             }
-            verifier.verify(subject, accountId);
+            welcome(subject, accountId);
             return recordId;
         });
     }
@@ -93,11 +99,10 @@ public class AnswerDeclarationsUseCase {
     /**
      * The person is new for the office.
      *
-     * @param facts  what the office confirmed, not what the person declared
-     * @param anyway the office already looked at the records that seem to be of the same person
+     * @param facts what the office confirmed, not what the person declared
+     * @param check how it was confirmed
      */
-    public void register(String subject, UUID accountId, RecordFacts facts, String support, int version,
-                         boolean anyway) {
+    public void register(String subject, UUID accountId, RecordFacts facts, Check check, int version) {
         final Identity keeper = people.recordKeeper(subject);
         requireOther(keeper, accountId);
         final Instant now = clock.instant();
@@ -105,17 +110,17 @@ public class AnswerDeclarationsUseCase {
         if (!Age.isAdult(valid.birthDate(), dayOf(now))) {
             throw PeopleException.adultsOnly();
         }
-        if (!anyway && records.findCandidates(List.of(), List.of(valid)).stream()
+        if (!check.anyway() && records.findCandidates(List.of(), List.of(valid)).stream()
                 .anyMatch(record -> Names.maybeSame(record.facts(), valid))) {
             throw PeopleException.possibleDuplicate();
         }
         unitOfWork.run(() -> {
-            accept(accountId, version);
-            if (!records.save(new RecordChange(OfficialRecord.empty(accountId, null).next(valid), support,
-                    keeper.id(), now), 0)) {
+            accept(accountId, version).requireChecked(valid, check.confirmed());
+            if (!records.save(new RecordChange(OfficialRecord.empty(accountId, null).next(valid),
+                    check.support(), keeper.id(), now), 0)) {
                 throw PeopleException.alreadyLinked();
             }
-            verifier.verify(subject, accountId);
+            welcome(subject, accountId);
             return valid;
         });
     }
@@ -123,9 +128,18 @@ public class AnswerDeclarationsUseCase {
     public void reject(String subject, UUID accountId, String reason, int version) {
         final Identity keeper = people.recordKeeper(subject);
         requireOther(keeper, accountId);
-        if (!declarations.reject(openOne(accountId).requireOpen(version).reject(reason), keeper.id())) {
-            throw PeopleException.declarationChanged();
-        }
+        unitOfWork.run(() -> {
+            if (!declarations.reject(openOne(accountId).requireOpen(version).reject(reason), keeper.id())) {
+                throw PeopleException.declarationChanged();
+            }
+            notices.send(NoticeKind.ACCOUNT_ANSWERED, List.of(accountId));
+            return accountId;
+        });
+    }
+
+    private void welcome(String subject, UUID accountId) {
+        verifier.verify(subject, accountId);
+        notices.send(NoticeKind.ACCOUNT_VERIFIED, List.of(accountId));
     }
 
     /** What was declared is no longer needed: the record and its history say what was confirmed, and by whom. */
@@ -150,6 +164,14 @@ public class AnswerDeclarationsUseCase {
         if (keeper.id().equals(accountId)) {
             throw PeopleException.ownRecord();
         }
+    }
+
+    /**
+     * @param support   the document or the person that confirmed it
+     * @param confirmed the declared fields that were compared, one by one
+     * @param anyway    the office already looked at the records that seem to be of the same person
+     */
+    public record Check(String support, Set<RecordFacts.Field> confirmed, boolean anyway) {
     }
 
     public record Waiting(Declaration declaration, Identity author) {

@@ -13,7 +13,7 @@ Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos est�
 ## Moverte por la aplicación
 Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. Oración está en Inicio, más abajo de los encuentros; en un computador también está en el menú. En Perfil está todo lo tuyo.
 ## Tus avisos
-La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas y novedades de tus peticiones de oración. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
+La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas, la respuesta a tu verificación y novedades de tus peticiones de oración. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos, usa los ajustes de tu celular.
 ## Tu nombre y la apariencia
 En «Perfil» escribes el nombre con el que quieres que te vean. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
@@ -30,8 +30,8 @@ El código sirve una sola vez y vence a los 7 días.
 1. En Inicio, pulsa «Pedir la verificación».
 2. Permite que la iglesia guarde tus datos, si todavía no lo hiciste.
 3. Escribe tu nombre completo, tu fecha de nacimiento y tu relación con la iglesia, y pulsa «Enviar a la iglesia».
-4. La oficina lo revisa y ves la respuesta en la misma página.
-Mientras esperas puedes corregir los datos o retirar la solicitud. Si no la aceptan, lees el motivo y puedes enviarla de nuevo.
+4. La oficina lo revisa. Te llega un aviso a la campana y ves la respuesta en la misma página.
+Mientras la oficina no responda, puedes corregir los datos sin perder tu turno, o retirar la solicitud. Si no la aceptan, lees el motivo y puedes enviarla de nuevo.
 ## Si tienes menos de 18 años
 La iglesia te registra en la oficina con el adulto que te representa. La comunidad nunca ve el perfil de una persona menor de edad.
 
@@ -332,8 +332,9 @@ Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, a
 1. En «Verificaciones», abre a quien lleva más tiempo esperando.
 2. Compara lo que declaró con las fichas parecidas.
 3. Si ya tiene ficha, pulsa «Es esta persona». Si a esa ficha le falta la fecha de nacimiento, se guarda la que declaró.
-4. Si no tiene ficha, pulsa «Crear una ficha nueva». El nombre, la fecha de nacimiento y desde cuándo asiste ya vienen escritos con lo que declaró: compáralos con su documento o con el registro de la iglesia, y corrige solo lo que esté mal. La relación con la iglesia y el bautismo los eliges tú.
-5. Escribe cómo confirmaste quién es. Queda en el historial.
+4. Si no tiene ficha, pulsa «Crear una ficha nueva». Lo que declaró ya viene escrito: compara cada dato con su documento o con el registro de la iglesia, corrige lo que esté mal y marca «Lo comprobé». Sin esas marcas no se guarda. Si no puedes comprobar desde cuándo asiste, déjalo vacío; si no puedes comprobar el bautismo, elige «Sin verificar».
+5. Escribe cómo confirmaste quién es, por ejemplo, «Cédula y acta de bautismo». Se pide también la primera vez, para que después se sepa en qué se basó la ficha. Queda en el historial.
+La lista se actualiza sola; también puedes pulsar «Actualizar». La persona recibe un aviso cuando respondes.
 Si aparece un aviso de posible repetida, la verificación todavía no se guardó: revisa la otra ficha y confirma solo si es otra persona. Terminaste cuando desaparece de la lista.
 ## No aceptar
 Pulsa «No aceptar» y escribe el motivo. La persona lo lee y puede corregir y enviar de nuevo.

@@ -21,7 +21,8 @@ class DeclarationIntegrationTest extends IntegrationTest {
              "attendingSince":"1999-01-10","baptism":"CONFIRMED","phone":"3001234567","reference":"El coro"}""";
     private static final String CONFIRMED = """
             {"legalName":"Olga Prueba Ejemplo","birthDate":"1970-04-05","membership":"RECOGNIZED",
-             "note":"La conoce el pastor","version":%d}""";
+             "note":"La conoce el pastor","version":%d,
+             "confirmed":["LEGAL_NAME","BIRTH_DATE","MEMBERSHIP"]}""";
 
     private final String olga = UUID.randomUUID().toString();
     private String queued;
@@ -39,6 +40,7 @@ class DeclarationIntegrationTest extends IntegrationTest {
     @AfterEach
     void onlyTheSample() {
         jdbc.sql("DELETE FROM people.declaration").update();
+        jdbc.sql("DELETE FROM notices.notice").update();
         jdbc.sql("DELETE FROM people.record_access").update();
         jdbc.sql("DELETE FROM people.official_record_change WHERE record_id IN "
                 + "(SELECT id FROM people.official_record WHERE legal_name LIKE 'Olga%')").update();
@@ -60,8 +62,12 @@ class DeclarationIntegrationTest extends IntegrationTest {
                 "{\"declaration\":{\"status\":\"OPEN\",\"answer\":null,\"version\":2}}");
         assertThat(send(HttpMethod.POST, SECRETARY, queued + "/record", CONFIRMED.formatted(1)))
                 .hasStatus(HttpStatus.CONFLICT);
+        assertThat(send(HttpMethod.POST, SECRETARY, queued + "/record",
+                CONFIRMED.formatted(2).replace(",\"MEMBERSHIP\"", ""))).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(send(HttpMethod.POST, SECRETARY, queued + "/record", CONFIRMED.formatted(2)))
                 .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(send(HttpMethod.GET, olga, "/me/notices", "")).bodyJson().extractingPath("$.notices[*].kind")
+                .asArray().containsExactlyInAnyOrder("ACCOUNT_VERIFIED", "ACCOUNT_ANSWERED");
         assertThat(send(HttpMethod.GET, olga, "/me", "")).bodyJson().extractingPath("$.communityAccess")
                 .isEqualTo(true);
         assertThat(send(HttpMethod.GET, olga, "/me/data", "")).bodyJson().isLenientlyEqualTo(
