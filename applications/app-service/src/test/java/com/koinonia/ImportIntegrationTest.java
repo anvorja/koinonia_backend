@@ -75,7 +75,8 @@ class ImportIntegrationTest extends IntegrationTest {
         assertThat(confirm(again, text(send(HttpMethod.GET, SECRETARY, JOBS + "/" + again, "")), "")).bodyJson()
                 .extractingPath("$.totals.skipped").isEqualTo(2);
         assertThat(send(HttpMethod.GET, SECRETARY, "/admin/records?name=munoz", "")).bodyJson().isLenientlyEqualTo("""
-                {"total":1,"items":[{"legalName":"Rosa Muñoz Ejemplo","sourceCode":"K-1","hasAccount":false,"roles":[]}]}""");
+                {"total":1,"items":[{"legalName":"Rosa Muñoz Ejemplo","sourceCode":"K-1","hasAccount":false,
+                "roles":[]}]}""");
     }
 
     @Test
