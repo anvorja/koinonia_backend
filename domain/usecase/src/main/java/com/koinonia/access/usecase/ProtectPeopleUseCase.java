@@ -4,6 +4,7 @@ import com.koinonia.access.Identity;
 import com.koinonia.access.Pastors;
 import com.koinonia.access.Protection;
 import com.koinonia.access.Protector;
+import com.koinonia.access.VerificationDesk;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.AccountStatus;
@@ -17,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-public class ProtectPeopleUseCase implements Protection, Pastors {
+public class ProtectPeopleUseCase implements Protection, Pastors, VerificationDesk {
     private static final int MAX_PEOPLE = 1000;
 
     private final AccountRepository accounts;
@@ -63,6 +64,16 @@ public class ProtectPeopleUseCase implements Protection, Pastors {
     @Override
     public List<Pastor> all() {
         return team().filter(AccountRoles::reviewsPrayers).map(ProtectPeopleUseCase::pastor).toList();
+    }
+
+    @Override
+    public void ask(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.VERIFICATION_REQUEST);
+    }
+
+    @Override
+    public List<UUID> attendants() {
+        return team().filter(AccountRoles::verifiesPeople).map(person -> person.account().id()).toList();
     }
 
     private static Pastor pastor(AccountRoles person) {

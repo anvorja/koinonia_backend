@@ -54,6 +54,8 @@ class DeclarationIntegrationTest extends IntegrationTest {
         assertThat(send(HttpMethod.PUT, olga, MINE, DECLARED)).hasStatusOk();
         assertThat(send(HttpMethod.GET, SECRETARY, QUEUE, "")).bodyJson().extractingPath("$[*].legalName").asArray()
                 .containsExactly("Olga Prueba Ejemplo");
+        assertThat(send(HttpMethod.GET, SECRETARY, "/me/notices", "")).bodyJson()
+                .extractingPath("$.notices[*].kind").asArray().containsExactly("VERIFICATION_WAITING");
         assertThat(send(HttpMethod.POST, SECRETARY, queued + "/rejection",
                 "{\"reason\":\"Falta tu segundo apellido\",\"version\":1}")).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(send(HttpMethod.GET, olga, MINE, "")).bodyJson().isLenientlyEqualTo(

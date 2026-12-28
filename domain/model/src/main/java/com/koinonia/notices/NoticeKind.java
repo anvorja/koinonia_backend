@@ -7,6 +7,7 @@ package com.koinonia.notices;
 public enum NoticeKind {
     ACCOUNT_VERIFIED("Tu cuenta ya está verificada", "La iglesia confirmó tu cuenta. Ya puedes ver la comunidad."),
     ACCOUNT_ANSWERED("Respuesta a tu verificación", "La oficina respondió tu solicitud. Ábrela para leerla."),
+    VERIFICATION_WAITING("Verificación por responder", "Una persona espera que la oficina la verifique, desde la web."),
     URGENT_REPORT("Denuncia urgente", "Hay una denuncia urgente por revisar."),
     CONTACT_ASKED("Solicitud de contacto", "Una persona quiere hablar contigo. Mira la solicitud y decide."),
     CONTACT_ANSWERED("Respuesta a tu solicitud", "Respondieron tu solicitud de contacto."),
