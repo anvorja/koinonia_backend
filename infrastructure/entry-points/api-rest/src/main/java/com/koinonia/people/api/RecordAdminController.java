@@ -1,6 +1,7 @@
 package com.koinonia.people.api;
 
 import com.koinonia.access.Identity;
+import com.koinonia.people.api.DeclarationController.DeclarationResponse;
 import com.koinonia.people.model.Baptism;
 import com.koinonia.people.model.DataRequest;
 import com.koinonia.people.model.Membership;
@@ -138,9 +139,10 @@ class RecordAdminController {
      * @param recordId null while the church keeps nothing about this account
      * @param code     null while the person has no account
      * @param self     someone else must change the record of the caller
+     * @param declared what the person sent to be recognized, while nobody has answered it
      */
     record PersonFileResponse(UUID recordId, String displayName, String code, String sourceCode, boolean self,
-                              ContactResponse contact,
+                              ContactResponse contact, DeclarationResponse declared,
                               RecordResponse official, List<ChangeResponse> history) {
         static PersonFileResponse of(KeepRecordsUseCase.PersonFile file) {
             return new PersonFileResponse(file.official().map(OfficialRecord::id).orElse(null),
@@ -149,6 +151,7 @@ class RecordAdminController {
                     file.official().map(OfficialRecord::sourceCode).orElse(null), file.self(),
                     file.personal().map(data -> new ContactResponse(data.phone(), data.neighborhood(),
                             data.birthDate(), data.address(), file.mayContact())).orElse(null),
+                    file.declared().map(DeclarationResponse::of).orElse(null),
                     file.official().map(record -> RecordResponse.of(record, file.today())).orElse(null),
                     file.history().stream().map(change -> new ChangeResponse(RecordResponse.of(change.result(), null),
                             change.note(), change.changedAt())).toList());

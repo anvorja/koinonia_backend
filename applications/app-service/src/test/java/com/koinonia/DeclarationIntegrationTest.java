@@ -97,6 +97,8 @@ class DeclarationIntegrationTest extends IntegrationTest {
     void whatWasDeclaredGoesWithTheConsentAndOnlyTheOfficeSeesIt() {
         assertThat(send(HttpMethod.PUT, olga, MINE, DECLARED)).hasStatusOk();
         assertThat(send(HttpMethod.GET, olga, QUEUE, "")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(send(HttpMethod.GET, SECRETARY, queued.replace("declarations", "accounts") + "/record", ""))
+                .hasStatusOk().bodyJson().extractingPath("$.declared.legalName").isEqualTo("Olga Prueba Ejemplo");
         assertThat(send(HttpMethod.GET, PASSWORD_ONLY + SECRETARY, queued, "")).hasStatus(HttpStatus.FORBIDDEN);
         consent(false);
         assertThat(send(HttpMethod.GET, SECRETARY, QUEUE, "")).hasStatusOk().bodyJson().extractingPath("$").asArray()

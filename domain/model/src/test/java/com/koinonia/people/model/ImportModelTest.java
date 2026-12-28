@@ -102,6 +102,20 @@ class ImportModelTest {
     }
 
     @Test
+    void theDeclaredBirthDateOnlyFillsAnEmptyOneThatItDoesNotContradict() {
+        final LocalDate since = LocalDate.of(2018, 3, 4);
+        final LocalDate birth = LocalDate.of(1990, 5, 14);
+        final RecordFacts current = new RecordFacts("Ana Prueba", null, Membership.RECOGNIZED, since, null,
+                Baptism.UNVERIFIED, null, null, null, null, null, null);
+        assertThat(current.withMissingBirthDate(null)).isSameAs(current);
+        assertThat(current.withMissingBirthDate(since.plusDays(1))).isSameAs(current);
+        final RecordFacts filled = current.withMissingBirthDate(birth);
+        assertThat(filled.birthDate()).isEqualTo(birth);
+        assertThat(filled.attendingSince()).isEqualTo(since);
+        assertThat(filled.withMissingBirthDate(since)).isSameAs(filled);
+    }
+
+    @Test
     void aRowOfTheTemplateIsUnderstood() {
         final ImportRow row = ImportRow.read(row(2, Map.of("Barrio", "Laureles", "fecha_nacimiento", "14/5/1990",
                 "inicio_membresia", "2019-08-18", "bautismo_confirmado", "Sí")), TODAY);

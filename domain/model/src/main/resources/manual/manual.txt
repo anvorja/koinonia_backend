@@ -331,8 +331,9 @@ Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, a
 ## Responder una verificación
 1. En «Verificaciones», abre a quien lleva más tiempo esperando.
 2. Compara lo que declaró con las fichas parecidas.
-3. Si ya tiene ficha, pulsa «Es esta persona». Si no, «Crear una ficha nueva» y deja solo los datos que confirmaste.
-4. Escribe cómo confirmaste quién es. Queda en el historial.
+3. Si ya tiene ficha, pulsa «Es esta persona». Si a esa ficha le falta la fecha de nacimiento, se guarda la que declaró.
+4. Si no tiene ficha, pulsa «Crear una ficha nueva». El nombre, la fecha de nacimiento y desde cuándo asiste ya vienen escritos con lo que declaró: compáralos con su documento o con el registro de la iglesia, y corrige solo lo que esté mal. La relación con la iglesia y el bautismo los eliges tú.
+5. Escribe cómo confirmaste quién es. Queda en el historial.
 Si aparece un aviso de posible repetida, la verificación todavía no se guardó: revisa la otra ficha y confirma solo si es otra persona. Terminaste cuando desaparece de la lista.
 ## No aceptar
 Pulsa «No aceptar» y escribe el motivo. La persona lo lee y puede corregir y enviar de nuevo.
@@ -341,13 +342,13 @@ Pulsa «No aceptar» y escribe el motivo. La persona lo lee y puede corregir y e
 2. Copia el enlace o el código y envíaselo solo a esa persona. No se puede volver a ver.
 Sirve una vez y vence a los 7 días. Si te equivocaste, cancélala.
 ## Verificar o retirar la verificación a mano
-En «Personas y roles», busca a la persona y confirma el código de su cuenta antes de cambiar algo: dos personas pueden llamarse igual. Si le retiras la verificación, deja de ver lo de la comunidad y sus roles dejan de funcionar.
+En «Personas y roles», busca a la persona y confirma el código de su cuenta antes de cambiar algo: dos personas pueden llamarse igual. Si la persona ya envió su solicitud, respóndela mejor en «Verificaciones»: ahí la verificas y creas su ficha en un solo paso. Si le retiras la verificación, deja de ver lo de la comunidad y sus roles dejan de funcionar.
 
 # Fichas y acceso | PASTOR, SECRETARY
 ## Registrar a una persona
 En «Fichas», pulsa «Registrar una persona». Escribe solo lo que ella o un documento confirmó. Tener ficha no crea una cuenta ni muestra nada a la comunidad.
 ## Cambiar datos oficiales
-Abre la ficha, pulsa «Editar» y escribe el motivo o soporte. El cambio queda en el historial. Tu propia ficha la debe cambiar otra persona.
+Abre la ficha, pulsa «Editar» y escribe el motivo o soporte. Si a la ficha le falta un dato que la persona ya declaró, el formulario lo trae escrito para que solo lo compares. El cambio queda en el historial. Tu propia ficha la debe cambiar otra persona.
 ## Importar desde Excel
 1. Prepara un libro .xlsx de máximo 500 personas y 1 MB, con las columnas id_origen, nombres, apellidos y estado_membresia.
 2. En «Importar desde Excel», elígelo y pulsa «Revisar el archivo». Todavía no cambia nada.

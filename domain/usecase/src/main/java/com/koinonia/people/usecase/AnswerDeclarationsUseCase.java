@@ -67,19 +67,19 @@ public class AnswerDeclarationsUseCase {
                 verifier.wasWithdrawn(accountId), keeper.id().equals(accountId), similar);
     }
 
-    /** The person already had a record, which stays as it is. */
+    /** The person already had a record. It stays as it is, and only gets the birth date if it had none. */
     public void join(String subject, UUID accountId, UUID recordId, String support, int version) {
         final Identity keeper = people.recordKeeper(subject);
         requireOther(keeper, accountId);
         unitOfWork.run(() -> {
-            accept(accountId, version);
+            final LocalDate declared = accept(accountId, version).facts().birthDate();
             final OfficialRecord record = records.findById(recordId).orElseThrow(PeopleException::notFound);
             final Instant now = clock.instant();
             if (record.facts().birthDate() != null && !Age.isAdult(record.facts().birthDate(), dayOf(now))) {
                 throw PeopleException.adultsOnly();
             }
-            if (!records.save(new RecordChange(record.next(record.facts()), support, keeper.id(), now),
-                    record.version())) {
+            if (!records.save(new RecordChange(record.next(record.facts().withMissingBirthDate(declared)),
+                    support, keeper.id(), now), record.version())) {
                 throw PeopleException.recordChanged();
             }
             if (!accountId.equals(record.accountId()) && !records.link(recordId, accountId, now)) {
@@ -129,10 +129,12 @@ public class AnswerDeclarationsUseCase {
     }
 
     /** What was declared is no longer needed: the record and its history say what was confirmed, and by whom. */
-    private void accept(UUID accountId, int version) {
-        if (!declarations.accept(openOne(accountId).requireOpen(version))) {
+    private Declaration accept(UUID accountId, int version) {
+        final Declaration declaration = openOne(accountId).requireOpen(version);
+        if (!declarations.accept(declaration)) {
             throw PeopleException.declarationChanged();
         }
+        return declaration;
     }
 
     private Declaration openOne(UUID accountId) {
