@@ -1,7 +1,8 @@
 package com.koinonia.bff;
 
-import java.security.Principal;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,16 +17,18 @@ class SessionController {
     }
 
     @GetMapping("/bff/session")
-    SessionResponse session(Principal principal, CsrfToken csrf) {
-        return new SessionResponse(principal != null, csrf.getParameterName(), csrf.getToken(),
-                secondFactorHere);
+    SessionResponse session(@AuthenticationPrincipal OidcUser user, CsrfToken csrf) {
+        return new SessionResponse(user != null, user == null ? null : user.getEmail(),
+                csrf.getParameterName(), csrf.getToken(), secondFactorHere);
     }
 
     /**
      * The CSRF pair is meant for the logout form, which must be a full page navigation.
      *
+     * @param email            the one this person signs in with, as the provider tells it
      * @param secondFactorHere the provider has no page to set up the authenticator app, so the web app shows its own
      */
-    record SessionResponse(boolean authenticated, String csrfParameter, String csrfToken, boolean secondFactorHere) {
+    record SessionResponse(boolean authenticated, String email, String csrfParameter, String csrfToken,
+                           boolean secondFactorHere) {
     }
 }

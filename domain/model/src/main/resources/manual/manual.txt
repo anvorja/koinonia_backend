@@ -200,6 +200,8 @@ Abre su perfil y pulsa «Bloquear». Ninguno verá el perfil, los talentos ni lo
 Nadie de la iglesia te pedirá tu clave ni tus códigos. Si usas un equipo compartido, cierra la sesión en «Perfil».
 
 # Si algo no funciona | EVERYONE
+## Con qué correo ingresas
+En la web, abre «Perfil» y mira «Tu cuenta». En una pantalla grande también está abajo en el menú, junto a tu nombre. En la app del celular aparece en «Perfil» cuando tengas la versión más reciente. Solo tú lo ves ahí.
 ## No puedo ingresar
 Después de varios intentos fallidos hay que esperar unos minutos. Si olvidaste tu clave, elige recuperarla en la página de ingreso: llega un código a tu correo.
 ## Dice que debo esperar
@@ -436,7 +438,7 @@ Si no aparece el botón, ahí mismo dice por qué: por ejemplo, su cuenta no est
 ## Dar un rol desde «Personas y roles»
 Busca a la persona por nombre o código, confirma el código y pulsa «Dar un rol». El nombre es el que ella eligió para su cuenta, y puede ser distinto al de su ficha.
 ## Copiar el código
-En la web, pulsa el ícono de copiar junto al código. Está en la ficha, en «Personas y roles», en «Perfil» y en «Familia y hogar».
+En la web, pulsa el ícono de copiar junto al código. Está en la ficha, en «Personas y roles», en «Perfil» y en «Familia y hogar». En la versión más reciente de la app, está en «Perfil», al lado de tu nombre.
 Da solo lo que la persona necesita. Nadie cambia sus propios roles.
 ## Quitar un rol
 En la ficha o en «Personas y roles», pulsa «Quitar» junto al rol. La persona conserva su cuenta y deja de tener ese permiso al instante.

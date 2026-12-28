@@ -86,6 +86,9 @@ class ApiIntegrationTest extends IntegrationTest {
                 .extractingPath("$.authenticated").isEqualTo(false);
         assertThat(mvc.get().uri("/bff/session").with(oidcLogin())).bodyText()
                 .contains("\"authenticated\":true").doesNotContain("id-token");
+        assertThat(mvc.get().uri("/bff/session")).bodyJson().extractingPath("$.email").isNull();
+        assertThat(mvc.get().uri("/bff/session").with(oidcLogin().idToken(token -> token.claim("email",
+                "miembro@ejemplo.test")))).bodyJson().extractingPath("$.email").isEqualTo("miembro@ejemplo.test");
     }
 
     @Test
