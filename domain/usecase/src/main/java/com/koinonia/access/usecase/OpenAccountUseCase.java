@@ -81,6 +81,12 @@ public class OpenAccountUseCase implements AccountOpener {
         });
     }
 
+    @Override
+    public boolean hasOwnPassword(String subject, UUID accountId) {
+        verifier(subject);
+        return !credentials.isUnused(accounts.findById(accountId).orElseThrow(RoleChangeException::notFound).subject());
+    }
+
     private Instant expiryOf(UUID accountId) {
         final Instant expiresAt = clock.instant().plus(VALID);
         temporary.save(accountId, expiresAt);

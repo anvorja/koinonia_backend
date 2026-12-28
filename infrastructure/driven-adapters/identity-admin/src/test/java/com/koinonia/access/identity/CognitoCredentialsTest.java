@@ -73,12 +73,14 @@ class CognitoCredentialsTest {
     void onlyWhoHasNotChosenAPasswordGetsAnotherOne() {
         answers.put("AdminGetUser", "{\"Username\":\"s1\",\"UserStatus\":\"FORCE_CHANGE_PASSWORD\"}");
         assertThat(credentials.findUnused("ana@ejemplo.test")).contains("s1");
+        assertThat(credentials.isUnused("s1")).isTrue();
         assertThat(credentials.renew("s1", "other")).isTrue();
         assertThat(received.getLast()).startsWith("AdminSetUserPassword").contains("\"Permanent\":false");
         credentials.expire("s1");
         assertThat(received.getLast()).startsWith("AdminSetUserPassword").doesNotContain("other");
         answers.put("AdminGetUser", "{\"Username\":\"s1\",\"UserStatus\":\"CONFIRMED\"}");
         final int before = received.size();
+        assertThat(credentials.isUnused("s1")).isFalse();
         assertThat(credentials.renew("s1", "other")).isFalse();
         credentials.expire("s1");
         assertThat(received.subList(before, received.size())).allMatch(call -> call.startsWith("AdminGetUser"));

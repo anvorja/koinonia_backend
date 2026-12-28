@@ -48,6 +48,13 @@ public class GiveAccessUseCase {
         }).toList();
     }
 
+    /** {@code false} also while the person has no account. */
+    public boolean hasOwnPassword(String subject, UUID recordId) {
+        people.recordKeeper(subject);
+        final UUID accountId = records.findById(recordId).orElseThrow(PeopleException::notFound).accountId();
+        return accountId != null && accounts.hasOwnPassword(subject, accountId);
+    }
+
     private AccountOpener.Opened open(String subject, Identity keeper, OfficialRecord record) {
         if (keeper.id().equals(record.accountId())) {
             throw PeopleException.ownRecord();

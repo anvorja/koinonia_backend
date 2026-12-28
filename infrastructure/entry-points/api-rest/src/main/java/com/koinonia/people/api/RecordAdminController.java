@@ -82,6 +82,12 @@ class RecordAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Apart from the record, which must open even when the identity provider does not answer. */
+    @GetMapping("/records/{recordId}/access")
+    AccessResponse access(Principal principal, @PathVariable UUID recordId) {
+        return new AccessResponse(giveAccess.hasOwnPassword(principal.getName(), recordId));
+    }
+
     /** The answer carries the temporary passwords, which cannot be read again later. */
     @PostMapping("/record-accesses")
     ResponseEntity<List<GiveAccessUseCase.Given>> giveAccess(Principal principal,
@@ -122,6 +128,10 @@ class RecordAdminController {
 
     record AccessBody(@NotEmpty(message = "Elige al menos una persona.")
                       @Size(max = MAX_ACCESSES, message = "Máximo {max} personas cada vez.") List<UUID> recordIds) {
+    }
+
+    /** @param ownPassword the person already chose it, so another temporary one is refused */
+    record AccessResponse(boolean ownPassword) {
     }
 
     record CreatedResponse(UUID id) {

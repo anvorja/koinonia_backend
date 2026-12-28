@@ -368,8 +368,12 @@ Abre la ficha, pulsa «Editar» y escribe el motivo o soporte. Si a la ficha le 
 La columna direccion es opcional y solo sirve para las visitas.
 Usa siempre el mismo id_origen para la misma persona: así se actualiza y no se repite.
 ## Dar acceso a Koinonía
-Desde la ficha, o al terminar una importación, crea la clave temporal. Es para adultos con correo registrado.
-La clave se muestra una sola vez. Entrégala solo a esa persona, en privado. Si la pierde o se vence, dale otra. Cuando ya eligió la suya, nadie puede cambiársela desde Koinonía.
+Sirve para que entre alguien que no creó su cuenta por sí mismo, por ejemplo una persona mayor o alguien importado desde Excel. Es para adultos con correo registrado.
+1. Abre su ficha y, en «Acceso a Koinonía», pulsa «Dar acceso». Al terminar una importación también puedes darlo a todas las personas nuevas.
+2. La clave temporal se muestra una sola vez. Entrégala solo a esa persona, en privado: Koinonía no se la envía.
+3. La persona ingresa con su correo y esa clave, y elige una propia.
+La clave temporal dura 7 días. Si la pierde o se vence antes de entrar, pulsa «Dar otra clave temporal».
+Cuando la ficha dice «Ya ingresa con su propia clave», no hay nada que hacer. Nadie de la iglesia puede verla ni cambiarla: si la olvida, la recupera desde la pantalla de ingreso con un código que llega a su correo.
 ## Ver las cifras
 En «Cifras» está cuántas personas hay de cada membresía, el estado del bautismo y qué les falta a las fichas. No hay nombres. Cuando son menos de 5 personas no se dice el número, para que nadie adivine quiénes son; a veces se oculta también otra cifra, porque con una resta se descubriría la primera.
 ## Exportar a Excel
