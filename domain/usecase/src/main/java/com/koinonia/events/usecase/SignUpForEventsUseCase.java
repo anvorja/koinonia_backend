@@ -60,7 +60,7 @@ public class SignUpForEventsUseCase {
         final boolean community = communityAccess.isGranted(subject);
         quotas.signUpForEvent(subject);
         unitOfWork.run(() -> {
-            // Before locking the event: withdrawing the consent goes in that order too, so two never wait for each other.
+            // Before the event: withdrawing the consent goes in that order too, so they never wait for each other.
             if (!consents.givenUntilCommit(caller.id()).contains(Purpose.PERSONAL_DATA)) {
                 throw EventException.notReady(Need.CONSENT.message);
             }

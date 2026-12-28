@@ -13,7 +13,7 @@ Después revisa tus datos en «Perfil», «Tus datos», y pulsa «Mis datos est�
 ## Moverte por la aplicación
 Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros Pasos explica cómo es la iglesia. Agenda tiene los encuentros. Talentos es para la comunidad verificada. Oración está en Inicio, más abajo de los encuentros; en un computador también está en el menú. En Perfil está todo lo tuyo.
 ## Tus avisos
-La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas, la respuesta a tu verificación novedades de tus peticiones de oración y cambios en los encuentros en los que te inscribiste. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
+La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas, la respuesta a tu verificación, novedades de tus peticiones de oración y cambios en los encuentros en los que te inscribiste. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos, usa los ajustes de tu celular.
 ## Tu nombre y la apariencia
 En «Perfil» escribes el nombre con el que quieres que te vean y pulsas «Guardar nombre». En la app del celular, toca primero el lápiz; si lo tocaste por error, pulsa «Volver» y tu nombre queda igual. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
