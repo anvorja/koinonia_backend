@@ -3,6 +3,7 @@ package com.koinonia.people.usecase;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.people.model.DataRequest;
+import com.koinonia.people.model.Declaration;
 import com.koinonia.people.model.Names;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.model.PeopleException;
@@ -10,6 +11,7 @@ import com.koinonia.people.model.PersonalData;
 import com.koinonia.people.model.RecordChange;
 import com.koinonia.people.model.RecordFacts;
 import com.koinonia.people.model.gateways.DataRequestRepository;
+import com.koinonia.people.model.gateways.DeclarationRepository;
 import com.koinonia.people.model.gateways.OfficialRecordRepository;
 import com.koinonia.people.model.gateways.PersonalDataRepository;
 import com.koinonia.privacy.Consents;
@@ -34,17 +36,19 @@ public class KeepRecordsUseCase {
     private final Consents consents;
     private final PersonalDataRepository personalData;
     private final OfficialRecordRepository records;
+    private final DeclarationRepository declarations;
     private final DataRequestRepository requests;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public KeepRecordsUseCase(People people, Consents consents, PersonalDataRepository personalData,
-                              OfficialRecordRepository records, DataRequestRepository requests,
-                              UnitOfWork unitOfWork, Clock clock) {
+                              OfficialRecordRepository records, DeclarationRepository declarations,
+                              DataRequestRepository requests, UnitOfWork unitOfWork, Clock clock) {
         this.people = people;
         this.consents = consents;
         this.personalData = personalData;
         this.records = records;
+        this.declarations = declarations;
         this.requests = requests;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
@@ -70,8 +74,13 @@ public class KeepRecordsUseCase {
         final Set<Purpose> given = accountId == null ? Set.of() : consents.given(accountId);
         return new PersonFile(person, keeper.id().equals(accountId),
                 given.contains(Purpose.PERSONAL_DATA) ? personalData.find(accountId) : Optional.empty(),
+                given.contains(Purpose.PERSONAL_DATA) ? waiting(accountId) : Optional.empty(),
                 given.contains(Purpose.CHURCH_CONTACT), official,
                 official.map(record -> records.history(record.id())).orElse(List.of()), today());
+    }
+
+    private Optional<Declaration> waiting(UUID accountId) {
+        return declarations.find(accountId).filter(each -> each.status() == Declaration.Status.OPEN);
     }
 
     /** @param version the one that the keeper was looking at; 0 when the account had no record */
@@ -155,9 +164,10 @@ public class KeepRecordsUseCase {
         }
     }
 
+    /** @param declared what the person sent to be recognized, while nobody has answered it */
     public record PersonFile(Optional<Identity> person, boolean self, Optional<PersonalData> personal,
-                             boolean mayContact, Optional<OfficialRecord> official, List<RecordChange> history,
-                             LocalDate today) {
+                             Optional<Declaration> declared, boolean mayContact, Optional<OfficialRecord> official,
+                             List<RecordChange> history, LocalDate today) {
     }
 
     public record Found(int total, List<OfficialRecord> page) {

@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
+import com.koinonia.people.model.Baptism;
 import com.koinonia.people.model.CommunityProfile.Visibility;
 import com.koinonia.people.model.DataRequest;
+import com.koinonia.people.model.Declaration;
 import com.koinonia.people.model.Membership;
 import com.koinonia.people.model.PersonalData;
 import com.koinonia.people.model.RecordFacts;
@@ -50,18 +52,19 @@ class PersonalDataUseCasesTest {
     private final List<Policy> policies = new ArrayList<>(List.of(policy(1)));
     private final Written written = new Written();
     private final InMemoryRecords records = new InMemoryRecords();
+    private final InMemoryDeclarations declarations = new InMemoryDeclarations();
     private final Requests requests = new Requests();
     private final UnitOfWork direct = new Direct();
     private final CheckConsentsUseCase consents = new CheckConsentsUseCase(events, () -> policies);
     private final DecidePrivacyUseCase privacy = new DecidePrivacyUseCase(people, events, consents,
-            List.of(new ErasePersonalDataUseCase(written, new InMemoryDeclarations())), direct, clock);
+            List.of(new ErasePersonalDataUseCase(written, declarations)), direct, clock);
     private final Protected safeguards = new Protected();
     private final ViewCommunityProfileUseCase profiles =
             new ViewCommunityProfileUseCase(people, consents, safeguards, written, records, clock);
     private final ManageOwnDataUseCase own = new ManageOwnDataUseCase(people, consents, written, records, requests,
             profiles, direct, clock);
     private final KeepRecordsUseCase office =
-            new KeepRecordsUseCase(people, consents, written, records, requests, direct, clock);
+            new KeepRecordsUseCase(people, consents, written, records, declarations, requests, direct, clock);
     private final KeepMinorsUseCase minors = new KeepMinorsUseCase(consents, written, records, clock);
     private final UUID ana = people.add("ana").id();
     private final UUID secretary = people.add("secretary").id();
@@ -83,6 +86,18 @@ class PersonalDataUseCasesTest {
             assertThat(event.policyVersion()).isEqualTo(1);
             assertThat(event.actorId()).isEqualTo(ana);
         });
+    }
+
+    @Test
+    void theOfficeSeesWhatWasDeclaredWhileItWaits() {
+        accept(Purpose.PERSONAL_DATA);
+        final Declaration sent = Declaration.send(ana, new RecordFacts("Ana Prueba", ADULT, Membership.MEMBER, null,
+                null, Baptism.CONFIRMED, null, null, null, null, null, null), null, null, null,
+                LocalDate.of(2026, 12, 25), clock.instant());
+        declarations.save(sent);
+        assertThat(office.view("secretary", ana).declared()).contains(sent);
+        declarations.save(sent.reject("Falta tu segundo apellido"));
+        assertThat(office.view("secretary", ana).declared()).isEmpty();
     }
 
     @Test

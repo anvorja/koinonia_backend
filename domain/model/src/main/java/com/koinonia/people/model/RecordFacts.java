@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * What the church knows about a person, for its own administration. Nothing that can be calculated is here: see
@@ -71,6 +72,16 @@ public record RecordFacts(String legalName, LocalDate birthDate, Membership memb
     public RecordFacts withOwnAnswers(String newNeighborhood, String newOccupation) {
         return new RecordFacts(legalName, birthDate, membership, attendingSince, memberSince, baptism, baptizedOn,
                 email, newNeighborhood, newOccupation, campus, address);
+    }
+
+    /** A date that the record already has, or that contradicts its other dates, stays as it is. */
+    public RecordFacts withMissingBirthDate(LocalDate declared) {
+        if (birthDate != null || declared == null || Stream.of(attendingSince, memberSince, baptizedOn)
+                .anyMatch(date -> date != null && date.isBefore(declared))) {
+            return this;
+        }
+        return new RecordFacts(legalName, declared, membership, attendingSince, memberSince, baptism, baptizedOn,
+                email, neighborhood, occupation, campus, address);
     }
 
     /** What an empty cell leaves out is not known to be false, so it erases nothing. */

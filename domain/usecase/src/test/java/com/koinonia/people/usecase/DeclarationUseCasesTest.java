@@ -127,6 +127,10 @@ class DeclarationUseCasesTest {
         send(BIRTH);
         assertThat(answer.review("secretary", ana).similar()).extracting(OfficialRecord::id).containsExactly(own);
         answer.join("secretary", ana, own, SUPPORT, 1);
+        assertThat(records.findByAccount(ana)).get().satisfies(joined -> {
+            assertThat(joined.facts().legalName()).isEqualTo("Nombre Distinto");
+            assertThat(joined.facts().birthDate()).isEqualTo(BIRTH);
+        });
         assertThat(verifier.verified).containsExactly(ana);
     }
 
