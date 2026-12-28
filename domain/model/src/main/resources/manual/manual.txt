@@ -346,7 +346,7 @@ Pulsa «No aceptar» y escribe el motivo. La persona lo lee y puede corregir y e
 2. Copia el enlace o el código y envíaselo solo a esa persona. No se puede volver a ver.
 Sirve una vez y vence a los 7 días. Si te equivocaste, cancélala.
 ## Verificar o retirar la verificación a mano
-En «Personas y roles», busca a la persona y confirma el código de su cuenta antes de cambiar algo: dos personas pueden llamarse igual. Si la persona ya envió su solicitud, respóndela mejor en «Verificaciones»: ahí la verificas y creas su ficha en un solo paso. Si le retiras la verificación, deja de ver lo de la comunidad y sus roles dejan de funcionar.
+En «Personas y roles», busca a la persona y confirma el código de su cuenta antes de cambiar algo: dos personas pueden llamarse igual. «Retirar verificación» está en «Más opciones». Si la persona ya envió su solicitud, respóndela mejor en «Verificaciones»: ahí la verificas y creas su ficha en un solo paso. Si le retiras la verificación, deja de ver lo de la comunidad y sus roles dejan de funcionar.
 
 # Fichas y acceso | PASTOR, SECRETARY
 ## Registrar a una persona
@@ -427,13 +427,19 @@ En la lista puedes subir un texto para que se lea antes. Con «Dejar de publicar
 # Dar y quitar roles | PASTOR, SECRETARY, CHURCH_ADMIN, TECHNICAL_ADMIN
 ## Ver quién tiene roles
 Al abrir «Personas y roles» ves a todas las personas con algún rol y cuál tienen. Quien no tiene ninguno aparece cuando lo buscas por nombre o código.
-## Dar un rol
-1. En «Personas y roles», busca por nombre o código y confirma el código.
-2. Pulsa «Dar un rol» y elige cuál. Puedes ponerle un último día.
-3. El cambio aplica de inmediato.
+## Dar un rol desde la ficha
+Es el camino más corto para un pastor o la secretaría:
+1. En «Fichas», abre a la persona.
+2. En «Roles», pulsa «Dar un rol» y elige cuál. Puedes ponerle un último día.
+3. Pulsa «Dar este rol». El cambio aplica de inmediato.
+Si no aparece el botón, ahí mismo dice por qué: por ejemplo, su cuenta no está verificada. Si la ficha no tiene cuenta, primero hay que darle acceso.
+## Dar un rol desde «Personas y roles»
+Busca a la persona por nombre o código, confirma el código y pulsa «Dar un rol». El nombre es el que ella eligió para su cuenta, y puede ser distinto al de su ficha.
+## Copiar el código
+En la web, pulsa el ícono de copiar junto al código. Está en la ficha, en «Personas y roles», en «Perfil» y en «Familia y hogar».
 Da solo lo que la persona necesita. Nadie cambia sus propios roles.
 ## Quitar un rol
-Pulsa «Quitar» junto al rol. La persona conserva su cuenta y deja de tener ese permiso al instante.
+En la ficha o en «Personas y roles», pulsa «Quitar» junto al rol. La persona conserva su cuenta y deja de tener ese permiso al instante.
 
 # Grupos, ministerios y sectores | PASTOR, SECRETARY, CHURCH_ADMIN
 ## Crear uno y elegir quién lo lidera
@@ -443,7 +449,7 @@ Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el hi
 
 # Suspender cuentas | PASTOR
 ## Suspender
-En «Personas y roles», busca a la persona, pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
+En «Personas y roles», busca a la persona, abre «Más opciones», pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
 ## Reactivar
 Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
 
