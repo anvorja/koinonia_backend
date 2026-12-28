@@ -303,7 +303,10 @@ Hazlo en ese orden para que la iglesia no quede sin pastor.
 ## Si la persona todavía no puede recibir un rol
 Su cuenta debe estar verificada. Pídele a la secretaría o a un pastor que la verifique.
 ## Qué no puedes hacer
-No ves fichas, denuncias ni peticiones de oración. No verificas personas, no suspendes cuentas y no cambias tus propios roles.
+- Dar el rol de superadministrador, a otra persona o a ti. Nadie puede: se define en el servidor.
+- Dar o quitar los roles de administrador de la iglesia y administrador técnico. Eso lo hace el superadministrador.
+- Cambiar tus propios roles.
+- Ver fichas, denuncias o peticiones de oración, verificar personas o suspender cuentas. Por eso tu menú de «Administración» solo trae «Personas y roles» y «Grupos, ministerios y sectores».
 ## Quién te nombra
 Solo el superadministrador te da o te quita este rol.
 
@@ -422,6 +425,8 @@ Abre el texto que dice «por aprobar», léelo completo y pulsa «Aprobar y publ
 En la lista puedes subir un texto para que se lea antes. Con «Dejar de publicarlo» vuelve a ser un borrador.
 
 # Dar y quitar roles | PASTOR, SECRETARY, CHURCH_ADMIN, TECHNICAL_ADMIN
+## Ver quién tiene roles
+Al abrir «Personas y roles» ves a todas las personas con algún rol y cuál tienen. Quien no tiene ninguno aparece cuando lo buscas por nombre o código.
 ## Dar un rol
 1. En «Personas y roles», busca por nombre o código y confirma el código.
 2. Pulsa «Dar un rol» y elige cuál. Puedes ponerle un último día.
