@@ -19,4 +19,6 @@ public interface Quotas {
 
     /** Proposes or changes a group, looks for who hosts it, or asks to join one. */
     void askGroup(String subject);
+
+    void signUpForEvent(String subject);
 }

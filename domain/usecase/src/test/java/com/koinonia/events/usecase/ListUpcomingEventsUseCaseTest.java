@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import com.koinonia.events.model.EventAudience;
 import com.koinonia.events.model.EventStatus;
 import com.koinonia.events.model.gateways.ChurchEventRepository;
+import com.koinonia.events.model.gateways.SignUpRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -19,7 +20,8 @@ class ListUpcomingEventsUseCaseTest {
     private static final Instant NOW = Instant.parse("2026-12-24T12:00:00Z");
     private final ChurchEventRepository events = mock(ChurchEventRepository.class);
     private final ListUpcomingEventsUseCase useCase =
-            new ListUpcomingEventsUseCase(events, "verificada"::equals, Clock.fixed(NOW, ZoneOffset.UTC));
+            new ListUpcomingEventsUseCase(events, mock(SignUpRepository.class), "verificada"::equals,
+                    Clock.fixed(NOW, ZoneOffset.UTC));
 
     @Test
     void onlyPeopleWithCommunityAccessSeeCommunityEvents() {

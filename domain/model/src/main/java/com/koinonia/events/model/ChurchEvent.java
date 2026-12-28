@@ -50,6 +50,22 @@ public record ChurchEvent(UUID id, EventDetails details, EventStatus status, int
         return new ChurchEvent(id, details, EventStatus.CANCELLED, version + 1);
     }
 
+    /** Only before it starts. */
+    public boolean takesSignUps(Instant now) {
+        return status == EventStatus.PUBLISHED && details.signUp() && startsAt().isAfter(now);
+    }
+
+    /** Whoever planned to come has to know. */
+    public boolean changesPlansOf(ChurchEvent before) {
+        return status != before.status || !startsAt().equals(before.startsAt())
+                || !Objects.equals(details.place(), before.details.place());
+    }
+
+    /** @return {@code null} when anyone fits */
+    public Integer spots(int taken) {
+        return details.capacity() == null ? null : Math.max(0, details.capacity() - taken);
+    }
+
     /** What people already saw is cancelled, never erased. */
     public void requireDraft() {
         if (status != EventStatus.DRAFT) {

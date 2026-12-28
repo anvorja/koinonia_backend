@@ -3,12 +3,18 @@ package com.koinonia.events.usecase;
 import com.koinonia.access.Identity;
 import com.koinonia.access.Publishers;
 import com.koinonia.events.model.ChurchEvent;
+import com.koinonia.events.model.EventAudience;
 import com.koinonia.events.model.EventDetails;
 import com.koinonia.events.model.EventException;
+import com.koinonia.events.model.SignUp;
 import com.koinonia.events.model.gateways.ChurchEventRepository;
+import com.koinonia.events.model.gateways.SignUpRepository;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
@@ -20,20 +26,26 @@ public class ManageEventsUseCase {
 
     private final Publishers publishers;
     private final ChurchEventRepository events;
+    private final SignUpRepository signUps;
+    private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
-    public ManageEventsUseCase(Publishers publishers, ChurchEventRepository events, UnitOfWork unitOfWork,
-                               Clock clock) {
+    public ManageEventsUseCase(Publishers publishers, ChurchEventRepository events, SignUpRepository signUps,
+                               Notices notices, UnitOfWork unitOfWork, Clock clock) {
         this.publishers = publishers;
         this.events = events;
+        this.signUps = signUps;
+        this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
 
-    public List<ChurchEvent> list(String subject) {
+    public List<Managed> list(String subject) {
         publishers.agendaEditor(subject);
-        return events.findManaged(clock.instant(), SHOWN);
+        final List<ChurchEvent> found = events.findManaged(clock.instant(), SHOWN);
+        final Map<UUID, Integer> taken = signUps.count(found.stream().map(ChurchEvent::id).toList());
+        return found.stream().map(each -> new Managed(each, taken.getOrDefault(each.id(), 0))).toList();
     }
 
     /**
@@ -73,11 +85,23 @@ public class ManageEventsUseCase {
 
     private void change(Identity editor, UUID id, int version, UnaryOperator<ChurchEvent> change) {
         unitOfWork.run(() -> {
-            final ChurchEvent current = find(id);
+            final ChurchEvent current = events.findForChange(id).orElseThrow(EventException::notFound);
             if (current.version() != version) {
                 throw EventException.changed();
             }
-            return save(change.apply(current), editor);
+            final ChurchEvent next = save(change.apply(current), editor);
+            final List<UUID> guests = signUps.findByEvent(id).stream().map(SignUp::accountId).toList();
+            if (!guests.isEmpty()) {
+                if (next.details().audience() != current.details().audience()
+                        && next.details().audience() == EventAudience.COMMUNITY) {
+                    throw EventException.notAllowedNow("Ya hay personas inscritas. No puede pasar a ser solo para la "
+                            + "comunidad.");
+                }
+                if (next.changesPlansOf(current)) {
+                    notices.send(NoticeKind.EVENT_CHANGED, guests);
+                }
+            }
+            return next;
         });
     }
 
@@ -90,5 +114,9 @@ public class ManageEventsUseCase {
             throw EventException.changed();
         }
         return event;
+    }
+
+    /** @param signedUp how many people */
+    public record Managed(ChurchEvent event, int signedUp) {
     }
 }

@@ -90,6 +90,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /events/{id}/publication", OFFICE, VERSION),
             rule("POST /events/{id}/cancellation", OFFICE, VERSION),
             rule("DELETE /events/{id}", OFFICE, ""),
+            rule("GET /events/{id}/sign-ups", OFFICE, ""),
+            rule("PUT /events/{id}/sign-ups/{accountId}", OFFICE, "{\"came\":true}"),
             rule("GET /welcome", WRITERS, ""),
             rule("POST /welcome", WRITERS, TEXT),
             rule("PUT /welcome/{slug}/draft", WRITERS, TEXT),
