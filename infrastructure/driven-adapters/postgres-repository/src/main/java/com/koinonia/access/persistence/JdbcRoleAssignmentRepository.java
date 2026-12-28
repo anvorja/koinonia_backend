@@ -52,6 +52,18 @@ class JdbcRoleAssignmentRepository implements RoleAssignmentRepository {
     }
 
     @Override
+    public List<RoleAssignment> findAllCurrent(Instant now) {
+        return jdbc.sql("""
+                        SELECT id, account_id, role, scope_id, granted_by, granted_at, expires_at
+                        FROM access.role_assignment
+                        WHERE ended_at IS NULL AND (expires_at IS NULL OR expires_at > :now)
+                        """)
+                .param("now", utc(now))
+                .query(JdbcRoleAssignmentRepository::toAssignment)
+                .list();
+    }
+
+    @Override
     public List<RoleAssignment> findCurrentIn(Collection<UUID> scopeIds, Instant now) {
         if (scopeIds.isEmpty()) {
             return List.of();

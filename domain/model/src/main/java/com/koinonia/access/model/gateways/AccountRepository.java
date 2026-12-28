@@ -25,6 +25,8 @@ public interface AccountRepository {
     /** Accounts with at least one role that has neither ended nor expired. */
     List<Account> findWithRoles(Instant now, int limit);
 
+    int count();
+
     /** Stores the account unless the subject already has one, and returns the stored account in both cases. */
     Account createIfAbsent(Account account);
 

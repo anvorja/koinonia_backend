@@ -13,6 +13,9 @@ public interface RoleAssignmentRepository {
     /** Neither ended nor expired. */
     List<RoleAssignment> findCurrent(Collection<UUID> accountIds, Instant now);
 
+    /** Those of everyone. */
+    List<RoleAssignment> findAllCurrent(Instant now);
+
     /** Current assignments of these groups, ministries or sectors. */
     List<RoleAssignment> findCurrentIn(Collection<UUID> scopeIds, Instant now);
 
