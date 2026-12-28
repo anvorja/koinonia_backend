@@ -65,6 +65,21 @@ class ProtectPeopleUseCaseTest {
     }
 
     @Test
+    void thoseWhoVerifyAreToldAndAskingHasALimit() {
+        final Account pastor = store("pastor", AccountStatus.ACTIVE);
+        final Account secretary = store("secretary", AccountStatus.ACTIVE);
+        final Account boss = store("boss", AccountStatus.ACTIVE);
+        give(pastor, Role.PASTOR);
+        give(secretary, Role.SECRETARY);
+        give(store("carer", AccountStatus.ACTIVE), Role.CARE_TEAM);
+        assertThat(protection.attendants()).containsExactlyInAnyOrder(pastor.id(), secretary.id(), boss.id());
+        store("visitor", AccountStatus.ACTIVE);
+        protection.ask("visitor");
+        protection.ask("visitor");
+        assertThatThrownBy(() -> protection.ask("visitor")).isInstanceOf(DomainException.class);
+    }
+
+    @Test
     void reportingHasALimit() {
         final Account member = store("member", AccountStatus.ACTIVE);
         assertThat(protection.reporter("member").id()).isEqualTo(member.id());

@@ -13,5 +13,6 @@ public enum LimitedAction {
     HOME_CHANGE,
     RECORD_EXPORT,
     PRAYER_REQUEST,
-    GROUP_REQUEST
+    GROUP_REQUEST,
+    VERIFICATION_REQUEST
 }

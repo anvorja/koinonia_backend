@@ -337,7 +337,7 @@ Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, a
 3. Si ya tiene ficha, pulsa «Es esta persona». Si a esa ficha le falta la fecha de nacimiento, se guarda la que declaró.
 4. Si no tiene ficha, pulsa «Crear una ficha nueva». Lo que declaró ya viene escrito: compara cada dato con su documento o con el registro de la iglesia, corrige lo que esté mal y marca «Lo comprobé». Sin esas marcas no se guarda. Si no puedes comprobar desde cuándo asiste, déjalo vacío; si no puedes comprobar el bautismo, elige «Sin verificar».
 5. Escribe cómo confirmaste quién es, por ejemplo, «Cédula y acta de bautismo». Se pide también la primera vez, para que después se sepa en qué se basó la ficha. Queda en el historial.
-La lista se actualiza sola; también puedes pulsar «Actualizar». La persona recibe un aviso cuando respondes.
+Cuando alguien envía su solicitud, te llega un aviso a la campana, y al celular si activaste los avisos. El número junto a «Verificaciones» y la lista se actualizan solos en menos de un minuto, mientras tengas la página a la vista. La persona recibe un aviso cuando respondes.
 Si aparece un aviso de posible repetida, la verificación todavía no se guardó: revisa la otra ficha y confirma solo si es otra persona. Terminaste cuando desaparece de la lista.
 ## No aceptar
 Pulsa «No aceptar» y escribe el motivo. La persona lo lee y puede corregir y enviar de nuevo.

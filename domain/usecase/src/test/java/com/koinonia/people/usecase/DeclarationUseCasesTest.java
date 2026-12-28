@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.koinonia.access.CommunityVerifier;
+import com.koinonia.access.VerificationDesk;
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.notices.SentNotices;
 import com.koinonia.people.model.Baptism;
@@ -42,7 +43,7 @@ class DeclarationUseCasesTest {
     private final InMemoryDeclarations declarations = new InMemoryDeclarations();
     private final SentNotices notices = new SentNotices();
     private final DeclareUseCase declare =
-            new DeclareUseCase(people, consents, declarations, new Direct(), clock);
+            new DeclareUseCase(people, new Desk(), consents, declarations, notices, new Direct(), clock);
     private final AnswerDeclarationsUseCase answer =
             new AnswerDeclarationsUseCase(people, verifier, declarations, records, notices,
                     new Direct(), clock);
@@ -81,13 +82,15 @@ class DeclarationUseCasesTest {
         assertRejected("INVALID_DATA", () -> answer.reject("secretary", ana, " ", 2));
         answer.reject("secretary", ana, "No la conocemos", 2);
         assertThat(declare.view("ana")).get().extracting(Declaration::answer).isEqualTo("No la conocemos");
-        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.ACCOUNT_ANSWERED, ana));
+        assertThat(told(ana)).containsExactly(NoticeKind.ACCOUNT_ANSWERED);
+        assertThat(told(secretary)).containsExactly(NoticeKind.VERIFICATION_WAITING);
         assertThat(answer.open("secretary")).isEmpty();
         assertRejected("DECLARATION_CHANGED", () -> answer.review("secretary", ana));
         assertThat(send(BIRTH)).satisfies(sent -> {
             assertThat(sent.answer()).isNull();
             assertThat(sent.sentAt()).isEqualTo(clock.now);
         });
+        assertThat(told(secretary)).hasSize(2);
         declarations.busy = true;
         assertRejected("DECLARATION_CHANGED", () -> send(BIRTH));
         assertRejected("DECLARATION_CHANGED", () -> answer.reject("secretary", ana, "No la conocemos", 3));
@@ -150,9 +153,9 @@ class DeclarationUseCasesTest {
         assertRejected("POSSIBLE_DUPLICATE",
                 () -> answer.register("secretary", ana, confirmed, checked(false), 1));
         assertThat(verifier.verified).isEmpty();
-        assertThat(notices.all()).isEmpty();
+        assertThat(told(ana)).isEmpty();
         answer.register("secretary", ana, confirmed, checked(true), 1);
-        assertThat(notices.all()).containsExactly(new SentNotices.Sent(NoticeKind.ACCOUNT_VERIFIED, ana));
+        assertThat(told(ana)).containsExactly(NoticeKind.ACCOUNT_VERIFIED);
         assertThat(records.findByAccount(ana)).get().satisfies(created -> {
             assertThat(created.id()).isNotEqualTo(similar);
             assertThat(created.facts().baptism()).isEqualTo(Baptism.UNVERIFIED);
@@ -197,6 +200,11 @@ class DeclarationUseCasesTest {
         assertRejected("OWN_RECORD", () -> answer.join("secretary", secretary, secretary, SUPPORT, 1));
     }
 
+    private List<NoticeKind> told(UUID person) {
+        return notices.all().stream().filter(sent -> sent.accountId().equals(person)).map(SentNotices.Sent::kind)
+                .toList();
+    }
+
     private Declaration send(LocalDate birth) {
         return declare.send("ana", facts("Ana Prueba", birth, Baptism.CONFIRMED), "300 123 4567", "El coro");
     }
@@ -214,6 +222,19 @@ class DeclarationUseCasesTest {
 
     private static void assertRejected(String code, Runnable action) {
         assertThatThrownBy(action::run).extracting("code").isEqualTo(code);
+    }
+
+    /** The person who asks also serves here, and is never told about themselves. */
+    private final class Desk implements VerificationDesk {
+        @Override
+        public void ask(String subject) {
+            assertThat(subject).isEqualTo("ana");
+        }
+
+        @Override
+        public List<UUID> attendants() {
+            return List.of(secretary, ana);
+        }
     }
 
     private static final class Allowed implements Consents {
