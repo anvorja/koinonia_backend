@@ -16,6 +16,9 @@ public interface CredentialProvider {
     /** Someone with that email who has not chosen a password yet. */
     Optional<String> findUnused(String email);
 
+    /** Whether the person has not chosen their own password yet. */
+    boolean isUnused(String subject);
+
     /** @return {@code false}, without changing anything, when the person already chose their own password */
     boolean renew(String subject, String temporaryPassword);
 

@@ -83,6 +83,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /records", OFFICE, RECORD),
             rule("GET /records/{recordId}", OFFICE, ""),
             rule("PUT /records/{recordId}", OFFICE, RECORD),
+            rule("GET /records/{recordId}/access", OFFICE, ""),
             rule("POST /record-accesses", OFFICE, "{\"recordIds\":[\"0193f000-0000-7000-f000-000000000000\"]}"),
             rule("GET /events", OFFICE, ""),
             rule("POST /events", OFFICE, EVENT),

@@ -28,6 +28,11 @@ final class FakeProvider implements CredentialProvider {
     }
 
     @Override
+    public boolean isUnused(String subject) {
+        return !chosen;
+    }
+
+    @Override
     public boolean renew(String subject, String temporaryPassword) {
         return !chosen && passwords.put(subject, temporaryPassword) != null;
     }

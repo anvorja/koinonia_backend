@@ -75,6 +75,14 @@ class KeycloakCredentialsTest {
     }
 
     @Test
+    void itTellsWhetherThePersonChoseTheirPassword() {
+        server.expect(requestTo(USERS + "/s1")).andRespond(withSuccess(UNUSED, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(USERS + "/s2")).andRespond(withSuccess(USED, MediaType.APPLICATION_JSON));
+        assertThat(credentials.isUnused("s1")).isTrue();
+        assertThat(credentials.isUnused("s2")).isFalse();
+    }
+
+    @Test
     void anUnusedPasswordIsReplaced() {
         server.expect(requestTo(USERS + "/s1")).andRespond(withSuccess(UNUSED, MediaType.APPLICATION_JSON));
         server.expect(requestTo(USERS + "/s1/reset-password")).andExpect(method(HttpMethod.PUT))

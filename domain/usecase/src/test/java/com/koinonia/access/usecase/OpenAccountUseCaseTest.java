@@ -54,7 +54,9 @@ class OpenAccountUseCaseTest {
         });
         final Opened again = open.renew("secretary", opened.accountId());
         assertThat(again.temporaryPassword()).isNotEqualTo(opened.temporaryPassword());
+        assertThat(open.hasOwnPassword("secretary", opened.accountId())).isFalse();
         provider.chosen = true;
+        assertThat(open.hasOwnPassword("secretary", opened.accountId())).isTrue();
         assertRejected("ACCESS_ALREADY_USED", () -> open.renew("secretary", opened.accountId()));
     }
 
@@ -73,6 +75,7 @@ class OpenAccountUseCaseTest {
     void onlyThoseWhoVerifyPeopleOpenAccounts() {
         assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> open.open("rosa", EMAIL, "Ana Prueba"));
         assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> open.renew("rosa", UUID.randomUUID()));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> open.hasOwnPassword("rosa", UUID.randomUUID()));
         assertThatThrownBy(() -> open.renew("secretary", UUID.randomUUID())).isInstanceOf(RuntimeException.class);
         assertThat(provider.passwords).isEmpty();
     }

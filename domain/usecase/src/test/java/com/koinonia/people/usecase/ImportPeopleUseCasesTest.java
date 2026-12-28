@@ -100,6 +100,7 @@ class ImportPeopleUseCasesTest {
         assertRejected("FORBIDDEN", () -> imports.upload("ana", "x.xlsx", new byte[0]));
         assertRejected("FORBIDDEN", () -> imports.latest("ana"));
         assertRejected("FORBIDDEN", () -> access.give("ana", List.of(UUID.randomUUID())));
+        assertRejected("FORBIDDEN", () -> access.hasOwnPassword("ana", UUID.randomUUID()));
     }
 
     @Test
@@ -116,7 +117,12 @@ class ImportPeopleUseCasesTest {
         assertThat(records.findById(ids.getFirst()).orElseThrow().accountId()).isNotNull();
         assertThat(access.give("secretary", ids.subList(0, 1))).extracting(Given::temporaryPassword)
                 .containsExactly("password-2");
+        assertThat(access.hasOwnPassword("secretary", ids.getFirst())).isFalse();
         opener.used = true;
+        assertThat(access.hasOwnPassword("secretary", ids.getFirst())).isTrue();
+        assertThat(access.hasOwnPassword("secretary", ids.get(1))).as("without an account").isFalse();
+        assertThatThrownBy(() -> access.hasOwnPassword("secretary", UUID.randomUUID()))
+                .hasMessageContaining("No encontramos");
         assertThat(access.give("secretary", ids.subList(0, 1))).extracting(Given::problem)
                 .containsExactly("Ya la usó");
     }
@@ -169,6 +175,11 @@ class ImportPeopleUseCasesTest {
                 throw new AlreadyUsed();
             }
             return new Opened(accountId, "password-" + ++count, Instant.MAX);
+        }
+
+        @Override
+        public boolean hasOwnPassword(String subject, UUID accountId) {
+            return used;
         }
     }
 

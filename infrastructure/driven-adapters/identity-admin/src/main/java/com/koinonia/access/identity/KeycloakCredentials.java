@@ -72,6 +72,12 @@ class KeycloakCredentials implements CredentialProvider {
     }
 
     @Override
+    public boolean isUnused(String subject) {
+        return asking(() -> http.get().uri(client.adminUri() + "/users/{id}", subject).headers(this::authorize)
+                .retrieve().body(User.class).isUnused());
+    }
+
+    @Override
     public boolean renew(String subject, String temporaryPassword) {
         return asking(() -> {
             final User user = http.get().uri(client.adminUri() + "/users/{id}", subject).headers(this::authorize)

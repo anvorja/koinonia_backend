@@ -213,6 +213,13 @@ class ImportIntegrationTest extends IntegrationTest {
         verify(credentials).expire(subject);
         assertThat(count("access.temporary_access")).isZero();
 
+        final String access = "/admin/records/" + ids.getFirst() + "/access";
+        when(credentials.isUnused(subject)).thenReturn(true);
+        assertThat(send(HttpMethod.GET, SECRETARY, access, "")).bodyJson().extractingPath("$.ownPassword")
+                .isEqualTo(false);
+        when(credentials.isUnused(subject)).thenReturn(false);
+        assertThat(send(HttpMethod.GET, SECRETARY, access, "")).bodyJson().extractingPath("$.ownPassword")
+                .isEqualTo(true);
         when(credentials.renew(eq(subject), any())).thenReturn(false);
         assertThat(send(HttpMethod.POST, SECRETARY, "/admin/record-accesses", body)).bodyJson()
                 .extractingPath("$[0].problem").asString().contains("ya eligió");

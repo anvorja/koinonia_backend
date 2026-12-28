@@ -63,9 +63,14 @@ class CognitoCredentials implements CredentialProvider {
     }
 
     @Override
+    public boolean isUnused(String subject) {
+        return asking(() -> mustChange(subject));
+    }
+
+    @Override
     public boolean renew(String subject, String temporaryPassword) {
         return asking(() -> {
-            if (!isUnused(subject)) {
+            if (!mustChange(subject)) {
                 return false;
             }
             cognito.adminSetUserPassword(request -> request.userPoolId(pool).username(subject)
@@ -99,7 +104,7 @@ class CognitoCredentials implements CredentialProvider {
         });
     }
 
-    private boolean isUnused(String subject) {
+    private boolean mustChange(String subject) {
         return cognito.adminGetUser(request -> request.userPoolId(pool).username(subject)).userStatus()
                 == UserStatusType.FORCE_CHANGE_PASSWORD;
     }
