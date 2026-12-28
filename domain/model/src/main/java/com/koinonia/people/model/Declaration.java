@@ -2,6 +2,8 @@ package com.koinonia.people.model;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -39,6 +41,28 @@ public record Declaration(UUID accountId, RecordFacts facts, String phone, Strin
     public Declaration reject(String reason) {
         return new Declaration(accountId, facts, phone, reference, Status.REJECTED, version, sentAt,
                 Texts.required(reason, ANSWER_MIN, ANSWER_MAX, "Motivo"));
+    }
+
+    /**
+     * What was declared enters the record only after someone compared it with a document or with the church.
+     *
+     * @param facts     what will be kept; what is left empty or unverified needs no check
+     * @param confirmed the fields that the office says it checked
+     */
+    public void requireChecked(RecordFacts facts, Set<RecordFacts.Field> confirmed) {
+        final Set<RecordFacts.Field> needed = EnumSet.of(RecordFacts.Field.LEGAL_NAME, RecordFacts.Field.MEMBERSHIP);
+        if (this.facts.birthDate() != null) {
+            needed.add(RecordFacts.Field.BIRTH_DATE);
+        }
+        if (this.facts.attendingSince() != null && facts.attendingSince() != null) {
+            needed.add(RecordFacts.Field.ATTENDING_SINCE);
+        }
+        if (this.facts.baptism() != Baptism.UNVERIFIED && facts.baptism() != Baptism.UNVERIFIED) {
+            needed.add(RecordFacts.Field.BAPTISM);
+        }
+        if (!confirmed.containsAll(needed)) {
+            throw PeopleException.invalid("Marca «Lo comprobé» en cada dato que declaró la persona.");
+        }
     }
 
     public Declaration requireOpen(int seen) {

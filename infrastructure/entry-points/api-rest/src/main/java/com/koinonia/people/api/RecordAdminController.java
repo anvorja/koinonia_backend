@@ -18,6 +18,7 @@ import java.security.Principal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -103,11 +104,16 @@ class RecordAdminController {
     /**
      * @param version the one that was being edited; 0 to create the record
      * @param anyway  create it even if it looks like someone already registered
+     * @param confirmed what the person declared and the office compared; only to answer a declaration
      */
     record RecordBody(String legalName, LocalDate birthDate, Membership membership, LocalDate attendingSince,
                       LocalDate memberSince, Baptism baptism, LocalDate baptizedOn, String email,
                       String neighborhood, String occupation, String campus, String address, int version,
-                      String note, boolean anyway) {
+                      String note, boolean anyway, Set<RecordFacts.Field> confirmed) {
+        Set<RecordFacts.Field> checked() {
+            return confirmed == null ? Set.of() : confirmed;
+        }
+
         RecordFacts facts() {
             return new RecordFacts(legalName, birthDate, membership, attendingSince, memberSince, baptism,
                     baptizedOn, email, neighborhood, occupation, campus, address);

@@ -4,6 +4,7 @@ import com.koinonia.people.api.DeclarationController.DeclarationResponse;
 import com.koinonia.people.api.RecordAdminController.RecordBody;
 import com.koinonia.people.model.OfficialRecord;
 import com.koinonia.people.usecase.AnswerDeclarationsUseCase;
+import com.koinonia.people.usecase.AnswerDeclarationsUseCase.Check;
 import com.koinonia.people.usecase.AnswerDeclarationsUseCase.Review;
 import com.koinonia.people.usecase.AnswerDeclarationsUseCase.Waiting;
 import jakarta.validation.Valid;
@@ -49,7 +50,8 @@ class DeclarationAdminController {
     /** The version is the one of the declaration. */
     @PostMapping("/{accountId}/record")
     ResponseEntity<Void> register(Principal principal, @PathVariable UUID accountId, @RequestBody RecordBody body) {
-        answer.register(principal.getName(), accountId, body.facts(), body.note(), body.version(), body.anyway());
+        answer.register(principal.getName(), accountId, body.facts(),
+                new Check(body.note(), body.checked(), body.anyway()), body.version());
         return ResponseEntity.noContent().build();
     }
 
