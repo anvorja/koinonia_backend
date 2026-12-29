@@ -333,7 +333,7 @@ En «Tus grupos» lees el motivo. No puedes aceptar personas ni cambiar reunione
 
 # Pedir voluntarios | PASTOR, MINISTRY_LEADER
 ## Decir qué hace falta
-1. En la web, entra a «Pedir voluntarios». En una pantalla grande está en el menú, debajo de «Administración», y en una pequeña, dentro de «Perfil». Si ves grupos, está en «Voluntariado».
+1. En la web, entra a «Pedir voluntarios». En una pantalla grande está en el menú, debajo de «Administración», y en una pequeña, dentro de «Perfil». Si ves grupos, está en «Voluntariado». En la versión más reciente de la app, en Inicio, abre «Voluntariado» y pulsa «Pedir voluntarios».
 2. Pulsa «Pedir voluntarios» y elige el ministerio.
 3. Di si es una tarea delicada: con niños o adolescentes, con personas vulnerables o con dinero. No se puede cambiar después.
 4. Escribe qué hay que hacer, cuándo, dónde, los cupos y el último día para ofrecerse.
@@ -360,7 +360,7 @@ En «Personas», pulsa «Retirar». Si está en el grupo de WhatsApp, retira tam
 ## Antes de autorizar
 Habla con la persona, pide referencias y sigue el protocolo de la iglesia para trabajar con niños, personas vulnerables o dinero. La aplicación no hace esa revisión por ti: solo guarda tu decisión.
 ## Autorizar
-1. En la web, en «Administración», abre «Voluntariado» y entra a «Tareas delicadas».
+1. En la web, en «Administración», abre «Voluntariado» y entra a «Tareas delicadas». En la versión más reciente de la app, abre «Perfil», «Administración», «Tareas delicadas», o toca el aviso.
 2. En «Esperan tu autorización», pulsa «Autorizar». Para otra persona, usa «Autorizar a otra persona» y escribe su código.
 3. Escribe qué revisaste y el último día, máximo en dos años. La persona puede leerlo: no escribas datos de salud ni antecedentes.
 Cada autorización vale para un solo tipo de tarea. A ti te debe autorizar otro pastor.
@@ -412,7 +412,7 @@ Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
 Solo ves lo que tu rol puede abrir. El número amarillo junto a un grupo dice cuánto espera respuesta dentro de él.
 ## En la app del celular
-Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas, decidir propuestas de grupos, dar o quitar roles, suspender o reactivar una cuenta, consultar fichas y corregir o cancelar encuentros. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
+Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas, decidir propuestas de grupos, autorizar tareas delicadas, dar o quitar roles, suspender o reactivar una cuenta, consultar fichas y corregir o cancelar encuentros. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
 Además del código, pulsa «Desbloquear» y usa tu huella o la clave de tu celular. La pide otra vez si dejas la app más de un minuto. Si tu celular no tiene bloqueo, ponle uno en sus ajustes. Koinonía nunca recibe tu huella.
 ## Si cambias de teléfono
 Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.
