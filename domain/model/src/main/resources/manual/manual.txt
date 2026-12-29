@@ -42,6 +42,10 @@ La iglesia te registra en la oficina con el adulto que te representa. La comunid
 # Agenda y Primeros Pasos | EVERYONE
 ## Ver los encuentros
 En «Agenda» están los próximos encuentros, con la hora de Colombia. Los que dicen «Solo para la comunidad» aparecen cuando tu cuenta está verificada. Si uno dice «Cancelado», no se hará.
+## Llegar a la iglesia
+En la aplicación del celular, pulsa «Cómo llegar» en un encuentro que tenga dirección, o al final de «Agenda», en «Dónde estamos». Se abre Google Maps con la ruta desde donde estás. Koinonía no guarda esa ubicación.
+## El culto dominical
+No hay que inscribirse. Lleva a tus niños: hay clases por edades y una sala cuna para los bebés, al cuidado de hermanas encargadas.
 ## Inscribirte en un encuentro
 1. En «Agenda», busca un encuentro que tenga el botón «Inscribirme» y púlsalo.
 2. Cuando diga «Ya te inscribiste», ya tienes tu cupo.
@@ -114,6 +118,8 @@ Muestra qué personas de la comunidad viven cerca de ti, en tu misma cuadra o a 
 2. Activa «Aparecer en Cerca de Ti» en «Privacidad».
 3. Elige hasta qué distancia buscar.
 No usamos el GPS para seguirte ni guardamos por dónde andas.
+## Ver la lista y buscar a alguien
+La lista tiene a las mismas personas del mapa, de la más cercana a la más lejana. En el celular está debajo del mapa y en el computador, al lado. Escribe un nombre o un barrio en «Buscar por nombre o barrio» para encontrar a alguien. Si tocas un punto del mapa, la lista muestra solo a quienes están ahí; para volver, pulsa «Ver a todos».
 ## El punto no es tu casa
 En el mapa de los demás no está tu casa, sino un punto movido a propósito unos 40 metros, a veces más y a veces menos. Quienes viven en el mismo edificio comparten el punto. No cambia si repites la búsqueda.
 ## Si te mudas
