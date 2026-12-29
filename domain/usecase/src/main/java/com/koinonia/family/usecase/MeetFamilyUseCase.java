@@ -53,9 +53,14 @@ public class MeetFamilyUseCase {
         return caller;
     }
 
+    /** Every request to another person counts for the daily limit. */
+    void count(String subject) {
+        quotas.askFamily(subject);
+    }
+
     /** @throws FamilyException the same one for whoever does not exist, cannot take part or is blocked */
     UUID findByCode(String subject, UUID caller, String code) {
-        quotas.askFamily(subject);
+        count(subject);
         if (safeguards.isProfileHidden(caller)) {
             throw FamilyException.personNotFound();
         }

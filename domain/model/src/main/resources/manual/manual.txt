@@ -252,8 +252,12 @@ Ser mayor de edad, tener la cuenta verificada, escribir tu fecha de nacimiento y
 2. Pulsa «Agregar familiar», escribe el código y elige qué es de ti.
 3. Cuando la otra persona lo confirme, queda guardado.
 Cada uno ve solo el nombre del otro. Cualquiera de los dos puede quitarlo.
+## Corregir un parentesco
+Si quedó mal, pulsa «Corregir», elige el correcto y pulsa «Pedir que confirme». Cambia cuando la otra persona lo confirma. Mientras tanto sigue el anterior, y puedes cancelar la corrección.
 ## Tu hogar
-Pulsa «Crear un hogar» y ponle un nombre, sin la dirección. Luego invita a los demás adultos con su código. Cada adulto entra si acepta y sale cuando quiere: nadie puede sacar a otro adulto. Cuando sale el último, el hogar se borra.
+Pulsa «Crear un hogar» y ponle un nombre, sin la dirección. Luego invita a los demás adultos con su código. Cada adulto entra si acepta y sale cuando quiere: nadie puede sacar a otro adulto. Cuando sale el último, el hogar se borra. Cualquier adulto del hogar puede pulsar «Cambiar el nombre».
+## Lo que terminó
+Al final de la página aparecen los parentescos que terminaron y los hogares de los que saliste, con sus fechas. De un hogar solo tú ves que viviste ahí. Puedes borrar lo que quieras con «Borrar»; un parentesco se borra también para la otra persona. Todo se borra solo después de un año.
 ## Representar a un menor
 1. Pulsa «Agregar menor», escribe sus datos y autoriza su uso.
 2. Lleva a la secretaría el documento que lo demuestra, como el registro civil o la sentencia.

@@ -10,6 +10,7 @@ import com.koinonia.access.Protector;
 import com.koinonia.access.Quotas;
 import com.koinonia.family.model.Home;
 import com.koinonia.family.model.HomeMember;
+import com.koinonia.family.model.HomeStay;
 import com.koinonia.family.model.Minor;
 import com.koinonia.family.model.MinorEvent;
 import com.koinonia.family.model.Tie;
@@ -28,6 +29,7 @@ import com.koinonia.safety.Safeguards;
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -62,6 +64,7 @@ class FamilyUseCasesTest {
             new ManageMinorsUseCase(meet, church, minors, church, new Direct(), clock);
     private final ReviewMinorsUseCase review = new ReviewMinorsUseCase(church, minors, church, new Direct(), clock);
     private final EraseFamilyUseCase erase = new EraseFamilyUseCase(ties, manageHome, manageMinors);
+    private final ReadFamilyHistoryUseCase history = new ReadFamilyHistoryUseCase(meet, ties, homes, clock);
     private final UUID ana = church.add("ana");
     private final UUID luis = church.add("luis");
     private final UUID eva = church.add("eva");
@@ -315,6 +318,95 @@ class FamilyUseCasesTest {
         assertThat(church.records).hasSize(1);
     }
 
+    @Test
+    void aCorrectionCountsOnlyWhenTheOtherOneAgrees() {
+        final UUID tie = family("ana", "luis", TieKind.PARENT);
+        assertThat(relative("ana").since()).isEqualTo(clock.instant());
+        assertThat(relative("ana").change()).isNull();
+        rejected("NOT_FOUND", () -> manageTies.correct("eva", tie, TieKind.SIBLING));
+        manageTies.correct("ana", tie, TieKind.STEP_PARENT);
+        assertThat(relative("ana").change()).isEqualTo(new ManageTiesUseCase.Change(TieKind.STEP_PARENT, true));
+        assertThat(relative("luis").change()).isEqualTo(new ManageTiesUseCase.Change(TieKind.STEP_CHILD, false));
+        assertThat(relative("luis").kind()).isEqualTo(TieKind.CHILD);
+        assertThat(notices.all()).hasSize(2).last()
+                .isEqualTo(new SentNotices.Sent(NoticeKind.FAMILY_ASKED, luis));
+        rejected("FAMILY_CHANGED", () -> manageTies.answerCorrection("ana", tie, true));
+        manageTies.answerCorrection("luis", tie, true);
+        assertThat(relative("ana").kind()).isEqualTo(TieKind.STEP_PARENT);
+        assertThat(relative("ana").change()).isNull();
+        manageTies.correct("luis", tie, TieKind.OTHER);
+        manageTies.answerCorrection("luis", tie, false);
+        assertThat(relative("luis").kind()).isEqualTo(TieKind.STEP_CHILD);
+        ties.busy = true;
+        rejected("FAMILY_CHANGED", () -> manageTies.correct("luis", tie, TieKind.OTHER));
+    }
+
+    @Test
+    void whatEndedIsReadOnlyByThoseWhoLivedItAndCanBeDeleted() {
+        manageTies.end("ana", family("ana", "luis", TieKind.STEP_PARENT));
+        live("ana", "luis");
+        manageHome.rename("luis", "Casa nueva");
+        rejected("INVALID_FAMILY", () -> manageHome.rename("luis", " "));
+        rejected("NOT_FOUND", () -> manageHome.rename("eva", "Casa ajena"));
+        assertThat(manageHome.view("ana").home().orElseThrow().since()).isEqualTo(clock.instant());
+        manageHome.remove("luis", residents("luis").stream().filter(ManageHomeUseCase.Resident::self).findFirst()
+                .orElseThrow().id());
+        assertThat(history.list("luis")).extracting(ReadFamilyHistoryUseCase.Past::name)
+                .containsExactlyInAnyOrder("ana", "Casa nueva");
+        assertThat(history.list("ana")).singleElement().satisfies(past -> {
+            assertThat(past.name()).isEqualTo("luis");
+            assertThat(past.kind()).isEqualTo(TieKind.STEP_PARENT);
+            assertThat(past.since()).isEqualTo(clock.instant());
+        });
+        assertThat(history.list("eva")).isEmpty();
+        final UUID stay = homes.stays.keySet().iterator().next();
+        final UUID tie = history.list("ana").getFirst().id();
+        rejected("NOT_FOUND", () -> history.delete("ana", stay));
+        rejected("NOT_FOUND", () -> history.delete("eva", tie));
+        church.apart = true;
+        assertThat(history.list("ana")).isEmpty();
+        history.delete("luis", stay);
+        history.delete("luis", tie);
+        assertThat(ties.all).isEmpty();
+        assertThat(homes.stays).isEmpty();
+    }
+
+    @Test
+    void whatEndedIsForgottenAfterAYearAndARefusalWhenItNoLongerCounts() {
+        manageTies.end("ana", family("ana", "luis", TieKind.SPOUSE));
+        manageTies.propose("ana", "eva", TieKind.SIBLING);
+        manageTies.answer("eva", relative("eva").id(), false);
+        manageHome.open("ana", "Casa");
+        manageHome.remove("ana", residents("ana").getFirst().id());
+        assertThat(history.deleteOld()).isZero();
+        assertThat(after(31).deleteOld()).isEqualTo(1);
+        assertThat(after(364).list("ana")).hasSize(2);
+        assertThat(after(366).list("ana")).isEmpty();
+        assertThat(after(366).deleteOld()).isEqualTo(2);
+    }
+
+    @Test
+    void withdrawingTheConsentErasesWhatEnded() {
+        manageTies.end("ana", family("ana", "luis", TieKind.SPOUSE));
+        manageHome.open("ana", "Casa");
+        manageHome.remove("ana", residents("ana").getFirst().id());
+        erase.erase(ana);
+        assertThat(history.list("ana")).isEmpty();
+        assertThat(history.list("luis")).isEmpty();
+    }
+
+    private ReadFamilyHistoryUseCase after(int days) {
+        return new ReadFamilyHistoryUseCase(meet, ties, homes,
+                Clock.offset(clock, Duration.ofDays(days)));
+    }
+
+    private UUID family(String one, String other, TieKind kind) {
+        manageTies.propose(one, other, kind);
+        final UUID id = relative(other).id();
+        manageTies.answer(other, id, true);
+        return id;
+    }
+
     private void live(String owner, String guest) {
         manageHome.open(owner, "Casa de " + owner);
         manageHome.invite(owner, guest);
@@ -535,8 +627,8 @@ class FamilyUseCasesTest {
         }
 
         @Override
-        public boolean update(Tie tie, TieStatus expected) {
-            return !busy && all.replace(tie.id(), tie).status() == expected;
+        public boolean update(Tie tie, Tie before) {
+            return !busy && all.replace(tie.id(), before, tie);
         }
 
         @Override
@@ -552,6 +644,25 @@ class FamilyUseCasesTest {
         @Override
         public List<Tie> findBetween(UUID one, UUID other) {
             return all.values().stream().filter(each -> each.involves(one) && each.involves(other)).toList();
+        }
+
+        @Override
+        public List<Tie> findEnded(UUID person) {
+            return all.values().stream().filter(each -> each.status() == TieStatus.ENDED && each.involves(person))
+                    .toList();
+        }
+
+        @Override
+        public void delete(UUID id) {
+            all.remove(id);
+        }
+
+        @Override
+        public int deleteOld(Instant endedBefore, Instant refusedBefore) {
+            final int before = all.size();
+            all.values().removeIf(each -> !each.isOpen() && each.decidedAt().isBefore(
+                    each.status() == TieStatus.ENDED ? endedBefore : refusedBefore));
+            return before - all.size();
         }
 
         @Override
@@ -604,6 +715,39 @@ class FamilyUseCasesTest {
     private static final class Homes implements HomeRepository {
         private final Map<UUID, Home> homes = new LinkedHashMap<>();
         private final Map<UUID, HomeMember> members = new LinkedHashMap<>();
+        private final Map<UUID, HomeStay> stays = new LinkedHashMap<>();
+
+        @Override
+        public void rename(Home home) {
+            homes.put(home.id(), home);
+        }
+
+        @Override
+        public void keep(HomeStay stay) {
+            stays.put(stay.id(), stay);
+        }
+
+        @Override
+        public List<HomeStay> findStays(UUID accountId) {
+            return stays.values().stream().filter(each -> each.accountId().equals(accountId)).toList();
+        }
+
+        @Override
+        public void deleteStay(UUID id) {
+            stays.remove(id);
+        }
+
+        @Override
+        public void deleteStays(UUID accountId) {
+            stays.values().removeIf(each -> each.accountId().equals(accountId));
+        }
+
+        @Override
+        public int deleteStaysBefore(Instant until) {
+            final int before = stays.size();
+            stays.values().removeIf(each -> each.until().isBefore(until));
+            return before - stays.size();
+        }
 
         @Override
         public Optional<Home> findById(UUID id) {

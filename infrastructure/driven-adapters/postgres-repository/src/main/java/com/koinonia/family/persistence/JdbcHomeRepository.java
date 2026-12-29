@@ -2,6 +2,7 @@ package com.koinonia.family.persistence;
 
 import com.koinonia.family.model.Home;
 import com.koinonia.family.model.HomeMember;
+import com.koinonia.family.model.HomeStay;
 import com.koinonia.family.model.gateways.HomeRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -40,6 +41,50 @@ class JdbcHomeRepository implements HomeRepository {
     public void open(Home home) {
         jdbc.sql("INSERT INTO family.home (id, name) VALUES (:id, :name)").param("id", home.id())
                 .param("name", home.name()).update();
+    }
+
+    @Override
+    public void rename(Home home) {
+        jdbc.sql("UPDATE family.home SET name = :name WHERE id = :id").param("id", home.id())
+                .param("name", home.name()).update();
+    }
+
+    @Override
+    public void keep(HomeStay stay) {
+        jdbc.sql("INSERT INTO family.home_stay (id, account_id, home_name, since, until) "
+                        + "VALUES (:id, :account, :home, :since, :until)")
+                .param("id", stay.id())
+                .param("account", stay.accountId())
+                .param("home", stay.home())
+                .param("since", stay.since().atOffset(ZoneOffset.UTC))
+                .param("until", stay.until().atOffset(ZoneOffset.UTC)).update();
+    }
+
+    @Override
+    public List<HomeStay> findStays(UUID accountId) {
+        return jdbc.sql("SELECT id, account_id, home_name, since, until FROM family.home_stay "
+                        + "WHERE account_id = :account ORDER BY until DESC, id")
+                .param("account", accountId)
+                .query((row, index) -> new HomeStay(row.getObject("id", UUID.class),
+                        row.getObject("account_id", UUID.class), row.getString("home_name"),
+                        row.getObject("since", OffsetDateTime.class).toInstant(),
+                        row.getObject("until", OffsetDateTime.class).toInstant())).list();
+    }
+
+    @Override
+    public void deleteStay(UUID id) {
+        jdbc.sql("DELETE FROM family.home_stay WHERE id = :id").param("id", id).update();
+    }
+
+    @Override
+    public void deleteStays(UUID accountId) {
+        jdbc.sql("DELETE FROM family.home_stay WHERE account_id = :account").param("account", accountId).update();
+    }
+
+    @Override
+    public int deleteStaysBefore(Instant until) {
+        return jdbc.sql("DELETE FROM family.home_stay WHERE until < :until")
+                .param("until", until.atOffset(ZoneOffset.UTC)).update();
     }
 
     @Override

@@ -26,8 +26,9 @@ class FamilyIntegrationTest extends IntegrationTest {
     @BeforeEach
     @AfterEach
     void onlyTheSample() {
-        jdbc.sql("TRUNCATE family.tie, family.home, family.home_member, family.minor, family.minor_event, "
-                + "safety.block, privacy.consent_event, people.personal_data").update();
+        jdbc.sql("TRUNCATE family.tie, family.home, family.home_member, family.home_stay, "
+                + "family.minor, family.minor_event, safety.block, privacy.consent_event, "
+                + "people.personal_data").update();
         jdbc.sql("DELETE FROM people.official_record_change WHERE legal_name LIKE 'Sofía%'").update();
         jdbc.sql("DELETE FROM people.official_record WHERE legal_name LIKE 'Sofía%'").update();
         jdbc.sql("DELETE FROM access.attempt").update();
@@ -70,6 +71,38 @@ class FamilyIntegrationTest extends IntegrationTest {
         assertThat(delete(LEADER, OWN + "/home/members/" + id)).hasStatus(HttpStatus.NO_CONTENT);
         withdrawConsent(MEMBER);
         assertThat(count("family.home")).isZero();
+    }
+
+    @Test
+    void aTieIsCorrectedAndWhatEndedStaysOnlyForThem() throws Exception {
+        ready(MEMBER);
+        ready(LEADER);
+        propose(MEMBER, LEADER_CODE);
+        final String id = JsonPath.read(text(get(LEADER, OWN)), "$.relatives[0].id");
+        final String one = OWN + "/relatives/" + id;
+        post(LEADER, one + "/answer", "{\"accepted\":true}");
+        assertThat(post(MEMBER, one + "/correction", "{\"kind\":\"PARENT\"}")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(post(LEADER, one + "/correction", "{\"kind\":\"OTHER\"}")).hasStatus(HttpStatus.CONFLICT);
+        assertThat(get(LEADER, OWN)).bodyJson().isLenientlyEqualTo("""
+                {"relatives":[{"kind":"STEP_CHILD","change":{"kind":"CHILD","sent":false}}],"past":[]}""");
+        assertThat(post(LEADER, one + "/correction/answer", "{\"accepted\":true}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(delete(MEMBER, one)).hasStatus(HttpStatus.NO_CONTENT);
+
+        post(MEMBER, OWN + "/home", "{\"name\":\"Casa Ejemplo\"}");
+        assertThat(request(HttpMethod.PUT, MEMBER, OWN + "/home", "{\"name\":\"Casa Nueva\"}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        final String self = JsonPath.read(text(get(MEMBER, OWN)), "$.home.residents[0].id");
+        assertThat(delete(MEMBER, OWN + "/home/members/" + self)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(MEMBER, OWN)).bodyJson().isLenientlyEqualTo("""
+                {"home":null,"past":[{"name":"Casa Nueva","kind":null},{"name":"Paola","kind":"PARENT"}]}""");
+        assertThat(get(LEADER, OWN)).bodyText().doesNotContain("Casa Nueva");
+        final String stay = JsonPath.read(text(get(MEMBER, OWN)), "$.past[0].id");
+        assertThat(delete(LEADER, OWN + "/history/" + stay)).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(delete(MEMBER, OWN + "/history/" + stay)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(count("family.home_stay")).isZero();
+        withdrawConsent(MEMBER);
+        assertThat(count("family.tie")).isZero();
     }
 
     @Test

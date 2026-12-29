@@ -11,7 +11,7 @@ public enum NoticeKind {
     URGENT_REPORT("Denuncia urgente", "Hay una denuncia urgente por revisar."),
     CONTACT_ASKED("Solicitud de contacto", "Una persona quiere hablar contigo. Mira la solicitud y decide."),
     CONTACT_ANSWERED("Respuesta a tu solicitud", "Respondieron tu solicitud de contacto."),
-    FAMILY_ASKED("Solicitud de familia", "Una persona dice que es tu familiar. Confírmalo o recházalo."),
+    FAMILY_ASKED("Solicitud de familia", "Una persona te pide confirmar un parentesco. Confírmalo o recházalo."),
     HOME_INVITED("Invitación a un hogar", "Te invitaron a un hogar. Decide si quieres entrar."),
     VISIT_ASSIGNED("Visita asignada", "Una persona espera tu visita."),
     PRAYER_WAITING("Petición de oración", "Una petición espera que la leas."),
