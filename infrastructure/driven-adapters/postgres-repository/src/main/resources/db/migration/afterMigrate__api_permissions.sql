@@ -14,9 +14,9 @@ ALTER ROLE koinonia_api SET statement_timeout = '20s';
 ALTER ROLE koinonia_api SET idle_in_transaction_session_timeout = '60s';
 
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA public, access, care, emergency, events, family, groups, learning, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome FROM koinonia_api;
-GRANT USAGE ON SCHEMA access, care, emergency, events, family, groups, learning, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, care, emergency, events, family, groups, learning, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
+REVOKE ALL ON ALL TABLES IN SCHEMA public, access, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome FROM koinonia_api;
+GRANT USAGE ON SCHEMA access, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
 
 -- Published by the church, outside the application.
 GRANT SELECT ON privacy.policy TO koinonia_api;
@@ -33,7 +33,7 @@ GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitatio
     emergency.emergency, safety.report, visits.visit, welcome.content TO koinonia_api;
 
 -- Temporary, drafts, or erased when the person asks for it.
-GRANT SELECT, INSERT, UPDATE, DELETE ON learning.workshop, learning.mentor, learning.mentoring, emergency.answer, emergency.mission, emergency.offer, emergency.responsible, care.care_case, care.incident, care.visit, access.temporary_access, access.web_session, access.web_session_attributes,
+GRANT SELECT, INSERT, UPDATE, DELETE ON market.ad, market.application, learning.workshop, learning.mentor, learning.mentoring, emergency.answer, emergency.mission, emergency.offer, emergency.responsible, care.care_case, care.incident, care.visit, access.temporary_access, access.web_session, access.web_session_attributes,
     people.declaration, people.import_row, people.personal_data, events.church_event, events.sign_up,
     safety.block, safety.hidden_profile, sharing.delivery, sharing.delivery_line, sharing.gift, sharing.kit, sharing.kit_part, sharing.loan, sharing.lot, sharing.need, sharing.problem,
     sharing.supply_offer, sharing.thing, sharing.wanted, family.home, family.home_member, family.home_stay, family.minor, family.tie, nearby.home, newcomers.welcome,
@@ -46,3 +46,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON learning.workshop, learning.mentor, lear
 GRANT SELECT, INSERT, DELETE ON learning.seat, learning.learning_event TO koinonia_api;
 -- Only quantities, which grow.
 GRANT SELECT, INSERT, UPDATE ON learning.total TO koinonia_api;
+
+-- Erased with the ad.
+GRANT SELECT, INSERT ON market.ad_event TO koinonia_api;

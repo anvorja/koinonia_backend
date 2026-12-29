@@ -52,7 +52,12 @@ public enum NoticeKind {
     LEARNING_ANSWERED("Respuesta a tu propuesta", "La oficina respondió tu taller o tu mentoría."),
     WORKSHOP_CHANGED("Novedad en un taller", "Hay una novedad en un taller en el que te inscribiste."),
     MENTORING_ASKED("Alguien pide mentoría", "Una persona quiere que la acompañes. Decide."),
-    MENTORING_CHANGED("Novedad en una mentoría", "Hay una novedad en una mentoría tuya.");
+    MENTORING_CHANGED("Novedad en una mentoría", "Hay una novedad en una mentoría tuya."),
+    MARKET_WAITING("Emprendimientos y empleos", "Hay un anuncio que espera la revisión de la oficina."),
+    MARKET_ANSWERED("Respuesta a tu anuncio", "La oficina respondió tu emprendimiento o tu empleo."),
+    BUSINESS_ENDING("Confirma tu emprendimiento", "Dinos si sigue vigente. Si no, deja de mostrarse."),
+    JOB_APPLIED("Nueva postulación", "Una persona se postuló a tu empleo."),
+    JOB_CHANGED("Novedad en tu postulación", "Hay una novedad en un empleo al que te postulaste.");
 
     private final String title;
     private final String text;
@@ -84,9 +89,10 @@ public enum NoticeKind {
             case WELCOME_FOLLOW_UP, WELCOME_WITHDRAWN, WELCOME_CHANGED -> NoticeTopic.WELCOME;
             case TRIP_ASKED, TRIP_LEFT -> NoticeTopic.TRIPS;
             case SHARING_CHANGED, LOAN_ASKED, MEDICINE_WAITING, STORE_WAITING -> NoticeTopic.SHARING;
+            case MARKET_ANSWERED, BUSINESS_ENDING, JOB_APPLIED, JOB_CHANGED -> NoticeTopic.MARKET;
             case LEARNING_ANSWERED, MENTORING_ASKED, MENTORING_CHANGED -> NoticeTopic.LEARNING;
             case VERIFICATION_WAITING, PRAYER_WAITING, GROUP_WAITING, CLEARANCE_WAITING, WELCOME_WAITING,
-                 CARE_WAITING, SHARING_WAITING, LEARNING_WAITING ->
+                 CARE_WAITING, SHARING_WAITING, LEARNING_WAITING, MARKET_WAITING ->
                     NoticeTopic.OFFICE;
         });
     }
