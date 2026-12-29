@@ -168,6 +168,10 @@ Son personas de la iglesia que se reúnen cada semana en una casa para leer la B
 3. Pulsa «Pedir ingreso». Si quieres, cuéntale algo al líder.
 4. Cuando te acepte, recibes un aviso. En «Tus grupos» ves la dirección.
 Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
+## Si no hay un grupo cerca de tu casa
+1. En «Grupos en hogares», pulsa «Quiero un grupo cerca de mi casa».
+2. Lee en qué barrio te contamos. Si dice que no sabemos tu barrio, marca tu casa en «Cerca de Ti» o elige tu barrio en «Tus datos».
+Los pastores y el coordinador de tu sector ven solo cuántas personas esperan en cada barrio, nunca tu nombre. La iglesia decide si abre un grupo: pedirlo no lo asegura. Para retirarte, pulsa «Ya no lo necesito». Si entras a un grupo, te retiramos nosotros.
 ## Ver las próximas reuniones
 1. En «Tus grupos», pulsa «Reuniones».
 2. Mira las fechas, la hora y el tema. Si el líder canceló una, dice «Cancelada».
@@ -183,7 +187,7 @@ Tu líder ve tu nombre. Los demás participantes no ven la lista en la aplicaci�
 En «Tus grupos», pulsa «Salir del grupo». Si todavía no te han respondido, pulsa «Retirar mi solicitud». Nadie te pide explicaciones.
 ## Proponer un grupo
 1. En «Grupos en hogares», pulsa «Tus grupos» y después «Proponer un grupo».
-2. Escribe el nombre, de qué se trata, el barrio, el día, la hora y los cupos. Los cupos son para quienes entren: no te cuentes tú.
+2. Escribe el nombre, de qué se trata, el barrio (elígelo de la lista que aparece), el día, la hora y los cupos. Los cupos son para quienes entren: no te cuentes tú.
 3. Elige dónde se reúnen. Si es en tu casa, escribe la dirección. Si es en casa de otra persona, escribe su código.
 4. Pulsa «Enviar propuesta».
 Nadie más ve el grupo hasta que un pastor lo apruebe. Cuando lo aprueba, tú quedas como líder. Si te pide un cambio, lo lees en «Tus grupos»: pulsa «Cambiar», corrígelo y envíalo. Si te arrepientes, pulsa «Retirar la propuesta» y la borramos.
@@ -310,7 +314,7 @@ Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito 
 
 # Rol: pastor | PASTOR
 ## Qué puedes hacer
-Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios, organizas quién acompaña a los nuevos y dices quién puede hacer tareas delicadas.
+Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios, organizas quién acompaña a los nuevos dices quién puede hacer tareas delicadas y ves en qué barrios faltan grupos.
 ## Qué roles puedes dar
 Todos, menos administrador de la iglesia, administrador técnico y superadministrador. También puedes nombrar a otro pastor.
 
@@ -344,9 +348,29 @@ Todavía no hay una lista general de integrantes del ministerio. Para cambiar el
 
 # Rol: coordinador territorial | TERRITORIAL_COORDINATOR
 ## Qué puedes hacer
-En «Perfil», «Tus roles», ves el sector que coordinas. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese sector y no te da permisos sobre los grupos que estén en él.
-## Qué no incluye todavía
-Todavía no hay un mapa del sector ni datos de sus personas. Para cambiar el nombre o los responsables, acude a la secretaría.
+En «Perfil», «Tus roles», ves el sector que coordinas. En la web puedes abrirlo y ver quién más está a cargo. También ves en qué barrios de tu sector faltan grupos. Tu rol vale solo para ese sector y no te da permisos sobre los grupos que estén en él.
+## Qué no incluye
+No ves nombres ni direcciones de las personas, solo cuántas esperan un grupo. Un pastor elige qué barrios tiene tu sector. Para cambiar el nombre o los responsables, acude a la secretaría.
+
+# Ver dónde faltan grupos | PASTOR, TERRITORIAL_COORDINATOR
+## Dónde se ve
+En «Administración», «Dónde faltan grupos». Los pastores ven toda la ciudad. Cada coordinador ve solo los barrios de su sector.
+## Qué significa cada aviso
+- Falta un grupo: hay 15 personas o más esperando, y no caben en los grupos de ese barrio ni en los de los barrios vecinos.
+- Hay cupos cerca: esperan 15 o más, pero caben en los grupos que ya hay. Conviene contarles que existen.
+- Pocas personas: esperan menos de 15.
+Es una señal para que alguien vaya y mire. El sistema no abre grupos ni decide por la iglesia.
+## Por qué a veces dice «menos de 5»
+Con tan pocas personas, alguien del barrio podría adivinar quiénes son. Por eso tampoco se dice el total cuando con una resta se sabría.
+## Qué no queda contado en un barrio
+Los pastores ven aparte a las personas que viven fuera de Cali, a las que no han dicho su barrio y los grupos cuyo barrio no está en el mapa. Para corregir un grupo, su líder abre «Cambiar» y elige el barrio de la lista.
+
+# Elegir los barrios de un sector | PASTOR
+## Cómo se hace
+1. En la web, entra a «Administración», «Dónde faltan grupos», y pulsa «Barrios de cada sector».
+2. Abre el sector, busca los barrios y márcalos.
+3. Pulsa «Guardar».
+Mientras un sector no tenga barrios, su coordinador no ve ninguna cifra. Un barrio puede estar en dos sectores. Si no hay sectores, créalos primero en «Grupos, ministerios y sectores».
 
 # Rol: líder de grupo | GROUP_LEADER
 ## Qué puedes hacer
@@ -450,6 +474,8 @@ Tu rol cuida información de otras personas, así que necesitas tu clave y un c�
 2. En la web, abre «Perfil» y pulsa «Confirmar con un código».
 3. Escanea el código QR y escribe los 6 números.
 4. Ingresa de nuevo con tu clave y el código. Si ya usaste un código, espera a que cambie.
+5. En tu celular, abre Koinonía y pulsa también «Confirmar con un código».
+Se confirma en cada dispositivo: hacerlo en la web no abre la administración en el celular, ni al revés. Así, quien conozca tu clave no puede usar tu rol en otro aparato.
 La app se configura en la web y después sirve también en el celular.
 ## Dónde está
 La administración completa está en la web. En una pantalla grande aparece en el menú, y en una pequeña, dentro de «Perfil».

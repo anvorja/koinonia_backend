@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,6 +29,12 @@ class JdbcHomePointRepository implements HomePointRepository {
     public Optional<HomePoint> find(UUID accountId) {
         return jdbc.sql(SELECT + "WHERE account_id = :account").param("account", accountId)
                 .query(JdbcHomePointRepository::read).optional();
+    }
+
+    @Override
+    public List<HomePoint> findAll(Collection<UUID> accountIds) {
+        return accountIds.isEmpty() ? List.of() : jdbc.sql(SELECT + "WHERE account_id IN (:accounts)")
+                .param("accounts", accountIds).query(JdbcHomePointRepository::read).list();
     }
 
     @Override

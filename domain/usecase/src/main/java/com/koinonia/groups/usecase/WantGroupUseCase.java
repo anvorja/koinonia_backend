@@ -1,0 +1,83 @@
+package com.koinonia.groups.usecase;
+
+import com.koinonia.access.GroupLeaders;
+import com.koinonia.groups.GroupDemand;
+import com.koinonia.groups.GroupMates;
+import com.koinonia.groups.model.Group;
+import com.koinonia.groups.model.GroupException;
+import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.InterestRepository;
+import com.koinonia.groups.model.gateways.MembershipRepository;
+import com.koinonia.shared.UnitOfWork;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/** Someone wants a group near their home. The church opens it or not: this only says that they wait. */
+public class WantGroupUseCase implements GroupDemand {
+    private final EnterGroupsUseCase enter;
+    private final GroupMates mates;
+    private final GroupLeaders leaders;
+    private final GroupRepository groups;
+    private final MembershipRepository members;
+    private final InterestRepository interests;
+    private final UnitOfWork unitOfWork;
+    private final Clock clock;
+
+    public WantGroupUseCase(EnterGroupsUseCase enter, GroupMates mates, GroupLeaders leaders, GroupRepository groups,
+                            MembershipRepository members, InterestRepository interests, UnitOfWork unitOfWork,
+                            Clock clock) {
+        this.enter = enter;
+        this.mates = mates;
+        this.leaders = leaders;
+        this.groups = groups;
+        this.members = members;
+        this.interests = interests;
+        this.unitOfWork = unitOfWork;
+        this.clock = clock;
+    }
+
+    /** Since when they wait; empty when they do not. */
+    public Optional<Instant> since(String subject) {
+        return interests.find(enter.requireCommunity(subject));
+    }
+
+    public void ask(String subject) {
+        final UUID caller = enter.requireReady(subject);
+        enter.count(subject);
+        unitOfWork.run(() -> {
+            enter.holdConsents(caller);
+            if (!mates.groupsOf(caller).isEmpty()) {
+                throw GroupException.alreadyInOne();
+            }
+            interests.save(caller, clock.instant());
+            return caller;
+        });
+    }
+
+    public void withdraw(String subject) {
+        interests.delete(List.of(enter.caller(subject)));
+    }
+
+    @Override
+    public List<Open> open() {
+        final List<Group> going = groups.findOfficial().stream().filter(each -> !each.isPaused()).toList();
+        final Map<UUID, GroupLeaders.Led> led = leaders.find(going.stream().map(Group::id).toList());
+        final Map<UUID, Integer> taken = members.count(led.keySet());
+        return going.stream().filter(each -> led.containsKey(each.id()) && !led.get(each.id()).leaders().isEmpty())
+                .map(each -> new Open(each.id(), led.get(each.id()).name(), each.details().zone(),
+                        Math.max(0, each.details().capacity() - taken.getOrDefault(each.id(), 0)))).toList();
+    }
+
+    @Override
+    public Set<UUID> interested() {
+        return interests.findAll().stream()
+                .filter(each -> enter.isInCommunity(each) && mates.groupsOf(each).isEmpty())
+                .collect(Collectors.toSet());
+    }
+}

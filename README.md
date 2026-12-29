@@ -71,7 +71,7 @@ Líder de grupo, líder de ministerio y coordinador territorial se dan para un g
 - Los crean, renombran y cierran quienes pueden dar esos roles: superadministrador, pastor y secretaría.
 - Cerrar uno le quita el rol a sus responsables. No se borra, porque hace falta para el historial.
 - Un líder ve solo el suyo. Cualquier otro identificador responde 404, exista o no.
-- Todavía no hay jerarquía: coordinar un sector no da permisos sobre los grupos que estén en él.
+- Todavía no hay jerarquía: coordinar un sector no da permisos sobre los grupos que estén en él, solo cifras por barrio.
 
 Los módulos que vengan (voluntariado, territorio) deben usar el mismo identificador y preguntar con `AccountRoles.leads(id)`.
 
@@ -265,6 +265,17 @@ Un miembro verificado y mayor de edad propone un grupo, y un pastor o el superad
 - **Los cupos:** aceptar bloquea la fila del grupo, así que el último cupo se da una sola vez.
 - **Los bloqueos:** quien bloqueó al líder o al anfitrión no ve el grupo, y si ya estaba dentro deja de ver la dirección.
 - **El borrado:** retirar «Guardar mis datos» borra la dirección, las solicitudes y las propuestas. Un grupo cerrado se borra en la limpieza diaria. Quedan las decisiones, sin direcciones, en `groups.group_event`.
+
+### Cobertura por barrios
+
+Una persona sin grupo pulsa «Quiero un grupo cerca de mi casa». `GET /admin/territorial-summary` dice cuántas esperan en cada barrio y dónde falta un grupo. Nunca dice quiénes.
+
+1. **El mapa:** el oficial de la Alcaldía, en `domain/model/src/main/resources/territory`, con su fuente y licencia. El servidor lo lee al arrancar y ubica cada punto sin consultar a nadie. No usa PostGIS, porque la base de AWS no lo tiene; si el mapa creciera mucho, convendría `ST_Covers` con un índice GiST.
+2. **El barrio de una persona:** el de la casa que marcó o, si no la marcó, el que escribió. No se guarda: se calcula en cada consulta. Si el nombre no está en el mapa o sirve para dos, se cuenta como «sin barrio conocido».
+3. **Falta un grupo:** esperan `TERRITORY_INTERESTED_NEEDED` personas o más (15) y no caben en los cupos del barrio ni de los vecinos. Los cupos de un barrio cuentan para todos sus vecinos, así que es una señal para revisar, no un cálculo exacto.
+4. **Grupos pequeños:** de 1 a 4 personas no se da el número (`null`), ni el total cuando con una resta se sabría.
+5. **Quién ve qué:** superadministrador y pastor, toda la ciudad. Un coordinador, solo los barrios de sus sectores. Los elige un pastor, y cada cambio queda en `territory.sector_change`.
+6. **El borrado:** el interés se borra al entrar a un grupo, al retirar «Guardar mis datos» o al año.
 
 ### Voluntariado
 

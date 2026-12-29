@@ -50,6 +50,8 @@ class ManualTest {
         assertThat(titles.contains("Hacer una visita")).isEqualTo(role.visitsPeople());
         assertThat(titles.contains("Leer las peticiones de oración")).isEqualTo(role.reviewsPrayers());
         assertThat(titles.contains("Aprobar grupos")).isEqualTo(role.approvesGroups());
+        assertThat(titles.contains("Ver dónde faltan grupos")).isEqualTo(role.seesCoverage());
+        assertThat(titles.contains("Elegir los barrios de un sector")).isEqualTo(role.seesWholeCity());
         assertThat(titles.contains("Pedir voluntarios")).isEqualTo(role.organizesService());
         assertThat(titles.contains("Autorizar tareas delicadas")).isEqualTo(role.clearsVolunteers());
         assertThat(titles.contains("Acompañar a personas nuevas")).isEqualTo(role.welcomesPeople());

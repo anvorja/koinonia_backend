@@ -130,6 +130,24 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean seesWholeCity() {
+        return effective().stream().anyMatch(Role::seesWholeCity);
+    }
+
+    public AccountRoles requireCityViewer() {
+        require(seesWholeCity());
+        return this;
+    }
+
+    public boolean seesCoverage() {
+        return effective().stream().anyMatch(Role::seesCoverage);
+    }
+
+    public AccountRoles requireCoverageViewer() {
+        require(seesCoverage());
+        return this;
+    }
+
     public boolean clearsVolunteers() {
         return effective().stream().anyMatch(Role::clearsVolunteers);
     }
