@@ -41,6 +41,8 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "DELETE FROM emergency.emergency",
         "DELETE FROM emergency.emergency_event",
         "UPDATE emergency.bulletin SET body = body",
+        "DELETE FROM market.ad_event",
+        "UPDATE market.ad_event SET kind = 'x'",
         "DELETE FROM learning.total",
         "UPDATE learning.learning_event SET kind = 'x'",
         "UPDATE learning.seat SET account_id = account_id",

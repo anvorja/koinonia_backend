@@ -165,6 +165,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /care/{id}/end", CARERS, VERSION),
             rule("GET /care-incidents", CARERS, ""),
             rule("POST /care-incidents/{id}/review", CARERS, "{\"outcome\":\"x\"}"),
+            rule("GET /market", NEEDS_OFFICE, ""),
+            rule("POST /market/ads/{id}/decision", NEEDS_OFFICE, "{\"publish\":true,\"version\":1}"),
             rule("GET /learning", NEEDS_OFFICE, ""),
             rule("GET /learning/workshops/{id}/guests", NEEDS_OFFICE, ""),
             rule("POST /learning/workshops/{id}/decision", NEEDS_OFFICE, "{\"publish\":true,\"version\":1}"),

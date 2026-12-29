@@ -449,6 +449,23 @@ Cuarta entrega de Red Ágape, en el módulo `learning` (COL-02, COL-04 y AT-18).
 4. **El teléfono** se comparte solo si cada persona lo marca, y solo mientras la mentoría está activa.
 5. **A los seis meses** `LearningTask` borra talleres, inscripciones, mentorías y su rastro, y suma las cantidades en `learning.total`. Al retirar «Guardar mis datos» se borra enseguida.
 
+### Emprendimientos y empleos
+
+Quinta entrega de Red Ágape, en el módulo `market` (COL-01, COL-03 y AT-18). Las ocho reglas y el texto de la política los aprobaron la iglesia y su abogado el 2026-12-29. La iglesia no cobra ni participa en los pagos.
+
+| Quién | Qué puede |
+|---|---|
+| Comunidad verificada | Ver los anuncios publicados (`/community/market`) |
+| Comunidad verificada y adulta | Publicar, confirmar o cerrar un anuncio (`/me/ads`) y postularse (`/community/jobs/{id}/applications`) |
+| Quien publica un empleo | Leer y responder sus postulaciones, y nadie más |
+| Pastores y secretaría | Publicar, rechazar o retirar (`/admin/market`). Nadie decide sobre lo suyo |
+
+1. **La oficina no lee las postulaciones:** solo ve cuántas hay. Si hay una denuncia, la persona cuenta en ella lo que pasó.
+2. **El teléfono** no se copia en la postulación: se lee del perfil mientras la persona lo comparte. Al responder «No seguir» deja de verse.
+3. **Un empleo publicado no se edita**, porque ya hay quien se postuló a lo que decía. Un emprendimiento sí, y vuelve a revisión.
+4. **Los plazos** los lleva `MarketTask`: un empleo dura 30 días y un emprendimiento se confirma cada 6 meses, con un aviso 14 días antes. Las postulaciones se borran 30 días después de cerrar el empleo; los anuncios sin publicar o sin confirmar, a los 6 meses.
+5. **Al retirar «Guardar mis datos»** se borran los anuncios y las postulaciones de la persona, sin dejar rastro de a qué se postuló.
+
 ### Manual de usuario
 
 Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.
@@ -469,7 +486,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Buscar personas | 120 en 10 minutos | `LIMIT_PEOPLE_SEARCH` |
 | Enviar denuncias | 10 al día | `LIMIT_SAFETY_REPORT` |
 | Buscar talentos | 120 en 10 minutos | `LIMIT_TALENT_SEARCH` |
-| Pedir contacto o una mentoría | 10 al día | `LIMIT_CONTACT_REQUEST` |
+| Pedir contacto o una mentoría, o postularse a un empleo | 10 al día | `LIMIT_CONTACT_REQUEST` |
 | Buscar a alguien por su código para la familia o el hogar | 20 en 24 horas | `LIMIT_FAMILY_REQUEST` |
 | Buscar en Cerca de Ti | 120 en 10 minutos | `LIMIT_NEARBY_SEARCH` |
 | Marcar la casa en el mapa | 5 en 30 días | `LIMIT_HOME_CHANGE` |
@@ -478,7 +495,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Proponer o cambiar un grupo, buscar quién lo recibe o pedir ingreso | 20 al día | `LIMIT_GROUP_REQUEST` |
 | Enviar o corregir la solicitud de verificación | 20 al día | `LIMIT_VERIFICATION_REQUEST` |
 | Inscribirse en encuentros y talleres | 40 al día | `LIMIT_EVENT_SIGN_UP` |
-| Ofrecerse para servir, proponer un taller u ofrecerse como mentor | 20 al día | `LIMIT_SERVICE_OFFER` |
+| Ofrecerse para servir, proponer un taller, ofrecerse como mentor o publicar un anuncio | 20 al día | `LIMIT_SERVICE_OFFER` |
 | Pedir compañía o cambiar lo que se pidió | 20 al día | `LIMIT_COMPANY_REQUEST` |
 | Ofrecer el carro o pedir cupo en un viaje | 20 al día | `LIMIT_TRIP_REQUEST` |
 | Donar, pedir o prestar algo | 20 al día | `LIMIT_SHARING_REQUEST` |
