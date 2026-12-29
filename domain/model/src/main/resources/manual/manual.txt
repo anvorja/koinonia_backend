@@ -282,6 +282,36 @@ Es para quien un pastor autorizó. En «Donaciones y préstamos», pulsa «Abrir
 - «Entregas hechas»: lo que salió para una institución o para una jornada de la iglesia.
 No ves las medicinas. Los nombres que leas allí no los cuentes a nadie.
 
+# Talleres y mentorías | EVERYONE
+## Para qué sirve
+Unas personas enseñan lo que saben y otras aprenden. Todo es gratis: aquí no se cobra ni se vende. La oficina lo revisa antes de que lo vea la comunidad.
+Abre «Talleres y mentorías» desde Inicio. Es para mayores de edad con la cuenta verificada. Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
+## Ir a un taller
+1. Mira de qué se trata, cuándo, dónde y cuántos cupos quedan.
+2. Pulsa «Inscribirme».
+Si no quedan cupos, entras a la lista de espera. Cuando alguien se retira, entra la primera persona de la lista y le llega un aviso.
+Si no puedes ir, pulsa «Ya no voy» para dejar el cupo a otra persona.
+## Inscribir a un menor
+Un menor va a un taller solo si lo inscribe el adulto que lo representa. En «Familia y hogar» debe estar confirmado. Después, en el taller, pulsa «Inscribir a» y su nombre. Solo aparece en talleres para menores, con una persona que un pastor autorizó.
+## Proponer un taller
+1. Pulsa «Proponer un taller».
+2. Escribe qué enseñas, el lugar, cuándo empieza y termina, y los cupos. Usa la iglesia o un lugar público, no una casa.
+3. Pulsa «Enviar a la oficina». Recibes un aviso con la respuesta.
+Lo publicado no se cambia: si algo cambió, pulsa «Cancelar el taller», escribe el motivo y propón otro. En «Ver inscritos» sabes quién va. De un menor ves su primer nombre y el del adulto que lo inscribió.
+## Pedir una mentoría
+Un mentor te acompaña por unas semanas en estudio, trabajo u oficios. No reemplaza la consejería de un pastor ni a un profesional de la salud.
+1. En «Mentores», elige a una persona y pulsa «Pedir mentoría».
+2. Escribe el tema y cuántas semanas.
+3. Si quieres que pueda llamarte, marca «Compartir mi teléfono». Solo lo ve mientras dura la mentoría.
+El mentor acepta, o propone otro tema u otro tiempo y tú decides. Si es para un menor, la pide el adulto que lo representa y el mentor habla solo con ese adulto.
+Cualquiera de los dos puede pulsar «Terminar la mentoría» cuando quiera, sin explicar por qué.
+## Ser mentor
+Pulsa «Ofrecerme como mentor», elige en qué puedes ayudar y a cuántas personas a la vez. La oficina lo revisa. Con «Ya no quiero ser mentor» dejas de aparecer, y las mentorías que ya empezaron siguen.
+## Si algo no está bien
+Pulsa «Denunciar» en el taller o en la mentoría. Si hay peligro, llama al 123.
+## Cuánto se guarda
+Seis meses después de terminar se borran los nombres y los temas. Solo quedan cantidades.
+
 # Voluntariado | EVERYONE
 ## Para qué sirve
 Los ministerios de la iglesia dicen qué ayuda necesitan, y tú te ofreces para lo que quieras. Nadie está obligado a servir ni se lleva una cuenta de quién sirve más.
@@ -719,6 +749,19 @@ Lo que es tuyo lo debe atender otra persona de la oficina.
 Si se arrepiente o no viene, pulsa «Liberar» para dársela a otra persona. No le digas a quien donó quién la recibió, ni al revés.
 ## Las medicinas
 Cuando llegan a la iglesia, le avisamos a la persona del área de la salud. No se pueden entregar hasta que las revise, ni vencidas. Si exige fórmula, pide la fórmula médica vigente y marca «Vi la fórmula médica vigente». No le tomes foto ni guardes copia. No recomiendes medicinas.
+
+# Revisar talleres y mentorías | PASTOR, SECRETARY
+## Lo que espera tu revisión
+Cuando alguien propone un taller o se ofrece como mentor, te llega un aviso. En la web, abre «Administración», «Talleres y mentorías». En la app, abre «Perfil», «Administración», «Talleres y mentorías».
+1. Lee qué ofrece. Comprueba que sea gratis, que no venda nada y que el lugar no sea una casa.
+2. Pulsa «Publicar», o «No publicar» y escribe el motivo. La persona lo lee.
+Lo que es tuyo lo revisa otra persona de la oficina.
+## Si hay menores
+Solo se publica si un pastor autorizó a quien enseña, en «Tareas delicadas», para estar «Con niños o adolescentes». Si la autorización vence, no se inscriben más menores y las mentorías con menores quedan en pausa.
+## Detener algo
+Con «Retirar», un taller o un mentor deja de aparecer. Si es un taller, se avisa a los inscritos. Con «Detener» termina una mentoría. Hazlo si hay una denuncia o una duda seria, sobre todo con menores.
+## Ver inscritos
+Queda registro de quién abre la lista de un taller. No la compartas.
 
 # Llevar el inventario de donaciones | PASTOR, SECRETARY
 ## Dónde está

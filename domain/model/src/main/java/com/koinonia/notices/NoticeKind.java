@@ -47,7 +47,12 @@ public enum NoticeKind {
     EMERGENCY("Emergencia: aviso de la iglesia", "Ábrelo y cuéntanos si estás bien. Si hay peligro, llama al 123."),
     EMERGENCY_HELP("Alguien necesita ayuda", "Hay algo por atender en la emergencia."),
     EMERGENCY_TASK("Te necesitan para ayudar", "Mira si puedes ir. No salgas antes de leerlo."),
-    EMERGENCY_CHANGED("Novedad en la emergencia", "Hay una novedad en la ayuda. Míralo antes de salir.");
+    EMERGENCY_CHANGED("Novedad en la emergencia", "Hay una novedad en la ayuda. Míralo antes de salir."),
+    LEARNING_WAITING("Talleres y mentorías", "Hay una propuesta que espera la revisión de la oficina."),
+    LEARNING_ANSWERED("Respuesta a tu propuesta", "La oficina respondió tu taller o tu mentoría."),
+    WORKSHOP_CHANGED("Novedad en un taller", "Hay una novedad en un taller en el que te inscribiste."),
+    MENTORING_ASKED("Alguien pide mentoría", "Una persona quiere que la acompañes. Decide."),
+    MENTORING_CHANGED("Novedad en una mentoría", "Hay una novedad en una mentoría tuya.");
 
     private final String title;
     private final String text;
@@ -70,7 +75,7 @@ public enum NoticeKind {
         return Optional.ofNullable(switch (this) {
             case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, URGENT_REPORT, VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED,
                  CARE_VISIT, CARE_CHANGED, CARE_INCIDENT, EMERGENCY,
-                 EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED -> null;
+                 EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED, WORKSHOP_CHANGED -> null;
             case CONTACT_ASKED, CONTACT_ANSWERED -> NoticeTopic.CONTACTS;
             case FAMILY_ASKED, HOME_INVITED -> NoticeTopic.FAMILY;
             case PRAYER_ANSWERED, PRAYER_REMINDER -> NoticeTopic.PRAYER;
@@ -79,8 +84,9 @@ public enum NoticeKind {
             case WELCOME_FOLLOW_UP, WELCOME_WITHDRAWN, WELCOME_CHANGED -> NoticeTopic.WELCOME;
             case TRIP_ASKED, TRIP_LEFT -> NoticeTopic.TRIPS;
             case SHARING_CHANGED, LOAN_ASKED, MEDICINE_WAITING, STORE_WAITING -> NoticeTopic.SHARING;
+            case LEARNING_ANSWERED, MENTORING_ASKED, MENTORING_CHANGED -> NoticeTopic.LEARNING;
             case VERIFICATION_WAITING, PRAYER_WAITING, GROUP_WAITING, CLEARANCE_WAITING, WELCOME_WAITING,
-                 CARE_WAITING, SHARING_WAITING ->
+                 CARE_WAITING, SHARING_WAITING, LEARNING_WAITING ->
                     NoticeTopic.OFFICE;
         });
     }

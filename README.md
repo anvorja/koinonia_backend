@@ -433,6 +433,22 @@ Tercera entrega de Red Ágape, en el módulo `emergency` (EMR-01, EMR-02, RN-11 
 3. **Los avisos** llegan aunque la persona haya silenciado los demás, y nunca dicen quién pidió ayuda.
 4. **Al cerrar** quedan las cantidades. A los 30 días `EmergencyTask` borra respuestas, ofrecimientos, salidas y equipo. Al retirar «Guardar mis datos» se borra enseguida.
 
+### Talleres y mentorías
+
+Cuarta entrega de Red Ágape, en el módulo `learning` (COL-02, COL-04 y AT-18). Las ocho reglas y el texto de la política los aprobaron la iglesia y su abogado el 2026-12-29. Todo es gratis.
+
+| Quién | Qué puede |
+|---|---|
+| Comunidad verificada y adulta | Proponer un taller, inscribirse, ofrecerse como mentor y pedir una mentoría (`/community/learning`, `/me/workshops`, `/me/mentor`, `/me/mentorings`) |
+| Quien enseña | Ver a los inscritos de su taller y cancelarlo |
+| Pastores y secretaría | Publicar, rechazar o retirar, y detener una mentoría (`/admin/learning`). Nadie decide sobre lo suyo |
+
+1. **Los menores** no tienen cuenta: los inscribe el adulto que la oficina confirmó en `family` (`family.Wards`). En una mentoría el mentor solo conoce a ese adulto, así que nunca hay un canal entre el mentor y el menor. Quien enseña necesita `Risk.MINORS` vigente (`volunteers.Teachers`); si vence, la mentoría queda en pausa y el teléfono deja de verse.
+2. **Los cupos** salen del orden de llegada. Inscribirse y retirarse bloquean la fila del taller, así que el último cupo se da una vez y la lista de espera avanza sola.
+3. **Lo publicado no se edita:** se cancela y se propone otra vez, y se avisa a los inscritos.
+4. **El teléfono** se comparte solo si cada persona lo marca, y solo mientras la mentoría está activa.
+5. **A los seis meses** `LearningTask` borra talleres, inscripciones, mentorías y su rastro, y suma las cantidades en `learning.total`. Al retirar «Guardar mis datos» se borra enseguida.
+
 ### Manual de usuario
 
 Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.
@@ -453,7 +469,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Buscar personas | 120 en 10 minutos | `LIMIT_PEOPLE_SEARCH` |
 | Enviar denuncias | 10 al día | `LIMIT_SAFETY_REPORT` |
 | Buscar talentos | 120 en 10 minutos | `LIMIT_TALENT_SEARCH` |
-| Pedir contacto | 10 al día | `LIMIT_CONTACT_REQUEST` |
+| Pedir contacto o una mentoría | 10 al día | `LIMIT_CONTACT_REQUEST` |
 | Buscar a alguien por su código para la familia o el hogar | 20 en 24 horas | `LIMIT_FAMILY_REQUEST` |
 | Buscar en Cerca de Ti | 120 en 10 minutos | `LIMIT_NEARBY_SEARCH` |
 | Marcar la casa en el mapa | 5 en 30 días | `LIMIT_HOME_CHANGE` |
@@ -461,8 +477,8 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Escribir, cambiar o avisar sobre peticiones de oración | 30 al día | `LIMIT_PRAYER_REQUEST` |
 | Proponer o cambiar un grupo, buscar quién lo recibe o pedir ingreso | 20 al día | `LIMIT_GROUP_REQUEST` |
 | Enviar o corregir la solicitud de verificación | 20 al día | `LIMIT_VERIFICATION_REQUEST` |
-| Inscribirse en encuentros | 40 al día | `LIMIT_EVENT_SIGN_UP` |
-| Ofrecerse para servir | 20 al día | `LIMIT_SERVICE_OFFER` |
+| Inscribirse en encuentros y talleres | 40 al día | `LIMIT_EVENT_SIGN_UP` |
+| Ofrecerse para servir, proponer un taller u ofrecerse como mentor | 20 al día | `LIMIT_SERVICE_OFFER` |
 | Pedir compañía o cambiar lo que se pidió | 20 al día | `LIMIT_COMPANY_REQUEST` |
 | Ofrecer el carro o pedir cupo en un viaje | 20 al día | `LIMIT_TRIP_REQUEST` |
 | Donar, pedir o prestar algo | 20 al día | `LIMIT_SHARING_REQUEST` |
