@@ -25,6 +25,12 @@ public record PrivacyChoices(List<ConsentEvent> history, List<Policy> policies) 
         return policies.stream().max(Comparator.comparingInt(Policy::version));
     }
 
+    /** What the person can decide on now. */
+    public List<Purpose> offered() {
+        final String text = currentPolicy().map(Policy::body).orElse("");
+        return Arrays.stream(Purpose.values()).filter(purpose -> purpose.isExplainedIn(text)).toList();
+    }
+
     public Optional<ConsentEvent> latest(Purpose purpose) {
         return history.stream().filter(event -> event.purpose() == purpose).reduce((older, newer) -> newer);
     }
@@ -62,6 +68,9 @@ public record PrivacyChoices(List<ConsentEvent> history, List<Policy> policies) 
         final int current = currentPolicy().orElseThrow(PrivacyException::noPolicy).version();
         if (seenVersion == null || seenVersion != current) {
             throw PrivacyException.policyChanged();
+        }
+        if (!offered().contains(purpose)) {
+            throw PrivacyException.notExplained();
         }
         if (purpose.parent() != null && !isGiven(purpose.parent())) {
             throw PrivacyException.needsParent();

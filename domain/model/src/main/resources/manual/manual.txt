@@ -288,6 +288,45 @@ Es para quien un pastor autorizó. En «Donaciones y préstamos», pulsa «Abrir
 - «Entregas hechas»: lo que salió para una institución o para una jornada de la iglesia.
 No ves las medicinas. Los nombres que leas allí no los cuentes a nadie.
 
+# Asistente | EVERYONE
+## Para qué sirve
+Responde preguntas sobre cómo usar Koinonía y sobre la iglesia: horarios, encuentros, trámites y tus datos. Solo usa lo que la iglesia aprobó: este manual, Primeros Pasos, la agenda y la política de datos. Si no lo sabe, te lo dice. Puede equivocarse: ante la duda, pregunta a una persona.
+Lo abre el superadministrador. Mientras no esté abierto, la página lo dice.
+## Preguntar
+1. En el menú, abre «Asistente». En la app está en Inicio, abajo.
+2. La primera vez, lee a qué empresa va tu pregunta y pulsa «Activar el asistente».
+3. Escribe tu pregunta y pulsa «Preguntar». Cada pregunta va sola: no recuerda la anterior.
+Tienes 20 preguntas al día. Koinonía no guarda lo que preguntas ni lo que responde.
+## Lo que no debes escribir
+No escribas nombres, direcciones, teléfonos ni asuntos privados. Koinonía quita los correos, los números largos y las direcciones que reconoce, pero no reconoce los nombres. El asistente no ve tu ficha, tus peticiones de oración ni los datos de nadie.
+## Lo que no hace
+No da consejo de doctrina, de salud ni legal: para eso habla con un pastor. No atiende emergencias: llama al 123.
+## Que te responda una persona
+Si el asistente no lo sabe, pulsa «Enviar a una persona de la iglesia». Tu pregunta le llega a los pastores y la secretaría con tu nombre. Necesitas tener activo «Guardar mis datos». Puedes tener hasta 3 por responder. Mientras esperas, puedes pulsar «Retirar pregunta». La respuesta aparece en la misma página, te llega un aviso y todo se borra 90 días después.
+## Dejar de usarlo
+En «Perfil», «Privacidad», desactiva «Preguntar al asistente».
+
+# Responder preguntas de la comunidad | PASTOR, SECRETARY
+## Dónde están
+En «Administración», «Preguntas». Son las que el asistente no supo responder y la persona quiso enviar. Te llega un aviso con cada una.
+## Responder
+1. Lee la pregunta y escribe la respuesta.
+2. Pulsa «Responder». La persona recibe un aviso.
+No se puede cambiar después. Si varias personas preguntan lo mismo, conviene escribirlo en Primeros Pasos: así el asistente lo responde solo.
+
+# Manejar el asistente | SUPER_ADMIN
+## Probarlo antes de abrirlo
+En «Administración», «Asistente», eliges el modelo. Con la clave de su empresa puesta en el servidor, puedes preguntar tú en «Asistente» aunque esté cerrado para los demás. Pruébalo con preguntas difíciles antes de abrirlo.
+## Elegir quién responde
+1. Elige «Claude Haiku 5.5», de Anthropic, o «DeepSeek Flash», de DeepSeek, sin su modo de razonamiento.
+2. Escribe el tope del mes en dólares.
+3. Pulsa «Guardar cambios».
+Si dice «Falta la clave», quien maneja el servidor debe ponerla. Las claves nunca se escriben en esta página.
+## Abrirlo a la comunidad
+Enciende «Abierto a la comunidad» y pulsa «Guardar cambios». Solo se puede cuando la política de datos ya explica el asistente. Para cerrarlo, apágalo: deja de responder enseguida.
+## Ver el gasto
+La misma página muestra lo gastado este mes, el tope y el detalle por día. Se calcula con lo que cada empresa informa y sus precios publicados: la factura de la empresa es la que vale. De DeepSeek también se ve el saldo. Si se llega al tope, deja de responder hasta el mes siguiente. El detalle no dice quién preguntó ni qué.
+
 # Talleres y mentorías | EVERYONE
 ## Para qué sirve
 Unas personas enseñan lo que saben y otras aprenden. Todo es gratis: aquí no se cobra ni se vende. La oficina lo revisa antes de que lo vea la comunidad.

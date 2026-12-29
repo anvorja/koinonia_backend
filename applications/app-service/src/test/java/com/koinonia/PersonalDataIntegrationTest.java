@@ -91,6 +91,10 @@ class PersonalDataIntegrationTest extends IntegrationTest {
         assertThat(get(MEMBER, "/me/privacy")).bodyJson().extractingPath("$.choices[*].status").asArray()
                 .startsWith("GIVEN", "RENEWAL_NEEDED");
         assertThat(decide(MEMBER, "CHURCH_CONTACT", true, read)).hasStatus(HttpStatus.CONFLICT);
+        // This text does not explain the assistant, so nobody can accept it.
+        assertThat(get(MEMBER, "/me/privacy")).bodyJson().extractingPath("$.choices[*].purpose").asArray()
+                .contains("PERSONAL_DATA").doesNotContain("ASSISTANT");
+        assertThat(decide(MEMBER, "ASSISTANT", true, currentPolicy())).hasStatus(HttpStatus.CONFLICT);
     }
 
     @Test

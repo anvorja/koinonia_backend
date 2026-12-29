@@ -1,0 +1,32 @@
+package com.koinonia.assistant.model;
+
+import java.util.Objects;
+
+/**
+ * What the super administrator decides.
+ *
+ * @param open    whether people may ask; before that only the super administrator does, to try it
+ * @param dollars the most that all the questions of a month may cost
+ */
+public record AssistantSettings(boolean open, AssistantModel model, int dollars, int version) {
+    private static final long UNITS_PER_DOLLAR = 1_000_000_000L;
+    private static final int MAX_DOLLARS = 100;
+
+    public AssistantSettings {
+        Objects.requireNonNull(model, "model");
+        if (dollars < 1 || dollars > MAX_DOLLARS) {
+            throw AssistantException.invalid("El tope del mes va de 1 a " + MAX_DOLLARS + " dólares.");
+        }
+    }
+
+    public AssistantSettings change(boolean opened, AssistantModel chosen, int most, int seen) {
+        if (seen != version) {
+            throw AssistantException.changed();
+        }
+        return new AssistantSettings(opened, chosen, most, version + 1);
+    }
+
+    public boolean allows(long spent, long next) {
+        return spent + next <= dollars * UNITS_PER_DOLLAR;
+    }
+}

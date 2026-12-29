@@ -4,4 +4,6 @@ package com.koinonia.access;
 public interface Supervision {
     /** Fails unless the caller runs the platform, and proved it with a second factor. */
     void check(String subject);
+
+    boolean isSupervisor(String subject);
 }

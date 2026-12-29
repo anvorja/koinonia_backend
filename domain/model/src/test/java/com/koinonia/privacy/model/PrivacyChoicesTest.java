@@ -34,6 +34,17 @@ class PrivacyChoicesTest {
     }
 
     @Test
+    void whatThePolicyDoesNotExplainIsNotOffered() {
+        final PrivacyChoices silent = new PrivacyChoices(List.of(), List.of(FIRST));
+        assertThat(silent.offered()).contains(Purpose.PERSONAL_DATA).doesNotContain(Purpose.ASSISTANT);
+        assertCode("POLICY_DOES_NOT_EXPLAIN", () -> silent.grant(Purpose.ASSISTANT, 1));
+        final PrivacyChoices clear = new PrivacyChoices(List.of(), List.of(FIRST,
+                new Policy(2, "Política", "Texto\n\nAsistente\nLo que escribes", Instant.EPOCH, Set.of())));
+        assertThat(clear.offered()).containsExactly(Purpose.values());
+        assertThat(clear.grant(Purpose.ASSISTANT, 2)).containsExactly(Purpose.ASSISTANT);
+    }
+
+    @Test
     void withdrawingTakesWhatDependsOnItButNothingElse() {
         final PrivacyChoices all = choices(List.of(FIRST), Purpose.values());
         assertThat(all.given()).containsExactlyInAnyOrder(Purpose.values());
@@ -41,7 +52,9 @@ class PrivacyChoicesTest {
         assertThat(all.withdraw(Purpose.COMMUNITY_PROFILE)).containsExactly(Purpose.COMMUNITY_PROFILE,
                 Purpose.COMMUNITY_NEIGHBORHOOD, Purpose.COMMUNITY_MEMBERSHIP, Purpose.COMMUNITY_TALENTS,
                 Purpose.COMMUNITY_NEARBY);
-        assertThat(all.withdraw(Purpose.PERSONAL_DATA)).containsExactly(Purpose.values());
+        assertThat(all.withdraw(Purpose.PERSONAL_DATA)).hasSize(Purpose.values().length - 1)
+                .doesNotContain(Purpose.ASSISTANT);
+        assertThat(all.withdraw(Purpose.ASSISTANT)).containsExactly(Purpose.ASSISTANT);
     }
 
     @Test

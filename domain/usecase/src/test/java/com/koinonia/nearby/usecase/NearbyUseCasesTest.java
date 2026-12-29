@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.access.Supervision;
 import com.koinonia.nearby.HomePlaces;
 import com.koinonia.nearby.model.Closeness;
 import com.koinonia.nearby.model.HomePoint;
@@ -130,9 +131,17 @@ class NearbyUseCasesTest {
 
     @Test
     void whoRunsThePlatformSeesOnlyThePointsOfWhoAppears() {
-        final WatchNeighboursUseCase watch = new WatchNeighboursUseCase(subject -> {
-            if (!"boss".equals(subject)) {
-                throw NearbyException.notReady("No");
+        final WatchNeighboursUseCase watch = new WatchNeighboursUseCase(new Supervision() {
+            @Override
+            public void check(String subject) {
+                if (!isSupervisor(subject)) {
+                    throw NearbyException.notReady("No");
+                }
+            }
+
+            @Override
+            public boolean isSupervisor(String subject) {
+                return "boss".equals(subject);
             }
         }, church, church, homes);
         assertThat(watch.everyone("boss").people()).extracting(WatchNeighboursUseCase.Shown::point)
@@ -235,6 +244,11 @@ class NearbyUseCasesTest {
 
         @Override
         public void askForTrip(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void askAssistant(String subject) {
             throw new UnsupportedOperationException();
         }
 

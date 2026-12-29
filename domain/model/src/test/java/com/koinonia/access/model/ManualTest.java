@@ -66,6 +66,8 @@ class ManualTest {
                 .isEqualTo(role == Role.PASTOR || role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Dirigir tu grupo"))
                 .isEqualTo(role == Role.GROUP_LEADER || role == Role.SUPER_ADMIN);
+        assertThat(titles.contains("Responder preguntas de la comunidad")).isEqualTo(role.verifiesPeople());
+        assertThat(titles.contains("Manejar el asistente")).isEqualTo(role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Atender denuncias")).isEqualTo(role.attendsReports());
     }
 

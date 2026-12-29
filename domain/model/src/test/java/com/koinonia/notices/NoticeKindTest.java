@@ -16,7 +16,7 @@ class NoticeKindTest {
                         NoticeKind.TRIP_CHANGED, NoticeKind.CARE_VISIT, NoticeKind.CARE_CHANGED,
                         NoticeKind.CARE_INCIDENT, NoticeKind.EMERGENCY, NoticeKind.EMERGENCY_HELP,
                         NoticeKind.EMERGENCY_TASK, NoticeKind.EMERGENCY_CHANGED,
-                        NoticeKind.WORKSHOP_CHANGED);
+                        NoticeKind.WORKSHOP_CHANGED, NoticeKind.ASSISTANT_ANSWERED);
     }
 
     @Test

@@ -36,6 +36,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  */
 class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> OFFICE = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY);
+    private static final Set<Role> TECHNICAL = EnumSet.of(SUPER_ADMIN);
     private static final Set<Role> CLOSERS = EnumSet.of(SUPER_ADMIN, CHURCH_ADMIN);
     private static final Set<Role> SUSPENDERS = EnumSet.of(SUPER_ADMIN, PASTOR, CHURCH_ADMIN);
     private static final Set<Role> PASTORS = EnumSet.of(SUPER_ADMIN, PASTOR);
@@ -130,7 +131,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("GET /visits/{id}/address", OFFICE, ""),
             rule("PUT /visits/{id}/visitor", OFFICE, "{\"code\":\"x\",\"version\":1}"),
             rule("POST /visits/{id}/end", OFFICE, VERSION),
-            rule("GET /nearby", EnumSet.of(SUPER_ADMIN), ""),
+            rule("GET /nearby", TECHNICAL, ""),
             rule("GET /prayers", PASTORS, ""),
             rule("GET /prayers/published", PASTORS, ""),
             rule("POST /prayers/{id}/publication", PASTORS, VERSION),
@@ -167,6 +168,10 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /care/{id}/end", CARERS, VERSION),
             rule("GET /care-incidents", CARERS, ""),
             rule("POST /care-incidents/{id}/review", CARERS, "{\"outcome\":\"x\"}"),
+            rule("GET /assistant", TECHNICAL, ""),
+            rule("PUT /assistant", TECHNICAL, "{\"open\":false,\"version\":99}"),
+            rule("GET /assistant/requests", NEEDS_OFFICE, ""),
+            rule("POST /assistant/requests/{id}/answer", NEEDS_OFFICE, "{\"answer\":\"x\",\"version\":1}"),
             rule("GET /market", NEEDS_OFFICE, ""),
             rule("POST /market/ads/{id}/decision", NEEDS_OFFICE, "{\"publish\":true,\"version\":1}"),
             rule("GET /learning", NEEDS_OFFICE, ""),
@@ -273,8 +278,9 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
                 .filter(each -> each.contains(" /api/v1/") && !each.contains(ADMIN) && !each.startsWith("DELETE"))
                 .filter(each -> status(each, "{}", subject(13)) != 403)
                 .map(each -> each.replace("/api/v1", "")).toList();
-        assertThat(open).containsExactlyInAnyOrder("GET /areas", "GET /events", "GET /me", "GET /me/data",
-                "GET /me/manual", "GET /me/notice-choices", "GET /me/notices", "GET /me/privacy",
+        assertThat(open).containsExactlyInAnyOrder("GET /areas", "GET /events", "GET /me",
+                "GET /me/assistant", "POST /me/assistant/questions", "GET /me/data", "GET /me/manual",
+                "GET /me/notice-choices", "GET /me/notices", "GET /me/privacy",
                 "GET /privacy/policy", "GET /safety/blocks", "GET /safety/reports", "GET /scopes/{id}",
                 "GET /supplies/wanted", "GET /welcome/contents", "PATCH /me/profile", "POST /me/data-requests",
                 "PUT /me/device", "POST /me/device/removal", "POST /safety/reports", "PUT /me/notice-choices/{topic}",

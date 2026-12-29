@@ -73,6 +73,11 @@ public class ProtectPeopleUseCase implements Protection, Pastors, VerificationDe
     }
 
     @Override
+    public boolean isSupervisor(String subject) {
+        return resolveRoles.ofCaller(resolveAccount.resolve(subject)).supervises();
+    }
+
+    @Override
     public void ask(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.VERIFICATION_REQUEST);
     }
