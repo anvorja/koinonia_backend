@@ -42,6 +42,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> ORGANIZERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, CHURCH_ADMIN);
     private static final Set<Role> WRITERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, Role.WELCOME_TEAM);
     private static final Set<Role> PROTECTORS = EnumSet.of(SUPER_ADMIN, PASTOR, Role.CARE_TEAM);
+    private static final Set<Role> CARERS = EnumSet.of(PASTOR, Role.CARE_TEAM);
     private static final Set<Role> MINISTRIES = EnumSet.of(SUPER_ADMIN, PASTOR, Role.MINISTRY_LEADER);
     private static final String EVENT = "{\"title\":\" \",\"weeks\":1,\"publish\":false,\"version\":1}";
     private static final String TEXT = "{\"title\":\" \",\"version\":0}";
@@ -148,6 +149,17 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /newcomers/{id}/release", WRITERS, VERSION),
             rule("POST /newcomers/{id}/contact", WRITERS, VERSION),
             rule("POST /newcomers/{id}/end", WRITERS, VERSION),
+            rule("GET /care", CARERS, ""),
+            rule("POST /care", OFFICE, "{\"allowed\":false}"),
+            rule("PUT /care/{id}/responsible", CARERS, VERSION),
+            rule("GET /care/{id}/phone", CARERS, ""),
+            rule("POST /care/{id}/visits", CARERS, VERSION),
+            rule("POST /care/{id}/visits/{visitId}/acceptance", CARERS, ""),
+            rule("POST /care/{id}/visits/{visitId}/cancellation", CARERS, ""),
+            rule("POST /care/{id}/talk", CARERS, VERSION),
+            rule("POST /care/{id}/end", CARERS, VERSION),
+            rule("GET /care-incidents", CARERS, ""),
+            rule("POST /care-incidents/{id}/review", CARERS, "{\"outcome\":\"x\"}"),
             rule("GET /services", MINISTRIES, ""),
             rule("POST /services", MINISTRIES, "{\"title\":\" \"}"),
             rule("PUT /services/{id}", MINISTRIES, "{\"title\":\" \",\"version\":1}"),

@@ -55,6 +55,9 @@ class ManualTest {
         assertThat(titles.contains("Pedir voluntarios")).isEqualTo(role.organizesService());
         assertThat(titles.contains("Autorizar tareas delicadas")).isEqualTo(role.clearsVolunteers());
         assertThat(titles.contains("Acompañar a personas nuevas")).isEqualTo(role.welcomesPeople());
+        assertThat(titles.contains("Coordinar el acompañamiento en casa"))
+                .isEqualTo(role.caresAtHome() || role == Role.SUPER_ADMIN);
+        assertThat(titles.contains("Anotar un acompañamiento en casa")).isEqualTo(role.verifiesPeople());
         assertThat(titles.contains("Dirigir tu grupo"))
                 .isEqualTo(role == Role.GROUP_LEADER || role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Atender denuncias")).isEqualTo(role.attendsReports());

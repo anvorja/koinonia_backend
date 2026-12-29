@@ -239,6 +239,14 @@ class AccountRolesTest {
     }
 
     @Test
+    void onlyPastorsAndTheCareTeamArrangeHelpAtHome() {
+        assertThat(with(VerificationStatus.VERIFIED, Role.CARE_TEAM).requireCarer().caresAtHome()).isTrue();
+        assertThat(with(VerificationStatus.VERIFIED, Role.PASTOR).caresAtHome()).isTrue();
+        final AccountRoles owner = with(VerificationStatus.VERIFIED, Role.SUPER_ADMIN);
+        assertThatThrownBy(owner::requireCarer).isInstanceOf(RoleChangeException.class);
+    }
+
+    @Test
     void theWelcomeTeamAccompaniesAndAPastorCoordinates() {
         final AccountRoles team = with(VerificationStatus.VERIFIED, Role.WELCOME_TEAM);
         assertThat(team.requireWelcomer().coordinatesWelcome()).isFalse();

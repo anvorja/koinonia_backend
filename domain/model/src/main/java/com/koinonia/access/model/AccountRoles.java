@@ -175,6 +175,15 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean caresAtHome() {
+        return effective().stream().anyMatch(Role::caresAtHome);
+    }
+
+    public AccountRoles requireCarer() {
+        require(caresAtHome());
+        return this;
+    }
+
     public boolean coordinatesWelcome() {
         return effective().stream().anyMatch(Role::coordinatesWelcome);
     }

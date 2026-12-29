@@ -18,7 +18,7 @@ En un computador, el menú está a la izquierda y se hace angosto con «Contraer
 La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas, la respuesta a tu verificación, novedades de tus peticiones de oración y cambios en los encuentros en los que te inscribiste. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos todos en ese celular, pulsa «Desactivar en este celular».
 Para elegir cuáles llegan, abre la campana y pulsa «Elegir qué avisos llegan al celular». Apaga los temas que no quieres recibir, por ejemplo Oración o Voluntariado. La campana los sigue mostrando todos. Tu elección vale para todos tus celulares, y puedes cambiarla también desde la web.
-Mientras tengas los avisos activos, algunos llegan siempre: los de tu cuenta, las denuncias urgentes, las visitas que te asignan y los cambios en un encuentro o un viaje al que vas.
+Mientras tengas los avisos activos, algunos llegan siempre: los de tu cuenta, las denuncias urgentes, las visitas, el acompañamiento en casa y los cambios en un encuentro o un viaje al que vas.
 ## Tu nombre y la apariencia
 En «Perfil» escribes el nombre con el que quieres que te vean y pulsas «Guardar nombre». En la app del celular, toca primero el lápiz; si lo tocaste por error, pulsa «Volver» y tu nombre queda igual. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
 
@@ -128,6 +128,24 @@ En «Perfil», «Tus datos». La comunidad nunca la ve: es para que la iglesia p
 Esa persona ve tu dirección solo hasta que termina la visita. No hace falta que escribas el motivo. Si cambias de idea, cancélala.
 ## Si es una emergencia
 Llama primero al 123. Una visita puede tardar.
+
+# Acompañamiento en casa | EVERYONE
+## Para qué sirve
+Es para quien necesita compañía o ayuda en su casa más de una vez, como una persona mayor, enferma o que vive sola. Si solo quieres que la iglesia te visite, usa «Visitas».
+## Pedirlo
+1. En «Perfil», abre «Acompañamiento en casa». Debes tener activo «Guardar mis datos» y tu dirección escrita en «Tus datos».
+2. Elige qué ayuda necesitas y pulsa «Pedir acompañamiento». No escribas diagnósticos en ninguna parte.
+3. Una persona responsable revisa tu caso y te propone una visita.
+Si no usas la aplicación, pídelo en la secretaría o a un pastor.
+## Tú decides quién entra
+Antes de cada visita ves quiénes van, qué día y a qué hora. Pulsa «Aceptar la visita» o «No, gracias». Nadie ve tu dirección hasta que aceptas, y deja de verse cuando termina.
+La primera visita siempre la hacen dos personas o más, y todas tienen la autorización de un pastor.
+## Si algo salió mal
+Pulsa «Contar que algo salió mal». Lo leen solo los pastores y el equipo de protección, nunca la persona señalada. Si estás en peligro, llama primero al 123.
+## Terminar
+Pulsa «Ya no lo necesito» cuando quieras, sin dar explicaciones. Si había una visita, se cancela.
+## Si te piden ir a una casa
+Las visitas que vas a hacer salen en la misma página, cuando la persona las aceptó. Pulsa «Ver la dirección» al salir: queda registrado. Al terminar, pulsa «Ya fuimos». Si no puedes ir, pulsa «No puedo ir»: la visita se cancela, porque la persona aceptó a quienes iban.
 
 # Oración | EVERYONE
 ## Para qué sirve
@@ -316,7 +334,7 @@ Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito 
 
 # Rol: pastor | PASTOR
 ## Qué puedes hacer
-Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios, organizas quién acompaña a los nuevos dices quién puede hacer tareas delicadas y ves en qué barrios faltan grupos.
+Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios, organizas quién acompaña a los nuevos, coordinas el acompañamiento en casa, dices quién puede hacer tareas delicadas y ves en qué barrios faltan grupos.
 ## Qué roles puedes dar
 Todos, menos administrador de la iglesia, administrador técnico y superadministrador. También puedes nombrar a otro pastor.
 
@@ -332,7 +350,7 @@ Empieza en «Administración», «Panel». Ahí está lo que espera respuesta. A
 
 # Rol: equipo de protección | CARE_TEAM
 ## Qué puedes hacer
-Leer y atender las denuncias, y ocultar un perfil de la comunidad cuando haga falta.
+Leer y atender las denuncias, ocultar un perfil de la comunidad cuando haga falta y coordinar el acompañamiento en casa.
 ## Qué no puedes hacer
 No suspendes cuentas: pídeselo a un pastor. Tampoco ves las fichas ni das roles.
 
@@ -595,6 +613,27 @@ En la versión más reciente de la app están en «Perfil», «Administración»
 En la web, desde su ficha, pulsa «Abrir una visita». Hazlo solo si la persona la pidió. La ficha debe tener la dirección.
 ## Cuidar la dirección
 Cada vez que alguien la abre queda registrado. No la envíes por chat: quien va la ve en su cuenta. No escribas en ninguna parte la enfermedad de la persona.
+
+# Coordinar el acompañamiento en casa | PASTOR, CARE_TEAM
+## Hacerse responsable
+En «Administración», abre «Cuidado» y entra a «Acompañamiento en casa». En la app, abre «Perfil», «Administración», «Acompañamiento en casa». En cada caso que espera, pulsa «Yo me encargo» o elige a otra persona del equipo. El superadministrador no ve estos casos, a menos que también sea pastor o del equipo de protección.
+## Proponer una visita
+1. Pulsa «Ver el teléfono» y habla con la persona. Queda registrado que lo abriste.
+2. Pulsa «Proponer una visita» y elige el día, la hora y quiénes van. Solo aparecen personas que un pastor autorizó para estar con personas vulnerables, en «Tareas delicadas».
+3. La primera visita necesita dos personas o más.
+Si la persona usa Koinonía, ella misma acepta. Si no, pregúntale y pulsa «La persona aceptó». Quien va a la visita no puede marcar esa respuesta.
+## Después de cada visita
+Llama a la persona, pregúntale cómo le fue y pulsa «Ya hablé con la persona». Hasta entonces no se puede proponer otra visita.
+## Cuando algo sale mal
+En la misma página está «Algo salió mal». Mientras alguien tenga un reporte sin revisar, no puede ir a ninguna casa, y la visita que tenía en ese caso se cancela. Escribe qué se hizo y pulsa «Guardar y cerrar». Si hay peligro, llama al 123. Si la persona señalada no aparece en la lista, usa «Denunciar».
+## Terminar
+Pulsa «Cerrar el caso». Se borra a los 90 días, y los reportes a los 2 años.
+
+# Anotar un acompañamiento en casa | PASTOR, SECRETARY
+## Para quien no usa la aplicación
+1. En la web, abre su ficha y pulsa «Pedir acompañamiento en casa». La ficha debe tener la dirección.
+2. Elige qué ayuda necesita y confirma que la persona te dio permiso.
+Un pastor o el equipo de protección recibe el aviso. La secretaría no ve los casos.
 
 # Hacer una visita | PASTOR, SECRETARY, CARE_TEAM, MINISTRY_LEADER, TERRITORIAL_COORDINATOR, GROUP_LEADER
 ## Ver a quién visitar

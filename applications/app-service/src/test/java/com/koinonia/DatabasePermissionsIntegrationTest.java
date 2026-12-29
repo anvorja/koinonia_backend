@@ -37,6 +37,7 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "DELETE FROM volunteers.volunteer_event",
         "DELETE FROM newcomers.welcome_event",
         "DELETE FROM trips.trip_event",
+        "DELETE FROM care.care_event",
         "UPDATE territory.sector_change SET areas = '{}'",
         "DELETE FROM people.official_record",
         "DROP TABLE people.official_record",
@@ -59,18 +60,18 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
     void everyTableIsListedAndHistoryIsNeverRewritten() {
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
-                WHERE schemaname IN ('access', 'events', 'family', 'groups', 'nearby', 'newcomers', 'notices', 'people',
-                                     'prayer', 'privacy', 'safety', 'talents', 'territory', 'trips', 'visits',
-                                     'volunteers', 'welcome')
+                WHERE schemaname IN ('access', 'care', 'events', 'family', 'groups', 'nearby', 'newcomers', 'notices',
+                                     'people', 'prayer', 'privacy', 'safety', 'talents', 'territory', 'trips',
+                                     'visits', 'volunteers', 'welcome')
                   AND NOT has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'SELECT')
                 """).query(String.class).list()).isEmpty();
         assertThat(jdbc.sql("""
                 SELECT schemaname || '.' || tablename FROM pg_tables
                 WHERE tablename ~ '_(change|event|access|result)$'
                   AND tablename NOT IN ('temporary_access', 'church_event')
-                  AND schemaname IN ('access', 'events', 'family', 'groups', 'nearby', 'newcomers', 'notices', 'people',
-                                     'prayer', 'privacy', 'safety', 'talents', 'territory', 'trips', 'visits',
-                                     'volunteers', 'welcome')
+                  AND schemaname IN ('access', 'care', 'events', 'family', 'groups', 'nearby', 'newcomers', 'notices',
+                                     'people', 'prayer', 'privacy', 'safety', 'talents', 'territory', 'trips',
+                                     'visits', 'volunteers', 'welcome')
                   AND has_table_privilege('koinonia_api', schemaname || '.' || tablename, 'UPDATE, DELETE, TRUNCATE')
                 """).query(String.class).list()).isEmpty();
     }

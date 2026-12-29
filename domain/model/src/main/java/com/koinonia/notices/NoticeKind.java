@@ -32,6 +32,10 @@ public enum NoticeKind {
     WELCOME_FOLLOW_UP("Acompañamiento pendiente", "Una persona nueva espera noticias tuyas."),
     WELCOME_WITHDRAWN("Acompañamiento terminado", "Una persona que acompañabas ya no lo necesita."),
     WELCOME_CHANGED("Novedad en tu bienvenida", "Hay una novedad sobre quien te acompaña en la iglesia."),
+    CARE_WAITING("Acompañamiento en casa", "Hay un acompañamiento que espera algo de ti."),
+    CARE_VISIT("Novedad en una visita", "Hay una novedad en una visita que vas a hacer. Mírala antes de salir."),
+    CARE_CHANGED("Novedad en tu solicitud", "Hay una novedad en lo que pediste a la iglesia. Ábrela y decide."),
+    CARE_INCIDENT("Algo por revisar pronto", "Hay un reporte que espera al equipo de protección."),
     TRIP_ASKED("Alguien necesita transporte", "Una persona pidió cupo en tu viaje. Decide."),
     TRIP_LEFT("Un cupo quedó libre", "Una persona ya no va en tu viaje."),
     TRIP_CHANGED("Novedad en un viaje", "Hay una novedad en un viaje a un encuentro. Míralo antes de salir.");
@@ -55,7 +59,8 @@ public enum NoticeKind {
     /** Empty for what always reaches the phone: without it someone would be in danger, or would go for nothing. */
     public Optional<NoticeTopic> topic() {
         return Optional.ofNullable(switch (this) {
-            case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, URGENT_REPORT, VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED -> null;
+            case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, URGENT_REPORT, VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED,
+                 CARE_VISIT, CARE_CHANGED, CARE_INCIDENT -> null;
             case CONTACT_ASKED, CONTACT_ANSWERED -> NoticeTopic.CONTACTS;
             case FAMILY_ASKED, HOME_INVITED -> NoticeTopic.FAMILY;
             case PRAYER_ANSWERED, PRAYER_REMINDER -> NoticeTopic.PRAYER;
@@ -63,7 +68,8 @@ public enum NoticeKind {
             case SERVICE_OFFERED, SERVICE_LEFT, SERVICE_CHANGED -> NoticeTopic.SERVICE;
             case WELCOME_FOLLOW_UP, WELCOME_WITHDRAWN, WELCOME_CHANGED -> NoticeTopic.WELCOME;
             case TRIP_ASKED, TRIP_LEFT -> NoticeTopic.TRIPS;
-            case VERIFICATION_WAITING, PRAYER_WAITING, GROUP_WAITING, CLEARANCE_WAITING, WELCOME_WAITING ->
+            case VERIFICATION_WAITING, PRAYER_WAITING, GROUP_WAITING, CLEARANCE_WAITING, WELCOME_WAITING,
+                 CARE_WAITING ->
                     NoticeTopic.OFFICE;
         });
     }
