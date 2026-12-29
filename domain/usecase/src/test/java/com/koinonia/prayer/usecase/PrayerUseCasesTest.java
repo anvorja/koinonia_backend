@@ -417,6 +417,11 @@ class PrayerUseCasesTest {
         }
 
         @Override
+        public void askAssistant(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void share(String subject) {
             throw new UnsupportedOperationException();
         }

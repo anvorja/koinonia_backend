@@ -1,0 +1,8 @@
+dependencies {
+    implementation project(':model')
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
+    // Official library of Anthropic. DeepSeek publishes none for Java, so it goes over HTTP.
+    implementation "com.anthropic:anthropic-java:${anthropicVersion}"
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-restclient-test'
+}

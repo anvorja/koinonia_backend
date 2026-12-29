@@ -116,6 +116,13 @@ koinonia:
       sharing-request:
         attempts: ${LIMIT_SHARING_REQUEST:20}
         period: 24h
+      assistant-question:
+        attempts: ${LIMIT_ASSISTANT_QUESTION:20}
+        period: 24h
+  assistant:
+    # Without the key of a company its model cannot be chosen, and the rest works.
+    anthropic-key: ${ANTHROPIC_API_KEY:}
+    deepseek-key: ${DEEPSEEK_API_KEY:}
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

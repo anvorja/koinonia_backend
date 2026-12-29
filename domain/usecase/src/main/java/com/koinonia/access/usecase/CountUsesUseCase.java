@@ -73,6 +73,11 @@ public class CountUsesUseCase implements Quotas {
     }
 
     @Override
+    public void askAssistant(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.ASSISTANT_QUESTION);
+    }
+
+    @Override
     public void share(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.SHARING_REQUEST);
     }

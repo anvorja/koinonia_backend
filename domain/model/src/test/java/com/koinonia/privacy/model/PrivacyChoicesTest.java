@@ -41,7 +41,9 @@ class PrivacyChoicesTest {
         assertThat(all.withdraw(Purpose.COMMUNITY_PROFILE)).containsExactly(Purpose.COMMUNITY_PROFILE,
                 Purpose.COMMUNITY_NEIGHBORHOOD, Purpose.COMMUNITY_MEMBERSHIP, Purpose.COMMUNITY_TALENTS,
                 Purpose.COMMUNITY_NEARBY);
-        assertThat(all.withdraw(Purpose.PERSONAL_DATA)).containsExactly(Purpose.values());
+        assertThat(all.withdraw(Purpose.PERSONAL_DATA)).hasSize(Purpose.values().length - 1)
+                .doesNotContain(Purpose.ASSISTANT);
+        assertThat(all.withdraw(Purpose.ASSISTANT)).containsExactly(Purpose.ASSISTANT);
     }
 
     @Test

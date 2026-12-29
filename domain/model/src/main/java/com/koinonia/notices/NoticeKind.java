@@ -57,7 +57,9 @@ public enum NoticeKind {
     MARKET_ANSWERED("Respuesta a tu anuncio", "La oficina respondió tu emprendimiento o tu empleo."),
     BUSINESS_ENDING("Confirma tu emprendimiento", "Dinos si sigue vigente. Si no, deja de mostrarse."),
     JOB_APPLIED("Nueva postulación", "Una persona se postuló a tu empleo."),
-    JOB_CHANGED("Novedad en tu postulación", "Hay una novedad en un empleo al que te postulaste.");
+    JOB_CHANGED("Novedad en tu postulación", "Hay una novedad en un empleo al que te postulaste."),
+    ASSISTANT_WAITING("Una pregunta espera respuesta", "Alguien quiere que una persona de la iglesia le responda."),
+    ASSISTANT_ANSWERED("Respuesta a tu pregunta", "Una persona de la iglesia respondió lo que preguntaste.");
 
     private final String title;
     private final String text;
@@ -80,7 +82,8 @@ public enum NoticeKind {
         return Optional.ofNullable(switch (this) {
             case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, URGENT_REPORT, VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED,
                  CARE_VISIT, CARE_CHANGED, CARE_INCIDENT, EMERGENCY,
-                 EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED, WORKSHOP_CHANGED -> null;
+                 EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED, WORKSHOP_CHANGED,
+                 ASSISTANT_ANSWERED -> null;
             case CONTACT_ASKED, CONTACT_ANSWERED -> NoticeTopic.CONTACTS;
             case FAMILY_ASKED, HOME_INVITED -> NoticeTopic.FAMILY;
             case PRAYER_ANSWERED, PRAYER_REMINDER -> NoticeTopic.PRAYER;
@@ -92,7 +95,8 @@ public enum NoticeKind {
             case MARKET_ANSWERED, BUSINESS_ENDING, JOB_APPLIED, JOB_CHANGED -> NoticeTopic.MARKET;
             case LEARNING_ANSWERED, MENTORING_ASKED, MENTORING_CHANGED -> NoticeTopic.LEARNING;
             case VERIFICATION_WAITING, PRAYER_WAITING, GROUP_WAITING, CLEARANCE_WAITING, WELCOME_WAITING,
-                 CARE_WAITING, SHARING_WAITING, LEARNING_WAITING, MARKET_WAITING ->
+                 CARE_WAITING, SHARING_WAITING, LEARNING_WAITING, MARKET_WAITING,
+                 ASSISTANT_WAITING ->
                     NoticeTopic.OFFICE;
         });
     }

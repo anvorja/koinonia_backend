@@ -14,9 +14,9 @@ ALTER ROLE koinonia_api SET statement_timeout = '20s';
 ALTER ROLE koinonia_api SET idle_in_transaction_session_timeout = '60s';
 
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA public, access, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome FROM koinonia_api;
-GRANT USAGE ON SCHEMA access, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
+REVOKE ALL ON ALL TABLES IN SCHEMA public, access, assistant, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome FROM koinonia_api;
+GRANT USAGE ON SCHEMA access, assistant, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, assistant, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, prayer, privacy, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
 
 -- Published by the church, outside the application.
 GRANT SELECT ON privacy.policy TO koinonia_api;
@@ -49,3 +49,9 @@ GRANT SELECT, INSERT, UPDATE ON learning.total TO koinonia_api;
 
 -- Erased with the ad.
 GRANT SELECT, INSERT ON market.ad_event TO koinonia_api;
+
+-- The assistant.
+GRANT SELECT, UPDATE ON assistant.settings TO koinonia_api;
+GRANT SELECT, INSERT ON assistant.settings_change TO koinonia_api;
+GRANT SELECT, INSERT, UPDATE ON assistant.spend TO koinonia_api;
+GRANT SELECT, INSERT, UPDATE, DELETE ON assistant.request TO koinonia_api;

@@ -16,7 +16,9 @@ public enum Purpose {
     /** Show the professions, trades, talents and interests, and let others ask for contact. */
     COMMUNITY_TALENTS(Audience.COMMUNITY, COMMUNITY_PROFILE),
     /** Appear near others, with a point on the map that is not the home. */
-    COMMUNITY_NEARBY(Audience.COMMUNITY, COMMUNITY_PROFILE);
+    COMMUNITY_NEARBY(Audience.COMMUNITY, COMMUNITY_PROFILE),
+    /** Send what the person asks the assistant to the company that answers. It keeps nothing of theirs here. */
+    ASSISTANT(Audience.CHURCH_OFFICE, null);
 
     private final Audience audience;
     private final Purpose parent;

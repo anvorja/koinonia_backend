@@ -12,7 +12,8 @@ class ModularityTest {
     @Test
     void everyBusinessModuleIsSeenWithAllItsLayers() {
         assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-                .contains("access", "care", "emergency", "events", "family", "groups", "learning", "market",
+                .contains("access", "assistant", "care", "emergency", "events", "family", "groups", "learning",
+                        "market",
                         "nearby", "newcomers", "notices", "overview", "people", "prayer", "privacy", "safety",
                         "shared", "sharing", "talents", "territory", "trips", "visits", "volunteers", "welcome");
         assertThat(modules.getModuleByName("access").orElseThrow()

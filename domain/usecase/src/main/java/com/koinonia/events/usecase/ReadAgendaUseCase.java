@@ -38,6 +38,15 @@ public class ReadAgendaUseCase implements Agenda {
                 .map(ReadAgendaUseCase::meeting);
     }
 
+    @Override
+    public List<Announcement> announced(boolean community) {
+        final Set<EventAudience> audiences = community ? EnumSet.allOf(EventAudience.class)
+                : EnumSet.of(EventAudience.PUBLIC);
+        return events.findNotEnded(clock.instant(), audiences, Set.of(EventStatus.PUBLISHED), LIMIT).stream()
+                .map(each -> new Announcement(each.details().title(), each.startsAt(), each.details().place(),
+                        each.details().description())).toList();
+    }
+
     private static Meeting meeting(ChurchEvent event) {
         return new Meeting(event.id(), event.details().title(), event.startsAt(), event.endsAt());
     }
