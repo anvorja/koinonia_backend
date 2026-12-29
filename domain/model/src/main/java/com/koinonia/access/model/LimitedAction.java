@@ -18,5 +18,6 @@ public enum LimitedAction {
     EVENT_SIGN_UP,
     SERVICE_OFFER,
     COMPANY_REQUEST,
-    TRIP_REQUEST
+    TRIP_REQUEST,
+    SHARING_REQUEST
 }

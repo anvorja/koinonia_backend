@@ -9,6 +9,7 @@ public enum NoticeTopic {
     SERVICE("Voluntariado", "Quien se ofrece y las novedades de tu servicio.", false),
     WELCOME("Acompañamiento", "Novedades sobre quien te acompaña o a quien acompañas.", false),
     TRIPS("Cupos en tus viajes", "Quien pide un cupo en tu carro o lo deja libre.", false),
+    SHARING("Donaciones y préstamos", "Novedades de lo que das, pides o prestas.", false),
     OFFICE("Tareas de administración", "Verificaciones, propuestas, peticiones y autorizaciones por revisar.", true);
 
     private final String title;

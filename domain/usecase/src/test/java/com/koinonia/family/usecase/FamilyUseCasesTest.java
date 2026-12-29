@@ -541,6 +541,11 @@ class FamilyUseCasesTest {
         }
 
         @Override
+        public void share(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void signUpForEvent(String subject) {
         }
 

@@ -43,6 +43,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> WRITERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, Role.WELCOME_TEAM);
     private static final Set<Role> PROTECTORS = EnumSet.of(SUPER_ADMIN, PASTOR, Role.CARE_TEAM);
     private static final Set<Role> CARERS = EnumSet.of(PASTOR, Role.CARE_TEAM);
+    private static final Set<Role> NEEDS_OFFICE = EnumSet.of(PASTOR, SECRETARY);
     private static final Set<Role> MINISTRIES = EnumSet.of(SUPER_ADMIN, PASTOR, Role.MINISTRY_LEADER);
     private static final String EVENT = "{\"title\":\" \",\"weeks\":1,\"publish\":false,\"version\":1}";
     private static final String TEXT = "{\"title\":\" \",\"version\":0}";
@@ -160,6 +161,18 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /care/{id}/end", CARERS, VERSION),
             rule("GET /care-incidents", CARERS, ""),
             rule("POST /care-incidents/{id}/review", CARERS, "{\"outcome\":\"x\"}"),
+            rule("GET /sharing", NEEDS_OFFICE, ""),
+            rule("GET /sharing/waiting", NEEDS_OFFICE, ""),
+            rule("POST /gifts/{id}/publication", NEEDS_OFFICE, VERSION),
+            rule("POST /gifts/{id}/return", NEEDS_OFFICE, VERSION),
+            rule("POST /gifts/{id}/arrival", NEEDS_OFFICE, VERSION),
+            rule("POST /things/{id}/publication", NEEDS_OFFICE, VERSION),
+            rule("POST /things/{id}/return", NEEDS_OFFICE, VERSION),
+            rule("POST /needs/{id}/gift", NEEDS_OFFICE, "{\"giftId\":\"" + UUID.randomUUID() + "\",\"version\":1}"),
+            rule("POST /needs/{id}/release", NEEDS_OFFICE, VERSION),
+            rule("POST /needs/{id}/handover", NEEDS_OFFICE, VERSION),
+            rule("POST /needs/{id}/rejection", NEEDS_OFFICE, VERSION),
+            rule("POST /loan-problems/{id}/review", EnumSet.of(PASTOR), "{\"outcome\":\"x\"}"),
             rule("GET /services", MINISTRIES, ""),
             rule("POST /services", MINISTRIES, "{\"title\":\" \"}"),
             rule("PUT /services/{id}", MINISTRIES, "{\"title\":\" \",\"version\":1}"),

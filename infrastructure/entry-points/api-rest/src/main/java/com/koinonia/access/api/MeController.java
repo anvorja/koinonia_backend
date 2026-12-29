@@ -95,6 +95,7 @@ class MeController {
      * @param clearsVolunteers whether the caller lets people do delicate tasks, in any ministry
      * @param welcomesPeople whether the caller accompanies who is new
      * @param caresAtHome whether the caller arranges the visits to who needs help at home
+     * @param attendsNeeds whether the caller decides who receives what others give
      * @param editsAgenda whether the caller may publish in the agenda
      * @param writesWelcome whether the caller may prepare the texts of the first steps
      * @param approvesWelcome whether the caller may publish those texts
@@ -105,7 +106,8 @@ class MeController {
                       boolean verifiesPeople, boolean suspendsPeople, boolean attendsReports, boolean reviewsPrayers,
                       boolean approvesGroups, boolean seesCoverage, boolean seesWholeCity,
                       boolean organizesService, boolean clearsVolunteers,
-                      boolean welcomesPeople, boolean caresAtHome, boolean editsAgenda, boolean writesWelcome,
+                      boolean welcomesPeople, boolean caresAtHome, boolean attendsNeeds,
+                      boolean editsAgenda, boolean writesWelcome,
                       boolean approvesWelcome, boolean secondFactorNeeded) {
         static MeResponse of(AccountRoles caller, Map<UUID, Scope> scopes) {
             final Account account = caller.account();
@@ -119,7 +121,7 @@ class MeController {
                     caller.attendsReports(), caller.reviewsPrayers(), caller.approvesGroups(),
                     caller.seesCoverage(), caller.seesWholeCity(),
                     caller.organizesService(), caller.clearsVolunteers(), caller.welcomesPeople(),
-                    caller.caresAtHome(), caller.editsAgenda(),
+                    caller.caresAtHome(), caller.attendsNeeds(), caller.editsAgenda(),
                     caller.writesWelcome(), caller.approvesWelcome(), caller.needsSecondFactor());
         }
     }

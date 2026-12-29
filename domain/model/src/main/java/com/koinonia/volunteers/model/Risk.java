@@ -7,7 +7,9 @@ public enum Risk {
     VULNERABLE,
     MONEY,
     /** Taking people in a car. */
-    DRIVING;
+    DRIVING,
+    /** Someone of the health field, who checks the medicines that people give. */
+    MEDICINES;
 
     public boolean needsClearance() {
         return this != NONE;

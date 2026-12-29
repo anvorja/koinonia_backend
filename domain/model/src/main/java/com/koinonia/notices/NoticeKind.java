@@ -38,7 +38,11 @@ public enum NoticeKind {
     CARE_INCIDENT("Algo por revisar pronto", "Hay un reporte que espera al equipo de protección."),
     TRIP_ASKED("Alguien necesita transporte", "Una persona pidió cupo en tu viaje. Decide."),
     TRIP_LEFT("Un cupo quedó libre", "Una persona ya no va en tu viaje."),
-    TRIP_CHANGED("Novedad en un viaje", "Hay una novedad en un viaje a un encuentro. Míralo antes de salir.");
+    TRIP_CHANGED("Novedad en un viaje", "Hay una novedad en un viaje a un encuentro. Míralo antes de salir."),
+    SHARING_WAITING("Donaciones y préstamos", "Hay algo por atender en donaciones y préstamos."),
+    SHARING_CHANGED("Novedad en donaciones y préstamos", "Hay una novedad en algo que das, pides o prestas."),
+    LOAN_ASKED("Alguien pide algo prestado", "Una persona quiere algo que prestas. Decide."),
+    MEDICINE_WAITING("Algo por revisar en la iglesia", "Hay una donación que espera tu revisión.");
 
     private final String title;
     private final String text;
@@ -68,8 +72,9 @@ public enum NoticeKind {
             case SERVICE_OFFERED, SERVICE_LEFT, SERVICE_CHANGED -> NoticeTopic.SERVICE;
             case WELCOME_FOLLOW_UP, WELCOME_WITHDRAWN, WELCOME_CHANGED -> NoticeTopic.WELCOME;
             case TRIP_ASKED, TRIP_LEFT -> NoticeTopic.TRIPS;
+            case SHARING_CHANGED, LOAN_ASKED, MEDICINE_WAITING -> NoticeTopic.SHARING;
             case VERIFICATION_WAITING, PRAYER_WAITING, GROUP_WAITING, CLEARANCE_WAITING, WELCOME_WAITING,
-                 CARE_WAITING ->
+                 CARE_WAITING, SHARING_WAITING ->
                     NoticeTopic.OFFICE;
         });
     }

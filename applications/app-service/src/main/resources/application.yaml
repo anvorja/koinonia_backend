@@ -113,6 +113,9 @@ koinonia:
       trip-request:
         attempts: ${LIMIT_TRIP_REQUEST:20}
         period: 24h
+      sharing-request:
+        attempts: ${LIMIT_SHARING_REQUEST:20}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}
