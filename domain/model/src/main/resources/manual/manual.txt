@@ -258,7 +258,7 @@ Es para una persona del área de la salud que un pastor autorizó. En «Donacion
 Las medicinas que llegan en cantidad están en «Abrir el inventario», «En la iglesia». Cuando una es para alguien, en «Entregas a personas» ves su nombre y qué recibe. Solo tú puedes entregarla: si exige fórmula, mírala, marca que la viste y no guardes copia.
 ## Si te pidieron llevar el inventario
 Es para quien un pastor autorizó. En «Donaciones y préstamos», pulsa «Abrir el inventario».
-- «Por llegar»: lo que las personas dijeron que traen. Cuéntalo cuando llegue y pulsa «Ya llegó».
+- «Por llegar»: lo que las personas dijeron que traen. Cuando llegue, pulsa «Ya llegó», cuéntalo y pulsa «Sumar al inventario».
 - «En la iglesia»: lo que hay. Con «Anotar lo que llegó» registras lo que traen sin usar la aplicación.
 - «Entregas a personas»: lo que está separado para alguien. Pulsa «Ya se entregó» cuando lo recoja.
 - «Entregas hechas»: lo que salió para una institución o para una jornada de la iglesia.
@@ -687,11 +687,11 @@ Cuando llegan a la iglesia, le avisamos a la persona del área de la salud. No s
 ## Dónde está
 En la web, en «Administración», abre «Cuidado» y entra a «Inventario de donaciones». En la versión más reciente de la app, abre «Perfil», «Administración», «Inventario de donaciones». También lo ven, en parte, las personas que un pastor autorizó.
 ## Decir qué se necesita
-1. En «Qué se necesita hoy», elige «Urgente», «Se necesita» o «Por ahora no, gracias» en cada categoría.
+1. En «Qué se necesita hoy» (en la app, pulsa «Cambiar»), elige «Urgente», «Se necesita» o «Por ahora no, gracias» en cada categoría.
 2. Escribe una nota corta si ayuda. Por ejemplo: «Ya hay mucha ropa; ayúdanos con enlatados».
 3. Pulsa «Guardar». Cualquier persona lo lee en la web y en la app: no escribas nombres ni cantidades.
 ## Recibir
-1. En «Por llegar» está lo que las personas dijeron que traen. Cuenta lo que llegó de verdad, corrige la cantidad y pulsa «Ya llegó».
+1. En «Por llegar» está lo que las personas dijeron que traen. Cuando llegue, pulsa «Ya llegó», cuenta lo que hay de verdad, corrige la cantidad y pulsa «Sumar al inventario».
 2. Si alguien trae algo sin avisar, usa «Anotar lo que llegó».
 3. En alimentos, bebidas y medicinas escribe la fecha de vencimiento del empaque.
 No recibas dinero, alcohol, comida abierta ni nada vencido. Si algo no se puede recibir, pulsa «No recibir» y escribe el motivo: la persona lo lee.
@@ -700,7 +700,7 @@ En «En la iglesia», abre algo y usa «Corregir cantidad» o «Descartar». Sie
 ## Entregar a una institución pública
 1. Pulsa «Nueva entrega» y elige «A una institución pública».
 2. Escribe la institución, el nombre y el cargo de quien recibe, y marca qué y cuánto sale.
-3. Pulsa «Registrar la entrega», abre «Ver acta» e imprímela para que las dos personas firmen. Se conserva 5 años.
+3. Pulsa «Registrar la entrega», abre «Ver acta» e imprímela desde la web para que las dos personas firmen. Se conserva 5 años.
 El acta nunca dice quién donó ni quién pidió ayuda.
 ## Entregar dentro de la iglesia
 - A una persona que pidió ayuda: en «Donaciones y préstamos», «Personas que piden ayuda», pulsa «Elegir del inventario». Queda separado y se descuenta. Si no viene, pulsa «Liberar» y vuelve al inventario.
