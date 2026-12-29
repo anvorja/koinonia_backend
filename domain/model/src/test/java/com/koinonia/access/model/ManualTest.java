@@ -58,6 +58,10 @@ class ManualTest {
         assertThat(titles.contains("Coordinar el acompañamiento en casa"))
                 .isEqualTo(role.caresAtHome() || role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Anotar un acompañamiento en casa")).isEqualTo(role.verifiesPeople());
+        assertThat(titles.contains("Atender donaciones y préstamos"))
+                .isEqualTo(role.attendsNeeds() || role == Role.SUPER_ADMIN);
+        assertThat(titles.contains("Mediar en un préstamo"))
+                .isEqualTo(role == Role.PASTOR || role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Dirigir tu grupo"))
                 .isEqualTo(role == Role.GROUP_LEADER || role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Atender denuncias")).isEqualTo(role.attendsReports());

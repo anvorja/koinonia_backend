@@ -80,7 +80,7 @@ Tu teléfono, tu dirección exacta y tu fecha de nacimiento nunca se muestran a 
 ## Cambiar o corregir tus datos
 En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». La respuesta aparece ahí mismo.
 ## Borrar tus datos
-Si desactivas «Guardar mis datos», se borran lo que escribiste, tus peticiones de oración, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección y tu punto en el mapa, y se apagan los demás permisos. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
+Si desactivas «Guardar mis datos», se borran lo que escribiste, tus peticiones de oración, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección, tu punto en el mapa y lo que donaste, pediste o prestaste, y se apagan los demás permisos. Un préstamo sin devolver se borra cuando se cierre. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
 
 # Talentos y contactos | EVERYONE
 ## Mostrar lo que sabes hacer
@@ -215,6 +215,38 @@ Nadie más ve el grupo hasta que un pastor lo apruebe. Cuando lo aprueba, tú qu
 Si alguien propone tu casa, recibes un aviso. En «Tus grupos», escribe tu dirección y pulsa «Sí, recibirlo en mi casa». Si no quieres, pulsa «No puedo»: es tu decisión.
 Puedes pulsar «Dejar de recibirlo» cuando quieras. Tu dirección se borra en ese momento.
 
+# Donaciones y préstamos | EVERYONE
+## Para qué sirve
+Para dar lo que ya no usas, pedir lo que te hace falta y prestar o pedir prestado. Solo se manejan cosas, nunca dinero. No se reciben armas, alcohol ni comida abierta o vencida.
+Ábrelo en «Inicio», en «Donaciones y préstamos». Es para mayores de edad con la cuenta verificada. Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
+## Donar algo
+1. Pulsa «Donar algo» y escribe qué es y en qué estado está. Los pañales y las cosas de aseo deben estar cerrados.
+2. Cuando la oficina lo publique, recibes un aviso. Llévalo a la iglesia: no se entrega en tu casa ni en la de nadie.
+3. Cuando se entregue, recibes otro aviso.
+La comunidad ve qué donaste, pero no tu nombre. Tú tampoco sabes quién lo recibió. Mientras no se haya entregado, puedes pulsar «Retirar».
+## Pedir algo que necesitas
+1. Si lo ves en la lista, pulsa «Lo necesito». Si no está, pulsa «Pedir algo que necesito» y escribe qué es.
+2. Un pastor o la secretaría decide a quién se entrega. Te llega un aviso cuando haya respuesta.
+3. Cuando diga «Ya puedes recogerlo», ve a la iglesia. Después pulsa «Ya lo recibí».
+Lo que pides solo lo ven los pastores y la secretaría. No cuentes diagnósticos. Si es una emergencia, llama al 123.
+## Donar o pedir medicinas
+Para donar, marca «Es una medicina» y escribe la fecha de vencimiento. Solo se reciben cerradas y en su empaque. No se reciben las de control especial ni las que necesitan nevera.
+Las medicinas no aparecen en la lista de la comunidad. Una persona del área de la salud, nombrada por la iglesia, las revisa antes de entregarlas.
+Para pedir una, pulsa «Pedir algo que necesito» y marca «Es una medicina». Si es un antibiótico u otra que exige fórmula, lleva tu fórmula médica vigente al recogerla. La oficina la mira, sin guardar copia. Nadie en la iglesia receta ni recomienda medicinas.
+## Prestar algo tuyo
+1. Pulsa «Prestar algo» y escribe qué es y tus condiciones, por ejemplo cómo cuidarlo. La oficina lo lee antes de publicarlo.
+2. Cuando alguien lo pida, ves su nombre, los días y su mensaje. Pulsa «Aceptar» o «No, gracias». Al aceptar, nadie más puede pedirlo para esos días.
+3. Decides si compartes tu teléfono con esa persona. Lo ve hasta que se devuelva.
+La comunidad verificada ve tu nombre, lo que prestas y los días ocupados, pero no quién lo pidió.
+## Pedir algo prestado
+Pulsa «Pedir prestado», elige los días y escribe un mensaje si quieres. Puedes pedirlo hasta con 90 días de anticipación. Si te dicen que sí, acuerden dónde entregarlo.
+## Entregar y devolver
+Los dos deben confirmar cada paso. Al entregarlo, los dos pulsan «Ya se entregó». Al devolverlo, los dos pulsan «Ya se devolvió». Si pasa el último día, les recordamos a los dos.
+## Si algo se daña o no vuelve
+Pulsa «Contar que algo salió mal». Lo leen la otra persona y los pastores, y un pastor los ayuda a hablarlo. La iglesia no garantiza el estado de las cosas ni responde por daños.
+## Si te pidieron revisar medicinas
+Es para una persona del área de la salud que un pastor autorizó. En «Donaciones y préstamos» ves «Medicinas por revisar». Mira el empaque, la fecha y si exige fórmula, y pulsa «Está bien» o «No se puede entregar». No ves quién la donó ni quién la pidió.
+
 # Voluntariado | EVERYONE
 ## Para qué sirve
 Los ministerios de la iglesia dicen qué ayuda necesitan, y tú te ofreces para lo que quieras. Nadie está obligado a servir ni se lleva una cuenta de quién sirve más.
@@ -225,7 +257,7 @@ Los ministerios de la iglesia dicen qué ayuda necesitan, y tú te ofreces para 
 4. Cuando te respondan, recibes un aviso. Si te aceptaron, dice «Estás sirviendo aquí».
 Es para mayores de edad con la cuenta verificada. Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
 ## Si dice «Tarea delicada»
-Son tareas con niños o adolescentes, con personas vulnerables, con dinero o de llevar personas en carro. Antes de aceptarte, un pastor habla contigo y te autoriza. Ser miembro o estar bautizado no basta, y no es desconfianza: cuida a quien recibe el servicio y también a ti.
+Son tareas con niños o adolescentes, con personas vulnerables, con dinero, de llevar personas en carro o de revisar medicinas. Antes de aceptarte, un pastor habla contigo y te autoriza. Ser miembro o estar bautizado no basta, y no es desconfianza: cuida a quien recibe el servicio y también a ti.
 En «Voluntariado», «Tus autorizaciones», ves cuáles tienes, hasta cuándo y qué escribió el pastor.
 ## Quién sabe que te ofreciste
 Quien lidera el ministerio y los pastores ven tu nombre y tu mensaje. Las demás personas no ven la lista en la aplicación.
@@ -334,13 +366,13 @@ Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito 
 
 # Rol: pastor | PASTOR
 ## Qué puedes hacer
-Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios, organizas quién acompaña a los nuevos, coordinas el acompañamiento en casa, dices quién puede hacer tareas delicadas y ves en qué barrios faltan grupos.
+Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios, organizas quién acompaña a los nuevos, coordinas el acompañamiento en casa, atiendes las donaciones, ayudas cuando algo sale mal en un préstamo, dices quién puede hacer tareas delicadas y ves en qué barrios faltan grupos.
 ## Qué roles puedes dar
 Todos, menos administrador de la iglesia, administrador técnico y superadministrador. También puedes nombrar a otro pastor.
 
 # Rol: secretaría | SECRETARY
 ## Qué puedes hacer
-Verificar personas, llevar las fichas, importar desde Excel, dar acceso, responder solicitudes, comprobar profesiones, confirmar representantes de menores, organizar visitas, acompañar a personas nuevas, publicar la agenda y escribir borradores de Primeros Pasos.
+Verificar personas, llevar las fichas, importar desde Excel, dar acceso, responder solicitudes, comprobar profesiones, confirmar representantes de menores, organizar visitas, atender donaciones y préstamos, acompañar a personas nuevas, publicar la agenda y escribir borradores de Primeros Pasos.
 ## Qué roles puedes dar
 Equipo de bienvenida, líder de ministerio, coordinador territorial y líder de grupo.
 ## Qué no puedes hacer
@@ -460,6 +492,8 @@ Pulsa «Quitar la autorización». La persona deja de servir en ese momento en t
 ## Quién puede llevar personas en carro
 Quien quiere ofrecer su carro para ir a los encuentros te da su código. Revisa su licencia, el seguro obligatorio y la revisión técnico-mecánica, sin guardar copias. Luego usa «Autorizar a otra persona» y elige «Llevar personas en carro». El último día no debería pasar del vencimiento de esos documentos.
 Si le quitas la autorización, sus viajes se cancelan en unos minutos y avisamos a los pasajeros.
+## Quién puede revisar medicinas
+Debe ser una persona del área de la salud nombrada por la iglesia. Mira su tarjeta profesional, sin guardar copia. Luego usa «Autorizar a otra persona» y elige «Revisar medicinas». Sin nadie autorizado no se puede entregar ninguna medicina.
 
 # Rol: administrador de la iglesia | CHURCH_ADMIN
 ## Qué puedes hacer
@@ -502,7 +536,7 @@ La administración completa está en la web. En una pantalla grande aparece en e
 Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para ver lo que tiene:
 - «Comprobaciones»: verificaciones, profesiones por comprobar y representantes de menores.
 - «Fichas y datos»: fichas, importar desde Excel, invitaciones, solicitudes sobre datos y cifras.
-- «Cuidado»: personas nuevas, denuncias, peticiones de oración y visitas.
+- «Cuidado»: personas nuevas, denuncias, peticiones de oración, visitas, y donaciones y préstamos.
 - «Voluntariado»: pedir voluntarios y tareas delicadas.
 - «Publicaciones»: editar la agenda y editar Primeros Pasos.
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
@@ -613,6 +647,29 @@ En la versión más reciente de la app están en «Perfil», «Administración»
 En la web, desde su ficha, pulsa «Abrir una visita». Hazlo solo si la persona la pidió. La ficha debe tener la dirección.
 ## Cuidar la dirección
 Cada vez que alguien la abre queda registrado. No la envíes por chat: quien va la ve en su cuenta. No escribas en ninguna parte la enfermedad de la persona.
+
+# Atender donaciones y préstamos | PASTOR, SECRETARY
+## Dónde está
+En la web, en «Administración», abre «Cuidado» y entra a «Donaciones y préstamos». En la versión más reciente de la app, abre «Perfil», «Administración», «Donaciones y préstamos», o toca el aviso. El superadministrador no lo ve, a menos que también sea pastor o secretaría.
+Lo que es tuyo lo debe atender otra persona de la oficina.
+## Leer lo que ofrecen
+1. En «Por publicar», lee cada cosa. Pulsa «Publicar» si cumple las reglas, o «No recibir» y escribe el motivo. La persona lee ese motivo.
+2. No recibas dinero, armas, alcohol, comida abierta o vencida, medicinas de control especial ni las que necesitan nevera.
+3. Cuando traigan una donación, pulsa «Ya llegó a la iglesia».
+## Decidir a quién se entrega
+1. En «Personas que piden ayuda» está primero quien lleva más tiempo esperando. Cada vez que abres la lista queda registrado.
+2. Pulsa «Elegir qué se le entrega» y escoge una donación. Si no hay nada, puedes esperar o pulsar «No podemos ayudar» y escribir una respuesta amable.
+3. Cuando la persona la recoja, pulsa «Ya se entregó». Ella también lo confirma.
+Si se arrepiente o no viene, pulsa «Liberar» para dársela a otra persona. No le digas a quien donó quién la recibió, ni al revés.
+## Las medicinas
+Cuando llegan a la iglesia, le avisamos a la persona del área de la salud. No se pueden entregar hasta que las revise, ni vencidas. Si exige fórmula, pide la fórmula médica vigente y marca «Vi la fórmula médica vigente». No le tomes foto ni guardes copia. No recomiendes medicinas.
+
+# Mediar en un préstamo | PASTOR
+## Cuando algo se dañó o no volvió
+1. En «Donaciones y préstamos», mira «Préstamos con problemas». Solo los pastores ven esta parte.
+2. Habla con las dos personas.
+3. Escribe qué acordaron: las dos lo leen. Si nada más debe devolverse, marca «El préstamo termina aquí». Pulsa «Guardar y cerrar».
+Si eres una de las dos personas, lo atiende otro pastor.
 
 # Coordinar el acompañamiento en casa | PASTOR, CARE_TEAM
 ## Hacerse responsable

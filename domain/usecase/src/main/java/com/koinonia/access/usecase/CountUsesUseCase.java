@@ -71,4 +71,9 @@ public class CountUsesUseCase implements Quotas {
     public void askForTrip(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.TRIP_REQUEST);
     }
+
+    @Override
+    public void share(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.SHARING_REQUEST);
+    }
 }

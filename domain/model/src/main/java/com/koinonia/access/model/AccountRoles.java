@@ -184,6 +184,25 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean attendsNeeds() {
+        return effective().stream().anyMatch(Role::attendsNeeds);
+    }
+
+    public AccountRoles requireNeedsOfficer() {
+        require(attendsNeeds());
+        return this;
+    }
+
+    /** Only a pastor, never the super administrator. */
+    public boolean isPastor() {
+        return effective().contains(Role.PASTOR);
+    }
+
+    public AccountRoles requirePastor() {
+        require(isPastor());
+        return this;
+    }
+
     public boolean coordinatesWelcome() {
         return effective().stream().anyMatch(Role::coordinatesWelcome);
     }

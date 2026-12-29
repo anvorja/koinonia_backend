@@ -247,6 +247,15 @@ class AccountRolesTest {
     }
 
     @Test
+    void onlyPastorsAndTheSecretaryReadWhatPeopleNeed() {
+        assertThat(with(VerificationStatus.VERIFIED, Role.SECRETARY).requireNeedsOfficer().isPastor()).isFalse();
+        assertThat(with(VerificationStatus.VERIFIED, Role.PASTOR).requirePastor().attendsNeeds()).isTrue();
+        final AccountRoles owner = with(VerificationStatus.VERIFIED, Role.SUPER_ADMIN);
+        assertThatThrownBy(owner::requireNeedsOfficer).isInstanceOf(RoleChangeException.class);
+        assertThatThrownBy(owner::requirePastor).isInstanceOf(RoleChangeException.class);
+    }
+
+    @Test
     void theWelcomeTeamAccompaniesAndAPastorCoordinates() {
         final AccountRoles team = with(VerificationStatus.VERIFIED, Role.WELCOME_TEAM);
         assertThat(team.requireWelcomer().coordinatesWelcome()).isFalse();

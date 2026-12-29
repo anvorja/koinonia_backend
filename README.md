@@ -376,6 +376,27 @@ Para quien necesita compañía o ayuda en su casa (RF-SAF-05 y 06, AT-11). Módu
 6. **Sin diagnósticos:** la ayuda se elige de una lista; no hay texto libre en el caso.
 7. **Rastro y borrado:** `care.care_event` guarda cada paso y cada lectura de dirección o teléfono, sin nombres ni textos. El caso se borra 90 días después de cerrarlo y los incidentes a los 2 años.
 
+### Donaciones y préstamos
+
+Primera entrega de Red Ágape. Módulo `sharing`; las reglas, las condiciones de las medicinas y el texto de la política los aprobaron la iglesia y su abogado el 2026-12-29.
+
+| Quién | Qué ve |
+|---|---|
+| Comunidad verificada | Las donaciones publicadas sin quién dona, nunca las medicinas; lo que se presta, con el dueño y los días ocupados |
+| Quien pide | Lo que pidió y la respuesta; nunca quién donó |
+| Quien dona | Lo suyo y si ya se entregó; nunca a quién |
+| Pastores y secretaría | Todas las donaciones y peticiones (`Role.attendsNeeds`) |
+| Pastores | También los préstamos con problemas |
+| Quien revisa medicinas | Las que llegaron sin revisar, sin quién la donó ni quién la pidió |
+| Superadministrador | Nada, a menos que también sea pastor o secretaría |
+
+1. **Participar:** comunidad, mayor de edad y con «Guardar mis datos». Nadie atiende lo suyo desde la oficina.
+2. **Medicinas:** no se entregan si están vencidas, si no llegaron, si nadie autorizado (`Risk.MEDICINES`) las revisó o si exigen fórmula y la oficina no marcó que la vio. La base de datos también rechaza una entrega sin revisión.
+3. **Una donación, una persona:** se bloquea primero la donación y luego la petición; además hay un índice único.
+4. **Días de un préstamo:** se bloquea la cosa y se comparan los días, así que dos solicitudes no quedan aceptadas a la vez. Lo que no volvió a tiempo sigue ocupando los días.
+5. **Entrega y devolución:** cuentan cuando las dos personas las confirman. Un pastor puede cerrar el préstamo si lo acordaron.
+6. **Rastro y borrado:** `sharing.sharing_event` guarda cada paso y cada lectura de una petición, sin nombres ni textos. Todo se borra 90 días después de terminar, y a los 180 días lo que nadie atendió. Al retirar «Guardar mis datos» se borra enseguida, salvo un préstamo sin devolver, que se borra al cerrarse.
+
 ### Manual de usuario
 
 Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.
@@ -408,6 +429,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Ofrecerse para servir | 20 al día | `LIMIT_SERVICE_OFFER` |
 | Pedir compañía o cambiar lo que se pidió | 20 al día | `LIMIT_COMPANY_REQUEST` |
 | Ofrecer el carro o pedir cupo en un viaje | 20 al día | `LIMIT_TRIP_REQUEST` |
+| Donar, pedir o prestar algo | 20 al día | `LIMIT_SHARING_REQUEST` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

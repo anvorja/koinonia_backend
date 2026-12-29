@@ -117,6 +117,14 @@ public enum Role {
         return this == PASTOR || this == CARE_TEAM;
     }
 
+    /**
+     * May read what people need and decide who receives what others give. The super administrator does not: asking for
+     * help is only between the person and who attends them.
+     */
+    public boolean attendsNeeds() {
+        return this == PASTOR || this == SECRETARY;
+    }
+
     /** May say who accompanies each one. */
     public boolean coordinatesWelcome() {
         return this == SUPER_ADMIN || this == PASTOR;
