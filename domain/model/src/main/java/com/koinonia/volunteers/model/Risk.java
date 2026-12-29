@@ -5,7 +5,9 @@ public enum Risk {
     NONE,
     MINORS,
     VULNERABLE,
-    MONEY;
+    MONEY,
+    /** Taking people in a car. */
+    DRIVING;
 
     public boolean needsClearance() {
         return this != NONE;

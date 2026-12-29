@@ -14,9 +14,9 @@ ALTER ROLE koinonia_api SET statement_timeout = '20s';
 ALTER ROLE koinonia_api SET idle_in_transaction_session_timeout = '60s';
 
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA public, access, events, family, groups, nearby, newcomers, notices, people, prayer, privacy, safety, talents, visits, volunteers, welcome FROM koinonia_api;
-GRANT USAGE ON SCHEMA access, events, family, groups, nearby, newcomers, notices, people, prayer, privacy, safety, talents, visits, volunteers, welcome TO koinonia_api;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, events, family, groups, nearby, newcomers, notices, people, prayer, privacy, safety, talents, visits, volunteers, welcome TO koinonia_api;
+REVOKE ALL ON ALL TABLES IN SCHEMA public, access, events, family, groups, nearby, newcomers, notices, people, prayer, privacy, safety, talents, trips, visits, volunteers, welcome FROM koinonia_api;
+GRANT USAGE ON SCHEMA access, events, family, groups, nearby, newcomers, notices, people, prayer, privacy, safety, talents, trips, visits, volunteers, welcome TO koinonia_api;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, events, family, groups, nearby, newcomers, notices, people, prayer, privacy, safety, talents, trips, visits, volunteers, welcome TO koinonia_api;
 
 -- Published by the church, outside the application.
 GRANT SELECT ON privacy.policy TO koinonia_api;
@@ -26,7 +26,7 @@ GRANT SELECT, INSERT ON access.status_change, access.verification_change, people
     people.record_access, people.record_export, people.record_export_person, people.import_result, privacy.consent_event, events.event_change,
     safety.report_event, safety.report_access, family.minor_event, visits.visit_event,
     talents.talent_review, prayer.prayer_event, groups.group_event, volunteers.volunteer_event,
-    newcomers.welcome_event, welcome.content_change TO koinonia_api;
+    newcomers.welcome_event, trips.trip_event, welcome.content_change TO koinonia_api;
 
 GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitation, access.role_assignment,
     access.scope, people.data_request, people.import_job, people.official_record,
@@ -38,5 +38,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON access.temporary_access, access.web_sess
     safety.block, safety.hidden_profile, family.home, family.home_member, family.minor, family.tie, nearby.home, newcomers.welcome,
     groups.attendance, groups.church_group, groups.meeting, groups.membership,
     notices.device, notices.notice, prayer.prayer, prayer.reminder, prayer.saved,
-    talents.connection, talents.talent, volunteers.candidacy, volunteers.clearance, volunteers.opportunity,
+    talents.connection, talents.talent, trips.seat, trips.trip, volunteers.candidacy, volunteers.clearance, volunteers.opportunity,
     welcome.draft TO koinonia_api;

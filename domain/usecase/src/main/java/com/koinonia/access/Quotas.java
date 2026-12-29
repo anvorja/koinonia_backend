@@ -25,4 +25,7 @@ public interface Quotas {
     void offerService(String subject);
 
     void askForCompany(String subject);
+
+    /** Offers a car or asks for a place in one. */
+    void askForTrip(String subject);
 }

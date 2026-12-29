@@ -201,12 +201,38 @@ Los ministerios de la iglesia dicen qué ayuda necesitan, y tú te ofreces para 
 4. Cuando te respondan, recibes un aviso. Si te aceptaron, dice «Estás sirviendo aquí».
 Es para mayores de edad con la cuenta verificada. Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
 ## Si dice «Tarea delicada»
-Son tareas con niños o adolescentes, con personas vulnerables o con dinero. Antes de aceptarte, un pastor habla contigo y te autoriza. Ser miembro o estar bautizado no basta, y no es desconfianza: cuida a quien recibe el servicio y también a ti.
+Son tareas con niños o adolescentes, con personas vulnerables, con dinero o de llevar personas en carro. Antes de aceptarte, un pastor habla contigo y te autoriza. Ser miembro o estar bautizado no basta, y no es desconfianza: cuida a quien recibe el servicio y también a ti.
 En «Voluntariado», «Tus autorizaciones», ves cuáles tienes, hasta cuándo y qué escribió el pastor.
 ## Quién sabe que te ofreciste
 Quien lidera el ministerio y los pastores ven tu nombre y tu mensaje. Las demás personas no ven la lista en la aplicación.
 ## Dejar de servir
 En «Voluntariado», pulsa «Dejar de servir aquí». Si todavía no te han respondido, pulsa «Retirar mi ofrecimiento». No tienes que dar explicaciones.
+
+# Transporte a los encuentros | EVERYONE
+## Pedir un cupo
+1. En Inicio, abre «Transporte». En la web también está en el menú.
+2. Busca un viaje que salga cerca de ti y pulsa «Pedir cupo».
+3. Di cuántos cupos necesitas, contándote a ti. Si quieres, escribe tu teléfono y un mensaje.
+4. Espera a que quien conduce te confirme. Te avisamos.
+Es para personas verificadas y mayores de edad. Un menor viaja con el adulto que lo representa: pide un cupo para cada uno.
+## Cuando te confirman
+Ves el punto de encuentro, cómo es el carro y, si quien conduce los puso, su teléfono y el grupo de WhatsApp. No necesitas WhatsApp para viajar: la hora y el punto de encuentro están ahí, y te avisamos si cambian.
+«Cómo llegar» abre Google Maps con el punto de encuentro. Koinonía no usa tu ubicación.
+## Si ya no vas
+Pulsa «Ya no voy» lo antes posible para que otra persona use el cupo.
+## Ofrecer tu carro
+1. Habla con un pastor y dale tu código. Él te autoriza para llevar personas.
+2. En «Transporte», pulsa «Ofrecer mi carro».
+3. Elige el encuentro y escribe el sector, la hora de salida, los cupos, el punto de encuentro y cómo es el carro.
+4. Pulsa «Publicar».
+El punto de encuentro debe ser un lugar público, nunca la casa de alguien. El sector, la hora, los cupos y la nota los ve la comunidad; lo demás, solo quienes confirmes.
+## Confirmar a las personas
+En tu viaje, pulsa «Personas» y acepta o responde que no. Ves el teléfono de alguien solo si lo escribió y ya lo confirmaste.
+## Al terminar
+Pulsa «El viaje terminó». Se borran el punto de encuentro, los teléfonos y los mensajes. Si lo olvidas, pasa solo, 6 horas después de la salida.
+Lo que compartiste por WhatsApp no se borra desde aquí: retira a las personas del grupo, anula el enlace y deja de compartir tu ubicación.
+## Cuida tu seguridad
+Antes de subir, revisa que el carro y la persona sean los que dice el viaje. Si algo te incomoda, no subas y cuéntalo en «Perfil», «Seguridad». En una emergencia, llama al 123.
 
 # Grupos de WhatsApp | EVERYONE
 ## Dónde aparece
@@ -352,7 +378,7 @@ En «Tus grupos» lees el motivo. No puedes aceptar personas ni cambiar reunione
 ## Decir qué hace falta
 1. En la web, entra a «Pedir voluntarios». En una pantalla grande está en el menú, debajo de «Administración», y en una pequeña, dentro de «Perfil». Si ves grupos, está en «Voluntariado». En la versión más reciente de la app, en Inicio, abre «Voluntariado» y pulsa «Pedir voluntarios».
 2. Pulsa «Pedir voluntarios» y elige el ministerio.
-3. Di si es una tarea delicada: con niños o adolescentes, con personas vulnerables o con dinero. No se puede cambiar después.
+3. Di si es una tarea delicada: con niños o adolescentes, con personas vulnerables, con dinero o de llevar personas en carro. No se puede cambiar después.
 4. Escribe qué hay que hacer, cuándo, dónde, los cupos y el último día para ofrecerse.
 5. Pulsa «Publicar». La comunidad verificada lo ve en ese momento.
 Quien lidera publica solo en su ministerio. Un pastor puede hacerlo en cualquiera.
@@ -383,6 +409,9 @@ Habla con la persona, pide referencias y sigue el protocolo de la iglesia para t
 Cada autorización vale para un solo tipo de tarea. A ti te debe autorizar otro pastor.
 ## Quitar una autorización
 Pulsa «Quitar la autorización». La persona deja de servir en ese momento en todas las tareas de ese tipo, y le avisamos.
+## Quién puede llevar personas en carro
+Quien quiere ofrecer su carro para ir a los encuentros te da su código. Revisa su licencia, el seguro obligatorio y la revisión técnico-mecánica, sin guardar copias. Luego usa «Autorizar a otra persona» y elige «Llevar personas en carro». El último día no debería pasar del vencimiento de esos documentos.
+Si le quitas la autorización, sus viajes se cancelan en unos minutos y avisamos a los pasajeros.
 
 # Rol: administrador de la iglesia | CHURCH_ADMIN
 ## Qué puedes hacer
