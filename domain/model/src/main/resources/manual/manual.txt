@@ -344,7 +344,7 @@ Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
 Solo ves lo que tu rol puede abrir. El número amarillo junto a un grupo dice cuánto espera respuesta dentro de él.
 ## En la app del celular
-Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: ver cuántos pendientes hay, atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas y suspender o reactivar una cuenta. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
+Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas, decidir propuestas de grupos, dar o quitar roles, suspender o reactivar una cuenta, consultar fichas y corregir o cancelar encuentros. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
 Además del código, pulsa «Desbloquear» y usa tu huella o la clave de tu celular. La pide otra vez si dejas la app más de un minuto. Si tu celular no tiene bloqueo, ponle uno en sus ajustes. Koinonía nunca recibe tu huella.
 ## Si cambias de teléfono
 Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.
@@ -373,6 +373,8 @@ En «Personas y roles», busca a la persona y confirma el código de su cuenta a
 # Fichas y acceso | PASTOR, SECRETARY
 ## Registrar a una persona
 En «Fichas», pulsa «Registrar una persona». Escribe solo lo que ella o un documento confirmó. Tener ficha no crea una cuenta ni muestra nada a la comunidad.
+## Consultar una ficha en el celular
+En la versión más reciente de la app, abre «Perfil», «Administración», «Fichas» y busca por nombre. Solo se consulta: los cambios se hacen en la web. Queda registro de cada ficha que abres.
 ## Cambiar datos oficiales
 Abre la ficha, pulsa «Editar» y escribe el motivo o soporte. Si a la ficha le falta un dato que la persona ya declaró, el formulario lo trae escrito para que solo lo compares. El cambio queda en el historial. Tu propia ficha la debe cambiar otra persona.
 ## Importar desde Excel
@@ -437,7 +439,8 @@ Pulsa «Ya la visité». Desde ese momento dejas de ver la dirección. No la gua
 4. Pulsa «Publicar», o «Guardar borrador» si falta algo.
 Si se repite cada semana, puedes crear hasta 12 a la vez. Cada uno se cambia aparte.
 ## Cambiar o cancelar
-Abre el encuentro para cambiarlo. Uno publicado no se borra: se cancela y sigue en la agenda con el aviso. Puedes publicarlo de nuevo. Si hay personas inscritas, reciben un aviso cuando cambias el día, la hora o el lugar, y cuando lo cancelas.
+Abre el encuentro para cambiarlo. En la versión más reciente de la app también puedes hacerlo, en «Perfil», «Administración», «Editar la agenda». Crear encuentros, borrar borradores y anotar quién vino se hace en la web.
+Uno publicado no se borra: se cancela y sigue en la agenda con el aviso. Puedes publicarlo de nuevo. Si hay personas inscritas, reciben un aviso cuando cambias el día, la hora o el lugar, y cuando lo cancelas.
 ## Recibir inscripciones
 1. Al crear o cambiar el encuentro, en «Inscripción» elige «Las personas se inscriben».
 2. Escribe los cupos, o deja la casilla vacía si caben todos.
@@ -472,6 +475,7 @@ Es el camino más corto para un pastor o la secretaría:
 Si no aparece el botón, ahí mismo dice por qué: por ejemplo, su cuenta no está verificada. Si la ficha no tiene cuenta, primero hay que darle acceso.
 ## Dar un rol desde «Personas y roles»
 Busca a la persona por nombre o código, confirma el código y pulsa «Dar un rol». El nombre es el que ella eligió para su cuenta, y puede ser distinto al de su ficha.
+En la versión más reciente de la app está en «Perfil», «Administración», «Personas y roles». Los grupos, ministerios y sectores se crean en la web.
 ## Copiar el código
 En la web, pulsa el ícono de copiar junto al código. Está en la ficha, en «Personas y roles», en «Perfil» y en «Familia y hogar». En la versión más reciente de la app, está en «Perfil», al lado de tu nombre.
 Da solo lo que la persona necesita. Nadie cambia sus propios roles.
@@ -487,13 +491,13 @@ Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el hi
 # Suspender cuentas | PASTOR
 ## Suspender
 En «Personas y roles», busca a la persona, abre «Más opciones», pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
-En la app del celular está en «Perfil», «Administración», «Suspender o reactivar».
+En la app del celular, abre «Perfil», «Administración», «Personas y roles» y busca a la persona. En una versión anterior, esa opción se llama «Suspender o reactivar».
 ## Reactivar
 Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
 
 # Aprobar grupos | PASTOR
 ## Leer una propuesta
-1. En la web, en «Administración», abre «Roles y grupos» y entra a «Propuestas de grupos».
+1. En la web, en «Administración», abre «Roles y grupos» y entra a «Propuestas de grupos». En la versión más reciente de la app, abre «Perfil», «Administración», «Propuestas de grupos», o toca el aviso.
 2. Mira quién lo propone, en casa de quién sería y qué grupos hay ya en el mismo barrio, con sus cupos.
 3. Decide: «Aprobar», «Pedir un cambio» o «No aprobar». Las dos últimas piden un motivo, que lee quien lo propuso.
 Si falta que alguien confirme su casa, todavía no puedes aprobarla. La tuya la debe aprobar otra persona.
