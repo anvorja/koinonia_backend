@@ -35,7 +35,8 @@ public final class RoleChangeException extends DomainException {
     }
 
     public static RoleChangeException ownStatus() {
-        return new RoleChangeException("OWN_STATUS", ErrorKind.FORBIDDEN, "No puedes suspender tu propia cuenta.");
+        return new RoleChangeException("OWN_STATUS", ErrorKind.FORBIDDEN,
+                "No puedes suspender ni borrar tu propia cuenta.");
     }
 
     public static RoleChangeException statusUnchanged() {
@@ -44,7 +45,17 @@ public final class RoleChangeException extends DomainException {
     }
 
     public static RoleChangeException invalidReason() {
-        return new RoleChangeException("INVALID_REASON", ErrorKind.INVALID, "Escribe el motivo de la suspensión.");
+        return new RoleChangeException("INVALID_REASON", ErrorKind.INVALID, "Escribe el motivo.");
+    }
+
+    public static RoleChangeException invalidEnd() {
+        return new RoleChangeException("INVALID_END", ErrorKind.INVALID,
+                "Elige hasta qué día: de hoy en adelante y máximo un año.");
+    }
+
+    public static RoleChangeException wrongCode() {
+        return new RoleChangeException("WRONG_CODE", ErrorKind.INVALID,
+                "Ese no es el código de esta persona. Cópialo de su cuenta.");
     }
 
     public static RoleChangeException notFound() {

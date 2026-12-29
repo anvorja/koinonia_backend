@@ -9,6 +9,7 @@ import com.koinonia.access.model.Scope;
 import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.usecase.ChangeRolesUseCase;
 import com.koinonia.access.usecase.ChangeVerificationUseCase;
+import com.koinonia.access.usecase.CloseAccountUseCase;
 import com.koinonia.access.usecase.FindAccountsUseCase;
 import com.koinonia.access.usecase.FindScopesUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
@@ -50,18 +51,20 @@ class RoleAdminController {
     private final ChangeRolesUseCase changeRoles;
     private final ChangeVerificationUseCase changeVerification;
     private final SuspendAccountUseCase suspendAccount;
+    private final CloseAccountUseCase closeAccount;
     private final FindScopesUseCase findScopes;
 
     RoleAdminController(ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
                         FindAccountsUseCase findAccounts, ChangeRolesUseCase changeRoles,
                         ChangeVerificationUseCase changeVerification, SuspendAccountUseCase suspendAccount,
-                        FindScopesUseCase findScopes) {
+                        CloseAccountUseCase closeAccount, FindScopesUseCase findScopes) {
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
         this.findAccounts = findAccounts;
         this.changeRoles = changeRoles;
         this.changeVerification = changeVerification;
         this.suspendAccount = suspendAccount;
+        this.closeAccount = closeAccount;
         this.findScopes = findScopes;
     }
 
@@ -69,12 +72,12 @@ class RoleAdminController {
     List<AccountResponse> find(Principal principal, @RequestParam(defaultValue = "") String query) {
         final AccountRoles caller = resolveRoles.ofCaller(resolveAccount.resolve(principal.getName()));
         final List<AccountRoles> found = findAccounts.find(caller, query);
-        final Map<UUID, StatusChange> suspensions =
-                suspendAccount.suspensions(caller, found.stream().map(each -> each.account().id()).toList());
+        final Map<UUID, StatusChange> stops =
+                suspendAccount.stops(caller, found.stream().map(each -> each.account().id()).toList());
         final Map<UUID, Scope> scopes =
                 findScopes.of(found.stream().flatMap(each -> each.assignments().stream()).toList());
         return found.stream().map(each -> AccountResponse.of(each, caller.account(),
-                suspensions.get(each.account().id()), scopes)).toList();
+                stops.get(each.account().id()), scopes)).toList();
     }
 
     @PostMapping("/{accountId}/roles")
@@ -104,7 +107,8 @@ class RoleAdminController {
     @PutMapping("/{accountId}/suspension")
     ResponseEntity<Void> suspend(Principal principal, @PathVariable UUID accountId,
                                  @Valid @RequestBody SuspensionRequest request) {
-        suspendAccount.suspend(principal.getName(), accountId, request.reason());
+        suspendAccount.suspend(principal.getName(), accountId, request.reason(),
+                endOf(request.lastDay()));
         return ResponseEntity.noContent().build();
     }
 
@@ -114,10 +118,43 @@ class RoleAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Its data is erased later, so there is time to undo it. */
+    @PutMapping("/{accountId}/closure")
+    ResponseEntity<Void> close(Principal principal, @PathVariable UUID accountId,
+                               @Valid @RequestBody ClosureRequest request) {
+        closeAccount.close(principal.getName(), accountId, request.reason(), request.code());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{accountId}/closure")
+    ResponseEntity<Void> reopen(Principal principal, @PathVariable UUID accountId) {
+        closeAccount.reopen(principal.getName(), accountId);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static Instant endOf(LocalDate lastDay) {
+        return lastDay == null ? null : lastDay.plusDays(1).atStartOfDay(CHURCH_ZONE).toInstant();
+    }
+
+    private static LocalDate lastDayOf(Instant end) {
+        return end == null ? null : end.atZone(CHURCH_ZONE).toLocalDate().minusDays(1);
+    }
+
+    /** @param lastDay last day of the suspension, included; {@code null} until someone ends it */
     record SuspensionRequest(
             @NotBlank(message = "Escribe el motivo de la suspensión.")
             @Size(max = StatusChange.REASON_MAX, message = "Usa máximo {max} caracteres.")
-            String reason) {
+            String reason, LocalDate lastDay) {
+    }
+
+    /** @param code of the person, to be sure of who it is */
+    record ClosureRequest(
+            @NotBlank(message = "Escribe el motivo.")
+            @Size(max = StatusChange.REASON_MAX, message = "Usa máximo {max} caracteres.")
+            String reason,
+            @NotBlank(message = "Escribe el código de la persona.")
+            @Size(max = 20, message = "Usa máximo {max} caracteres.")
+            String code) {
     }
 
     record VerificationRequest(@NotNull(message = "Indica si la persona queda verificada.") Boolean verified) {
@@ -129,27 +166,34 @@ class RoleAdminController {
      */
     record GrantRequest(@NotNull(message = "Elige un rol.") Role role, UUID scopeId, LocalDate lastDay) {
         Instant expiresAt() {
-            return lastDay == null ? null : lastDay.plusDays(1).atStartOfDay(CHURCH_ZONE).toInstant();
+            return endOf(lastDay);
         }
     }
 
-    /** @param suspension reason and day, only for those who may suspend */
+    /**
+     * @param suspension reason and day, only for those who may suspend
+     * @param closure    the same, with the last day to undo it
+     */
     record AccountResponse(UUID id, String displayName, String code, String verification, boolean self,
                            boolean superAdmin, boolean suspended, SuspensionResponse suspension,
-                           List<RoleResponse> roles) {
-        static AccountResponse of(AccountRoles found, Account caller, StatusChange suspension,
+                           boolean closed, SuspensionResponse closure, List<RoleResponse> roles) {
+        static AccountResponse of(AccountRoles found, Account caller, StatusChange stop,
                                   Map<UUID, Scope> scopes) {
             final Account account = found.account();
+            final boolean closed = account.status() == AccountStatus.CLOSED;
             return new AccountResponse(account.id(), account.displayName(), account.code(),
                     account.verification().name(), account.id().equals(caller.id()), found.superAdmin(),
-                    account.status() == AccountStatus.SUSPENDED, SuspensionResponse.of(suspension),
+                    account.status() == AccountStatus.SUSPENDED, SuspensionResponse.of(closed ? null : stop),
+                    closed, SuspensionResponse.of(closed ? stop : null),
                     found.assignments().stream().map(role -> RoleResponse.of(role, scopes)).toList());
         }
     }
 
-    record SuspensionResponse(String reason, Instant since) {
+    /** @param lastDay {@code null} until someone ends it */
+    record SuspensionResponse(String reason, Instant since, LocalDate lastDay) {
         static SuspensionResponse of(StatusChange change) {
-            return change == null ? null : new SuspensionResponse(change.reason(), change.changedAt());
+            return change == null ? null : new SuspensionResponse(change.reason(), change.changedAt(),
+                    lastDayOf(change.until()));
         }
     }
 
@@ -157,8 +201,7 @@ class RoleAdminController {
         static RoleResponse of(RoleAssignment assignment, Map<UUID, Scope> scopes) {
             final Scope scope = assignment.scopeId() == null ? null : scopes.get(assignment.scopeId());
             return new RoleResponse(assignment.id(), assignment.role(), assignment.scopeId(),
-                    scope == null ? null : scope.name(), assignment.expiresAt() == null ? null
-                    : assignment.expiresAt().atZone(CHURCH_ZONE).toLocalDate().minusDays(1));
+                    scope == null ? null : scope.name(), lastDayOf(assignment.expiresAt()));
         }
     }
 }

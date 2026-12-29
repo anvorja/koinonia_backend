@@ -39,12 +39,16 @@ class AccountRolesTest {
         final AccountRoles admin = with(VerificationStatus.VERIFIED, Role.CHURCH_ADMIN);
         assertThat(admin.grantable()).containsExactlyInAnyOrder(Role.PASTOR, Role.SECRETARY, Role.CARE_TEAM,
                 Role.WELCOME_TEAM, Role.MINISTRY_LEADER, Role.TERRITORIAL_COORDINATOR, Role.GROUP_LEADER);
-        assertThat(admin.verifiesPeople() || admin.suspendsPeople() || admin.attendsReports()
+        assertThat(admin.verifiesPeople() || admin.attendsReports()
                 || admin.reviewsPrayers() || admin.approvesGroups() || admin.visitsPeople()).isFalse();
         assertThat(Stream.of(Role.values()).filter(role -> role.grants().contains(Role.CHURCH_ADMIN)))
                 .containsExactly(Role.SUPER_ADMIN);
         final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
         assertThatThrownBy(() -> pastor.requireCanSuspend(admin)).hasMessageContaining("permiso");
+        admin.requireCanSuspend(pastor);
+        assertThatThrownBy(() -> admin.requireCanSuspend(admin)).isInstanceOf(RoleChangeException.class);
+        assertThatThrownBy(() -> admin.requireCanSuspend(with(VerificationStatus.VERIFIED, Role.SUPER_ADMIN)))
+                .isInstanceOf(RoleChangeException.class);
         assertThat(with(VerificationStatus.REVOKED, Role.CHURCH_ADMIN).effective()).isEmpty();
     }
 

@@ -22,6 +22,7 @@ import com.koinonia.privacy.model.Policy;
 import com.koinonia.privacy.model.gateways.ConsentRepository;
 import com.koinonia.privacy.usecase.CheckConsentsUseCase;
 import com.koinonia.privacy.usecase.DecidePrivacyUseCase;
+import com.koinonia.privacy.usecase.EraseAccountDataUseCase;
 import com.koinonia.privacy.usecase.ReadPolicyUseCase;
 import com.koinonia.safety.Safeguards;
 import com.koinonia.shared.DomainException;
@@ -69,6 +70,13 @@ class PersonalDataUseCasesTest {
     private final KeepMinorsUseCase minors = new KeepMinorsUseCase(consents, written, records, clock);
     private final UUID ana = people.add("ana").id();
     private final UUID secretary = people.add("secretary").id();
+
+    @Test
+    void anErasedAccountLosesWhatEveryModuleKept() {
+        final List<UUID> erased = new ArrayList<>();
+        new EraseAccountDataUseCase(List.of(erased::add, erased::add)).eraseAccount(ana);
+        assertThat(erased).containsExactly(ana, ana);
+    }
 
     @Test
     void dataIsKeptOnlyWithConsentAndErasedWhenItIsWithdrawn() {

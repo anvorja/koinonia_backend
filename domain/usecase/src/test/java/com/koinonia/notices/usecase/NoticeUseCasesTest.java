@@ -75,6 +75,20 @@ class NoticeUseCasesTest {
         assertThat(stored.limit).isEqualTo(NOW.minus(Duration.ofDays(90)));
     }
 
+    @Test
+    void nothingIsLeftOfAnErasedAccount() {
+        final UUID gone = UUID.randomUUID();
+        final DeliverNoticesUseCaseTest.Phones phones = new DeliverNoticesUseCaseTest.Phones();
+        final Silenced silenced = new Silenced();
+        phones.tokens.add("phone");
+        silenced.silence(gone, NoticeTopic.values()[0]);
+        stored.add(List.of(Notice.send(gone, NoticeKind.values()[0], NOW)), Set.of());
+        new EraseNoticesUseCase(stored, phones, silenced).eraseAccount(gone);
+        assertThat(phones.tokens).isEmpty();
+        assertThat(silenced.findByAccount(gone)).isEmpty();
+        assertThat(stored.all).noneMatch(each -> each.accountId().equals(gone));
+    }
+
     private static final class Stored implements NoticeRepository {
         private final List<Notice> all = new ArrayList<>();
         private final Set<UUID> quiet = new HashSet<>();
@@ -106,6 +120,11 @@ class NoticeUseCasesTest {
             limit = when;
             return 3;
         }
+
+        @Override
+        public void deleteAll(UUID accountId) {
+            all.removeIf(each -> each.accountId().equals(accountId));
+        }
     }
 
     private static final class Silenced implements SilencedTopicRepository {
@@ -130,6 +149,11 @@ class NoticeUseCasesTest {
         @Override
         public void allow(UUID accountId, NoticeTopic topic) {
             kept.getOrDefault(accountId, new HashSet<>()).remove(topic);
+        }
+
+        @Override
+        public void deleteAll(UUID accountId) {
+            kept.remove(accountId);
         }
     }
 }

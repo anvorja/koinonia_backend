@@ -86,6 +86,7 @@ class MeController {
      *                       and every request is checked again on the server
      * @param verifiesPeople whether the caller may invite people and verify them
      * @param suspendsPeople whether the caller may suspend accounts
+     * @param closesAccounts whether the caller may delete accounts
      * @param attendsReports whether the caller may read and attend what people report
      * @param reviewsPrayers whether the caller reads the prayer requests before the community
      * @param approvesGroups whether the caller decides which groups are of the church
@@ -103,7 +104,8 @@ class MeController {
      */
     record MeResponse(String displayName, String code, String verification, boolean communityAccess,
                       Set<Role> roles, List<Responsibility> responsibilities, Set<Role> grantableRoles,
-                      boolean verifiesPeople, boolean suspendsPeople, boolean attendsReports, boolean reviewsPrayers,
+                      boolean verifiesPeople, boolean suspendsPeople, boolean closesAccounts,
+                      boolean attendsReports, boolean reviewsPrayers,
                       boolean approvesGroups, boolean seesCoverage, boolean seesWholeCity,
                       boolean organizesService, boolean clearsVolunteers,
                       boolean welcomesPeople, boolean caresAtHome, boolean attendsNeeds,
@@ -117,7 +119,7 @@ class MeController {
                             .filter(given -> scopes.containsKey(given.scopeId()))
                             .map(given -> new Responsibility(given.role(), given.scopeId(),
                                     scopes.get(given.scopeId()).name())).toList(),
-                    caller.grantable(), caller.verifiesPeople(), caller.suspendsPeople(),
+                    caller.grantable(), caller.verifiesPeople(), caller.suspendsPeople(), caller.closesAccounts(),
                     caller.attendsReports(), caller.reviewsPrayers(), caller.approvesGroups(),
                     caller.seesCoverage(), caller.seesWholeCity(),
                     caller.organizesService(), caller.clearsVolunteers(), caller.welcomesPeople(),

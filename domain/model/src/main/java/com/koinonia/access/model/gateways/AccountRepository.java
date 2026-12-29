@@ -1,6 +1,7 @@
 package com.koinonia.access.model.gateways;
 
 import com.koinonia.access.model.Account;
+import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.model.VerificationChange;
 import java.time.Instant;
@@ -44,8 +45,14 @@ public interface AccountRepository {
      */
     boolean changeStatus(StatusChange change);
 
-    /** Suspension in force of each of these accounts that has one. */
-    List<StatusChange> findSuspensions(Collection<UUID> accountIds);
+    /** What stopped each of these accounts that is suspended or closed. */
+    List<StatusChange> findStops(Collection<UUID> accountIds);
+
+    /** Accounts suspended, or closed and not erased yet, whose time is over. */
+    List<UUID> findLapsed(AccountStatus status, Instant now);
+
+    /** Forgets who a closed account was: name, identity and sessions. Its number stays for the history of others. */
+    void erase(UUID accountId);
 
     void updateDisplayName(UUID accountId, String displayName);
 }

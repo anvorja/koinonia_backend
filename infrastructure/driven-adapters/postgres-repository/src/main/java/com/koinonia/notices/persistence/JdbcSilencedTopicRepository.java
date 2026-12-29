@@ -48,4 +48,9 @@ class JdbcSilencedTopicRepository implements SilencedTopicRepository {
         jdbc.sql("DELETE FROM notices.silenced_topic WHERE account_id = :account AND topic = :topic")
                 .param(ACCOUNT, accountId).param(TOPIC, topic.name()).update();
     }
+
+    @Override
+    public void deleteAll(UUID accountId) {
+        jdbc.sql("DELETE FROM notices.silenced_topic WHERE account_id = :account").param(ACCOUNT, accountId).update();
+    }
 }

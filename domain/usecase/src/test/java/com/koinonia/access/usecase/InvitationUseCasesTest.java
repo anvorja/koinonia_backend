@@ -153,24 +153,37 @@ class InvitationUseCasesTest {
     @Test
     void aSuspensionKeepsItsReasonAndCanEnd() {
         final Account rosa = store("rosa", VerificationStatus.VERIFIED);
-        suspend.suspend("boss", rosa.id(), "  Cuenta robada ");
+        suspend.suspend("boss", rosa.id(), "  Cuenta robada ", null);
         assertThatThrownBy(() -> resolveAccount.resolve("rosa")).isInstanceOf(DomainException.class);
-        assertRejected("STATUS_UNCHANGED", () -> suspend.suspend("boss", rosa.id(), "Otra vez"));
-        assertThat(suspend.suspensions(caller("boss"), List.of(rosa.id())).get(rosa.id()).reason())
+        assertRejected("STATUS_UNCHANGED", () -> suspend.suspend("boss", rosa.id(), "Otra vez", null));
+        assertThat(suspend.stops(caller("boss"), List.of(rosa.id())).get(rosa.id()).reason())
                 .isEqualTo("Cuenta robada");
-        assertThat(suspend.suspensions(caller("secretary"), List.of(rosa.id()))).isEmpty();
+        assertThat(suspend.stops(caller("secretary"), List.of(rosa.id()))).isEmpty();
         suspend.reactivate("boss", rosa.id());
         assertThat(resolveAccount.resolve("rosa").isVerified()).isTrue();
         assertRejected("STATUS_UNCHANGED", () -> suspend.reactivate("boss", rosa.id()));
     }
 
     @Test
+    void aSuspensionWithADayEndsByItself() {
+        final Account rosa = store("rosa", VerificationStatus.VERIFIED);
+        suspend.suspend("boss", rosa.id(), "Pausa", clock.now.plus(Duration.ofDays(7)));
+        assertThatThrownBy(() -> resolveAccount.resolve("rosa")).hasMessageContaining("suspendida hasta el")
+                .hasMessageNotContaining("Pausa");
+        assertThat(suspend.endLapsed()).isZero();
+        clock.now = clock.now.plus(Duration.ofDays(7));
+        assertThat(suspend.endLapsed()).isEqualTo(1);
+        assertThat(resolveAccount.resolve("rosa").isVerified()).isTrue();
+        assertThat(accounts.statusChanges.getLast().changedBy()).isNull();
+    }
+
+    @Test
     void onlyThoseWhoMaySuspendDoIt() {
         final Account rosa = store("rosa", VerificationStatus.VERIFIED);
-        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> suspend.suspend("secretary", rosa.id(), "x"));
-        assertRejected("NOT_FOUND", () -> suspend.suspend("boss", UUID.randomUUID(), "x"));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> suspend.suspend("secretary", rosa.id(), "x", null));
+        assertRejected("NOT_FOUND", () -> suspend.suspend("boss", UUID.randomUUID(), "x", null));
         for (final String reason : new String[] {null, " ", "a".repeat(301)}) {
-            assertRejected("INVALID_REASON", () -> suspend.suspend("boss", rosa.id(), reason));
+            assertRejected("INVALID_REASON", () -> suspend.suspend("boss", rosa.id(), reason, null));
         }
     }
 

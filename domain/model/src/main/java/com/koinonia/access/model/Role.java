@@ -51,7 +51,12 @@ public enum Role {
 
     /** May take away the access of a whole account, and give it back. */
     public boolean suspendsPeople() {
-        return this == SUPER_ADMIN || this == PASTOR;
+        return this == SUPER_ADMIN || this == PASTOR || this == CHURCH_ADMIN;
+    }
+
+    /** May close an account for ever. */
+    public boolean closesAccounts() {
+        return this == SUPER_ADMIN || this == CHURCH_ADMIN;
     }
 
     /** May read and attend what people report about others. */

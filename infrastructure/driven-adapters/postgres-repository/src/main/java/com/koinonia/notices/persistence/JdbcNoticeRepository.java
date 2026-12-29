@@ -75,4 +75,9 @@ class JdbcNoticeRepository implements NoticeRepository {
     private static OffsetDateTime utc(Instant value) {
         return value.atOffset(ZoneOffset.UTC);
     }
+
+    @Override
+    public void deleteAll(UUID accountId) {
+        jdbc.sql("DELETE FROM notices.notice WHERE account_id = :account").param(ACCOUNT, accountId).update();
+    }
 }

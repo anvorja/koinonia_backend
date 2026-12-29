@@ -80,7 +80,7 @@ Tu teléfono, tu dirección exacta y tu fecha de nacimiento nunca se muestran a 
 ## Cambiar o corregir tus datos
 En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». La respuesta aparece ahí mismo.
 ## Borrar tus datos
-Si desactivas «Guardar mis datos», se borran lo que escribiste, tus peticiones de oración, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección, tu punto en el mapa y lo que donaste, pediste o prestaste, y se apagan los demás permisos. Un préstamo sin devolver se borra cuando se cierre. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio».
+Si desactivas «Guardar mis datos», se borran lo que escribiste, tus peticiones de oración, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección, tu punto en el mapa y lo que donaste, pediste o prestaste, y se apagan los demás permisos. Un préstamo sin devolver se borra cuando se cierre. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio». Ahí también puedes pedir que borren tu cuenta.
 
 # Talentos y contactos | EVERYONE
 ## Mostrar lo que sabes hacer
@@ -402,7 +402,7 @@ Empieza en «Administración», «Panel». Ahí está lo que espera respuesta. A
 ## Qué puedes hacer
 Leer y atender las denuncias, ocultar un perfil de la comunidad cuando haga falta y coordinar el acompañamiento en casa.
 ## Qué no puedes hacer
-No suspendes cuentas: pídeselo a un pastor. Tampoco ves las fichas ni das roles.
+No suspendes cuentas: pídeselo a un pastor o al administrador de la iglesia. Tampoco ves las fichas ni das roles.
 
 # Rol: equipo de bienvenida | WELCOME_TEAM
 ## Qué puedes hacer
@@ -517,7 +517,7 @@ Una persona de confianza que recibe, cuenta y entrega lo que la gente dona. Usa 
 
 # Rol: administrador de la iglesia | CHURCH_ADMIN
 ## Qué puedes hacer
-Decides quién sirve y en qué. Si cambia el pastor o hace falta un líder nuevo, lo haces tú en «Personas y roles». También creas y cierras grupos, ministerios y sectores.
+Decides quién sirve y en qué. Si cambia el pastor o hace falta un líder nuevo, lo haces tú en «Personas y roles». También creas y cierras grupos, ministerios y sectores, y puedes suspender una cuenta por un tiempo o borrarla.
 ## Qué roles puedes dar y quitar
 Pastor, secretaría, equipo de protección, equipo de bienvenida, líder de ministerio, coordinador territorial y líder de grupo.
 ## Cambiar al pastor
@@ -530,7 +530,7 @@ Su cuenta debe estar verificada. Pídele a la secretaría o a un pastor que la v
 - Dar el rol de superadministrador, a otra persona o a ti. Nadie puede: se define en el servidor.
 - Dar o quitar los roles de administrador de la iglesia y administrador técnico. Eso lo hace el superadministrador.
 - Cambiar tus propios roles.
-- Ver fichas, denuncias o peticiones de oración, verificar personas o suspender cuentas. Por eso tu menú de «Administración» solo trae «Personas y roles» y «Grupos, ministerios y sectores».
+- Ver fichas, denuncias o peticiones de oración, ni verificar personas. Por eso tu menú de «Administración» solo trae «Personas y roles» y «Grupos, ministerios y sectores».
 ## Quién te nombra
 Solo el superadministrador te da o te quita este rol.
 
@@ -808,12 +808,29 @@ Créalo en «Grupos, ministerios y sectores». Después, en «Personas y roles»
 ## Cambiar el nombre o cerrarlo
 Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el historial.
 
-# Suspender cuentas | PASTOR
+# Suspender cuentas | PASTOR, CHURCH_ADMIN
 ## Suspender
-En «Personas y roles», busca a la persona, abre «Más opciones», pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
+En «Personas y roles», busca a la persona, abre «Más opciones», pulsa «Suspender cuenta», elige por cuánto tiempo y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
+Puede ser por una semana, un mes, tres meses, hasta una fecha (máximo un año) o hasta que alguien la reactive. Si eliges un tiempo, la cuenta vuelve a funcionar sola al terminar ese día, y al intentar ingresar la persona lee hasta cuándo es.
+No puedes suspender tu propia cuenta ni la del superadministrador.
 En la app del celular, abre «Perfil», «Administración», «Personas y roles» y busca a la persona. En una versión anterior, esa opción se llama «Suspender o reactivar».
 ## Reactivar
-Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
+Pulsa «Reactivar cuenta», también si quieres terminarla antes. Para cambiar la fecha, reactívala y suspéndela de nuevo. La persona ingresa de nuevo con los roles que conserva.
+
+# Borrar una cuenta | CHURCH_ADMIN
+## Antes de borrar
+Borrar es para siempre. Si solo quieres detener a alguien por un tiempo, usa «Suspender cuenta». Lo pueden hacer el administrador de la iglesia y el superadministrador. Nadie borra su propia cuenta ni la del superadministrador.
+## Borrar
+1. En «Personas y roles», busca a la persona, abre «Más opciones» y pulsa «Borrar cuenta».
+2. Escribe el motivo, sin detalles íntimos.
+3. Escribe el código de la persona, el que aparece junto a su nombre. Así confirmas que es ella y no otra con el mismo nombre.
+4. Pulsa «Borrar cuenta».
+La persona pierde el acceso en ese momento. Si intenta ingresar, lee que la iglesia cerró su cuenta y hasta qué día puede reclamar.
+## Deshacer
+Tienes 30 días. Busca a la persona en «Personas y roles» y pulsa «Deshacer el borrado»: vuelve a ingresar con los roles que conserva.
+## Qué pasa a los 30 días
+Se borran su nombre, su correo de ingreso, sus roles, sus avisos y todo lo que guardó: datos, dirección, oraciones, talentos, familia, grupos, donaciones y préstamos. Ya no se puede recuperar. Con el mismo correo puede registrarse otra vez, como alguien nuevo.
+La ficha oficial de la iglesia, las actas y las denuncias se conservan.
 
 # Aprobar grupos | PASTOR
 ## Leer una propuesta
