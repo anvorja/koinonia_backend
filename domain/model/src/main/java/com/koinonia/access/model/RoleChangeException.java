@@ -14,6 +14,11 @@ public final class RoleChangeException extends DomainException {
                 "No tienes permiso para hacer esto.");
     }
 
+    public static RoleChangeException technicalAccount() {
+        return new RoleChangeException("TECHNICAL_ACCOUNT", ErrorKind.FORBIDDEN,
+                "Esta cuenta es solo para administrar. Para participar en la comunidad, usa tu cuenta personal.");
+    }
+
     public static RoleChangeException ownRoles() {
         return new RoleChangeException("OWN_ROLES", ErrorKind.FORBIDDEN,
                 "No puedes cambiar tus propios roles. Pídeselo a otra persona autorizada.");

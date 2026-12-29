@@ -7,20 +7,25 @@ import com.koinonia.access.Visitors;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.gateways.AccountRepository;
+import com.koinonia.access.model.gateways.SuperAdmins;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class IdentifyPeopleUseCase implements People, Visitors, Community {
     private final AccountRepository accounts;
     private final ResolveAccountUseCase resolveAccount;
     private final ResolveRolesUseCase resolveRoles;
+    private final SuperAdmins superAdmins;
 
     public IdentifyPeopleUseCase(AccountRepository accounts, ResolveAccountUseCase resolveAccount,
-                                 ResolveRolesUseCase resolveRoles) {
+                                 ResolveRolesUseCase resolveRoles, SuperAdmins superAdmins) {
         this.accounts = accounts;
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
+        this.superAdmins = superAdmins;
     }
 
     @Override
@@ -46,7 +51,10 @@ public class IdentifyPeopleUseCase implements People, Visitors, Community {
 
     @Override
     public List<UUID> everyone() {
-        return accounts.findCommunity();
+        final Set<UUID> technical = superAdmins.subjects().stream()
+                .flatMap(subject -> accounts.findBySubject(subject).stream()).map(Account::id)
+                .collect(Collectors.toSet());
+        return accounts.findCommunity().stream().filter(id -> !technical.contains(id)).toList();
     }
 
     @Override

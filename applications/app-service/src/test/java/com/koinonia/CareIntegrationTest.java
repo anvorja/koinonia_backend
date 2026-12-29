@@ -73,9 +73,10 @@ class CareIntegrationTest extends IntegrationTest {
         assertThat(body(send(HttpMethod.GET, FRIEND, GOING, ""))).contains("Marcela", "ERRANDS", "Gloria")
                 .doesNotContain(STREET);
         assertThat(body(send(HttpMethod.GET, FRIEND, address, ""))).contains(STREET);
-        for (final String other : List.of(CARER, PASTOR, SECRETARY, SUPER_ADMIN, PERSON)) {
+        for (final String other : List.of(CARER, PASTOR, SECRETARY, PERSON)) {
             assertThat(send(HttpMethod.GET, other, address, "")).hasStatus(HttpStatus.NOT_FOUND);
         }
+        assertThat(send(HttpMethod.GET, SUPER_ADMIN, address, "")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(count("care.care_event WHERE kind = 'ADDRESS_READ'")).isEqualTo(1);
         assertThat(body(send(HttpMethod.GET, CARER, ADMIN, ""))).doesNotContain(STREET);
 

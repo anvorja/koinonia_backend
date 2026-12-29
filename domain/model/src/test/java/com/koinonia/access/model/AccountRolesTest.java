@@ -86,7 +86,9 @@ class AccountRolesTest {
         final AccountRoles boss =
                 new AccountRoles(Account.visitor(UUID.randomUUID(), "boss"), List.of(), true, true);
         assertThat(boss.effective()).containsExactly(Role.SUPER_ADMIN);
-        assertThat(boss.canUseCommunity()).isTrue();
+        assertThat(new AccountRoles(with(VerificationStatus.VERIFIED).account(), List.of(), true, true)
+                .canUseCommunity()).isFalse();
+        assertThat(boss.visitsPeople()).isFalse();
         assertThat(boss.grantable()).contains(Role.PASTOR, Role.TECHNICAL_ADMIN).doesNotContain(Role.SUPER_ADMIN);
         final AccountRoles another =
                 new AccountRoles(Account.visitor(UUID.randomUUID(), "other"), List.of(), true, true);

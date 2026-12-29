@@ -48,7 +48,8 @@ class ManualTest {
         assertThat(titles.contains("Suspender cuentas")).isEqualTo(role.suspendsPeople());
         assertThat(titles.contains("Borrar una cuenta")).isEqualTo(role.closesAccounts());
         assertThat(titles.contains("Organizar visitas")).isEqualTo(role.verifiesPeople());
-        assertThat(titles.contains("Hacer una visita")).isEqualTo(role.visitsPeople());
+        assertThat(titles.contains("Hacer una visita"))
+                .isEqualTo(role.visitsPeople() || role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Leer las peticiones de oración")).isEqualTo(role.reviewsPrayers());
         assertThat(titles.contains("Aprobar grupos")).isEqualTo(role.approvesGroups());
         assertThat(titles.contains("Ver dónde faltan grupos")).isEqualTo(role.seesCoverage());

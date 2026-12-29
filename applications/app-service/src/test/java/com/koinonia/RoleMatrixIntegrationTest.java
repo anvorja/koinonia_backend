@@ -264,6 +264,22 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
         }
     }
 
+    /** A new operation of the community is closed to who runs the platform, without anyone having to remember it. */
+    @Test
+    void aTechnicalAccountTakesNoPartInTheCommunity() {
+        final List<String> open = operations().stream()
+                .filter(each -> each.contains(" /api/v1/") && !each.contains(ADMIN) && !each.startsWith("DELETE"))
+                .filter(each -> status(each, "{}", subject(13)) != 403)
+                .map(each -> each.replace("/api/v1", "")).toList();
+        assertThat(open).containsExactlyInAnyOrder("GET /areas", "GET /events", "GET /me", "GET /me/data",
+                "GET /me/manual", "GET /me/notice-choices", "GET /me/notices", "GET /me/privacy",
+                "GET /privacy/policy", "GET /safety/blocks", "GET /safety/reports", "GET /scopes/{id}",
+                "GET /supplies/wanted", "GET /welcome/contents", "PATCH /me/profile", "POST /me/data-requests",
+                "PUT /me/device", "POST /me/device/removal", "POST /safety/reports", "PUT /me/notice-choices/{topic}",
+                "PUT /me/notices/read", "PUT /me/privacy/{purpose}", "PUT /safety/blocks/{accountId}");
+        assertThat(status("GET /api/v1/community/market", "", subject(10))).isEqualTo(200);
+    }
+
     @Test
     void withoutAnAccountOnlyThePublicPagesAnswer() {
         final List<String> open = new ArrayList<>();
