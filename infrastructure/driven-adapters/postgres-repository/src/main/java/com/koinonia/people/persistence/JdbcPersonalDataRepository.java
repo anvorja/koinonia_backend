@@ -6,6 +6,9 @@ import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,6 +31,19 @@ class JdbcPersonalDataRepository implements PersonalDataRepository {
                         row.getString("about"), row.getObject("birth_date", LocalDate.class),
                         row.getString("address")))
                 .optional();
+    }
+
+    @Override
+    public Map<UUID, String> findNeighborhoods(Collection<UUID> accountIds) {
+        final Map<UUID, String> found = new HashMap<>();
+        if (!accountIds.isEmpty()) {
+            jdbc.sql("SELECT account_id, neighborhood FROM people.personal_data "
+                            + "WHERE account_id IN (:accounts) AND neighborhood IS NOT NULL")
+                    .param("accounts", accountIds).query(row -> {
+                        found.put(row.getObject("account_id", UUID.class), row.getString("neighborhood"));
+                    });
+        }
+        return found;
     }
 
     @Override

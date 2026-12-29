@@ -12,6 +12,7 @@ import com.koinonia.groups.usecase.JoinGroupsUseCase;
 import com.koinonia.groups.usecase.LeadMembersUseCase;
 import com.koinonia.groups.usecase.OrganizeMeetingsUseCase;
 import com.koinonia.groups.usecase.ProposeGroupsUseCase;
+import com.koinonia.groups.usecase.WantGroupUseCase;
 import java.security.Principal;
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -40,14 +41,17 @@ class GroupController {
     private final HostGroupsUseCase hostGroups;
     private final LeadMembersUseCase leadMembers;
     private final OrganizeMeetingsUseCase organizeMeetings;
+    private final WantGroupUseCase wantGroup;
 
     GroupController(JoinGroupsUseCase joinGroups, ProposeGroupsUseCase proposeGroups, HostGroupsUseCase hostGroups,
-                    LeadMembersUseCase leadMembers, OrganizeMeetingsUseCase organizeMeetings) {
+                    LeadMembersUseCase leadMembers, OrganizeMeetingsUseCase organizeMeetings,
+                    WantGroupUseCase wantGroup) {
         this.joinGroups = joinGroups;
         this.proposeGroups = proposeGroups;
         this.hostGroups = hostGroups;
         this.leadMembers = leadMembers;
         this.organizeMeetings = organizeMeetings;
+        this.wantGroup = wantGroup;
     }
 
     @GetMapping("/community/groups")
@@ -66,6 +70,23 @@ class GroupController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void leave(Principal principal, @PathVariable UUID id) {
         joinGroups.leave(principal.getName(), id);
+    }
+
+    @GetMapping("/me/group-interest")
+    InterestResponse interest(Principal principal) {
+        return new InterestResponse(wantGroup.since(principal.getName()).orElse(null));
+    }
+
+    @PutMapping("/me/group-interest")
+    InterestResponse want(Principal principal) {
+        wantGroup.ask(principal.getName());
+        return interest(principal);
+    }
+
+    @DeleteMapping("/me/group-interest")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void stopWanting(Principal principal) {
+        wantGroup.withdraw(principal.getName());
     }
 
     @GetMapping("/me/groups")
@@ -167,6 +188,10 @@ class GroupController {
     void forgetAttendance(Principal principal, @PathVariable UUID id,
                           @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day) {
         organizeMeetings.answer(principal.getName(), id, day, null);
+    }
+
+    /** @param since {@code null} when they do not wait for one */
+    record InterestResponse(Instant since) {
     }
 
     record AskBody(String message) {

@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /** Both modules together: what a person allows decides what happens to their data. */
@@ -348,6 +349,13 @@ class PersonalDataUseCasesTest {
         @Override
         public Optional<PersonalData> find(UUID accountId) {
             return Optional.ofNullable(byAccount.get(accountId));
+        }
+
+        @Override
+        public Map<UUID, String> findNeighborhoods(Collection<UUID> accountIds) {
+            return byAccount.entrySet().stream()
+                    .filter(each -> accountIds.contains(each.getKey()) && each.getValue().neighborhood() != null)
+                    .collect(Collectors.toMap(Map.Entry::getKey, each -> each.getValue().neighborhood()));
         }
 
         @Override

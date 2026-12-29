@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.nearby.HomePlaces;
 import com.koinonia.nearby.model.Closeness;
 import com.koinonia.nearby.model.HomePoint;
 import com.koinonia.nearby.model.NearbyException;
@@ -58,6 +59,13 @@ class NearbyUseCasesTest {
         luis = church.add("luis");
         find.mark("ana", LATITUDE, LONGITUDE);
         find.mark("luis", LATITUDE + 0.0072, LONGITUDE);
+    }
+
+    @Test
+    void theHomeIsGivenOnlyToCountAndNeverWritten() {
+        final HomePlaces.Point point = new LocateHomesUseCase(homes).of(List.of(luis)).get(luis);
+        assertThat(point.latitude()).isEqualTo(homes.all.get(luis).home().latitude());
+        assertThat(point).hasToString("Point[hidden]");
     }
 
     @Test
@@ -284,6 +292,11 @@ class NearbyUseCasesTest {
         @Override
         public Optional<HomePoint> find(UUID accountId) {
             return Optional.ofNullable(all.get(accountId));
+        }
+
+        @Override
+        public List<HomePoint> findAll(Collection<UUID> accountIds) {
+            return all.values().stream().filter(each -> accountIds.contains(each.accountId())).toList();
         }
 
         @Override

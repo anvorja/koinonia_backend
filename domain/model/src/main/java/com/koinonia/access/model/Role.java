@@ -69,6 +69,16 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR;
     }
 
+    /** May see where groups are missing in the whole city, and say which areas each sector has. */
+    public boolean seesWholeCity() {
+        return approvesGroups();
+    }
+
+    /** May see how many people wait for a group, only in the areas of their sector or in all. */
+    public boolean seesCoverage() {
+        return seesWholeCity() || this == TERRITORIAL_COORDINATOR;
+    }
+
     /** May say what any ministry needs, and let someone do delicate tasks, such as caring for children. */
     public boolean clearsVolunteers() {
         return this == SUPER_ADMIN || this == PASTOR;

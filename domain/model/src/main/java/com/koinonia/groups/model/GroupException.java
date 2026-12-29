@@ -38,6 +38,11 @@ public final class GroupException extends DomainException {
                 "No encontramos a esa persona. Revisa el código con ella.");
     }
 
+    public static GroupException alreadyInOne() {
+        return new GroupException("ALREADY_IN_GROUP", ErrorKind.CONFLICT,
+                "Ya estás en un grupo. Puedes entrar a otro en «Grupos en hogares».");
+    }
+
     public static GroupException full() {
         return new GroupException("GROUP_FULL", ErrorKind.CONFLICT, "Este grupo ya no tiene cupos.");
     }

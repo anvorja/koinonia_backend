@@ -89,6 +89,8 @@ class MeController {
      * @param attendsReports whether the caller may read and attend what people report
      * @param reviewsPrayers whether the caller reads the prayer requests before the community
      * @param approvesGroups whether the caller decides which groups are of the church
+     * @param seesCoverage whether the caller sees where groups are missing, in their sector or in all the city
+     * @param seesWholeCity whether the caller says which areas each sector has
      * @param organizesService whether the caller asks for people to serve, in the ministries they lead or in all
      * @param clearsVolunteers whether the caller lets people do delicate tasks, in any ministry
      * @param welcomesPeople whether the caller accompanies who is new
@@ -100,7 +102,8 @@ class MeController {
     record MeResponse(String displayName, String code, String verification, boolean communityAccess,
                       Set<Role> roles, List<Responsibility> responsibilities, Set<Role> grantableRoles,
                       boolean verifiesPeople, boolean suspendsPeople, boolean attendsReports, boolean reviewsPrayers,
-                      boolean approvesGroups, boolean organizesService, boolean clearsVolunteers,
+                      boolean approvesGroups, boolean seesCoverage, boolean seesWholeCity,
+                      boolean organizesService, boolean clearsVolunteers,
                       boolean welcomesPeople, boolean editsAgenda, boolean writesWelcome, boolean approvesWelcome,
                       boolean secondFactorNeeded) {
         static MeResponse of(AccountRoles caller, Map<UUID, Scope> scopes) {
@@ -113,6 +116,7 @@ class MeController {
                                     scopes.get(given.scopeId()).name())).toList(),
                     caller.grantable(), caller.verifiesPeople(), caller.suspendsPeople(),
                     caller.attendsReports(), caller.reviewsPrayers(), caller.approvesGroups(),
+                    caller.seesCoverage(), caller.seesWholeCity(),
                     caller.organizesService(), caller.clearsVolunteers(), caller.welcomesPeople(),
                     caller.editsAgenda(),
                     caller.writesWelcome(), caller.approvesWelcome(), caller.needsSecondFactor());

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import java.io.UnsupportedEncodingException;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,9 @@ class NearbyIntegrationTest extends IntegrationTest {
         accept(LEADER, "COMMUNITY_NEARBY", true);
         final String found = text(get(MEMBER, NEAR + "ONE_KM"));
         assertThat(found).contains("Paola", "ONE_KM").doesNotContain("Calle", "300123", "1990", "home", "Laureles");
-        assertThat(JsonPath.<Object>read(found, "$.found[0].point.latitude")).isNotEqualTo(3.3784);
+        // Moved straight to the east, it keeps the latitude.
+        assertThat(JsonPath.<Object>read(found, "$.found[0].point"))
+                .isNotEqualTo(Map.of("latitude", 3.3784, "longitude", -76.5304));
         assertThat(text(get(MEMBER, NEAR + "ONE_KM"))).isEqualTo(found);
         assertThat(get(MEMBER, NEAR + "HALF_KM")).bodyText().doesNotContain("Paola");
         assertThat(get(MEMBER, NEAR + "9000")).hasStatus(HttpStatus.BAD_REQUEST);

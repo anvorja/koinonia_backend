@@ -9,6 +9,7 @@ import com.koinonia.access.People;
 import com.koinonia.access.Protection;
 import com.koinonia.access.Protector;
 import com.koinonia.access.Quotas;
+import com.koinonia.groups.GroupDemand;
 import com.koinonia.groups.model.Attendance;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupEvent;
@@ -16,6 +17,7 @@ import com.koinonia.groups.model.GroupStatus;
 import com.koinonia.groups.model.Meeting;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.InterestRepository;
 import com.koinonia.groups.model.gateways.MeetingRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.groups.usecase.ProposeGroupsUseCase.Home;
@@ -77,10 +79,14 @@ class GroupUseCasesTest {
             DIRECT, clock);
     private final JoinGroupsUseCase join = new JoinGroupsUseCase(enter, church, groups, members, notices, DIRECT,
             clock);
-    private final LeadMembersUseCase lead = new LeadMembersUseCase(enter, church, groups, members, notices, DIRECT,
-            clock);
-    private final EraseGroupsUseCase erase = new EraseGroupsUseCase(groups, members, meetings, church, clock);
+    private final Interests interests = new Interests();
+    private final LeadMembersUseCase lead = new LeadMembersUseCase(enter, church, groups, members, interests,
+            notices, DIRECT, clock);
     private final MeetMatesUseCase mates = new MeetMatesUseCase(church, groups, members);
+    private final EraseGroupsUseCase erase = new EraseGroupsUseCase(groups, members, meetings, interests, mates,
+            church, clock);
+    private final WantGroupUseCase want = new WantGroupUseCase(enter, mates, church, groups, members, interests,
+            DIRECT, clock);
     private final OrganizeMeetingsUseCase organize = new OrganizeMeetingsUseCase(enter, church, mates, groups,
             members, meetings, notices, DIRECT, clock);
     private final SuperviseGroupsUseCase supervise = new SuperviseGroupsUseCase(enter, church, groups, members,
@@ -114,6 +120,51 @@ class GroupUseCasesTest {
         refused("NOT_READY", () -> propose.propose("ana", details("Norte", 2), OWN_HOME));
         church.minors.clear();
         assertThat(join.board("ana").need()).isNull();
+    }
+
+    @Test
+    void whoWaitsForAGroupStopsWaitingWhenTheyEnterOne() {
+        church.silent.add(beto);
+        refused("NOT_READY", () -> want.ask("beto"));
+        church.silent.clear();
+        want.ask("beto");
+        want.ask("beto");
+        assertThat(want.since("beto")).contains(clock.instant());
+        assertThat(want.interested()).containsExactly(beto);
+        // Who may not take part any more is not counted.
+        church.outside.add(beto);
+        assertThat(want.interested()).isEmpty();
+        church.outside.clear();
+        final UUID id = propose.propose("ana", details("Norte", 2), OWN_HOME).id();
+        assertThat(want.open()).isEmpty();
+        review.approve("pastor", id, 1);
+        assertThat(want.open()).extracting(GroupDemand.Open::free).containsExactly(2);
+        refused("ALREADY_IN_GROUP", () -> want.ask("ana"));
+        join.ask("beto", id, null);
+        lead.answer("ana", id, beto, true);
+        assertThat(want.since("beto")).isEmpty();
+        assertThat(want.open()).extracting(GroupDemand.Open::free).containsExactly(1);
+    }
+
+    @Test
+    void theWishForAGroupIsForgottenInTime() {
+        want.ask("beto");
+        want.withdraw("beto");
+        assertThat(interests.findAll()).isEmpty();
+        want.ask("beto");
+        erase.erase(beto);
+        assertThat(interests.findAll()).isEmpty();
+        want.ask("beto");
+        interests.save(ana, clock.instant());
+        review.approve("pastor", propose.propose("ana", details("Norte", 2), OWN_HOME).id(), 1);
+        // Leading one, nobody had to accept them.
+        assertThat(want.interested()).containsExactly(beto);
+        erase.deleteOld();
+        assertThat(interests.findAll()).containsExactly(beto);
+        interests.delete(List.of(beto));
+        interests.save(beto, clock.instant().minus(Duration.ofDays(366)));
+        assertThat(erase.deleteOld()).isEqualTo(1);
+        assertThat(interests.findAll()).isEmpty();
     }
 
     @Test
@@ -890,6 +941,37 @@ class GroupUseCasesTest {
             final int before = answers.size();
             answers.values().removeIf(each -> each.day().isBefore(day));
             return before - answers.size();
+        }
+    }
+
+    private static final class Interests implements InterestRepository {
+        private final Map<UUID, Instant> all = new HashMap<>();
+
+        @Override
+        public Optional<Instant> find(UUID accountId) {
+            return Optional.ofNullable(all.get(accountId));
+        }
+
+        @Override
+        public Set<UUID> findAll() {
+            return Set.copyOf(all.keySet());
+        }
+
+        @Override
+        public void save(UUID accountId, Instant when) {
+            all.putIfAbsent(accountId, when);
+        }
+
+        @Override
+        public void delete(Collection<UUID> accountIds) {
+            accountIds.forEach(all::remove);
+        }
+
+        @Override
+        public int deleteBefore(Instant when) {
+            final int before = all.size();
+            all.values().removeIf(each -> each.isBefore(when));
+            return before - all.size();
         }
     }
 

@@ -1,6 +1,6 @@
 # Mapa de barrios y corregimientos de Cali
 
-`areas.jsonl` tiene un territorio por línea: código, nombre, tipo, comuna, vecinos y límites en WGS84 (longitud, latitud).
+`areas.txt` tiene un territorio por línea, con seis campos separados por tabulador: código, nombre, tipo, comuna, vecinos y límite en WGS84 (longitud, latitud). El servidor lo lee al arrancar: la base de datos no necesita PostGIS.
 
 | Capa | Fuente | Licencia |
 |---|---|---|

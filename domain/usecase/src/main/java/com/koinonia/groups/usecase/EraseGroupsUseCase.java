@@ -1,9 +1,11 @@
 package com.koinonia.groups.usecase;
 
 import com.koinonia.access.GroupLeaders;
+import com.koinonia.groups.GroupMates;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.InterestRepository;
 import com.koinonia.groups.model.gateways.MeetingRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.privacy.PersonalDataHolder;
@@ -17,18 +19,23 @@ import java.util.UUID;
 /** Nothing about who opened their home or where stays longer than it is needed. */
 public class EraseGroupsUseCase implements PersonalDataHolder {
     static final Duration KEPT = Duration.ofDays(90);
+    static final Duration INTEREST_KEPT = Duration.ofDays(365);
 
     private final GroupRepository groups;
     private final MembershipRepository members;
     private final MeetingRepository meetings;
+    private final InterestRepository interests;
+    private final GroupMates mates;
     private final GroupLeaders leaders;
     private final Clock clock;
 
     public EraseGroupsUseCase(GroupRepository groups, MembershipRepository members, MeetingRepository meetings,
-                              GroupLeaders leaders, Clock clock) {
+                              InterestRepository interests, GroupMates mates, GroupLeaders leaders, Clock clock) {
         this.groups = groups;
         this.members = members;
         this.meetings = meetings;
+        this.interests = interests;
+        this.mates = mates;
         this.leaders = leaders;
         this.clock = clock;
     }
@@ -53,6 +60,7 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
             });
         }
         members.deleteAll(accountId);
+        interests.delete(List.of(accountId));
     }
 
     /** Those that the church closed or rejected a while ago, the answers that nobody waits for and past meetings. */
@@ -62,8 +70,11 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
         final Set<UUID> open = leaders.find(official).keySet();
         final List<UUID> closed = official.stream().filter(id -> !open.contains(id)).toList();
         closed.forEach(groups::delete);
+        // Whoever leads or hosts one, without having been accepted by anyone.
+        interests.delete(interests.findAll().stream().filter(each -> !mates.groupsOf(each).isEmpty()).toList());
         return closed.size() + groups.deleteRejectedBefore(now.minus(KEPT))
                 + members.deleteDeclinedBefore(now.minus(Membership.WAIT))
+                + interests.deleteBefore(now.minus(INTEREST_KEPT))
                 + meetings.deleteBefore(OrganizeMeetingsUseCase.today(clock));
     }
 }

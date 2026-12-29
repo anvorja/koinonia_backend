@@ -7,6 +7,7 @@ import com.koinonia.groups.model.GroupEvent;
 import com.koinonia.groups.model.GroupException;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.InterestRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.notices.Notices;
@@ -23,16 +24,19 @@ public class LeadMembersUseCase {
     private final GroupLeaders leaders;
     private final GroupRepository groups;
     private final MembershipRepository members;
+    private final InterestRepository interests;
     private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public LeadMembersUseCase(EnterGroupsUseCase enter, GroupLeaders leaders, GroupRepository groups,
-                              MembershipRepository members, Notices notices, UnitOfWork unitOfWork, Clock clock) {
+                              MembershipRepository members, InterestRepository interests, Notices notices,
+                              UnitOfWork unitOfWork, Clock clock) {
         this.enter = enter;
         this.leaders = leaders;
         this.groups = groups;
         this.members = members;
+        this.interests = interests;
         this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
@@ -61,6 +65,9 @@ public class LeadMembersUseCase {
                 requireAble(accountId, group);
             }
             members.save(answered);
+            if (accepted) {
+                interests.delete(List.of(accountId));
+            }
             groups.log(new GroupEvent(id, accepted ? GroupEvent.Kind.MEMBER_ACCEPTED
                     : GroupEvent.Kind.MEMBER_DECLINED, leader, now));
             notices.send(NoticeKind.GROUP_CHANGED, List.of(accountId));
