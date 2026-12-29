@@ -61,4 +61,9 @@ public class CountUsesUseCase implements Quotas {
     public void offerService(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.SERVICE_OFFER);
     }
+
+    @Override
+    public void askForCompany(String subject) {
+        limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.COMPANY_REQUEST);
+    }
 }

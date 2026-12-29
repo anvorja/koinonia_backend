@@ -280,6 +280,21 @@ Quien lidera un ministerio publica ahí lo que se necesita; un pastor o el super
 - **El borrado:** retirar «Guardar mis datos» borra ofrecimientos y autorizaciones. Los servicios terminados se borran a los 90 días. Quedan las decisiones, sin textos, en `volunteers.volunteer_event`.
 - **El grupo de WhatsApp** (también en los grupos en hogares): quien lidera pega la invitación. Solo se acepta `https://chat.whatsapp.com/…`, y la ven solo las personas aceptadas. La aplicación no sabe quién entró ni puede sacar a nadie de allí.
 
+### Personas nuevas
+
+Quien es nuevo pide compañía sin necesitar la cuenta verificada; basta «Guardar mis datos» y ser mayor de edad. A quien visita sin tener la aplicación lo registra el equipo, si esa persona lo permite. El equipo son quienes tienen los roles de bienvenida, secretaría o pastor.
+
+| Quién | Qué ve |
+|---|---|
+| La persona | Lo que pidió, quién la acompaña y el próximo paso |
+| Equipo | Nombre, intereses y medio de contacto de quienes esperan |
+| Quien acompaña | Además, el teléfono, el mensaje y el próximo paso |
+| Pastor | Además, quién acompaña a cada persona, y puede cambiarlo. No ve teléfonos ni mensajes ajenos |
+
+- **Los intereses** los elige y los cambia la persona. No son etapas que cumplir y nadie anota avances.
+- **Los recordatorios:** a los 2 días si nadie la contacta y a los 14 si ya hablaron. Quien deja el equipo deja de acompañar en la siguiente revisión.
+- **El borrado:** al terminar, al retirarse o al quitar «Guardar mis datos» se borra todo. Lo que nadie toca en 180 días, también. Queda quién hizo qué, sin nombres ni textos, en `newcomers.welcome_event`.
+
 ### Cerca de Ti
 
 1. **Marcar la casa:** la persona la señala en el mapa. No se usa el GPS ni un servicio que convierta direcciones, así que nadie de fuera sabe dónde vive. Marcarla no muestra nada: aparecer es otro permiso, `COMMUNITY_NEARBY`, que depende de «Mostrar mi perfil». No aparecen menores ni perfiles ocultados.
@@ -327,6 +342,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Enviar o corregir la solicitud de verificación | 20 al día | `LIMIT_VERIFICATION_REQUEST` |
 | Inscribirse en encuentros | 40 al día | `LIMIT_EVENT_SIGN_UP` |
 | Ofrecerse para servir | 20 al día | `LIMIT_SERVICE_OFFER` |
+| Pedir compañía o cambiar lo que se pidió | 20 al día | `LIMIT_COMPANY_REQUEST` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|
