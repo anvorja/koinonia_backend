@@ -27,7 +27,8 @@ class FamilyIntegrationTest extends IntegrationTest {
     @AfterEach
     void onlyTheSample() {
         jdbc.sql("TRUNCATE family.tie, family.home, family.home_member, family.home_stay, "
-                + "family.minor, family.minor_event, safety.block, privacy.consent_event, people.personal_data").update();
+                + "family.minor, family.minor_event, safety.block, privacy.consent_event, "
+                + "people.personal_data").update();
         jdbc.sql("DELETE FROM people.official_record_change WHERE legal_name LIKE 'Sofía%'").update();
         jdbc.sql("DELETE FROM people.official_record WHERE legal_name LIKE 'Sofía%'").update();
         jdbc.sql("DELETE FROM access.attempt").update();
