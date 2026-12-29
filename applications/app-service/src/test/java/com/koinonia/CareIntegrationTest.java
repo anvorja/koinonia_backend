@@ -124,8 +124,8 @@ class CareIntegrationTest extends IntegrationTest {
         assertThat(send(HttpMethod.PUT, PERSON, "/me/data", "{\"phone\":\"3001234567\",\"birthDate\":\"1990-05-14\","
                 + "\"address\":\"" + STREET + "\"}")).hasStatusOk();
         for (final String account : List.of(FRIEND_ACCOUNT, LEADER_ACCOUNT)) {
-            jdbc.sql("INSERT INTO volunteers.clearance (account_id, risk, basis, valid_until, given_by, given_at) VALUES "
-                            + "(CAST(:account AS uuid), 'VULNERABLE', 'Entrevista hecha', :until, "
+            jdbc.sql("INSERT INTO volunteers.clearance (account_id, risk, basis, valid_until, given_by, given_at) "
+                            + "VALUES (CAST(:account AS uuid), 'VULNERABLE', 'Entrevista hecha', :until, "
                             + "CAST(:pastor AS uuid), now())").param("account", account)
                     .param("until", today().plusDays(90)).param("pastor", ID.formatted("a000", "10")).update();
         }
