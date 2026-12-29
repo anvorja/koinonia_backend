@@ -277,6 +277,14 @@ Una persona sin grupo pulsa «Quiero un grupo cerca de mi casa». `GET /admin/te
 5. **Quién ve qué:** superadministrador y pastor, toda la ciudad. Un coordinador, solo los barrios de sus sectores. Los elige un pastor, y cada cambio queda en `territory.sector_change`.
 6. **El borrado:** el interés se borra al entrar a un grupo, al retirar «Guardar mis datos» o al año.
 
+### Cifras del servicio
+
+`GET /admin/service-summary` reúne cuántos grupos, servicios y viajes reciben personas, sus cupos libres y cuántas personas nuevas hay. Lo leen superadministrador, pastor y secretaría.
+
+1. **Cada módulo cuenta lo suyo:** `overview` no lee tablas; pide las cifras a `GroupDemand`, `ServiceFigures`, `TripFigures` y `NewcomerFigures`.
+2. **Al momento:** no se guarda nada; `at` dice cuándo se contó.
+3. **Grupos pequeños:** de 1 a 4 personas no se da el número (`null`). Los cupos libres sí, porque la comunidad ya los ve, y cuántas personas nuevas esperan, porque quien lo lee ya ve quiénes son.
+
 ### Voluntariado
 
 Quien lidera un ministerio publica ahí lo que se necesita; un pastor o el superadministrador, en cualquiera. El ministerio y el tipo de tarea no se cambian después: hay que cerrar ese servicio y publicar otro.

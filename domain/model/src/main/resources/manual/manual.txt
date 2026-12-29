@@ -538,6 +538,8 @@ Cuando la ficha dice «Ya ingresa con su propia clave», no hay nada que hacer. 
 ## Ver las cifras
 En «Cifras» está cuántas personas hay de cada membresía, el estado del bautismo y qué les falta a las fichas. No hay nombres. Cuando son menos de 5 personas no se dice el número, para que nadie adivine quiénes son; a veces se oculta también otra cifra, porque con una resta se descubriría la primera.
 En «Roles» está cuántas personas con cuenta tienen algún rol, cuántas no tienen ninguno y cuántas hay en cada uno. Ese número siempre se dice, porque los roles ya se ven en «Personas y roles». Quien tiene dos roles cuenta en los dos.
+Más abajo, en «Cómo servimos hoy», está cuántos grupos, servicios y viajes reciben personas, y cuántos cupos les quedan. También cuántas personas nuevas esperan compañía y qué buscan. Son cifras del momento: cambian cada vez que abres la página.
+Un servicio «sin nadie todavía» es uno en el que nadie sirve ni se ha ofrecido. Conviene anunciarlo.
 ## Exportar a Excel
 1. En «Fichas», pulsa «Exportar a Excel». Escribe para qué necesitas la lista y elige solo los datos que vas a usar.
 2. Descarga el archivo, guárdalo donde solo lo veas tú y bórralo al terminar.

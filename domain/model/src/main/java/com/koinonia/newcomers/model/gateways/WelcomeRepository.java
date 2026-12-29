@@ -32,5 +32,8 @@ public interface WelcomeRepository {
      */
     List<Welcome> claimForgotten(Instant now, Instant quiet, Instant followed);
 
+    /** Also those who do not need company any more. */
+    int countArrivedSince(Instant when);
+
     void log(WelcomeEvent event);
 }

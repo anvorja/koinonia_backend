@@ -20,6 +20,7 @@ import com.koinonia.privacy.Purpose;
 import com.koinonia.safety.Safeguards;
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.UnitOfWork;
+import com.koinonia.trips.TripFigures;
 import com.koinonia.trips.model.Seat;
 import com.koinonia.trips.model.Trip;
 import com.koinonia.trips.model.TripEvent;
@@ -73,6 +74,7 @@ class TripUseCasesTest {
     private TakeTripUseCase take;
     private DriveTripUseCase drive;
     private KeepTripsUseCase keep;
+    private CountTripsUseCase count;
 
     @BeforeEach
     void aChurchWithADriver() {
@@ -103,6 +105,7 @@ class TripUseCasesTest {
         final EnterTripUseCase enter = new EnterTripUseCase(people, consents, safeguards, records, drivers);
         take = new TakeTripUseCase(enter, drivers, agenda, quotas, trips, seats, notices, DIRECT, clock);
         drive = new DriveTripUseCase(enter, drivers, agenda, quotas, trips, seats, notices, DIRECT, clock);
+        count = new CountTripsUseCase(enter, trips, seats, clock);
         keep = new KeepTripsUseCase(enter, take, agenda, trips, seats, notices, DIRECT, clock);
     }
 
@@ -153,6 +156,19 @@ class TripUseCasesTest {
         assertThat(told(NoticeKind.TRIP_ASKED)).containsExactly(ids.get("driver"));
         clock.pass(Duration.ofDays(6));
         refused("TRIP_OVER", () -> ask("beto", id, 1));
+    }
+
+    @Test
+    void theFiguresCountOnlyTripsThatTakePeople() {
+        assertThat(count.upcoming()).isEqualTo(new TripFigures.Count(0, 0, 0));
+        final UUID id = publish(3);
+        publish(1);
+        ask("ana", id, 2);
+        assertThat(count.upcoming()).isEqualTo(new TripFigures.Count(2, 4, 2));
+        drive.answer("driver", id, ids.get("ana"), true);
+        assertThat(count.upcoming()).isEqualTo(new TripFigures.Count(2, 2, 0));
+        driving.clear();
+        assertThat(count.upcoming()).isEqualTo(new TripFigures.Count(0, 0, 0));
     }
 
     @Test

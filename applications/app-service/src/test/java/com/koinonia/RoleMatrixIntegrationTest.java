@@ -78,6 +78,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /declarations/{accountId}/record", OFFICE, RECORD),
             rule("POST /declarations/{accountId}/rejection", OFFICE, "{\"reason\":\"x\",\"version\":1}"),
             rule("GET /indicators", OFFICE, ""),
+            rule("GET /service-summary", OFFICE, ""),
             rule("GET /record-exports", OFFICE, ""),
             rule("POST /record-exports", OFFICE, "{\"reason\":\"x\",\"memberships\":[],\"fields\":[]}"),
             rule("GET /records", OFFICE, ""),

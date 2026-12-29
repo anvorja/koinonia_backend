@@ -1,4 +1,4 @@
-package com.koinonia.people.model;
+package com.koinonia.shared;
 
 import java.util.Collections;
 import java.util.Comparator;

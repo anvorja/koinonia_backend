@@ -90,6 +90,13 @@ class JdbcWelcomeRepository implements WelcomeRepository {
     }
 
     @Override
+    public int countArrivedSince(Instant when) {
+        return jdbc.sql("SELECT count(DISTINCT welcome_id) FROM newcomers.welcome_event "
+                        + "WHERE kind IN ('ASKED', 'REGISTERED') AND done_at >= :when")
+                .param("when", at(when)).query(Integer.class).single();
+    }
+
+    @Override
     public void log(WelcomeEvent event) {
         jdbc.sql("INSERT INTO newcomers.welcome_event (welcome_id, kind, done_by, companion_id, done_at) "
                         + "VALUES (:welcome, :kind, :by, :companion, :at)")

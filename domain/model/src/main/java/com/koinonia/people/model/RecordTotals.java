@@ -2,7 +2,10 @@ package com.koinonia.people.model;
 
 import java.util.Map;
 
-/** How many official records there are of each kind. Exact: {@link SmallCells} decides what is shown. */
+/**
+ * How many official records there are of each kind. Exact: {@link com.koinonia.shared.SmallCells} decides what is
+ * shown.
+ */
 public record RecordTotals(int people, Map<Membership, Integer> membership, Map<Baptism, Integer> baptism,
                            Map<Missing, Integer> missing) {
 
