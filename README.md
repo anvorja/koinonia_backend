@@ -356,6 +356,26 @@ Quien conduce ofrece su carro para ir a un encuentro de la agenda, y otras perso
 4. **Rastro:** cada lectura queda en `visits.visit_event`, que la API no puede cambiar ni borrar. No guarda la dirección.
 5. **Borrado:** al retirar «Guardar mis datos» se borran la dirección que escribió y la casa marcada, y se cancela la visita. La dirección de la ficha oficial se pide borrar en «Tus datos».
 
+### Acompañamiento en casa
+
+Para quien necesita compañía o ayuda en su casa (RF-SAF-05 y 06, AT-11). Módulo `care`; las reglas las aprobó la iglesia el 2026-12-29.
+
+| Quién | Qué ve |
+|---|---|
+| La persona | Su caso, quién es responsable y quiénes van antes de aceptar |
+| Quien va | El nombre, la ayuda y la fecha cuando la persona aceptó; la dirección, desde entonces y hasta el día siguiente a la visita |
+| Pastores y equipo de protección | Los casos y los incidentes, sin direcciones |
+| Secretaría | Nada: solo puede anotar un caso desde una ficha |
+| Superadministrador | Nada, a menos que también sea pastor o del equipo de protección |
+
+1. **Quién puede ir:** alguien de la comunidad con autorización vigente para personas vulnerables, sin bloqueo con la persona y sin un incidente por revisar. Se comprueba al proponer, al aceptar y al leer la dirección, para todo el grupo.
+2. **La primera visita es de dos personas o más.** Si una no puede ir, la visita se cancela y se propone otra, porque la persona aceptó a ese grupo.
+3. **Aceptar:** lo hace la persona en su cuenta. Si no usa la aplicación, lo marca quien es responsable, que no puede ser una de las que van.
+4. **Después de cada visita** hay que hablar con la persona antes de proponer otra (`talk_pending`).
+5. **Incidentes:** los leen los pastores y el equipo de protección, menos quien esté señalado y la persona visitada. A quien esté señalado se le cancela la visita y deja de ser responsable, sin decirle por qué.
+6. **Sin diagnósticos:** la ayuda se elige de una lista; no hay texto libre en el caso.
+7. **Rastro y borrado:** `care.care_event` guarda cada paso y cada lectura de dirección o teléfono, sin nombres ni textos. El caso se borra 90 días después de cerrarlo y los incidentes a los 2 años.
+
 ### Manual de usuario
 
 Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.

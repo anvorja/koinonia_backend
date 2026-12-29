@@ -109,6 +109,14 @@ public enum Role {
         return coordinatesWelcome() || this == SECRETARY || this == WELCOME_TEAM;
     }
 
+    /**
+     * May arrange the visits to who needs help at home. The super administrator does not: those cases are only for who
+     * cares for the person.
+     */
+    public boolean caresAtHome() {
+        return this == PASTOR || this == CARE_TEAM;
+    }
+
     /** May say who accompanies each one. */
     public boolean coordinatesWelcome() {
         return this == SUPER_ADMIN || this == PASTOR;
