@@ -40,7 +40,9 @@ public record Outing(UUID id, UUID caseId, LocalDate day, LocalTime at, List<UUI
     }
 
     public Outing answer(boolean yes, Instant now) {
-        if (status != OutingStatus.PROPOSED || day.isBefore(LocalDate.ofInstant(now, CHURCH))) {
+        // They may also change their mind after saying yes.
+        final boolean open = yes ? status == OutingStatus.PROPOSED : status.isOpen();
+        if (!open || day.isBefore(LocalDate.ofInstant(now, CHURCH))) {
             throw CareException.changed();
         }
         return with(yes ? OutingStatus.ACCEPTED : OutingStatus.DECLINED);

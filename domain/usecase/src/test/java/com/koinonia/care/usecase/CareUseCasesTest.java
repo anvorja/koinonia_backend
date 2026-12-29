@@ -307,6 +307,15 @@ class CareUseCasesTest {
     }
 
     @Test
+    void thePersonMayChangeTheirMindAboutOneVisit() {
+        accepted();
+        ask.answer("rosa", visit().id(), false);
+        rejected("NOT_FOUND", () -> go.address("leo", visit().id()));
+        assertThat(notices.all().stream().filter(new Sent(NoticeKind.CARE_VISIT, id("leo"))::equals)).hasSize(2);
+        assertThat(only().status()).isEqualTo(CareStatus.ACTIVE);
+    }
+
+    @Test
     void nobodyIsForgotten() {
         accepted();
         attend.report("leo", only().id(), null, WRONG);

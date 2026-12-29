@@ -97,7 +97,7 @@ public class AskForCareUseCase implements PersonalDataHolder {
                 throw CareException.changed();
             }
             keep.save(visit.answer(yes, keep.now()), yes ? CareEvent.Kind.ACCEPTED : CareEvent.Kind.DECLINED, caller);
-            if (yes) {
+            if (yes || visit.status() == OutingStatus.ACCEPTED) {
                 keep.tell(NoticeKind.CARE_VISIT, visit.companions(), caller);
             }
             keep.tellResponsible(care, caller);
