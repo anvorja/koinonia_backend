@@ -116,6 +116,17 @@ class PrayerIntegrationTest extends IntegrationTest {
                 .hasStatus(HttpStatus.NO_CONTENT);
         assertThat(post(PASTOR, QUEUE + "/" + id + "/publication", version(3))).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(get(LEADER, BOARD)).bodyText().contains("Por una vecina", "Marcela").doesNotContain("Rosa");
+        // Who runs the platform reads what is public and may take it away, but never asks for one.
+        assertThat(get(BOSS, QUEUE + "/published")).bodyText().contains("Por una vecina");
+        assertThat(get(SECRETARY, QUEUE + "/published")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(post(BOSS, OWN, body("COMMUNITY", false, "Por mi trabajo"))).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(get(BOSS, BOARD)).hasStatus(HttpStatus.FORBIDDEN);
+        final String other = write(MEMBER, "COMMUNITY", false, "Algo que no debió salir");
+        assertThat(post(PASTOR, QUEUE + "/" + other + "/publication", version(1))).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(post(BOSS, QUEUE + "/" + other + "/return", "{\"reason\":\"Es privado\",\"version\":2}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(LEADER, BOARD)).bodyText().doesNotContain("no debió salir");
+        assertThat(request(HttpMethod.DELETE, MEMBER, OWN + "/" + other, "")).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(post(MEMBER, OWN + "/" + id + "/renewal", version(4))).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(post(MEMBER, OWN + "/" + id + "/end", version(5))).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(get(LEADER, BOARD)).bodyText().doesNotContain("vecina");

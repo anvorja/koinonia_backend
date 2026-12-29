@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.koinonia.access.CommunityAccess;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Publishers;
@@ -37,6 +38,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class SignUpUseCasesTest {
+    private static final CommunityAccess ONLY_VERIFIED = new CommunityAccess() {
+        @Override
+        public boolean isGranted(String subject) {
+            return "verificada".equals(subject);
+        }
+
+        @Override
+        public boolean canRead(String subject) {
+            return isGranted(subject);
+        }
+    };
     private static final Instant NOW = Instant.parse("2026-12-24T12:00:00Z");
     private static final LocalDateTime START = LocalDateTime.parse("2026-12-27T09:00");
     private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
@@ -48,7 +60,7 @@ class SignUpUseCasesTest {
     private final ChurchEventRepository events = mock(ChurchEventRepository.class);
     private final SignUpRepository signUps = mock(SignUpRepository.class);
     private final Quotas quotas = mock(Quotas.class);
-    private final SignUpForEventsUseCase signUp = new SignUpForEventsUseCase(people, "verificada"::equals, quotas,
+    private final SignUpForEventsUseCase signUp = new SignUpForEventsUseCase(people, ONLY_VERIFIED, quotas,
             consents, records, events, signUps, new UnitOfWork() {
                 @Override
                 public <T> T run(Supplier<T> work) {

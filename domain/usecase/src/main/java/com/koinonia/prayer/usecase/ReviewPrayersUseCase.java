@@ -38,8 +38,17 @@ public class ReviewPrayersUseCase {
 
     public List<Waiting> waiting(String subject) {
         final Pastors.Pastor pastor = pastors.pastor(subject);
-        final List<Prayer> found = prayers.findWaiting(clock.instant()).stream()
-                .filter(each -> mayRead(pastor, each)).toList();
+        return named(pastor, prayers.findWaiting(clock.instant()));
+    }
+
+    /** What the community reads now, to take away what should not be there. */
+    public List<Waiting> published(String subject) {
+        final Pastors.Pastor pastor = pastors.pastor(subject);
+        return named(pastor, prayers.findShown(clock.instant(), PrayTogetherUseCase.SHOWN));
+    }
+
+    private List<Waiting> named(Pastors.Pastor pastor, List<Prayer> all) {
+        final List<Prayer> found = all.stream().filter(each -> mayRead(pastor, each)).toList();
         final Map<UUID, String> names = new HashMap<>();
         people.findAll(found.stream().filter(each -> !each.anonymous()).map(Prayer::accountId).distinct().toList())
                 .forEach(author -> names.put(author.id(), author.displayName()));

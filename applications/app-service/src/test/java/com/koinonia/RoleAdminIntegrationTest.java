@@ -86,7 +86,7 @@ class RoleAdminIntegrationTest extends IntegrationTest {
         assertThat(grant(ADMIN, 13, "{\"role\":\"TECHNICAL_ADMIN\"}")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(search(PASTOR, "nicolas")).bodyJson().extractingPath("$[0].superAdmin").isEqualTo(true);
         assertThat(mvc.get().uri("/api/v1/events").with(bearer(SUPER_ADMIN))).bodyText()
-                .doesNotContain("Noche de oración");
+                .contains("Noche de oración");
         assertThat(mvc.get().uri("/api/v1/me/nearby").with(bearer(SUPER_ADMIN))).hasStatus(HttpStatus.FORBIDDEN)
                 .bodyText().contains("usa tu cuenta personal");
         assertThat(mvc.get().uri("/api/v1/me").with(bearer(SUPER_ADMIN))).bodyJson()

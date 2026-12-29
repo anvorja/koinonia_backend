@@ -4,4 +4,7 @@ package com.koinonia.access;
 public interface CommunityAccess {
     /** @param subject identity of the caller, or {@code null} when nobody has signed in */
     boolean isGranted(String subject);
+
+    /** Also who only watches over the community, without taking part. */
+    boolean canRead(String subject);
 }

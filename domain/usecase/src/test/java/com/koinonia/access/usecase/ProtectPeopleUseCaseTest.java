@@ -1,6 +1,7 @@
 package com.koinonia.access.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.koinonia.access.Pastors;
@@ -62,6 +63,14 @@ class ProtectPeopleUseCaseTest {
         assertThat(protection.pastor("pastor").readsPrivate()).isTrue();
         assertThat(protection.pastor("boss").readsPrivate()).isFalse();
         assertThatThrownBy(() -> protection.pastor("carer")).isInstanceOf(DomainException.class);
+    }
+
+    @Test
+    void onlyWhoRunsThePlatformSupervises() {
+        store("boss", AccountStatus.ACTIVE);
+        give(store("pastor", AccountStatus.ACTIVE), Role.PASTOR);
+        assertThatCode(() -> protection.check("boss")).doesNotThrowAnyException();
+        assertThatThrownBy(() -> protection.check("pastor")).isInstanceOf(DomainException.class);
     }
 
     @Test

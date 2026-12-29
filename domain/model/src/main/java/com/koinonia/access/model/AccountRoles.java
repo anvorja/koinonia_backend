@@ -203,6 +203,16 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    /** Looks at what the community shows, to take away what should not be there. */
+    public boolean supervises() {
+        return effective().contains(Role.SUPER_ADMIN);
+    }
+
+    public AccountRoles requireSupervisor() {
+        require(supervises());
+        return this;
+    }
+
     /** Only a pastor, never the super administrator. */
     public boolean isPastor() {
         return effective().contains(Role.PASTOR);

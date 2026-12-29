@@ -18,6 +18,9 @@ public interface HomePointRepository {
     /** Those whose point on the map is there, whether they show it or not. */
     List<HomePoint> findShownIn(Place.Area area);
 
+    /** All of them, whether they show it or not. */
+    List<HomePoint> findAll(int limit);
+
     void save(HomePoint point);
 
     void delete(UUID accountId);

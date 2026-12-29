@@ -35,7 +35,7 @@ public class ListUpcomingEventsUseCase {
      * @param withCancelled only for an application that says which ones were cancelled
      */
     public List<Upcoming> list(String subject, boolean withCancelled) {
-        final Set<EventAudience> audiences = communityAccess.isGranted(subject)
+        final Set<EventAudience> audiences = communityAccess.canRead(subject)
                 ? EnumSet.allOf(EventAudience.class)
                 : EnumSet.of(EventAudience.PUBLIC);
         final Set<EventStatus> statuses = withCancelled

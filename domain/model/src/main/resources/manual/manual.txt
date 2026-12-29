@@ -420,10 +420,15 @@ Revisa en «Perfil» que tu cuenta esté verificada. Si tienes un rol de adminis
 # Rol: superadministrador | SUPER_ADMIN
 ## Qué puedes hacer
 Todo lo que permite Koinonía. Por eso este manual trae los capítulos de todos los roles. Puedes dar y quitar cualquier rol, menos el tuyo.
-## Esta cuenta es solo para administrar
-Con ella ves «Administración», la seguridad de tu cuenta y este manual. No apareces en ninguna lista de la comunidad, y no se te pide dónde vives ni tu fecha de nacimiento. Tampoco puedes inscribirte, publicar, pedir oración ni usar «Cerca de Ti»: el servidor no lo deja.
+## Cuidas la comunidad sin participar
+Ves lo que ve la comunidad para cuidarla, pero no participas. No apareces en ninguna lista, y no se te pide dónde vives ni tu fecha de nacimiento. Tampoco puedes inscribirte, publicar ni pedir oración: el servidor no lo deja.
 Si también eres parte de la iglesia, crea otra cuenta con tu correo personal y pide que la verifiquen. Con esa participas como cualquier persona.
-Para saber en qué barrios está la comunidad, abre «Cobertura por barrios»: muestra cantidades, nunca nombres ni casas.
+## Quitar una petición de oración
+1. Abre «Oración». Ahí están las peticiones que la comunidad lee ahora.
+2. En la que no deba estar, pulsa «Quitar de la comunidad» y escribe el motivo.
+Deja de verse en ese momento. Quien la escribió recibe un aviso con el motivo y puede corregirla; vuelve a revisión antes de publicarse. No ves las que son solo para los pastores, para un grupo o para quien las escribió.
+## Ver quién vive cerca de quién
+Abre «Cerca de Ti». El mapa muestra a todos los que aceptaron aparecer, con su nombre y su barrio, y puedes buscar en la lista. Ves el mismo punto aproximado que ven los demás, nunca la casa ni la dirección. Para saber cuántas personas hay por barrio, abre «Cobertura por barrios».
 ## Quién te controla
 Tu rol no se da ni se quita desde la aplicación: se define en el servidor. Nadie puede suspenderte ni cambiarte roles desde aquí. En una instalación nueva, tú nombras al primer pastor.
 ## Lo que tampoco puedes hacer

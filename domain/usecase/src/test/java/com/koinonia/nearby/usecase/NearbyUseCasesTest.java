@@ -129,6 +129,24 @@ class NearbyUseCasesTest {
     }
 
     @Test
+    void whoRunsThePlatformSeesOnlyThePointsOfWhoAppears() {
+        final WatchNeighboursUseCase watch = new WatchNeighboursUseCase(subject -> {
+            if (!"boss".equals(subject)) {
+                throw NearbyException.notReady("No");
+            }
+        }, church, church, homes);
+        assertThat(watch.everyone("boss").people()).extracting(WatchNeighboursUseCase.Shown::point)
+                .containsExactlyInAnyOrder(homes.all.get(ana).shown(), homes.all.get(luis).shown());
+        church.withdraw(ana, Purpose.COMMUNITY_NEARBY);
+        assertThat(watch.everyone("boss").people()).singleElement()
+                .satisfies(each -> assertThat(each.member().id()).isEqualTo(luis));
+        church.hidden.add(luis);
+        assertThat(watch.everyone("boss").people()).isEmpty();
+        assertThat(watch.everyone("boss").more()).isFalse();
+        assertThatThrownBy(() -> watch.everyone("ana")).isInstanceOf(NearbyException.class);
+    }
+
+    @Test
     void saysWhenThereAreMore() {
         for (int each = 0; each < FindNeighboursUseCase.MAX_FOUND; each++) {
             church.add("p" + each);
@@ -302,6 +320,11 @@ class NearbyUseCasesTest {
         @Override
         public List<HomePoint> findAll(Collection<UUID> accountIds) {
             return all.values().stream().filter(each -> accountIds.contains(each.accountId())).toList();
+        }
+
+        @Override
+        public List<HomePoint> findAll(int limit) {
+            return all.values().stream().limit(limit).toList();
         }
 
         @Override
