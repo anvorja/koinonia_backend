@@ -223,7 +223,14 @@ Quien tenga una cuenta puede denunciar, aunque la iglesia todavía no la haya ve
 
 **Bloquear** aleja a las dos personas: ninguna ve el perfil de la otra, y la respuesta es la misma que para un perfil que no existe. Todo módulo que muestre o conecte personas debe preguntar antes a `Safeguards`.
 
-Todavía no se envía un aviso inmediato por las denuncias urgentes (violencia o un menor en riesgo): salen primero en la lista.
+Las denuncias urgentes (violencia o un menor en riesgo) salen primero en la lista y dejan un aviso, sin detalles, a quienes pueden leerlas.
+
+### Qué avisos llegan al celular
+
+1. **Cada persona elige por temas** (RF-EVT-03): `GET /api/v1/me/notice-choices` y `PUT /api/v1/me/notice-choices/{tema}`. Vale para todos sus celulares. Quien no ha elegido recibe todos.
+2. **Apagar un tema solo evita el envío al celular:** el aviso queda en la campana.
+3. **Algunos no se pueden apagar por tema:** `NoticeKind.topic()` está vacío para la cuenta, las denuncias urgentes, las visitas asignadas y los cambios en un encuentro o un viaje. La persona sí puede desactivar todos los avisos en un celular.
+4. **Se guarda solo lo apagado,** en `notices.silenced_topic`. Un tipo de aviso nuevo debe decir a qué tema pertenece: sin eso no compila.
 
 ### Talentos y contacto
 

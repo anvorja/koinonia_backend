@@ -5,10 +5,12 @@ import com.koinonia.notices.model.Notice;
 import com.koinonia.notices.model.gateways.NoticeRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -24,14 +26,16 @@ class JdbcNoticeRepository implements NoticeRepository {
     }
 
     @Override
-    public void add(List<Notice> notices) {
+    public void add(List<Notice> notices, Set<UUID> silenced) {
         // A handful of people at most.
         notices.forEach(notice -> jdbc.sql("INSERT INTO notices.notice (id, account_id, kind, created_at, push_after) "
-                        + "VALUES (:id, :account, :kind, :at, :at)")
+                        + "VALUES (:id, :account, :kind, :at, :push)")
                 .param("id", notice.id())
                 .param(ACCOUNT, notice.accountId())
                 .param("kind", notice.kind().name())
                 .param("at", utc(notice.createdAt()))
+                .param("push", silenced.contains(notice.accountId()) ? null : utc(notice.createdAt()),
+                        Types.TIMESTAMP_WITH_TIMEZONE)
                 .update());
     }
 

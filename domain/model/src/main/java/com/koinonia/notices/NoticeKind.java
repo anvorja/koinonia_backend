@@ -1,5 +1,7 @@
 package com.koinonia.notices;
 
+import java.util.Optional;
+
 /**
  * What someone is told about. The words never say who or why: they may be read on a locked phone, or by whoever is
  * next to it.
@@ -48,5 +50,21 @@ public enum NoticeKind {
 
     public String text() {
         return text;
+    }
+
+    /** Empty for what always reaches the phone: without it someone would be in danger, or would go for nothing. */
+    public Optional<NoticeTopic> topic() {
+        return Optional.ofNullable(switch (this) {
+            case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, URGENT_REPORT, VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED -> null;
+            case CONTACT_ASKED, CONTACT_ANSWERED -> NoticeTopic.CONTACTS;
+            case FAMILY_ASKED, HOME_INVITED -> NoticeTopic.FAMILY;
+            case PRAYER_ANSWERED, PRAYER_REMINDER -> NoticeTopic.PRAYER;
+            case GROUP_HOST_ASKED, GROUP_JOIN_ASKED, GROUP_CHANGED -> NoticeTopic.GROUPS;
+            case SERVICE_OFFERED, SERVICE_LEFT, SERVICE_CHANGED -> NoticeTopic.SERVICE;
+            case WELCOME_FOLLOW_UP, WELCOME_WITHDRAWN, WELCOME_CHANGED -> NoticeTopic.WELCOME;
+            case TRIP_ASKED, TRIP_LEFT -> NoticeTopic.TRIPS;
+            case VERIFICATION_WAITING, PRAYER_WAITING, GROUP_WAITING, CLEARANCE_WAITING, WELCOME_WAITING ->
+                    NoticeTopic.OFFICE;
+        });
     }
 }

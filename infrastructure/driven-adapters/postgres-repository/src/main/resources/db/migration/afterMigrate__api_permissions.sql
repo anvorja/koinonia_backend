@@ -37,6 +37,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON access.temporary_access, access.web_sess
     people.declaration, people.import_row, people.personal_data, events.church_event, events.sign_up,
     safety.block, safety.hidden_profile, family.home, family.home_member, family.home_stay, family.minor, family.tie, nearby.home, newcomers.welcome,
     groups.attendance, groups.church_group, groups.interest, groups.meeting, groups.membership,
-    notices.device, notices.notice, prayer.prayer, prayer.reminder, prayer.saved,
+    notices.device, notices.notice, notices.silenced_topic, prayer.prayer, prayer.reminder, prayer.saved,
     talents.connection, talents.talent, trips.seat, trips.trip, volunteers.candidacy, volunteers.clearance, volunteers.opportunity,
     welcome.draft TO koinonia_api;
