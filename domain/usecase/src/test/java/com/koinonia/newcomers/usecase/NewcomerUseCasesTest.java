@@ -61,6 +61,22 @@ class NewcomerUseCasesTest {
     private final Welcomes welcomes = new Welcomes();
     private Boolean adult;
     private Instant now = Instant.parse("2026-12-29T12:00:00Z");
+    private final Clock clock = new Clock() {
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return now;
+        }
+    };
     private AskForCompanyUseCase ask;
     private AccompanyUseCase accompany;
 
@@ -70,22 +86,6 @@ class NewcomerUseCasesTest {
             accounts.put(name, UUID.randomUUID());
         }
         team.addAll(List.of(id("luz"), id("leo"), id("pastor")));
-        final Clock clock = new Clock() {
-            @Override
-            public ZoneId getZone() {
-                return ZoneOffset.UTC;
-            }
-
-            @Override
-            public Clock withZone(ZoneId zone) {
-                return this;
-            }
-
-            @Override
-            public Instant instant() {
-                return now;
-            }
-        };
         // Each one answers only what these use cases ask.
         final People people = fake(People.class, (method, given) -> method.equals("caller")
                 ? identity(id((String) given[0]))
@@ -133,6 +133,23 @@ class NewcomerUseCasesTest {
                 .containsExactly(Kind.ASKED, Kind.ASSIGNED, Kind.CONTACTED, Kind.ENDED);
         assertThat(notices.all()).contains(new Sent(NoticeKind.WELCOME_CHANGED, id("ana")));
         rejected("NOT_FOUND", () -> accompany.end("luz", id, 3));
+    }
+
+    @Test
+    void theFiguresFollowEachPersonWithoutNamingThem() {
+        final CountNewcomersUseCase count = new CountNewcomersUseCase(welcomes, clock);
+        ask.ask("ana", CALL, true);
+        assertThat(count.today()).extracting("arrived", "waiting", "silent", "talked").containsExactly(1, 1, 0, 0);
+        assertThat(count.today().interests()).hasSize(Interest.values().length);
+        assertThat(count.today().interests().values().stream().mapToInt(Integer::intValue).sum())
+                .isEqualTo(CALL.interests().size());
+        final UUID id = welcomes.findAll().getFirst().id();
+        accompany.give("luz", id, null, 1);
+        assertThat(count.today()).extracting("waiting", "silent", "talked").containsExactly(0, 1, 0);
+        accompany.contacted("luz", id, null, 2);
+        assertThat(count.today()).extracting("waiting", "silent", "talked").containsExactly(0, 0, 1);
+        accompany.end("luz", id, 3);
+        assertThat(count.today()).extracting("arrived", "waiting", "silent", "talked").containsExactly(1, 0, 0, 0);
     }
 
     @Test
@@ -306,6 +323,12 @@ class NewcomerUseCasesTest {
             }).toList();
             found.forEach(each -> reminded.put(each.id(), now));
             return found;
+        }
+
+        @Override
+        public int countArrivedSince(Instant when) {
+            return (int) log.stream().filter(each -> !each.when().isBefore(when)
+                    && (each.kind() == Kind.ASKED || each.kind() == Kind.REGISTERED)).count();
         }
 
         @Override

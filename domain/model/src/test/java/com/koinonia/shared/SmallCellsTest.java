@@ -1,7 +1,11 @@
-package com.koinonia.people.model;
+package com.koinonia.shared;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.koinonia.people.model.Baptism;
+import com.koinonia.people.model.ImportJob;
+import com.koinonia.people.model.Membership;
+import com.koinonia.people.model.RecordTotals;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;

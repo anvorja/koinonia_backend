@@ -22,6 +22,7 @@ import com.koinonia.safety.Safeguards;
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.ErrorKind;
 import com.koinonia.shared.UnitOfWork;
+import com.koinonia.volunteers.ServiceFigures;
 import com.koinonia.volunteers.model.Candidacy;
 import com.koinonia.volunteers.model.Clearance;
 import com.koinonia.volunteers.model.Opportunity;
@@ -128,6 +129,20 @@ class VolunteerUseCasesTest {
         verify(quotas).offerService("ana");
         assertThat(told(NoticeKind.SERVICE_OFFERED)).containsExactly(ids.get("leader"));
         assertThat(told(NoticeKind.CLEARANCE_WAITING)).isEmpty();
+    }
+
+    @Test
+    void theFiguresCountWhatIsNeededAndNotWho() {
+        final CountServiceUseCase count = new CountServiceUseCase(leaders, services, offers, clock);
+        final UUID id = publish(Risk.NONE, 3);
+        publish(Risk.NONE, 2);
+        assertThat(count.open()).isEqualTo(new ServiceFigures.Count(2, 5, 2, 0));
+        offer.offer("ana", id, null);
+        assertThat(count.open()).isEqualTo(new ServiceFigures.Count(2, 5, 1, 1));
+        organize.answer("leader", id, ids.get("ana"), true);
+        assertThat(count.open()).isEqualTo(new ServiceFigures.Count(2, 4, 1, 0));
+        leaders.open.clear();
+        assertThat(count.open()).isEqualTo(new ServiceFigures.Count(0, 0, 0, 0));
     }
 
     @Test
