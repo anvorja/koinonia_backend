@@ -47,5 +47,8 @@ public interface AccountRepository {
     /** Suspension in force of each of these accounts that has one. */
     List<StatusChange> findSuspensions(Collection<UUID> accountIds);
 
+    /** Suspended accounts whose time is over. */
+    List<UUID> findLapsedSuspensions(Instant now);
+
     void updateDisplayName(UUID accountId, String displayName);
 }

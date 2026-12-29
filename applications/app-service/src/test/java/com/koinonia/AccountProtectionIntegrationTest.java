@@ -3,10 +3,15 @@ package com.koinonia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 
+import com.koinonia.access.usecase.SuspendAccountUseCase;
 import com.koinonia.security.SecondFactor;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -17,7 +22,11 @@ class AccountProtectionIntegrationTest extends IntegrationTest {
     private static final String SECRETARY = "0193f000-0000-7000-9000-000000000011";
     private static final String CARE = "0193f000-0000-7000-9000-000000000009";
     private static final String CARE_ACCOUNT = "0193f000-0000-7000-a000-000000000009";
+    private static final String CHURCH_ADMIN = "0193f000-0000-7000-9000-000000000014";
     private static final String SUPER_ADMIN = "0193f000-0000-7000-9000-000000000013";
+
+    @Autowired
+    private SuspendAccountUseCase suspendAccount;
 
     @Test
     void aPasswordAloneDoesNotOpenAPrivilegedRole() {
@@ -63,6 +72,24 @@ class AccountProtectionIntegrationTest extends IntegrationTest {
                 .hasStatus(HttpStatus.NO_CONTENT);
         assertThat(mvc.get().uri("/api/v1/me").with(bearer(CARE))).hasStatusOk();
         assertThat(find(SUPER_ADMIN)).bodyText().doesNotContain("Teléfono perdido");
+    }
+
+    @Test
+    void aSuspensionEndsByItselfOnItsDay() {
+        final String day = LocalDate.now(ZoneId.of("America/Bogota")).plusDays(6).toString();
+        assertThat(suspend(CHURCH_ADMIN, "{\"reason\":\"Pausa\",\"lastDay\":\"2020-01-01\"}"))
+                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(suspend(CHURCH_ADMIN, "{\"reason\":\"Pausa\",\"lastDay\":\"" + day + "\"}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(find(CHURCH_ADMIN)).bodyText().contains("Pausa", "\"lastDay\":\"" + day + "\"");
+        assertThat(mvc.get().uri("/api/v1/me").with(bearer(CARE))).hasStatus(HttpStatus.FORBIDDEN).bodyText()
+                .contains("suspendida hasta el").doesNotContain("Pausa");
+        assertThat(suspendAccount.endLapsed()).isZero();
+        jdbc.sql("UPDATE access.status_change SET changed_at = now() - interval '9 days', until = now() "
+                + "WHERE account_id = :id AND until IS NOT NULL").param("id", UUID.fromString(CARE_ACCOUNT)).update();
+        assertThat(suspendAccount.endLapsed()).isEqualTo(1);
+        assertThat(suspendAccount.endLapsed()).isZero();
+        assertThat(mvc.get().uri("/api/v1/me").with(bearer(CARE))).hasStatusOk();
     }
 
     private String signInAddress(String query) {

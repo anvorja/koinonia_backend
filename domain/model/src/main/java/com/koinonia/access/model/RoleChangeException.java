@@ -47,6 +47,11 @@ public final class RoleChangeException extends DomainException {
         return new RoleChangeException("INVALID_REASON", ErrorKind.INVALID, "Escribe el motivo de la suspensión.");
     }
 
+    public static RoleChangeException invalidEnd() {
+        return new RoleChangeException("INVALID_END", ErrorKind.INVALID,
+                "Elige hasta qué día: de hoy en adelante y máximo un año.");
+    }
+
     public static RoleChangeException notFound() {
         return new RoleChangeException("NOT_FOUND", ErrorKind.NOT_FOUND,
                 "No encontramos lo que buscas. Actualiza la página.");

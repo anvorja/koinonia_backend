@@ -104,7 +104,8 @@ class RoleAdminController {
     @PutMapping("/{accountId}/suspension")
     ResponseEntity<Void> suspend(Principal principal, @PathVariable UUID accountId,
                                  @Valid @RequestBody SuspensionRequest request) {
-        suspendAccount.suspend(principal.getName(), accountId, request.reason());
+        suspendAccount.suspend(principal.getName(), accountId, request.reason(),
+                endOf(request.lastDay()));
         return ResponseEntity.noContent().build();
     }
 
@@ -114,10 +115,19 @@ class RoleAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    private static Instant endOf(LocalDate lastDay) {
+        return lastDay == null ? null : lastDay.plusDays(1).atStartOfDay(CHURCH_ZONE).toInstant();
+    }
+
+    private static LocalDate lastDayOf(Instant end) {
+        return end == null ? null : end.atZone(CHURCH_ZONE).toLocalDate().minusDays(1);
+    }
+
+    /** @param lastDay last day of the suspension, included; {@code null} until someone ends it */
     record SuspensionRequest(
             @NotBlank(message = "Escribe el motivo de la suspensión.")
             @Size(max = StatusChange.REASON_MAX, message = "Usa máximo {max} caracteres.")
-            String reason) {
+            String reason, LocalDate lastDay) {
     }
 
     record VerificationRequest(@NotNull(message = "Indica si la persona queda verificada.") Boolean verified) {
@@ -129,7 +139,7 @@ class RoleAdminController {
      */
     record GrantRequest(@NotNull(message = "Elige un rol.") Role role, UUID scopeId, LocalDate lastDay) {
         Instant expiresAt() {
-            return lastDay == null ? null : lastDay.plusDays(1).atStartOfDay(CHURCH_ZONE).toInstant();
+            return endOf(lastDay);
         }
     }
 
@@ -147,9 +157,11 @@ class RoleAdminController {
         }
     }
 
-    record SuspensionResponse(String reason, Instant since) {
+    /** @param lastDay {@code null} until someone ends it */
+    record SuspensionResponse(String reason, Instant since, LocalDate lastDay) {
         static SuspensionResponse of(StatusChange change) {
-            return change == null ? null : new SuspensionResponse(change.reason(), change.changedAt());
+            return change == null ? null : new SuspensionResponse(change.reason(), change.changedAt(),
+                    lastDayOf(change.until()));
         }
     }
 
@@ -157,8 +169,7 @@ class RoleAdminController {
         static RoleResponse of(RoleAssignment assignment, Map<UUID, Scope> scopes) {
             final Scope scope = assignment.scopeId() == null ? null : scopes.get(assignment.scopeId());
             return new RoleResponse(assignment.id(), assignment.role(), assignment.scopeId(),
-                    scope == null ? null : scope.name(), assignment.expiresAt() == null ? null
-                    : assignment.expiresAt().atZone(CHURCH_ZONE).toLocalDate().minusDays(1));
+                    scope == null ? null : scope.name(), lastDayOf(assignment.expiresAt()));
         }
     }
 }

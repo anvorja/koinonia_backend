@@ -402,7 +402,7 @@ Empieza en «Administración», «Panel». Ahí está lo que espera respuesta. A
 ## Qué puedes hacer
 Leer y atender las denuncias, ocultar un perfil de la comunidad cuando haga falta y coordinar el acompañamiento en casa.
 ## Qué no puedes hacer
-No suspendes cuentas: pídeselo a un pastor. Tampoco ves las fichas ni das roles.
+No suspendes cuentas: pídeselo a un pastor o al administrador de la iglesia. Tampoco ves las fichas ni das roles.
 
 # Rol: equipo de bienvenida | WELCOME_TEAM
 ## Qué puedes hacer
@@ -517,7 +517,7 @@ Una persona de confianza que recibe, cuenta y entrega lo que la gente dona. Usa 
 
 # Rol: administrador de la iglesia | CHURCH_ADMIN
 ## Qué puedes hacer
-Decides quién sirve y en qué. Si cambia el pastor o hace falta un líder nuevo, lo haces tú en «Personas y roles». También creas y cierras grupos, ministerios y sectores.
+Decides quién sirve y en qué. Si cambia el pastor o hace falta un líder nuevo, lo haces tú en «Personas y roles». También creas y cierras grupos, ministerios y sectores, y puedes suspender una cuenta por un tiempo.
 ## Qué roles puedes dar y quitar
 Pastor, secretaría, equipo de protección, equipo de bienvenida, líder de ministerio, coordinador territorial y líder de grupo.
 ## Cambiar al pastor
@@ -530,7 +530,7 @@ Su cuenta debe estar verificada. Pídele a la secretaría o a un pastor que la v
 - Dar el rol de superadministrador, a otra persona o a ti. Nadie puede: se define en el servidor.
 - Dar o quitar los roles de administrador de la iglesia y administrador técnico. Eso lo hace el superadministrador.
 - Cambiar tus propios roles.
-- Ver fichas, denuncias o peticiones de oración, verificar personas o suspender cuentas. Por eso tu menú de «Administración» solo trae «Personas y roles» y «Grupos, ministerios y sectores».
+- Ver fichas, denuncias o peticiones de oración, ni verificar personas. Por eso tu menú de «Administración» solo trae «Personas y roles» y «Grupos, ministerios y sectores».
 ## Quién te nombra
 Solo el superadministrador te da o te quita este rol.
 
@@ -808,12 +808,14 @@ Créalo en «Grupos, ministerios y sectores». Después, en «Personas y roles»
 ## Cambiar el nombre o cerrarlo
 Al cerrarlo, sus responsables pierden ese rol. No se borra, para conservar el historial.
 
-# Suspender cuentas | PASTOR
+# Suspender cuentas | PASTOR, CHURCH_ADMIN
 ## Suspender
-En «Personas y roles», busca a la persona, abre «Más opciones», pulsa «Suspender cuenta» y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
+En «Personas y roles», busca a la persona, abre «Más opciones», pulsa «Suspender cuenta», elige por cuánto tiempo y escribe el motivo, sin detalles íntimos. Deja de poder usar su cuenta en ese momento, aunque tenga la sesión abierta. El motivo lo ven solo quienes pueden suspender.
+Puede ser por una semana, un mes, tres meses, hasta una fecha (máximo un año) o hasta que alguien la reactive. Si eliges un tiempo, la cuenta vuelve a funcionar sola al terminar ese día, y al intentar ingresar la persona lee hasta cuándo es.
+No puedes suspender tu propia cuenta ni la del superadministrador.
 En la app del celular, abre «Perfil», «Administración», «Personas y roles» y busca a la persona. En una versión anterior, esa opción se llama «Suspender o reactivar».
 ## Reactivar
-Pulsa «Reactivar cuenta». La persona ingresa de nuevo con los roles que conserva.
+Pulsa «Reactivar cuenta», también si quieres terminarla antes. Para cambiar la fecha, reactívala y suspéndela de nuevo. La persona ingresa de nuevo con los roles que conserva.
 
 # Aprobar grupos | PASTOR
 ## Leer una propuesta

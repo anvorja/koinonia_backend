@@ -35,12 +35,23 @@ public class SuspendAccountUseCase {
         this.clock = clock;
     }
 
-    public void suspend(String subject, UUID accountId, String reason) {
-        change(subject, accountId, (caller, now) -> StatusChange.suspension(accountId, reason, caller, now));
+    /** @param until when it ends by itself; {@code null} until someone ends it */
+    public void suspend(String subject, UUID accountId, String reason, Instant until) {
+        change(subject, accountId, (caller, now) -> StatusChange.suspension(accountId, reason, until, caller, now));
     }
 
     public void reactivate(String subject, UUID accountId) {
         change(subject, accountId, (caller, now) -> StatusChange.reactivation(accountId, caller, now));
+    }
+
+    /** @return how many accounts work again because their time was over */
+    public int endLapsed() {
+        return unitOfWork.run(() -> {
+            roles.lockChanges();
+            final Instant now = clock.instant();
+            return (int) accounts.findLapsedSuspensions(now).stream()
+                    .filter(each -> accounts.changeStatus(StatusChange.lapse(each, now))).count();
+        });
     }
 
     /** Reasons are only for those who may suspend; everyone else gets none. */

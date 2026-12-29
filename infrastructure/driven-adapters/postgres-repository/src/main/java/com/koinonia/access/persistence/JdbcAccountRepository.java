@@ -167,15 +167,17 @@ class JdbcAccountRepository implements AccountRepository {
                             WHERE id = :account AND status = :previous
                             RETURNING id)
                         INSERT INTO access.status_change
-                            (id, account_id, previous, current, reason, changed_by, changed_at)
-                        SELECT :id, id, :previous, :current, :reason, :changedBy, :changedAt FROM changed
+                            (id, account_id, previous, current, reason, until, changed_by, changed_at)
+                        SELECT :id, id, :previous, :current, :reason, :until, :changedBy, :changedAt FROM changed
                         """)
                 .param("id", UUID.randomUUID())
                 .param("account", change.accountId())
                 .param("previous", change.previous().name())
                 .param("current", change.current().name())
                 .param("reason", change.reason(), Types.VARCHAR)
-                .param("changedBy", change.changedBy())
+                .param("until", change.until() == null ? null : change.until().atOffset(ZoneOffset.UTC),
+                        Types.TIMESTAMP_WITH_TIMEZONE)
+                .param("changedBy", change.changedBy(), Types.OTHER)
                 .param("changedAt", change.changedAt().atOffset(ZoneOffset.UTC))
                 .update() == 1;
     }
@@ -187,7 +189,7 @@ class JdbcAccountRepository implements AccountRepository {
         }
         return jdbc.sql("""
                         SELECT DISTINCT ON (c.account_id)
-                               c.account_id, c.previous, c.current, c.reason, c.changed_by, c.changed_at
+                               c.account_id, c.previous, c.current, c.reason, c.until, c.changed_by, c.changed_at
                         FROM access.status_change c
                         JOIN access.account a ON a.id = c.account_id AND a.status = 'SUSPENDED'
                         WHERE c.account_id IN (:ids) AND c.current = 'SUSPENDED'
@@ -199,8 +201,25 @@ class JdbcAccountRepository implements AccountRepository {
                         AccountStatus.valueOf(row.getString("previous")),
                         AccountStatus.valueOf(row.getString("current")),
                         row.getString("reason"),
+                        toInstant(row.getObject("until", OffsetDateTime.class)),
                         row.getObject("changed_by", UUID.class),
                         row.getObject("changed_at", OffsetDateTime.class).toInstant()))
+                .list();
+    }
+
+    @Override
+    public List<UUID> findLapsedSuspensions(Instant now) {
+        return jdbc.sql("""
+                        SELECT id FROM (
+                            SELECT DISTINCT ON (a.id) a.id, c.until
+                            FROM access.account a
+                            JOIN access.status_change c ON c.account_id = a.id AND c.current = 'SUSPENDED'
+                            WHERE a.status = 'SUSPENDED'
+                            ORDER BY a.id, c.changed_at DESC) AS latest
+                        WHERE until <= :now
+                        """)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .query(UUID.class)
                 .list();
     }
 
@@ -210,6 +229,10 @@ class JdbcAccountRepository implements AccountRepository {
                 .param("displayName", displayName)
                 .param("id", accountId)
                 .update();
+    }
+
+    private static Instant toInstant(OffsetDateTime given) {
+        return given == null ? null : given.toInstant();
     }
 
     private static Account toAccount(ResultSet row, int index) throws SQLException {

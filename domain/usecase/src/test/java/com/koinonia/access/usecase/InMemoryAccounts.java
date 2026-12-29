@@ -65,6 +65,15 @@ class InMemoryAccounts implements AccountRepository {
     }
 
     @Override
+    public List<UUID> findLapsedSuspensions(Instant now) {
+        return bySubject.values().stream().filter(each -> each.status() == AccountStatus.SUSPENDED).map(Account::id)
+                .filter(id -> {
+                    final Instant until = findSuspensions(List.of(id)).getLast().until();
+                    return until != null && !until.isAfter(now);
+                }).toList();
+    }
+
+    @Override
     public List<Account> search(String text, int limit) {
         return bySubject.values().stream().filter(account -> account.displayName().contains(text)).limit(limit)
                 .toList();
