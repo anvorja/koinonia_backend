@@ -39,6 +39,7 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "DELETE FROM trips.trip_event",
         "DELETE FROM care.care_event",
         "DELETE FROM sharing.sharing_event",
+        "UPDATE sharing.movement SET change = 1",
         "UPDATE territory.sector_change SET areas = '{}'",
         "DELETE FROM people.official_record",
         "DROP TABLE people.official_record",

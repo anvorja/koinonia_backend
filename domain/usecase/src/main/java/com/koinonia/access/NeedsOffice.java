@@ -13,6 +13,8 @@ public interface NeedsOffice {
     /** The caller, only if they are a pastor. Fails otherwise. */
     Identity pastor(String subject);
 
+    boolean isOfficer(String subject);
+
     boolean isPastor(String subject);
 
     /** Everyone who attends today. */

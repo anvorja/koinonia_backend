@@ -9,7 +9,9 @@ public enum Risk {
     /** Taking people in a car. */
     DRIVING,
     /** Someone of the health field, who checks the medicines that people give. */
-    MEDICINES;
+    MEDICINES,
+    /** The inventory of what people give. */
+    STORE;
 
     public boolean needsClearance() {
         return this != NONE;

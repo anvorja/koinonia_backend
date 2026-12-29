@@ -3,6 +3,7 @@ package com.koinonia.sharing.usecase;
 import com.koinonia.access.NeedsOffice;
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.shared.UnitOfWork;
+import com.koinonia.sharing.model.Delivery;
 import com.koinonia.sharing.model.Gift;
 import com.koinonia.sharing.model.Need;
 import com.koinonia.sharing.model.SharingEvent.Kind;
@@ -10,6 +11,7 @@ import com.koinonia.sharing.model.SharingException;
 import com.koinonia.sharing.model.Thing;
 import com.koinonia.sharing.model.gateways.GiftRepository;
 import com.koinonia.sharing.model.gateways.LoanRepository;
+import com.koinonia.sharing.model.gateways.SupplyRepository;
 import com.koinonia.sharing.usecase.GiveUseCase.Pair;
 import com.koinonia.volunteers.MedicineCheckers;
 import java.util.List;
@@ -27,17 +29,19 @@ public class AttendSharingUseCase {
     private final GiveUseCase give;
     private final GiftRepository gifts;
     private final LoanRepository loans;
+    private final SupplyRepository supplies;
     private final UnitOfWork unitOfWork;
 
     public AttendSharingUseCase(KeepSharingUseCase keep, NeedsOffice office, MedicineCheckers checkers,
                                 GiveUseCase give, GiftRepository gifts, LoanRepository loans,
-                                UnitOfWork unitOfWork) {
+                                SupplyRepository supplies, UnitOfWork unitOfWork) {
         this.keep = keep;
         this.office = office;
         this.checkers = checkers;
         this.give = give;
         this.gifts = gifts;
         this.loans = loans;
+        this.supplies = supplies;
         this.unitOfWork = unitOfWork;
     }
 
@@ -56,7 +60,8 @@ public class AttendSharingUseCase {
                 given.stream().map(each -> new Offered(each, names.get(each.giverId()),
                         each.giverId().equals(caller))).toList(),
                 needs.stream().map(each -> new Asked(each, names.get(each.accountId()),
-                        each.giftId() == null ? null : byId.get(each.giftId()), each.accountId().equals(caller)))
+                        each.giftId() == null ? null : byId.get(each.giftId()), each.deliveryId() == null ? null
+                        : supplies.findDelivery(each.deliveryId()).orElse(null), each.accountId().equals(caller)))
                         .toList(),
                 things.stream().map(each -> new Lent(each, names.get(each.ownerId()),
                         each.ownerId().equals(caller))).toList(),
@@ -127,6 +132,7 @@ public class AttendSharingUseCase {
         unitOfWork.run(() -> {
             final Pair pair = pair(caller, needId, version);
             KeepSharingUseCase.require(gifts.updateNeed(pair.need().release(keep.now())));
+            give.putBack(pair.need(), caller);
             if (pair.gift() != null) {
                 KeepSharingUseCase.require(gifts.update(pair.gift().release(keep.now())));
             }
@@ -229,8 +235,11 @@ public class AttendSharingUseCase {
     public record Offered(Gift gift, String giver, boolean mine) {
     }
 
-    /** @param gift what the person chose or receives; {@code null} without one */
-    public record Asked(Need need, String person, Gift gift, boolean mine) {
+    /**
+     * @param gift     what the person chose or receives; {@code null} without one
+     * @param delivery what waits for them from the inventory; {@code null} without it
+     */
+    public record Asked(Need need, String person, Gift gift, Delivery delivery, boolean mine) {
     }
 
     public record Lent(Thing thing, String owner, boolean mine) {

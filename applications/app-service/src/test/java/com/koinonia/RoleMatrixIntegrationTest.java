@@ -163,6 +163,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /care-incidents/{id}/review", CARERS, "{\"outcome\":\"x\"}"),
             rule("GET /sharing", NEEDS_OFFICE, ""),
             rule("GET /sharing/waiting", NEEDS_OFFICE, ""),
+            rule("PUT /wanted", NEEDS_OFFICE, "{}"),
+            rule("POST /needs/{id}/supplies", NEEDS_OFFICE, "{\"lines\":[],\"version\":1}"),
             rule("POST /gifts/{id}/publication", NEEDS_OFFICE, VERSION),
             rule("POST /gifts/{id}/return", NEEDS_OFFICE, VERSION),
             rule("POST /gifts/{id}/arrival", NEEDS_OFFICE, VERSION),
@@ -186,7 +188,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
 
     /** What anyone may read without an account. */
     private static final Set<String> PUBLIC = Set.of("GET /api/v1/events", "GET /api/v1/welcome/contents",
-            "GET /api/v1/privacy/policy", "GET /bff/session");
+            "GET /api/v1/privacy/policy", "GET /api/v1/supplies/wanted", "GET /bff/session");
 
     /** Someone who holds each role, and a member and a person without verification, who hold none. */
     private static final Map<String, Set<Role>> PEOPLE = Map.ofEntries(

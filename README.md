@@ -397,6 +397,25 @@ Primera entrega de Red Ágape. Módulo `sharing`; las reglas, las condiciones de
 5. **Entrega y devolución:** cuentan cuando las dos personas las confirman. Un pastor puede cerrar el préstamo si lo acordaron.
 6. **Rastro y borrado:** `sharing.sharing_event` guarda cada paso y cada lectura de una petición, sin nombres ni textos. Todo se borra 90 días después de terminar, y a los 180 días lo que nadie atendió. Al retirar «Guardar mis datos» se borra enseguida, salvo un préstamo sin devolver, que se borra al cerrarse.
 
+### Inventario de donaciones
+
+Segunda entrega de Red Ágape, en el módulo `sharing`. Las ocho reglas y el texto de la política los aprobaron la iglesia y su abogado el 2026-12-29.
+
+| Quién | Qué ve |
+|---|---|
+| Cualquiera, sin cuenta | `GET /supplies/wanted`: qué se necesita por categoría y una nota, nunca cantidades |
+| Comunidad verificada | Lo que dijo que trae (`/me/supplies`) |
+| Pastores y secretaría | Todo el inventario, y deciden qué recibe cada persona |
+| Autorizados para bodega (`Risk.STORE`) | Todo menos las medicinas; de quien recoge, solo el nombre y lo que recibe |
+| Autorizados del área de la salud (`Risk.MEDICINES`) | Solo las medicinas: las revisan y las entregan |
+
+1. **Las existencias suben al contar**, no cuando alguien avisa que trae algo. Cada cambio deja un movimiento en `sharing.movement`, que solo se puede insertar.
+2. **Nada sale sin existencias:** se bloquean los lotes en orden y la base rechaza una cantidad negativa. Lo vencido y las medicinas sin revisar no salen.
+3. **A una persona:** la oficina separa los insumos y se descuentan; si se libera la petición vuelven al inventario. El nombre de quien recibe nunca está en la entrega, solo en su petición.
+4. **A una institución:** la entrega lleva número, quién recibe y su cargo, y se conserva 5 años.
+5. **Tarea nocturna:** avisa una sola vez de lo que vence en 30 días y devuelve al inventario lo que nadie recogió en 180.
+6. **Al retirar «Guardar mis datos»** se borra lo que la persona dijo que traía; lo recibido queda en el inventario sin su nombre.
+
 ### Manual de usuario
 
 Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.

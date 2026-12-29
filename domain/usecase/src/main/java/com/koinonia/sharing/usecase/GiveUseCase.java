@@ -2,11 +2,13 @@ package com.koinonia.sharing.usecase;
 
 import com.koinonia.notices.NoticeKind;
 import com.koinonia.shared.UnitOfWork;
+import com.koinonia.sharing.model.Delivery;
 import com.koinonia.sharing.model.Gift;
 import com.koinonia.sharing.model.Need;
 import com.koinonia.sharing.model.SharingEvent.Kind;
 import com.koinonia.sharing.model.SharingException;
 import com.koinonia.sharing.model.gateways.GiftRepository;
+import com.koinonia.sharing.model.gateways.SupplyRepository;
 import com.koinonia.sharing.usecase.KeepSharingUseCase.Requirement;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,12 +21,17 @@ public class GiveUseCase {
     static final int MAX_NEEDS = 5;
 
     private final KeepSharingUseCase keep;
+    private final KeepStoreUseCase store;
     private final GiftRepository gifts;
+    private final SupplyRepository supplies;
     private final UnitOfWork unitOfWork;
 
-    public GiveUseCase(KeepSharingUseCase keep, GiftRepository gifts, UnitOfWork unitOfWork) {
+    public GiveUseCase(KeepSharingUseCase keep, KeepStoreUseCase store, GiftRepository gifts,
+                       SupplyRepository supplies, UnitOfWork unitOfWork) {
         this.keep = keep;
+        this.store = store;
         this.gifts = gifts;
+        this.supplies = supplies;
         this.unitOfWork = unitOfWork;
     }
 
@@ -38,7 +45,8 @@ public class GiveUseCase {
     public Own own(String subject) {
         final UUID caller = keep.caller(subject);
         return new Own(gifts.findByGiver(caller), gifts.findNeedsOf(caller).stream().map(each -> new Asked(each,
-                each.giftId() == null ? null : gifts.find(each.giftId()).orElse(null))).toList(),
+                each.giftId() == null ? null : gifts.find(each.giftId()).orElse(null),
+                each.deliveryId() == null ? null : supplies.findDelivery(each.deliveryId()).orElse(null))).toList(),
                 keep.requirement(caller).orElse(null));
     }
 
@@ -133,8 +141,16 @@ public class GiveUseCase {
             KeepSharingUseCase.require(gifts.update(pair.gift().release(keep.now())));
             keep.tellOffice(by);
         }
+        putBack(pair.need(), by);
         gifts.deleteNeed(pair.need().id());
         keep.log(pair.need().id(), Kind.NEED_WITHDRAWN, by);
+    }
+
+    /** With the need locked. What was set apart goes back to the inventory. */
+    void putBack(Need need, UUID by) {
+        if (need.status() == Need.Status.ASSIGNED && need.deliveryId() != null) {
+            store.putBack(need.deliveryId(), by);
+        }
     }
 
     public void confirm(String subject, UUID id) {
@@ -151,7 +167,7 @@ public class GiveUseCase {
     /** The gift first and then who receives it, as everyone does, so nobody waits for ever. */
     Optional<Pair> lock(UUID needId) {
         return gifts.findNeed(needId).map(seen -> {
-            final Gift gift = seen.status() == Need.Status.ASSIGNED
+            final Gift gift = seen.status() == Need.Status.ASSIGNED && seen.giftId() != null
                     ? gifts.findForChange(seen.giftId()).orElse(null) : null;
             final Need need = gifts.findNeedForChange(needId).orElseThrow(SharingException::notFound);
             KeepSharingUseCase.require(need.version() == seen.version());
@@ -163,8 +179,11 @@ public class GiveUseCase {
     record Pair(Need need, Gift gift) {
     }
 
-    /** @param gift what the person chose or receives; {@code null} without one */
-    public record Asked(Need need, Gift gift) {
+    /**
+     * @param gift     what the person chose or receives; {@code null} without one
+     * @param delivery what waits for them from the inventory; {@code null} without it
+     */
+    public record Asked(Need need, Gift gift, Delivery delivery) {
     }
 
     /** @param requirement what the person has to do before taking part; {@code null} when nothing */
