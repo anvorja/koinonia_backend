@@ -78,6 +78,9 @@ class AccessUseCasesTest {
         assertThat(access.isGranted(null)).isFalse();
         store("boss", AccountStatus.ACTIVE, VerificationStatus.NOT_STARTED);
         assertThat(access.isGranted("boss")).isFalse();
+        assertThat(access.canRead("boss")).isTrue();
+        assertThat(access.canRead("ana")).isTrue();
+        assertThat(access.canRead(null)).isFalse();
     }
 
     private void store(String subject, AccountStatus status, VerificationStatus verification) {

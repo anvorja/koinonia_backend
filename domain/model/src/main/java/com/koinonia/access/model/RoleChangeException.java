@@ -16,7 +16,7 @@ public final class RoleChangeException extends DomainException {
 
     public static RoleChangeException technicalAccount() {
         return new RoleChangeException("TECHNICAL_ACCOUNT", ErrorKind.FORBIDDEN,
-                "Esta cuenta es solo para administrar. Para participar en la comunidad, usa tu cuenta personal.");
+                "Con esta cuenta cuidas la comunidad, pero no participas. Para participar, usa tu cuenta personal.");
     }
 
     public static RoleChangeException ownRoles() {

@@ -69,8 +69,9 @@ public record Prayer(UUID id, UUID accountId, Audience audience, UUID groupId, b
                 now);
     }
 
+    /** Also one that the community already reads, without anyone asking for it. */
     public Prayer giveBack(String why, Instant now) {
-        requireInReview();
+        require(isInReview() || audience == Audience.COMMUNITY && isShown(now));
         return with(PrayerStatus.RETURNED, clean(why, TEXT_MIN, NOTE_MAX, "Motivo"), null, false, now);
     }
 

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import java.io.UnsupportedEncodingException;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,6 +69,14 @@ class NearbyIntegrationTest extends IntegrationTest {
         assertThat(get(MEMBER, NEAR + "9000")).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(get(VISITOR, NEAR + "ONE_KM")).hasStatus(HttpStatus.CONFLICT);
         assertThat(mvc.get().uri("/api/v1" + NEAR + "ONE_KM")).hasStatus(HttpStatus.UNAUTHORIZED);
+
+        // Who runs the platform sees the same points without having a home, and nobody else does.
+        final String watched = text(get(SUPER_ADMIN, "/admin/nearby"));
+        assertThat(watched).contains("Paola", "Marcela").doesNotContain("Calle", "3.3712,", "1990");
+        assertThat(JsonPath.<List<Object>>read(watched, "$.people[?(@.displayName =~ /Paola.*/)].point"))
+                .containsExactly(JsonPath.<Object>read(found, "$.found[0].point"));
+        assertThat(get(SECRETARY, "/admin/nearby")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(get(SUPER_ADMIN, NEAR + "ONE_KM")).hasStatus(HttpStatus.FORBIDDEN);
 
         assertThat(request(HttpMethod.PUT, LEADER, "/safety/blocks/" + MEMBER_ACCOUNT, ""))
                 .hasStatus(HttpStatus.NO_CONTENT);

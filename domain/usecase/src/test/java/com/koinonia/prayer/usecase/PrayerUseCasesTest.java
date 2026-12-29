@@ -80,6 +80,20 @@ class PrayerUseCasesTest {
     }
 
     @Test
+    void whatTheCommunityAlreadyReadsCanBeTakenAway() {
+        final UUID id = write("ana", Audience.COMMUNITY, false);
+        assertThat(review.published("boss")).isEmpty();
+        review.publish("pastor", id, 1);
+        assertThat(review.published("boss")).singleElement()
+                .satisfies(each -> assertThat(each.author()).isEqualTo("ana"));
+        rejected("FORBIDDEN", () -> review.published("ana"));
+        review.giveBack("boss", id, "Cuenta algo privado", 2);
+        assertThat(together.view("beto").prayers()).isEmpty();
+        assertThat(review.published("boss")).isEmpty();
+        assertThat(told(NoticeKind.PRAYER_ANSWERED)).contains(ana);
+    }
+
+    @Test
     void theCommunityReadsItOnlyAfterAPastor() {
         final UUID id = write("ana", Audience.COMMUNITY, false);
         assertThat(told(NoticeKind.PRAYER_WAITING)).containsExactlyInAnyOrder(pastor, boss);

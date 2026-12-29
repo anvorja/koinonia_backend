@@ -31,6 +31,11 @@ class PrayerAdminController {
         return reviewPrayers.waiting(principal.getName()).stream().map(WaitingResponse::of).toList();
     }
 
+    @GetMapping("/published")
+    List<WaitingResponse> published(Principal principal) {
+        return reviewPrayers.published(principal.getName()).stream().map(WaitingResponse::of).toList();
+    }
+
     @PostMapping("/{id}/publication")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void publish(Principal principal, @PathVariable UUID id, @RequestBody DecisionBody body) {

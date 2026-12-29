@@ -38,6 +38,12 @@ class JdbcHomePointRepository implements HomePointRepository {
     }
 
     @Override
+    public List<HomePoint> findAll(int limit) {
+        return jdbc.sql(SELECT + "ORDER BY account_id LIMIT :limit").param("limit", limit)
+                .query(JdbcHomePointRepository::read).list();
+    }
+
+    @Override
     public List<HomePoint> findLivingIn(Place.Area area) {
         return within(SELECT + "WHERE latitude BETWEEN :south AND :north AND longitude BETWEEN :west AND :east "
                 + "ORDER BY moved_at", area);
