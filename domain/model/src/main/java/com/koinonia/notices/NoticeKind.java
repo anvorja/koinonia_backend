@@ -29,7 +29,10 @@ public enum NoticeKind {
     WELCOME_WAITING("Alguien nuevo espera", "Una persona nueva quiere que la acompañen. Mira si puedes."),
     WELCOME_FOLLOW_UP("Acompañamiento pendiente", "Una persona nueva espera noticias tuyas."),
     WELCOME_WITHDRAWN("Acompañamiento terminado", "Una persona que acompañabas ya no lo necesita."),
-    WELCOME_CHANGED("Novedad en tu bienvenida", "Hay una novedad sobre quien te acompaña en la iglesia.");
+    WELCOME_CHANGED("Novedad en tu bienvenida", "Hay una novedad sobre quien te acompaña en la iglesia."),
+    TRIP_ASKED("Alguien necesita transporte", "Una persona pidió cupo en tu viaje. Decide."),
+    TRIP_LEFT("Un cupo quedó libre", "Una persona ya no va en tu viaje."),
+    TRIP_CHANGED("Novedad en un viaje", "Hay una novedad en un viaje a un encuentro. Míralo antes de salir.");
 
     private final String title;
     private final String text;

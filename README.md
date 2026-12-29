@@ -295,6 +295,22 @@ Quien es nuevo pide compañía sin necesitar la cuenta verificada; basta «Guard
 - **Los recordatorios:** a los 2 días si nadie la contacta y a los 14 si ya hablaron. Quien deja el equipo deja de acompañar en la siguiente revisión.
 - **El borrado:** al terminar, al retirarse o al quitar «Guardar mis datos» se borra todo. Lo que nadie toca en 180 días, también. Queda quién hizo qué, sin nombres ni textos, en `newcomers.welcome_event`.
 
+### Transporte
+
+Quien conduce ofrece su carro para ir a un encuentro de la agenda, y otras personas piden cupo. Es para mayores de edad verificados con «Guardar mis datos». Para conducir, además, un pastor debe autorizar a la persona en «Tareas delicadas» (`DRIVING`), con vigencia hasta el día del viaje.
+
+| Quién | Qué ve |
+|---|---|
+| Comunidad verificada | Quién conduce, encuentro, sector, hora, cupos y nota |
+| Persona confirmada | Además, el punto de encuentro, cómo es el carro y, si quien conduce los puso, su teléfono y el grupo de WhatsApp |
+| Quien conduce | Quién pidió cupo y su mensaje. El teléfono, solo si la persona lo dio y ya la confirmó |
+
+- **Los cupos:** se confirma de a una persona, así que el último cupo se da una sola vez (AT-08). Nadie pide dos veces en el mismo viaje.
+- **WhatsApp es opcional** (AT-09): el punto de encuentro, la hora y los avisos bastan para viajar.
+- **Sin rastreo:** no se guarda el GPS ni se calculan rutas. «Cómo llegar» abre otra aplicación con el punto de encuentro, y solo si la persona la toca.
+- **Lo que pasa alrededor:** cada 10 minutos se cancelan los viajes cuyo encuentro se canceló o cuyo conductor ya no puede conducir, y se avisa si cambió la hora del encuentro.
+- **El borrado:** al terminar el viaje, o 6 horas después de la salida, se borran la nota, el punto de encuentro, el carro, los teléfonos, los mensajes y el enlace. A los 30 días, todo lo demás. Quedan las decisiones, sin textos, en `trips.trip_event`.
+
 ### Cerca de Ti
 
 1. **Marcar la casa:** la persona la señala en el mapa. No se usa el GPS ni un servicio que convierta direcciones, así que nadie de fuera sabe dónde vive. Marcarla no muestra nada: aparecer es otro permiso, `COMMUNITY_NEARBY`, que depende de «Mostrar mi perfil». No aparecen menores ni perfiles ocultados.
@@ -343,6 +359,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Inscribirse en encuentros | 40 al día | `LIMIT_EVENT_SIGN_UP` |
 | Ofrecerse para servir | 20 al día | `LIMIT_SERVICE_OFFER` |
 | Pedir compañía o cambiar lo que se pidió | 20 al día | `LIMIT_COMPANY_REQUEST` |
+| Ofrecer el carro o pedir cupo en un viaje | 20 al día | `LIMIT_TRIP_REQUEST` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|
