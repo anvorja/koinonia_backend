@@ -210,6 +210,12 @@ class JdbcAccountRepository implements AccountRepository {
     }
 
     @Override
+    public List<UUID> findCommunity() {
+        return jdbc.sql("SELECT id FROM access.account WHERE status = 'ACTIVE' AND verification = 'VERIFIED'")
+                .query(UUID.class).list();
+    }
+
+    @Override
     public List<UUID> findLapsed(AccountStatus status, Instant now) {
         return jdbc.sql("""
                         SELECT id FROM (

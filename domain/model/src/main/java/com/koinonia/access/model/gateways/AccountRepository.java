@@ -28,6 +28,9 @@ public interface AccountRepository {
 
     int count();
 
+    /** Active and verified. */
+    List<UUID> findCommunity();
+
     /** Stores the account unless the subject already has one, and returns the stored account in both cases. */
     Account createIfAbsent(Account account);
 

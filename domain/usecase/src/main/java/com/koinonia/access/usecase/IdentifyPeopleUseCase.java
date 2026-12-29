@@ -1,5 +1,6 @@
 package com.koinonia.access.usecase;
 
+import com.koinonia.access.Community;
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
 import com.koinonia.access.Visitors;
@@ -10,7 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
-public class IdentifyPeopleUseCase implements People, Visitors {
+public class IdentifyPeopleUseCase implements People, Visitors, Community {
     private final AccountRepository accounts;
     private final ResolveAccountUseCase resolveAccount;
     private final ResolveRolesUseCase resolveRoles;
@@ -41,6 +42,11 @@ public class IdentifyPeopleUseCase implements People, Visitors {
     @Override
     public boolean isInCommunity(UUID accountId) {
         return accounts.findById(accountId).map(resolveRoles::of).filter(AccountRoles::canUseCommunity).isPresent();
+    }
+
+    @Override
+    public List<UUID> everyone() {
+        return accounts.findCommunity();
     }
 
     @Override
