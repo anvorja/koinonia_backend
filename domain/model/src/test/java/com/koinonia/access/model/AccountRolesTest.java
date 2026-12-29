@@ -215,6 +215,17 @@ class AccountRolesTest {
         assertThat(with(VerificationStatus.VERIFIED, Role.TECHNICAL_ADMIN).approvesGroups()).isFalse();
     }
 
+    @Test
+    void aMinistryLeaderAsksForPeopleAndOnlyThePastorsClearThem() {
+        final AccountRoles pastor = with(VerificationStatus.VERIFIED, Role.PASTOR);
+        assertThat(pastor.requireServiceOrganizer().requireVolunteerClearer()).isSameAs(pastor);
+        final AccountRoles leader = with(VerificationStatus.VERIFIED, Role.MINISTRY_LEADER);
+        assertThat(leader.requireServiceOrganizer()).isSameAs(leader);
+        assertThatThrownBy(leader::requireVolunteerClearer).hasMessageContaining("permiso");
+        final AccountRoles secretary = with(VerificationStatus.VERIFIED, Role.SECRETARY);
+        assertThatThrownBy(secretary::requireServiceOrganizer).hasMessageContaining("permiso");
+    }
+
     private static AccountRoles with(VerificationStatus verification, Role... roles) {
         return roles(AccountStatus.ACTIVE, verification, roles);
     }

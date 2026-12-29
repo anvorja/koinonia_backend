@@ -176,6 +176,33 @@ Nadie más ve el grupo hasta que un pastor lo apruebe. Cuando lo aprueba, tú qu
 Si alguien propone tu casa, recibes un aviso. En «Tus grupos», escribe tu dirección y pulsa «Sí, recibirlo en mi casa». Si no quieres, pulsa «No puedo»: es tu decisión.
 Puedes pulsar «Dejar de recibirlo» cuando quieras. Tu dirección se borra en ese momento.
 
+# Voluntariado | EVERYONE
+## Para qué sirve
+Los ministerios de la iglesia dicen qué ayuda necesitan, y tú te ofreces para lo que quieras. Nadie está obligado a servir ni se lleva una cuenta de quién sirve más.
+## Ofrecerte
+1. En Inicio, baja hasta «Voluntariado» y ábrelo.
+2. Mira qué hay que hacer, cuándo, dónde y cuántos cupos quedan.
+3. Pulsa «Ofrecerme». Si quieres, cuéntale algo a quien lidera.
+4. Cuando te respondan, recibes un aviso. Si te aceptaron, dice «Estás sirviendo aquí».
+Es para mayores de edad con la cuenta verificada. Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
+## Si dice «Tarea delicada»
+Son tareas con niños o adolescentes, con personas vulnerables o con dinero. Antes de aceptarte, un pastor habla contigo y te autoriza. Ser miembro o estar bautizado no basta, y no es desconfianza: cuida a quien recibe el servicio y también a ti.
+En «Voluntariado», «Tus autorizaciones», ves cuáles tienes, hasta cuándo y qué escribió el pastor.
+## Quién sabe que te ofreciste
+Quien lidera el ministerio y los pastores ven tu nombre y tu mensaje. Las demás personas no ven la lista en la aplicación.
+## Dejar de servir
+En «Voluntariado», pulsa «Dejar de servir aquí». Si todavía no te han respondido, pulsa «Retirar mi ofrecimiento». No tienes que dar explicaciones.
+
+# Grupos de WhatsApp | EVERYONE
+## Dónde aparece
+Algunos grupos en hogares y servicios tienen un grupo de WhatsApp. Lo ves cuando ya te aceptaron, en «Tus grupos» o en «Voluntariado». Pulsa «Abrir en WhatsApp».
+## Qué debes saber antes de entrar
+Es opcional. Quienes estén en ese grupo verán tu número de teléfono y tu nombre de WhatsApp. Lo que se escribe allí queda en WhatsApp, no en Koinonía.
+## Si no quieres entrar
+Sigues participando igual. Lo importante, como un cambio de hora o de lugar, te llega como aviso de Koinonía.
+## Si te sales de un grupo o de un servicio
+Sal también del grupo de WhatsApp: Koinonía no puede sacarte de allí.
+
 # Familia y hogar | EVERYONE
 ## Qué necesitas
 Ser mayor de edad, tener la cuenta verificada, escribir tu fecha de nacimiento y activar «Guardar mis datos». Se abre en «Perfil», «Familia y hogar».
@@ -238,7 +265,7 @@ Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito 
 
 # Rol: pastor | PASTOR
 ## Qué puedes hacer
-Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias y suspendes cuentas.
+Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios y dices quién puede hacer tareas delicadas.
 ## Qué roles puedes dar
 Todos, menos administrador de la iglesia, administrador técnico y superadministrador. También puedes nombrar a otro pastor.
 
@@ -264,9 +291,9 @@ Escribir los textos de Primeros Pasos. Quedan como borrador hasta que un pastor 
 
 # Rol: líder de ministerio | MINISTRY_LEADER
 ## Qué puedes hacer
-En «Perfil», «Tus roles», ves el ministerio que lideras. En la web puedes abrirlo y ver quién más está a cargo. Tu rol vale solo para ese ministerio.
+En «Perfil», «Tus roles», ves el ministerio que lideras. En la web puedes abrirlo y ver quién más está a cargo. También pides voluntarios y aceptas a quienes se ofrecen. Tu rol vale solo para ese ministerio.
 ## Qué no incluye todavía
-Todavía no hay listas de integrantes ni actividades del ministerio. Para cambiar el nombre o los responsables, acude a la secretaría.
+Todavía no hay una lista general de integrantes del ministerio. Para cambiar el nombre o los responsables, acude a la secretaría.
 
 # Rol: coordinador territorial | TERRITORIAL_COORDINATOR
 ## Qué puedes hacer
@@ -289,6 +316,10 @@ A quien no aceptas no le decimos el motivo, y puede volver a pedirlo en 30 días
 En «Personas del grupo», pulsa «Retirar». Deja de ver la dirección en ese momento.
 ## Cambiar el día, la hora, los cupos o la casa
 En «Tus grupos», pulsa «Cambiar» o «Cambiar la casa». Si cambia el día, la hora o la casa, las personas del grupo reciben un aviso para que miren. El nombre lo cambia la oficina.
+## Tener un grupo de WhatsApp
+1. Crea el grupo en WhatsApp. En la información del grupo, elige «Invitar mediante enlace» y copia el enlace.
+2. En «Tus grupos», pulsa «Grupo de WhatsApp», pega el enlace y pulsa «Guardar». Para quitarlo, deja el campo vacío.
+Lo ven solo las personas que ya aceptaste, y nadie está obligado a entrar. Los cambios de hora o de casa hazlos también en Koinonía, para que se enteren todos. Cuando retires a alguien, sácalo también de WhatsApp: la aplicación no puede hacerlo.
 ## Organizar las reuniones
 En «Tus grupos», pulsa «Reuniones». Las de cada semana aparecen solas.
 - Para poner un tema o cambiar la hora de un día, pulsa «Cambiar» en esa fecha.
@@ -299,6 +330,42 @@ Las personas del grupo reciben un aviso cuando cancelas, agregas o cambias la ho
 En «Reuniones», debajo de cada fecha, ves quién dijo que va y quién no puede. Responder es voluntario: no le reclames a quien no respondió. Se borra al día siguiente.
 ## Si suspenden tu grupo
 En «Tus grupos» lees el motivo. No puedes aceptar personas ni cambiar reuniones hasta que lo reactiven.
+
+# Pedir voluntarios | PASTOR, MINISTRY_LEADER
+## Decir qué hace falta
+1. En la web, entra a «Pedir voluntarios». En una pantalla grande está en el menú, debajo de «Administración», y en una pequeña, dentro de «Perfil». Si ves grupos, está en «Voluntariado». En la versión más reciente de la app, en Inicio, abre «Voluntariado» y pulsa «Pedir voluntarios».
+2. Pulsa «Pedir voluntarios» y elige el ministerio.
+3. Di si es una tarea delicada: con niños o adolescentes, con personas vulnerables o con dinero. No se puede cambiar después.
+4. Escribe qué hay que hacer, cuándo, dónde, los cupos y el último día para ofrecerse.
+5. Pulsa «Publicar». La comunidad verificada lo ve en ese momento.
+Quien lidera publica solo en su ministerio. Un pastor puede hacerlo en cualquiera.
+## Aceptar a quien se ofrece
+1. Recibes un aviso. En el servicio, abre «Personas».
+2. Pulsa «Aceptar» o «No aceptar». Le avisamos la respuesta, sin motivo.
+Si la tarea es delicada y falta la autorización, no aparece «Aceptar»: un pastor ya recibió el aviso.
+## Crear el grupo de WhatsApp
+1. Crea el grupo en WhatsApp.
+2. En la información del grupo, elige «Invitar mediante enlace» y copia el enlace.
+3. Pégalo en «Enlace del grupo de WhatsApp». Lo ven solo las personas que aceptas.
+Nadie está obligado a entrar. Lo importante escríbelo también en Koinonía. No pidas ni publiques allí datos privados.
+## Cambiar, cerrar o cancelar
+- «Cambiar» corrige los datos. Si cambia cuándo o dónde, quienes sirven reciben un aviso.
+- «Cerrar» deja de recibir personas.
+- «Cancelar el servicio» pide un motivo, que leen quienes sirven y quienes se ofrecieron.
+Lo que cierras o cancelas se borra a los 90 días.
+## Retirar a alguien
+En «Personas», pulsa «Retirar». Si está en el grupo de WhatsApp, retira también a esa persona allí.
+
+# Autorizar tareas delicadas | PASTOR
+## Antes de autorizar
+Habla con la persona, pide referencias y sigue el protocolo de la iglesia para trabajar con niños, personas vulnerables o dinero. La aplicación no hace esa revisión por ti: solo guarda tu decisión.
+## Autorizar
+1. En la web, en «Administración», abre «Voluntariado» y entra a «Tareas delicadas». En la versión más reciente de la app, abre «Perfil», «Administración», «Tareas delicadas», o toca el aviso.
+2. En «Esperan tu autorización», pulsa «Autorizar». Para otra persona, usa «Autorizar a otra persona» y escribe su código.
+3. Escribe qué revisaste y el último día, máximo en dos años. La persona puede leerlo: no escribas datos de salud ni antecedentes.
+Cada autorización vale para un solo tipo de tarea. A ti te debe autorizar otro pastor.
+## Quitar una autorización
+Pulsa «Quitar la autorización». La persona deja de servir en ese momento en todas las tareas de ese tipo, y le avisamos.
 
 # Rol: administrador de la iglesia | CHURCH_ADMIN
 ## Qué puedes hacer
@@ -340,11 +407,12 @@ Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para
 - «Comprobaciones»: verificaciones, profesiones por comprobar y representantes de menores.
 - «Fichas y datos»: fichas, importar desde Excel, invitaciones, solicitudes sobre datos y cifras.
 - «Cuidado»: denuncias, peticiones de oración y visitas.
+- «Voluntariado»: pedir voluntarios y tareas delicadas.
 - «Publicaciones»: editar la agenda y editar Primeros Pasos.
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
 Solo ves lo que tu rol puede abrir. El número amarillo junto a un grupo dice cuánto espera respuesta dentro de él.
 ## En la app del celular
-Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas, decidir propuestas de grupos, dar o quitar roles, suspender o reactivar una cuenta, consultar fichas y corregir o cancelar encuentros. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
+Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas, decidir propuestas de grupos, autorizar tareas delicadas, dar o quitar roles, suspender o reactivar una cuenta, consultar fichas y corregir o cancelar encuentros. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
 Además del código, pulsa «Desbloquear» y usa tu huella o la clave de tu celular. La pide otra vez si dejas la app más de un minuto. Si tu celular no tiene bloqueo, ponle uno en sus ajustes. Koinonía nunca recibe tu huella.
 ## Si cambias de teléfono
 Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.

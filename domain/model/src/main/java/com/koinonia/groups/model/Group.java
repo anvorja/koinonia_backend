@@ -1,5 +1,6 @@
 package com.koinonia.groups.model;
 
+import com.koinonia.shared.WhatsAppGroup;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalTime;
@@ -13,10 +14,12 @@ import java.util.UUID;
  * @param hostAgreed that person said yes, and wrote the place
  * @param place      address of the home, only for those who meet there; {@code null} until the host agrees
  * @param note       why it was returned or rejected, for who proposed it
+ * @param chat       WhatsApp group, only for those who are in; {@code null} when there is none
  * @param pausedWhy  why the church stopped it for a while, for its leader; {@code null} when it goes on
  */
 public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, boolean hostAgreed, String place,
-                    GroupStatus status, String note, String pausedWhy, Instant createdAt, Instant changedAt,
+                    GroupStatus status, String note, String pausedWhy, String chat, Instant createdAt,
+                    Instant changedAt,
                     int version) {
     public static final int MAX_PROPOSALS = 3;
     private static final int NAME_MIN = 2;
@@ -34,13 +37,13 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
     /** The person who proposes it offers their own home. */
     public static Group atHome(UUID proposedBy, Details details, String place, Instant now) {
         return new Group(UUID.randomUUID(), proposedBy, details.checked(), proposedBy, true, cleanPlace(place),
-                GroupStatus.PROPOSED, null, null, now, now, 1);
+                GroupStatus.PROPOSED, null, null, null, now, now, 1);
     }
 
     /** Someone else has to agree before anybody approves it. */
     public static Group hostedBy(UUID host, UUID proposedBy, Details details, Instant now) {
         return new Group(UUID.randomUUID(), proposedBy, details.checked(), host, false, null, GroupStatus.PROPOSED,
-                null, null, now, now, 1);
+                null, null, null, now, now, 1);
     }
 
     /** The pastor reads again whatever changes before the approval. The name of an official one is not changed here. */
@@ -62,24 +65,24 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
     public Group moveTo(UUID host, String address, Instant now) {
         requireOpen();
         return new Group(id, proposedBy, details, host, address != null, address == null ? null : cleanPlace(address),
-                isOfficial() ? status : GroupStatus.PROPOSED, null, pausedWhy, createdAt, now, version + 1);
+                isOfficial() ? status : GroupStatus.PROPOSED, null, pausedWhy, chat, createdAt, now, version + 1);
     }
 
     /** The host agrees, or corrects the address. */
     public Group open(String address, Instant now) {
         requireOpen();
-        return new Group(id, proposedBy, details, hostId, true, cleanPlace(address), status, note, pausedWhy,
+        return new Group(id, proposedBy, details, hostId, true, cleanPlace(address), status, note, pausedWhy, chat,
                 createdAt, now, version + 1);
     }
 
     /** The host said no or changed their mind: the address is forgotten at once. */
     public Group withoutHost(Instant now) {
-        return new Group(id, proposedBy, details, null, false, null, status, note, pausedWhy, createdAt, now,
+        return new Group(id, proposedBy, details, null, false, null, status, note, pausedWhy, chat, createdAt, now,
                 version + 1);
     }
 
     public Group withoutProposer(Instant now) {
-        return new Group(id, null, details, hostId, hostAgreed, place, status, note, pausedWhy, createdAt, now,
+        return new Group(id, null, details, hostId, hostAgreed, place, status, note, pausedWhy, chat, createdAt, now,
                 version + 1);
     }
 
@@ -116,6 +119,17 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
         return paused(null, now);
     }
 
+    /** @param link {@code null} to take it away */
+    public Group chatAt(String link, Instant now) {
+        if (!isOfficial()) {
+            throw GroupException.changed();
+        }
+        final String clean = WhatsAppGroup.isNone(link) ? null : WhatsAppGroup.clean(link)
+                .orElseThrow(() -> GroupException.invalid(WhatsAppGroup.HELP));
+        return new Group(id, proposedBy, details, hostId, hostAgreed, place, status, note, pausedWhy, clean, createdAt,
+                now, version + 1);
+    }
+
     public boolean isPaused() {
         return pausedWhy != null;
     }
@@ -142,12 +156,12 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
     }
 
     private Group with(Details next, GroupStatus after, String why, Instant now) {
-        return new Group(id, proposedBy, next, hostId, hostAgreed, place, after, why, pausedWhy, createdAt, now,
+        return new Group(id, proposedBy, next, hostId, hostAgreed, place, after, why, pausedWhy, chat, createdAt, now,
                 version + 1);
     }
 
     private Group paused(String why, Instant now) {
-        return new Group(id, proposedBy, details, hostId, hostAgreed, place, status, note, why, createdAt, now,
+        return new Group(id, proposedBy, details, hostId, hostAgreed, place, status, note, why, chat, createdAt, now,
                 version + 1);
     }
 

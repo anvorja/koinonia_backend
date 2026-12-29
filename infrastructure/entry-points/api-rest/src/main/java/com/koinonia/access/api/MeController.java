@@ -89,6 +89,8 @@ class MeController {
      * @param attendsReports whether the caller may read and attend what people report
      * @param reviewsPrayers whether the caller reads the prayer requests before the community
      * @param approvesGroups whether the caller decides which groups are of the church
+     * @param organizesService whether the caller asks for people to serve, in the ministries they lead or in all
+     * @param clearsVolunteers whether the caller lets people do delicate tasks, in any ministry
      * @param editsAgenda whether the caller may publish in the agenda
      * @param writesWelcome whether the caller may prepare the texts of the first steps
      * @param approvesWelcome whether the caller may publish those texts
@@ -97,7 +99,8 @@ class MeController {
     record MeResponse(String displayName, String code, String verification, boolean communityAccess,
                       Set<Role> roles, List<Responsibility> responsibilities, Set<Role> grantableRoles,
                       boolean verifiesPeople, boolean suspendsPeople, boolean attendsReports, boolean reviewsPrayers,
-                      boolean approvesGroups, boolean editsAgenda, boolean writesWelcome, boolean approvesWelcome,
+                      boolean approvesGroups, boolean organizesService, boolean clearsVolunteers,
+                      boolean editsAgenda, boolean writesWelcome, boolean approvesWelcome,
                       boolean secondFactorNeeded) {
         static MeResponse of(AccountRoles caller, Map<UUID, Scope> scopes) {
             final Account account = caller.account();
@@ -108,7 +111,8 @@ class MeController {
                             .map(given -> new Responsibility(given.role(), given.scopeId(),
                                     scopes.get(given.scopeId()).name())).toList(),
                     caller.grantable(), caller.verifiesPeople(), caller.suspendsPeople(),
-                    caller.attendsReports(), caller.reviewsPrayers(), caller.approvesGroups(), caller.editsAgenda(),
+                    caller.attendsReports(), caller.reviewsPrayers(), caller.approvesGroups(),
+                    caller.organizesService(), caller.clearsVolunteers(), caller.editsAgenda(),
                     caller.writesWelcome(), caller.approvesWelcome(), caller.needsSecondFactor());
         }
     }

@@ -104,6 +104,9 @@ koinonia:
       event-sign-up:
         attempts: ${LIMIT_EVENT_SIGN_UP:40}
         period: 24h
+      service-offer:
+        attempts: ${LIMIT_SERVICE_OFFER:20}
+        period: 24h
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

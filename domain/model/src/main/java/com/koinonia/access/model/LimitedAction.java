@@ -15,5 +15,6 @@ public enum LimitedAction {
     PRAYER_REQUEST,
     GROUP_REQUEST,
     VERIFICATION_REQUEST,
-    EVENT_SIGN_UP
+    EVENT_SIGN_UP,
+    SERVICE_OFFER
 }

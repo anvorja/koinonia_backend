@@ -248,6 +248,28 @@ class GroupUseCasesTest {
     }
 
     @Test
+    void theWhatsAppGroupIsOnlyForThoseWhoAreIn() {
+        final UUID id = official("ana", 3);
+        final String link = "https://chat.whatsapp.com/ABCDEF123456";
+        refused("NOT_FOUND", () -> lead.chatAt("beto", id, link));
+        refused("INVALID_GROUP", () -> lead.chatAt("ana", id, "https://otra.test/ABCDEF123456"));
+        lead.chatAt("ana", id, link + "?mode=ems");
+        assertThat(mine("ana", id).chat()).isEqualTo(link);
+        join.ask("beto", id, null);
+        assertThat(mine("beto", id).chat()).isNull();
+        lead.answer("ana", id, beto, true);
+        assertThat(mine("beto", id).chat()).isEqualTo(link);
+        groups.busy = true;
+        refused("GROUP_CHANGED", () -> lead.chatAt("ana", id, link));
+        groups.busy = false;
+        lead.chatAt("ana", id, " ");
+        assertThat(mine("beto", id).chat()).isNull();
+        final UUID proposal = propose.propose("ana", details("Sur", 2), OWN_HOME).id();
+        assertThatThrownBy(() -> groups.find(proposal).orElseThrow().chatAt(link, clock.instant()))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
     void moreSpotsThanPeopleAreNeeded() {
         final UUID id = official("ana", 3);
         for (final String each : List.of("beto", "carla", "pastor")) {
@@ -587,6 +609,11 @@ class GroupUseCasesTest {
         @Override
         public Optional<Identity> findByCode(String code) {
             return Optional.ofNullable(bySubject.get(code));
+        }
+
+        @Override
+        public void offerService(String subject) {
+            throw new UnsupportedOperationException();
         }
 
         @Override
