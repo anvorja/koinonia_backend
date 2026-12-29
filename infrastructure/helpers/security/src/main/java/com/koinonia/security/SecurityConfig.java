@@ -38,7 +38,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @EnableConfigurationProperties(IdentityProperties.class)
 public class SecurityConfig {
     private static final String[] PUBLIC_READS = {
-        "/api/v1/events", "/api/v1/welcome/**", "/api/v1/privacy/policy", "/bff/session"};
+        "/api/v1/events", "/api/v1/welcome/**", "/api/v1/privacy/policy", "/api/v1/supplies/wanted",
+        "/bff/session"};
     private static final RequestMatcher HAS_BEARER_TOKEN = request -> {
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         return header != null && header.toLowerCase(Locale.ROOT).startsWith("bearer ");

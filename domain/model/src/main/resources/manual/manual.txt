@@ -217,9 +217,18 @@ Puedes pulsar «Dejar de recibirlo» cuando quieras. Tu dirección se borra en e
 
 # Donaciones y préstamos | EVERYONE
 ## Para qué sirve
-Para dar lo que ya no usas, pedir lo que te hace falta y prestar o pedir prestado. Solo se manejan cosas, nunca dinero. No se reciben armas, alcohol ni comida abierta o vencida.
+Para traer insumos a la iglesia, dar lo que ya no usas, pedir lo que te hace falta y prestar o pedir prestado. Solo se manejan cosas, nunca dinero. No se reciben armas, alcohol ni comida abierta o vencida.
 Ábrelo en «Inicio», en «Donaciones y préstamos». Es para mayores de edad con la cuenta verificada. Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
-## Donar algo
+## Saber qué se necesita hoy
+Abre «Qué se necesita hoy». Cada categoría dice «Urgente», «Se necesita» o «Por ahora no, gracias», y a veces una nota de la oficina. Lo puede ver cualquier persona, aunque no tenga cuenta. No dice cuánto hay guardado.
+## Traer insumos a la iglesia
+Es para ropa, alimentos no perecederos, enlatados, agua y gaseosa, aseo, pañales, colchonetas, cobijas, medicinas, gasas o curas.
+1. Pulsa «Traer insumos» y escribe qué es, cuánto traes y la talla, si tiene.
+2. Si de eso ya hay suficiente, te mostramos qué hace más falta. Tú decides.
+3. Llévalo a la iglesia. Cuando alguien lo recibe y lo cuenta, te llega un aviso.
+Mientras no lo entregues puedes pulsar «Ya no lo traigo». No se recibe dinero, alcohol, comida abierta ni nada vencido.
+## Donar una cosa para alguien
+Es para algo único, como un coche de bebé o una cuna.
 1. Pulsa «Donar algo» y escribe qué es y en qué estado está. Los pañales y las cosas de aseo deben estar cerrados.
 2. Cuando la oficina lo publique, recibes un aviso. Llévalo a la iglesia: no se entrega en tu casa ni en la de nadie.
 3. Cuando se entregue, recibes otro aviso.
@@ -228,7 +237,7 @@ La comunidad ve qué donaste, pero no tu nombre. Tú tampoco sabes quién lo rec
 1. Si lo ves en la lista, pulsa «Lo necesito». Si no está, pulsa «Pedir algo que necesito» y escribe qué es.
 2. Un pastor o la secretaría decide a quién se entrega. Te llega un aviso cuando haya respuesta.
 3. Cuando diga «Ya puedes recogerlo», ve a la iglesia. Después pulsa «Ya lo recibí».
-Lo que pides solo lo ven los pastores y la secretaría. No cuentes diagnósticos. Si es una emergencia, llama al 123.
+Lo que pides solo lo ven los pastores y la secretaría. Si hay que entregarte algo del inventario, la persona que lo entrega ve tu nombre y lo que recibes, no lo que escribiste. No cuentes diagnósticos. Si es una emergencia, llama al 123.
 ## Donar o pedir medicinas
 Para donar, marca «Es una medicina» y escribe la fecha de vencimiento. Solo se reciben cerradas y en su empaque. No se reciben las de control especial ni las que necesitan nevera.
 Las medicinas no aparecen en la lista de la comunidad. Una persona del área de la salud, nombrada por la iglesia, las revisa antes de entregarlas.
@@ -246,6 +255,14 @@ Los dos deben confirmar cada paso. Al entregarlo, los dos pulsan «Ya se entreg�
 Pulsa «Contar que algo salió mal». Lo leen la otra persona y los pastores, y un pastor los ayuda a hablarlo. La iglesia no garantiza el estado de las cosas ni responde por daños.
 ## Si te pidieron revisar medicinas
 Es para una persona del área de la salud que un pastor autorizó. En «Donaciones y préstamos» ves «Medicinas por revisar». Mira el empaque, la fecha y si exige fórmula, y pulsa «Está bien» o «No se puede entregar». No ves quién la donó ni quién la pidió.
+Las medicinas que llegan en cantidad están en «Abrir el inventario», «En la iglesia». Cuando una es para alguien, en «Entregas a personas» ves su nombre y qué recibe. Solo tú puedes entregarla: si exige fórmula, mírala, marca que la viste y no guardes copia.
+## Si te pidieron llevar el inventario
+Es para quien un pastor autorizó. En «Donaciones y préstamos», pulsa «Abrir el inventario».
+- «Por llegar»: lo que las personas dijeron que traen. Cuéntalo cuando llegue y pulsa «Ya llegó».
+- «En la iglesia»: lo que hay. Con «Anotar lo que llegó» registras lo que traen sin usar la aplicación.
+- «Entregas a personas»: lo que está separado para alguien. Pulsa «Ya se entregó» cuando lo recoja.
+- «Entregas hechas»: lo que salió para una institución o para una jornada de la iglesia.
+No ves las medicinas. Los nombres que leas allí no los cuentes a nadie.
 
 # Voluntariado | EVERYONE
 ## Para qué sirve
@@ -257,7 +274,7 @@ Los ministerios de la iglesia dicen qué ayuda necesitan, y tú te ofreces para 
 4. Cuando te respondan, recibes un aviso. Si te aceptaron, dice «Estás sirviendo aquí».
 Es para mayores de edad con la cuenta verificada. Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimiento en «Tus datos».
 ## Si dice «Tarea delicada»
-Son tareas con niños o adolescentes, con personas vulnerables, con dinero, de llevar personas en carro o de revisar medicinas. Antes de aceptarte, un pastor habla contigo y te autoriza. Ser miembro o estar bautizado no basta, y no es desconfianza: cuida a quien recibe el servicio y también a ti.
+Son tareas con niños o adolescentes, con personas vulnerables, con dinero, de llevar personas en carro, de revisar medicinas o de llevar el inventario de donaciones. Antes de aceptarte, un pastor habla contigo y te autoriza. Ser miembro o estar bautizado no basta, y no es desconfianza: cuida a quien recibe el servicio y también a ti.
 En «Voluntariado», «Tus autorizaciones», ves cuáles tienes, hasta cuándo y qué escribió el pastor.
 ## Quién sabe que te ofreciste
 Quien lidera el ministerio y los pastores ven tu nombre y tu mensaje. Las demás personas no ven la lista en la aplicación.
@@ -494,6 +511,8 @@ Quien quiere ofrecer su carro para ir a los encuentros te da su código. Revisa 
 Si le quitas la autorización, sus viajes se cancelan en unos minutos y avisamos a los pasajeros.
 ## Quién puede revisar medicinas
 Debe ser una persona del área de la salud nombrada por la iglesia. Mira su tarjeta profesional, sin guardar copia. Luego usa «Autorizar a otra persona» y elige «Revisar medicinas». Sin nadie autorizado no se puede entregar ninguna medicina.
+## Quién puede llevar el inventario
+Una persona de confianza que recibe, cuenta y entrega lo que la gente dona. Usa «Autorizar a otra persona» y elige «Llevar el inventario de donaciones». Verá el nombre de quien trae algo y de quien recoge, pero no las medicinas ni lo que las personas escribieron al pedir ayuda.
 
 # Rol: administrador de la iglesia | CHURCH_ADMIN
 ## Qué puedes hacer
@@ -536,7 +555,7 @@ La administración completa está en la web. En una pantalla grande aparece en e
 Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para ver lo que tiene:
 - «Comprobaciones»: verificaciones, profesiones por comprobar y representantes de menores.
 - «Fichas y datos»: fichas, importar desde Excel, invitaciones, solicitudes sobre datos y cifras.
-- «Cuidado»: personas nuevas, denuncias, peticiones de oración, visitas, y donaciones y préstamos.
+- «Cuidado»: personas nuevas, denuncias, peticiones de oración, visitas, donaciones y préstamos, e inventario de donaciones.
 - «Voluntariado»: pedir voluntarios y tareas delicadas.
 - «Publicaciones»: editar la agenda y editar Primeros Pasos.
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
@@ -658,11 +677,36 @@ Lo que es tuyo lo debe atender otra persona de la oficina.
 3. Cuando traigan una donación, pulsa «Ya llegó a la iglesia».
 ## Decidir a quién se entrega
 1. En «Personas que piden ayuda» está primero quien lleva más tiempo esperando. Cada vez que abres la lista queda registrado.
-2. Pulsa «Elegir qué se le entrega» y escoge una donación. Si no hay nada, puedes esperar o pulsar «No podemos ayudar» y escribir una respuesta amable.
+2. Pulsa «Elegir qué se le entrega» y escoge una donación, o pulsa «Elegir del inventario» y marca qué y cuánto. Si no hay nada, puedes esperar o pulsar «No podemos ayudar» y escribir una respuesta amable.
 3. Cuando la persona la recoja, pulsa «Ya se entregó». Ella también lo confirma.
 Si se arrepiente o no viene, pulsa «Liberar» para dársela a otra persona. No le digas a quien donó quién la recibió, ni al revés.
 ## Las medicinas
 Cuando llegan a la iglesia, le avisamos a la persona del área de la salud. No se pueden entregar hasta que las revise, ni vencidas. Si exige fórmula, pide la fórmula médica vigente y marca «Vi la fórmula médica vigente». No le tomes foto ni guardes copia. No recomiendes medicinas.
+
+# Llevar el inventario de donaciones | PASTOR, SECRETARY
+## Dónde está
+En la web, en «Administración», abre «Cuidado» y entra a «Inventario de donaciones». En la versión más reciente de la app, abre «Perfil», «Administración», «Inventario de donaciones». También lo ven, en parte, las personas que un pastor autorizó.
+## Decir qué se necesita
+1. En «Qué se necesita hoy», elige «Urgente», «Se necesita» o «Por ahora no, gracias» en cada categoría.
+2. Escribe una nota corta si ayuda. Por ejemplo: «Ya hay mucha ropa; ayúdanos con enlatados».
+3. Pulsa «Guardar». Cualquier persona lo lee en la web y en la app: no escribas nombres ni cantidades.
+## Recibir
+1. En «Por llegar» está lo que las personas dijeron que traen. Cuenta lo que llegó de verdad, corrige la cantidad y pulsa «Ya llegó».
+2. Si alguien trae algo sin avisar, usa «Anotar lo que llegó».
+3. En alimentos, bebidas y medicinas escribe la fecha de vencimiento del empaque.
+No recibas dinero, alcohol, comida abierta ni nada vencido. Si algo no se puede recibir, pulsa «No recibir» y escribe el motivo: la persona lo lee.
+## Corregir o descartar
+En «En la iglesia», abre algo y usa «Corregir cantidad» o «Descartar». Siempre se pide el motivo y queda tu nombre en «Ver movimientos». Te avisamos 30 días antes de que algo venza. Lo vencido no se puede entregar.
+## Entregar a una institución pública
+1. Pulsa «Nueva entrega» y elige «A una institución pública».
+2. Escribe la institución, el nombre y el cargo de quien recibe, y marca qué y cuánto sale.
+3. Pulsa «Registrar la entrega», abre «Ver acta» e imprímela para que las dos personas firmen. Se conserva 5 años.
+El acta nunca dice quién donó ni quién pidió ayuda.
+## Entregar dentro de la iglesia
+- A una persona que pidió ayuda: en «Donaciones y préstamos», «Personas que piden ayuda», pulsa «Elegir del inventario». Queda separado y se descuenta. Si no viene, pulsa «Liberar» y vuelve al inventario.
+- En una jornada para muchas personas: «Nueva entrega», «Dentro de la iglesia». Escribe para qué fue, sin nombres.
+## Medicinas
+Las revisa y las entrega a las personas solo quien es del área de la salud y está autorizado. Las que exigen fórmula nunca se reparten en una jornada: se entregan a cada persona cuando la muestra.
 
 # Mediar en un préstamo | PASTOR
 ## Cuando algo se dañó o no volvió

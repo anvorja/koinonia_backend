@@ -1,5 +1,6 @@
 package com.koinonia.sharing.api;
 
+import com.koinonia.sharing.model.Delivery;
 import com.koinonia.sharing.model.Gift;
 import com.koinonia.sharing.model.Loan;
 import com.koinonia.sharing.model.Need;
@@ -258,9 +259,12 @@ class SharingController {
         static OwnNeed of(GiveUseCase.Asked given) {
             final Need need = given.need();
             final Gift gift = need.status() == Need.Status.WAITING ? null : given.gift();
+            final Delivery delivery = given.delivery();
             return new OwnNeed(need.id(), need.what(), need.medicine(), need.status(),
-                    gift == null ? null : gift.title(), gift != null && gift.isReady(),
-                    gift != null && gift.isMedicine() && gift.medicine().prescription(), need.reason(),
+                    delivery != null ? delivery.describe() : gift == null ? null : gift.title(),
+                    gift != null && gift.isReady() || delivery != null,
+                    gift != null && gift.isMedicine() && gift.medicine().prescription()
+                            || delivery != null && delivery.needsPrescription(), need.reason(),
                     need.createdAt());
         }
     }

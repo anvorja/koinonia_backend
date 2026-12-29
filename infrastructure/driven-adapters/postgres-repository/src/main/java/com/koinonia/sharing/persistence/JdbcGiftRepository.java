@@ -21,8 +21,8 @@ import org.springframework.stereotype.Repository;
 class JdbcGiftRepository implements GiftRepository {
     private static final String GIFT = "SELECT id, giver_id, title, details, expires_on, prescription, checked_by, "
             + "status, at_church, reason, created_at, changed_at, version FROM sharing.gift ";
-    private static final String NEED = "SELECT id, account_id, gift_id, what, medicine, status, reason, created_at, "
-            + "changed_at, version FROM sharing.need ";
+    private static final String NEED = "SELECT id, account_id, gift_id, delivery_id, what, medicine, status, reason, "
+            + "created_at, changed_at, version FROM sharing.need ";
     private static final String BY_ID = "WHERE id = :id";
     private static final String LOCKED = " FOR UPDATE";
     private static final String ID = "id";
@@ -116,9 +116,10 @@ class JdbcGiftRepository implements GiftRepository {
     @Override
     public void addNeed(Need need) {
         with(jdbc.sql("""
-                INSERT INTO sharing.need (id, account_id, gift_id, what, medicine, status, reason, created_at,
-                                          changed_at, version)
-                VALUES (:id, :account, :gift, :what, :medicine, :status, :reason, :created, :changed, :version)"""),
+                INSERT INTO sharing.need (id, account_id, gift_id, delivery_id, what, medicine, status, reason,
+                                          created_at, changed_at, version)
+                VALUES (:id, :account, :gift, :delivery, :what, :medicine, :status, :reason, :created, :changed,
+                        :version)"""),
                 need).param("account", need.accountId()).param("what", need.what())
                 .param("medicine", need.medicine()).param("created", at(need.createdAt())).update();
     }
@@ -126,8 +127,8 @@ class JdbcGiftRepository implements GiftRepository {
     @Override
     public boolean updateNeed(Need need) {
         return with(jdbc.sql("""
-                UPDATE sharing.need SET gift_id = :gift, status = :status, reason = :reason, changed_at = :changed,
-                    version = :version
+                UPDATE sharing.need SET gift_id = :gift, delivery_id = :delivery, status = :status, reason = :reason,
+                    changed_at = :changed, version = :version
                 WHERE id = :id AND version = :version - 1"""), need).update() == 1;
     }
 
@@ -143,7 +144,7 @@ class JdbcGiftRepository implements GiftRepository {
                 DELETE FROM sharing.need n
                 WHERE n.status IN ('HANDED', 'CONFIRMED', 'DECLINED') AND n.changed_at < :ended
                    OR n.status = 'WAITING' AND n.changed_at < :forgotten
-                   OR n.status = 'ASSIGNED' AND n.changed_at < :forgotten AND NOT EXISTS (
+                   OR n.status = 'ASSIGNED' AND n.delivery_id IS NULL AND n.changed_at < :forgotten AND NOT EXISTS (
                           SELECT FROM sharing.gift g WHERE g.id = n.gift_id AND g.changed_at >= :forgotten)""")
                 .param("ended", at(ended)).param("forgotten", at(forgotten)).update();
         return needs + jdbc.sql("""
@@ -166,6 +167,7 @@ class JdbcGiftRepository implements GiftRepository {
 
     private static StatementSpec with(StatementSpec sql, Need need) {
         return sql.param(ID, need.id()).param("gift", need.giftId(), Types.OTHER)
+                .param("delivery", need.deliveryId(), Types.OTHER)
                 .param(STATUS, need.status().name()).param(REASON, need.reason(), Types.VARCHAR)
                 .param(CHANGED, at(need.changedAt())).param(VERSION, need.version());
     }
@@ -190,8 +192,8 @@ class JdbcGiftRepository implements GiftRepository {
 
     private static Need readNeed(ResultSet row, int index) throws SQLException {
         return new Need(row.getObject(ID, UUID.class), row.getObject("account_id", UUID.class),
-                row.getObject("gift_id", UUID.class), row.getString("what"), row.getBoolean("medicine"),
-                Need.Status.valueOf(row.getString(STATUS)), row.getString(REASON), instant(row, "created_at"),
-                instant(row, "changed_at"), row.getInt(VERSION));
+                row.getObject("gift_id", UUID.class), row.getObject("delivery_id", UUID.class),
+                row.getString("what"), row.getBoolean("medicine"), Need.Status.valueOf(row.getString(STATUS)),
+                row.getString(REASON), instant(row, "created_at"), instant(row, "changed_at"), row.getInt(VERSION));
     }
 }

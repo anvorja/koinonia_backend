@@ -50,17 +50,36 @@ public final class SharingException extends DomainException {
                 "Ya se entregó. Primero debe volver a su dueño.");
     }
 
+    public static SharingException notFit() {
+        return invalid("Solo recibimos medicinas cerradas, en su empaque, que no sean de control especial ni "
+                + "necesiten nevera. Confírmalo para continuar.");
+    }
+
+    public static SharingException notEnough(String left) {
+        return new SharingException("NOT_ENOUGH", ErrorKind.CONFLICT, "No alcanza. Solo hay " + left + ".");
+    }
+
+    public static SharingException notAllowed() {
+        return new SharingException("NOT_ALLOWED", ErrorKind.FORBIDDEN,
+                "Esto es para la oficina y para quienes un pastor autorizó.");
+    }
+
+    public static SharingException onlyHealth() {
+        return new SharingException("ONLY_HEALTH", ErrorKind.FORBIDDEN,
+                "Las medicinas las entrega la persona del área de la salud.");
+    }
+
     public static SharingException notChecked() {
         return new SharingException("NOT_CHECKED", ErrorKind.CONFLICT,
                 "Falta que la persona del área de la salud revise esta medicina.");
     }
 
     public static SharingException expired() {
-        return new SharingException("EXPIRED", ErrorKind.CONFLICT, "Esta medicina ya venció. No se puede entregar.");
+        return new SharingException("EXPIRED", ErrorKind.CONFLICT, "Ya venció. No se puede entregar.");
     }
 
     public static SharingException prescriptionNeeded() {
         return new SharingException("PRESCRIPTION_NEEDED", ErrorKind.INVALID,
-                "Esta medicina necesita fórmula médica vigente. Pídela y marca que la viste.");
+                "Se necesita fórmula médica vigente. Pídela y marca que la viste.");
     }
 }

@@ -26,7 +26,7 @@ GRANT SELECT, INSERT ON access.status_change, access.verification_change, people
     people.record_access, people.record_export, people.record_export_person, people.import_result, privacy.consent_event, events.event_change,
     safety.report_event, safety.report_access, family.minor_event, visits.visit_event,
     talents.talent_review, prayer.prayer_event, groups.group_event, volunteers.volunteer_event,
-    newcomers.welcome_event, territory.sector_change, trips.trip_event, care.care_event, sharing.sharing_event, welcome.content_change TO koinonia_api;
+    newcomers.welcome_event, territory.sector_change, trips.trip_event, care.care_event, sharing.movement, sharing.sharing_event, welcome.content_change TO koinonia_api;
 
 GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitation, access.role_assignment,
     access.scope, people.data_request, people.import_job, people.official_record,
@@ -35,7 +35,8 @@ GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitatio
 -- Temporary, drafts, or erased when the person asks for it.
 GRANT SELECT, INSERT, UPDATE, DELETE ON care.care_case, care.incident, care.visit, access.temporary_access, access.web_session, access.web_session_attributes,
     people.declaration, people.import_row, people.personal_data, events.church_event, events.sign_up,
-    safety.block, safety.hidden_profile, sharing.gift, sharing.loan, sharing.need, sharing.problem, sharing.thing, family.home, family.home_member, family.home_stay, family.minor, family.tie, nearby.home, newcomers.welcome,
+    safety.block, safety.hidden_profile, sharing.delivery, sharing.delivery_line, sharing.gift, sharing.loan, sharing.lot, sharing.need, sharing.problem,
+    sharing.supply_offer, sharing.thing, sharing.wanted, family.home, family.home_member, family.home_stay, family.minor, family.tie, nearby.home, newcomers.welcome,
     groups.attendance, groups.church_group, groups.interest, groups.meeting, groups.membership,
     notices.device, notices.notice, notices.silenced_topic, prayer.prayer, prayer.reminder, prayer.saved,
     talents.connection, talents.talent, trips.seat, trips.trip, volunteers.candidacy, volunteers.clearance, volunteers.opportunity,

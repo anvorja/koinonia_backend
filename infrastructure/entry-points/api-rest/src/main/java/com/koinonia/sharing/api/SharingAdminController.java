@@ -1,5 +1,6 @@
 package com.koinonia.sharing.api;
 
+import com.koinonia.sharing.model.Delivery;
 import com.koinonia.sharing.model.Gift;
 import com.koinonia.sharing.model.Need;
 import com.koinonia.sharing.usecase.AttendSharingUseCase;
@@ -161,17 +162,22 @@ class SharingAdminController {
 
     /**
      * @param giftId what they chose or receive; {@code null} without one
-     * @param ready  they may come for it
+     * @param ready    they may come for it
+     * @param prepared it is set apart in the inventory, and it is handed over from there
      */
     record AskedNeed(UUID id, String person, boolean mine, String what, boolean medicine, Need.Status status,
-                     UUID giftId, String gift, boolean ready, boolean prescription, Instant createdAt, int version) {
+                     UUID giftId, String gift, boolean ready, boolean prepared, boolean prescription,
+                     Instant createdAt, int version) {
         static AskedNeed of(AttendSharingUseCase.Asked given) {
             final Need need = given.need();
             final Gift gift = given.gift();
+            final Delivery delivery = given.delivery();
             return new AskedNeed(need.id(), given.person(), given.mine(), need.what(), need.medicine(),
-                    need.status(), gift == null ? null : gift.id(), gift == null ? null : gift.title(),
+                    need.status(), gift == null ? null : gift.id(),
+                    delivery != null ? delivery.describe() : gift == null ? null : gift.title(),
                     gift != null && need.status() == Need.Status.ASSIGNED && gift.isReady(),
-                    gift != null && gift.isMedicine() && gift.medicine().prescription(), need.createdAt(),
+                    delivery != null, gift != null && gift.isMedicine() && gift.medicine().prescription()
+                    || delivery != null && delivery.needsPrescription(), need.createdAt(),
                     need.version());
         }
 

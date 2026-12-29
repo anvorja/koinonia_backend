@@ -36,6 +36,11 @@ public class GatherNeedsOfficeUseCase implements NeedsOffice {
     }
 
     @Override
+    public boolean isOfficer(String subject) {
+        return caller(subject).attendsNeeds();
+    }
+
+    @Override
     public boolean isPastor(String subject) {
         return caller(subject).isPastor();
     }

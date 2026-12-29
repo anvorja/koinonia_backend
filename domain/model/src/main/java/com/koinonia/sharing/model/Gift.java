@@ -126,8 +126,7 @@ public record Gift(UUID id, UUID giverId, String title, String details, Medicine
          */
         public static Medicine offered(LocalDate expiresOn, boolean prescription, boolean fit) {
             if (!fit) {
-                throw SharingException.invalid("Solo recibimos medicinas cerradas, en su empaque, que no sean de "
-                        + "control especial ni necesiten nevera. Confírmalo para continuar.");
+                throw SharingException.notFit();
             }
             return new Medicine(expiresOn, prescription, null);
         }

@@ -1,138 +1,20 @@
 package com.koinonia.sharing.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.koinonia.access.Identity;
-import com.koinonia.access.NeedsOffice;
-import com.koinonia.access.People;
-import com.koinonia.access.Quotas;
 import com.koinonia.notices.NoticeKind;
-import com.koinonia.notices.SentNotices;
-import com.koinonia.notices.SentNotices.Sent;
-import com.koinonia.people.MinorRecords;
-import com.koinonia.privacy.Consents;
-import com.koinonia.privacy.Purpose;
-import com.koinonia.safety.Safeguards;
-import com.koinonia.shared.DomainException;
-import com.koinonia.shared.UnitOfWork;
 import com.koinonia.sharing.model.Gift;
 import com.koinonia.sharing.model.Loan;
 import com.koinonia.sharing.model.Need;
-import com.koinonia.sharing.model.SharingEvent;
 import com.koinonia.sharing.model.SharingEvent.Kind;
-import com.koinonia.sharing.model.SharingException;
 import com.koinonia.sharing.model.Thing;
 import com.koinonia.sharing.usecase.KeepSharingUseCase.Requirement;
-import com.koinonia.volunteers.MedicineCheckers;
-import java.lang.reflect.Proxy;
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.Supplier;
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class SharingUseCasesTest {
-    private static final UnitOfWork DIRECT = new UnitOfWork() {
-        @Override
-        public <T> T run(Supplier<T> work) {
-            return work.get();
-        }
-    };
-    private static final LocalDate TODAY = LocalDate.of(2026, 12, 29);
-    private static final String NOT_FOUND = "NOT_FOUND";
-    private static final String CHANGED = "SHARING_CHANGED";
-    private static final String INVALID = "INVALID_SHARING";
-    private static final String PHONE = "3001234567";
-    private static final String OFFICE = "ximena";
-    private static final String PASTOR = "pastor";
-
-    private final Map<String, UUID> accounts = new LinkedHashMap<>();
-    private final Set<UUID> strangers = new LinkedHashSet<>();
-    private final Set<UUID> withoutConsent = new LinkedHashSet<>();
-    private final Set<UUID> minors = new LinkedHashSet<>();
-    private final Set<UUID> hidden = new LinkedHashSet<>();
-    private final Set<UUID> apart = new LinkedHashSet<>();
-    private final Set<UUID> checkers = new LinkedHashSet<>();
-    private final SentNotices notices = new SentNotices();
-    private final InMemoryGifts gifts = new InMemoryGifts();
-    private final InMemoryLoans loans = new InMemoryLoans();
-    private Instant now = Instant.parse("2026-12-29T15:00:00Z");
-    private final Clock clock = new Clock() {
-        @Override
-        public ZoneId getZone() {
-            return ZoneOffset.UTC;
-        }
-
-        @Override
-        public Clock withZone(ZoneId zone) {
-            return this;
-        }
-
-        @Override
-        public Instant instant() {
-            return now;
-        }
-    };
-    private GiveUseCase give;
-    private AttendSharingUseCase attend;
-    private CheckMedicinesUseCase check;
-    private LendUseCase lend;
-    private MediateLoansUseCase mediate;
-    private ReviewSharingUseCase review;
-
-    @BeforeEach
-    void aChurch() {
-        for (final String name : List.of("ana", "beto", "caro", PASTOR, OFFICE, "nurse", "otherpastor")) {
-            accounts.put(name, UUID.randomUUID());
-        }
-        checkers.add(id("nurse"));
-        final People people = fake(People.class, (method, given) -> switch (method) {
-            case "caller" -> identity(id((String) given[0]));
-            case "isInCommunity" -> !strangers.contains(given[0]);
-            default -> ((Collection<?>) given[0]).stream().map(each -> identity((UUID) each)).toList();
-        });
-        final Set<String> pastors = Set.of(PASTOR, "otherpastor");
-        final NeedsOffice office = fake(NeedsOffice.class, (method, given) -> switch (method) {
-            case "officers" -> List.of(identity(id(PASTOR)), identity(id(OFFICE)));
-            case "pastors" -> List.of(identity(id(PASTOR)), identity(id("otherpastor")));
-            case "isPastor" -> pastors.contains(given[0]);
-            default -> {
-                if (!pastors.contains(given[0]) && !(method.equals("officer") && OFFICE.equals(given[0]))) {
-                    throw SharingException.onlyCommunity();
-                }
-                yield identity(id((String) given[0]));
-            }
-        });
-        final Consents consents = fake(Consents.class, (method, given) ->
-                withoutConsent.contains(given[0]) ? Set.of() : Set.of(Purpose.PERSONAL_DATA));
-        final Safeguards safeguards = fake(Safeguards.class, (method, given) -> method.equals("isProfileHidden")
-                ? hidden.contains(given[0]) : apart.contains(given[0]) || apart.contains(given[1]));
-        final MedicineCheckers medicineCheckers = fake(MedicineCheckers.class, (method, given) ->
-                method.equals("cleared") ? List.copyOf(checkers) : checkers.contains(given[0]));
-        final KeepSharingUseCase keep = new KeepSharingUseCase(people, fake(Quotas.class, (method, given) -> null),
-                office, consents, safeguards, fake(MinorRecords.class, (method, given) -> !minors.contains(given[0])),
-                loans, notices, clock);
-        give = new GiveUseCase(keep, gifts, DIRECT);
-        attend = new AttendSharingUseCase(keep, office, medicineCheckers, give, gifts, loans, DIRECT);
-        check = new CheckMedicinesUseCase(keep, medicineCheckers, give, attend, gifts, DIRECT);
-        lend = new LendUseCase(keep, loans, DIRECT);
-        mediate = new MediateLoansUseCase(keep, office, lend, loans, DIRECT);
-        review = new ReviewSharingUseCase(keep, give, lend, gifts, loans, DIRECT);
-    }
-
+class SharingUseCasesTest extends SharingFixture {
     @Test
     void aGiftReachesWhoNeedsItAndNeitherLearnsWhoTheOtherIs() {
         give.offer("ana", "Coche de bebé", null, null);
@@ -524,83 +406,8 @@ class SharingUseCasesTest {
         final KeepSharingUseCase keep = new KeepSharingUseCase(null, null, null, null, null, null, behind, notices,
                 clock);
         final int before = notices.all().size();
-        assertThat(new ReviewSharingUseCase(keep, give, new LendUseCase(keep, behind, DIRECT), gifts, behind, DIRECT)
-                .review()).isZero();
+        assertThat(new ReviewSharingUseCase(keep, give, new LendUseCase(keep, behind, DIRECT), gifts, behind,
+                store, supplies, DIRECT).review()).isZero();
         assertThat(notices.all()).hasSize(before);
-    }
-
-    private void publishThing() {
-        lend.offer("ana", "Taladro", "Con brocas", "Devolverlo limpio");
-        final Thing last = List.copyOf(loans.things.values()).getLast();
-        attend.publishThing(OFFICE, last.id(), 1);
-    }
-
-    /** From today until the day after tomorrow. */
-    private void lentToBeto() {
-        publishThing();
-        borrow("beto", 0, 2);
-        final UUID id = loanOf("beto").id();
-        lend.answer("ana", id, true, PHONE);
-        lend.confirm("ana", id, Loan.Status.ACCEPTED);
-        lend.confirm("beto", id, Loan.Status.ACCEPTED);
-    }
-
-    private void borrow(String who, int first, int last) {
-        lend.ask(who, thing().id(), TODAY.plusDays(first), TODAY.plusDays(last), "Para una mudanza", PHONE);
-    }
-
-    private Gift gift() {
-        return gifts.gifts.values().iterator().next();
-    }
-
-    private Gift lastGift() {
-        return List.copyOf(gifts.gifts.values()).getLast();
-    }
-
-    private Need need() {
-        return gifts.needs.values().iterator().next();
-    }
-
-    private Thing thing() {
-        return loans.things.values().iterator().next();
-    }
-
-    private Loan loanOf(String who) {
-        return loans.findByBorrower(id(who)).getFirst();
-    }
-
-    private List<Kind> kinds() {
-        return loans.log.stream().map(SharingEvent::kind).toList();
-    }
-
-    private List<Sent> told(String who) {
-        return notices.all().stream().filter(each -> each.equals(sent(NoticeKind.SHARING_CHANGED, who))).toList();
-    }
-
-    private Sent sent(NoticeKind kind, String who) {
-        return new Sent(kind, id(who));
-    }
-
-    private UUID id(String name) {
-        return accounts.get(name);
-    }
-
-    private Identity identity(UUID id) {
-        return new Identity(id, accounts.entrySet().stream().filter(each -> each.getValue().equals(id)).findFirst()
-                .orElseThrow().getKey(), "ABCD1234");
-    }
-
-    private static void rejected(String code, ThrowingCallable action) {
-        assertThatThrownBy(action).isInstanceOfSatisfying(DomainException.class,
-                each -> assertThat(each.getCode()).isEqualTo(code));
-    }
-
-    private static <T> T fake(Class<T> type, Answer answer) {
-        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type},
-                (self, method, given) -> answer.to(method.getName(), given)));
-    }
-
-    private interface Answer {
-        Object to(String method, Object[] given);
     }
 }
