@@ -344,7 +344,7 @@ Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
 Solo ves lo que tu rol puede abrir. El número amarillo junto a un grupo dice cuánto espera respuesta dentro de él.
 ## En la app del celular
-Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: ver cuántos pendientes hay, atender denuncias y suspender o reactivar una cuenta. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
+Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: ver cuántos pendientes hay, atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas y suspender o reactivar una cuenta. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
 Además del código, pulsa «Desbloquear» y usa tu huella o la clave de tu celular. La pide otra vez si dejas la app más de un minuto. Si tu celular no tiene bloqueo, ponle uno en sus ajustes. Koinonía nunca recibe tu huella.
 ## Si cambias de teléfono
 Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.
@@ -358,6 +358,9 @@ Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, a
 5. Escribe cómo confirmaste quién es, por ejemplo, «Cédula y acta de bautismo». Se pide también la primera vez, para que después se sepa en qué se basó la ficha. Queda en el historial.
 Cuando alguien envía su solicitud, te llega un aviso a la campana, y al celular si activaste los avisos. El número junto a «Verificaciones» y la lista se actualizan solos en menos de un minuto, mientras tengas la página a la vista. La persona recibe un aviso cuando respondes.
 Si aparece un aviso de posible repetida, la verificación todavía no se guardó: revisa la otra ficha y confirma solo si es otra persona. Terminaste cuando desaparece de la lista.
+## Responder desde el celular
+En la versión más reciente de la app, abre «Perfil», «Administración», «Verificaciones», o toca el aviso. Los pasos son los mismos. Si no aparece la ficha de la persona, pulsa «Buscar otra ficha por nombre».
+Al crear una ficha en el celular solo se guarda lo que la persona declaró. La dirección, el barrio, el correo y lo demás se completan después en «Fichas», en la web.
 ## No aceptar
 Pulsa «No aceptar» y escribe el motivo. La persona lo lee y puede corregir y enviar de nuevo.
 ## Invitar a alguien que ya conoces
@@ -414,8 +417,9 @@ Si cambia la custodia, pulsa «Terminar representación»: el adulto deja de ver
 1. En «Visitas» está primero quien lleva más tiempo esperando.
 2. Escribe el código de la cuenta de quien va a ir. Debe tener un rol de pastor, secretaría, protección o líder.
 3. Cuando termine, pulsa «Ya se hizo». Si no se va a hacer, pulsa «Cancelar visita».
+En la versión más reciente de la app están en «Perfil», «Administración», «Visitas». Ahí pulsa primero «Elegir quién va» para escribir el código.
 ## Abrir una para quien no usa la aplicación
-Desde su ficha, pulsa «Abrir una visita». Hazlo solo si la persona la pidió. La ficha debe tener la dirección.
+En la web, desde su ficha, pulsa «Abrir una visita». Hazlo solo si la persona la pidió. La ficha debe tener la dirección.
 ## Cuidar la dirección
 Cada vez que alguien la abre queda registrado. No la envíes por chat: quien va la ve en su cuenta. No escribas en ninguna parte la enfermedad de la persona.
 
@@ -507,7 +511,7 @@ En «Grupos, ministerios y sectores», ciérralo. Deja de verse en ese momento, 
 
 # Leer las peticiones de oración | PASTOR
 ## Publicar o devolver una
-1. En la web, en «Administración», abre «Cuidado» y entra a «Peticiones de oración». En la app del celular solo te llega el aviso.
+1. En la web, en «Administración», abre «Cuidado» y entra a «Peticiones de oración». En la versión más reciente de la app, abre «Perfil», «Administración», «Peticiones de oración», o toca el aviso.
 2. Lee la petición completa. No la publiques si nombra a otra persona, cuenta algo íntimo de alguien o trae teléfonos, direcciones o cuentas.
 3. Pulsa «Publicar», o «Devolver» y escribe qué debe cambiar. La persona lee ese texto.
 La tuya la revisa otra persona.
