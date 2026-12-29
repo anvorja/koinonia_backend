@@ -99,9 +99,9 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
     }
 
-    /** May be sent to the home of someone who wants to be visited. */
+    /** May be sent to the home of someone who wants to be visited. A technical account goes nowhere. */
     public boolean visitsPeople() {
-        return attendsReports() || verifiesPeople() || isScoped();
+        return this != SUPER_ADMIN && (attendsReports() || verifiesPeople() || isScoped());
     }
 
     /** May publish and cancel what is in the agenda of the church. */

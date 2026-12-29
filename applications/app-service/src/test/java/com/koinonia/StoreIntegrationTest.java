@@ -68,8 +68,9 @@ class StoreIntegrationTest extends IntegrationTest {
         assertThat(body(open)).contains("CLOTHES", "NEEDED").doesNotContain("731", "Camiseta", "ENOUGH");
         for (final String who : List.of(MARCELA, SUPER_ADMIN)) {
             assertThat(send(HttpMethod.GET, who, STORE, "")).hasStatus(HttpStatus.FORBIDDEN);
-            assertThat(body(send(HttpMethod.GET, who, "/me/store", ""))).contains("\"works\":false");
         }
+        assertThat(body(send(HttpMethod.GET, MARCELA, "/me/store", ""))).contains("\"works\":false");
+        assertThat(send(HttpMethod.GET, SUPER_ADMIN, "/me/store", "")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(send(HttpMethod.PUT, KEEPER, "/admin/wanted", "{\"category\":\"FOOD\",\"level\":\"NEEDED\"}"))
                 .hasStatus(HttpStatus.FORBIDDEN);
     }

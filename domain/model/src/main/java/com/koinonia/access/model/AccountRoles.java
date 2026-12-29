@@ -40,8 +40,9 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return !effective().equals(held());
     }
 
+    /** The super administrator only runs the platform: to take part, that person has an account of their own. */
     public boolean canUseCommunity() {
-        return account.canUseCommunity() || effective().contains(Role.SUPER_ADMIN);
+        return !superAdmin && account.canUseCommunity();
     }
 
     public Set<Role> grantable() {

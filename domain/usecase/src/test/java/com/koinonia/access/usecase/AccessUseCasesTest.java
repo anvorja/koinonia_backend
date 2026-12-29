@@ -1,6 +1,7 @@
 package com.koinonia.access.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.koinonia.access.model.Account;
@@ -39,7 +40,8 @@ class AccessUseCasesTest {
     @Test
     void otherModulesLearnWhoSomeoneIsButOnlyTheOfficeKeepsRecords() {
         final IdentifyPeopleUseCase people = new IdentifyPeopleUseCase(accounts, resolve,
-                new ResolveRolesUseCase(new InMemoryRoles(), () -> Set.of("boss"), () -> true, Clock.systemUTC()));
+                new ResolveRolesUseCase(new InMemoryRoles(), () -> Set.of("boss"), () -> true, Clock.systemUTC()),
+                () -> Set.of("boss"));
         store("ana", AccountStatus.ACTIVE, VerificationStatus.VERIFIED);
         store("boss", AccountStatus.ACTIVE, VerificationStatus.VERIFIED);
         store("luis", AccountStatus.ACTIVE, VerificationStatus.NOT_STARTED);
@@ -49,6 +51,15 @@ class AccessUseCasesTest {
         assertThat(people.isInCommunity(people.caller("ana").id())).isTrue();
         assertThat(people.isInCommunity(people.caller("luis").id())).isFalse();
         assertThat(people.isInCommunity(UUID.randomUUID())).isFalse();
+        assertThat(people.isInCommunity(people.caller("boss").id())).isFalse();
+        assertThat(people.everyone()).containsExactly(people.caller("ana").id());
+    }
+
+    @Test
+    void whoRunsThePlatformTakesNoPartWithThatAccount() {
+        final KeepTechnicalAccountsOutUseCase keepOut = new KeepTechnicalAccountsOutUseCase(() -> Set.of("boss"));
+        assertThatThrownBy(() -> keepOut.check("boss")).hasMessageContaining("cuenta personal");
+        assertThatCode(() -> keepOut.check("ana")).doesNotThrowAnyException();
     }
 
     @Test
@@ -66,7 +77,7 @@ class AccessUseCasesTest {
         assertThat(access.isGranted("desconocida")).isFalse();
         assertThat(access.isGranted(null)).isFalse();
         store("boss", AccountStatus.ACTIVE, VerificationStatus.NOT_STARTED);
-        assertThat(access.isGranted("boss")).isTrue();
+        assertThat(access.isGranted("boss")).isFalse();
     }
 
     private void store(String subject, AccountStatus status, VerificationStatus verification) {
