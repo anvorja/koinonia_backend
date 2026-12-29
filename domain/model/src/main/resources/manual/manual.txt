@@ -48,6 +48,21 @@ Para inscribirte necesitas ingresar, tener tu nombre en Perfil, activar «Guarda
 ## Conocer la iglesia
 En «Primeros Pasos» hay textos cortos para quien llega por primera vez. Un pastor los aprueba antes de publicarlos.
 
+# Si eres nuevo en la iglesia | EVERYONE
+## Pedir que te acompañen
+1. En Inicio, baja hasta «Te acompañamos» y ábrelo. También está en Primeros Pasos.
+2. Elige cómo prefieres que te contactemos: WhatsApp, llamada o en persona en la iglesia.
+3. Si quieres, marca lo que te interesa y escribe un mensaje.
+4. Confirma que eres mayor de edad y pulsa «Pedir que me acompañen».
+No necesitas la cuenta verificada, pero sí tener activo «Guardar mis datos» en «Privacidad». Si eres menor de edad, pídelo con el adulto que te representa.
+## Qué pasa después
+Alguien del equipo de bienvenida te contacta. En «Te acompañamos» ves quién es y el próximo paso que acordaron. Te avisamos cuando haya una novedad.
+Lo que marcas en «Qué te interesa» son ideas, no etapas que cumplir. Lo cambias cuando quieras con «Cambiar lo que pedí».
+## Quién ve lo que escribes
+Tu teléfono y tu mensaje los ve solo quien te acompaña. El resto del equipo ve tu nombre, cómo prefieres que te contacten y lo que te interesa.
+## Si ya no lo necesitas
+Pulsa «Ya no lo necesito». No tienes que dar explicaciones y borramos tu solicitud en ese momento.
+
 # Tus datos y tu privacidad | EVERYONE
 ## Todo empieza apagado
 En «Perfil», «Privacidad», cada permiso se activa por separado. Puedes usar la aplicación sin activar ninguno y cambiar de opinión cuando quieras. Ahí mismo ves cómo te ve la comunidad.
@@ -265,13 +280,13 @@ Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito 
 
 # Rol: pastor | PASTOR
 ## Qué puedes hacer
-Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios y dices quién puede hacer tareas delicadas.
+Todo lo de la oficina: verificar personas, llevar las fichas, publicar la agenda y dar roles. Además apruebas los textos de Primeros Pasos, atiendes denuncias, suspendes cuentas, pides voluntarios, organizas quién acompaña a los nuevos y dices quién puede hacer tareas delicadas.
 ## Qué roles puedes dar
 Todos, menos administrador de la iglesia, administrador técnico y superadministrador. También puedes nombrar a otro pastor.
 
 # Rol: secretaría | SECRETARY
 ## Qué puedes hacer
-Verificar personas, llevar las fichas, importar desde Excel, dar acceso, responder solicitudes, comprobar profesiones, confirmar representantes de menores, organizar visitas, publicar la agenda y escribir borradores de Primeros Pasos.
+Verificar personas, llevar las fichas, importar desde Excel, dar acceso, responder solicitudes, comprobar profesiones, confirmar representantes de menores, organizar visitas, acompañar a personas nuevas, publicar la agenda y escribir borradores de Primeros Pasos.
 ## Qué roles puedes dar
 Equipo de bienvenida, líder de ministerio, coordinador territorial y líder de grupo.
 ## Qué no puedes hacer
@@ -287,7 +302,9 @@ No suspendes cuentas: pídeselo a un pastor. Tampoco ves las fichas ni das roles
 
 # Rol: equipo de bienvenida | WELCOME_TEAM
 ## Qué puedes hacer
-Escribir los textos de Primeros Pasos. Quedan como borrador hasta que un pastor los aprueba.
+- Acompañar a quienes son nuevos en la iglesia y registrar a quien nos visita.
+- Escribir los textos de Primeros Pasos. Quedan como borrador hasta que un pastor los aprueba.
+Como ves teléfonos de otras personas, este rol necesita un código además de la clave.
 
 # Rol: líder de ministerio | MINISTRY_LEADER
 ## Qué puedes hacer
@@ -392,7 +409,7 @@ Dar y quitar el rol de administrador técnico en «Personas y roles». No necesi
 ## Qué no puedes hacer
 Ves el nombre y el código de las cuentas, pero no fichas, denuncias ni otros datos, y no das roles de la iglesia. Así, quien mantiene el sistema no entra a la vida de la comunidad.
 
-# Entrar a la administración | PASTOR, SECRETARY, CARE_TEAM, CHURCH_ADMIN, TECHNICAL_ADMIN
+# Entrar a la administración | PASTOR, SECRETARY, CARE_TEAM, WELCOME_TEAM, CHURCH_ADMIN, TECHNICAL_ADMIN
 ## Confirmar tu ingreso
 Tu rol cuida información de otras personas, así que necesitas tu clave y un código que cambia cada 30 segundos. Sin ese código puedes ingresar, pero tu rol no funciona.
 ## La primera vez
@@ -406,13 +423,13 @@ La administración completa está en la web. En una pantalla grande aparece en e
 Si tu rol abre muchas secciones, están en grupos. Toca el nombre del grupo para ver lo que tiene:
 - «Comprobaciones»: verificaciones, profesiones por comprobar y representantes de menores.
 - «Fichas y datos»: fichas, importar desde Excel, invitaciones, solicitudes sobre datos y cifras.
-- «Cuidado»: denuncias, peticiones de oración y visitas.
+- «Cuidado»: personas nuevas, denuncias, peticiones de oración y visitas.
 - «Voluntariado»: pedir voluntarios y tareas delicadas.
 - «Publicaciones»: editar la agenda y editar Primeros Pasos.
 - «Roles y grupos»: personas y roles, los grupos, ministerios y sectores, y las propuestas de grupos.
 Solo ves lo que tu rol puede abrir. El número amarillo junto a un grupo dice cuánto espera respuesta dentro de él.
 ## En la app del celular
-Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas, decidir propuestas de grupos, autorizar tareas delicadas, dar o quitar roles, suspender o reactivar una cuenta, consultar fichas y corregir o cancelar encuentros. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
+Con la versión más reciente, abre «Perfil» y toca «Administración». Sirve para lo urgente cuando no tienes un computador cerca: atender denuncias, responder verificaciones, leer peticiones de oración, organizar visitas, decidir propuestas de grupos, autorizar tareas delicadas, acompañar a personas nuevas, dar o quitar roles, suspender o reactivar una cuenta, consultar fichas y corregir o cancelar encuentros. Solo ves lo que tu rol puede abrir. Lo que aparece en «Por ahora, desde la web» se atiende en la web.
 Además del código, pulsa «Desbloquear» y usa tu huella o la clave de tu celular. La pide otra vez si dejas la app más de un minuto. Si tu celular no tiene bloqueo, ponle uno en sus ajustes. Koinonía nunca recibe tu huella.
 ## Si cambias de teléfono
 Pasa antes tu cuenta a la app del teléfono nuevo. Si ya perdiste el anterior, avisa a quien administra el sistema.
@@ -481,6 +498,29 @@ Pide ver el diploma o la tarjeta profesional. Escribe cuál es y quién lo expid
 3. Si el menor ya tiene ficha, elígela. Si no, se crea una nueva.
 4. Escribe qué documento viste, sin el número, y pulsa «Confirmar».
 Si cambia la custodia, pulsa «Terminar representación»: el adulto deja de ver la ficha enseguida.
+
+# Acompañar a personas nuevas | PASTOR, SECRETARY, WELCOME_TEAM
+## Dónde está
+En la web, en «Administración», entra a «Personas nuevas». Si ves grupos, está en «Cuidado». En la versión más reciente de la app, abre «Perfil», «Administración», «Personas nuevas», o toca el aviso.
+## Registrar a quien nos visita
+1. Pulsa «Registrar a un visitante».
+2. Escribe su nombre, cómo prefiere que le contacten y su teléfono.
+3. Pregúntale si nos da permiso para guardar esos datos y contactarle, y márcalo. Sin ese permiso no se guarda nada.
+Es para mayores de edad que no usan la aplicación. Si viene un menor, registra al adulto que lo trae.
+## Acompañar
+1. En «Esperan a alguien», pulsa «Yo le acompaño». Ahí ves su teléfono y su mensaje.
+2. Escríbele o llámale. Preséntate y di que eres de la iglesia.
+3. Pulsa «Ya hablamos» y, si acordaron algo, escribe el próximo paso.
+Quien usa la aplicación lee ese próximo paso. No escribas allí nada privado de esa persona ni lo que te contó.
+Con «Abrir WhatsApp» le escribes sin guardar su número. La otra persona verá el tuyo.
+## Si no puedes seguir
+Pulsa «Que siga otra persona». Vuelve a la lista de espera y ya no ves su teléfono.
+## Terminar
+Cuando ya no lo necesite, pulsa «Terminar». Borramos sus datos de esta lista y no se puede deshacer.
+## Los recordatorios
+Avisamos si nadie contacta a alguien en 2 días, o si pasaron 14 desde la última conversación. Lo que nadie toca en 180 días se borra.
+Acompañar es escuchar y orientar. No presiones, no pongas metas ni plazos.
+Un pastor también ve quién acompaña a cada persona y puede cambiarlo con «Elegir quién acompaña».
 
 # Organizar visitas | PASTOR, SECRETARY
 ## Atender a quien pide una visita

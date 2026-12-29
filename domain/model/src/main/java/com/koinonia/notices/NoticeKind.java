@@ -25,7 +25,11 @@ public enum NoticeKind {
     SERVICE_OFFERED("Alguien quiere servir", "Una persona se ofreció para servir en tu ministerio. Decide."),
     SERVICE_LEFT("Un cupo para servir quedó libre", "Una persona dejó de servir en tu ministerio."),
     SERVICE_CHANGED("Novedad en un servicio", "Hay una novedad sobre tu servicio en la iglesia."),
-    CLEARANCE_WAITING("Autorización por revisar", "Una persona se ofreció para una tarea delicada. Revísala.");
+    CLEARANCE_WAITING("Autorización por revisar", "Una persona se ofreció para una tarea delicada. Revísala."),
+    WELCOME_WAITING("Alguien nuevo espera", "Una persona nueva quiere que la acompañen. Mira si puedes."),
+    WELCOME_FOLLOW_UP("Acompañamiento pendiente", "Una persona nueva espera noticias tuyas."),
+    WELCOME_WITHDRAWN("Acompañamiento terminado", "Una persona que acompañabas ya no lo necesita."),
+    WELCOME_CHANGED("Novedad en tu bienvenida", "Hay una novedad sobre quien te acompaña en la iglesia.");
 
     private final String title;
     private final String text;

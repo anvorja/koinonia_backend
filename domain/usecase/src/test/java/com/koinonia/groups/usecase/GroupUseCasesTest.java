@@ -617,6 +617,11 @@ class GroupUseCasesTest {
         }
 
         @Override
+        public void askForCompany(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void signUpForEvent(String subject) {
         }
 

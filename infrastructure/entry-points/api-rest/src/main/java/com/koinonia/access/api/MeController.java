@@ -91,6 +91,7 @@ class MeController {
      * @param approvesGroups whether the caller decides which groups are of the church
      * @param organizesService whether the caller asks for people to serve, in the ministries they lead or in all
      * @param clearsVolunteers whether the caller lets people do delicate tasks, in any ministry
+     * @param welcomesPeople whether the caller accompanies who is new
      * @param editsAgenda whether the caller may publish in the agenda
      * @param writesWelcome whether the caller may prepare the texts of the first steps
      * @param approvesWelcome whether the caller may publish those texts
@@ -100,7 +101,7 @@ class MeController {
                       Set<Role> roles, List<Responsibility> responsibilities, Set<Role> grantableRoles,
                       boolean verifiesPeople, boolean suspendsPeople, boolean attendsReports, boolean reviewsPrayers,
                       boolean approvesGroups, boolean organizesService, boolean clearsVolunteers,
-                      boolean editsAgenda, boolean writesWelcome, boolean approvesWelcome,
+                      boolean welcomesPeople, boolean editsAgenda, boolean writesWelcome, boolean approvesWelcome,
                       boolean secondFactorNeeded) {
         static MeResponse of(AccountRoles caller, Map<UUID, Scope> scopes) {
             final Account account = caller.account();
@@ -112,7 +113,8 @@ class MeController {
                                     scopes.get(given.scopeId()).name())).toList(),
                     caller.grantable(), caller.verifiesPeople(), caller.suspendsPeople(),
                     caller.attendsReports(), caller.reviewsPrayers(), caller.approvesGroups(),
-                    caller.organizesService(), caller.clearsVolunteers(), caller.editsAgenda(),
+                    caller.organizesService(), caller.clearsVolunteers(), caller.welcomesPeople(),
+                    caller.editsAgenda(),
                     caller.writesWelcome(), caller.approvesWelcome(), caller.needsSecondFactor());
         }
     }

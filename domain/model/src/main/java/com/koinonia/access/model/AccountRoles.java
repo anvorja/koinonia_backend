@@ -148,6 +148,19 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean welcomesPeople() {
+        return effective().stream().anyMatch(Role::welcomesPeople);
+    }
+
+    public AccountRoles requireWelcomer() {
+        require(welcomesPeople());
+        return this;
+    }
+
+    public boolean coordinatesWelcome() {
+        return effective().stream().anyMatch(Role::coordinatesWelcome);
+    }
+
     public boolean editsAgenda() {
         return effective().stream().anyMatch(Role::editsAgenda);
     }

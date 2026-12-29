@@ -46,7 +46,7 @@ public enum Role {
     /** Gives power over other people or reaches their data, so a stolen password must not be enough to use it. */
     public boolean needsSecondFactor() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY || this == CARE_TEAM
-                || this == CHURCH_ADMIN || this == TECHNICAL_ADMIN;
+                || this == WELCOME_TEAM || this == CHURCH_ADMIN || this == TECHNICAL_ADMIN;
     }
 
     /** May take away the access of a whole account, and give it back. */
@@ -92,6 +92,16 @@ public enum Role {
     /** May publish and cancel what is in the agenda of the church. */
     public boolean editsAgenda() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;
+    }
+
+    /** May accompany who is new in the church, and read the phone they left for that. */
+    public boolean welcomesPeople() {
+        return coordinatesWelcome() || this == SECRETARY || this == WELCOME_TEAM;
+    }
+
+    /** May say who accompanies each one. */
+    public boolean coordinatesWelcome() {
+        return this == SUPER_ADMIN || this == PASTOR;
     }
 
     /** May prepare the texts of the first steps. */

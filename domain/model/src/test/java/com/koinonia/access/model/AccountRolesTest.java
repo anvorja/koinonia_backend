@@ -237,4 +237,14 @@ class AccountRolesTest {
                         role.isScoped() ? UUID.randomUUID() : null, null, NOW, null)).toList();
         return new AccountRoles(account, assignments, false, true);
     }
+
+    @Test
+    void theWelcomeTeamAccompaniesAndAPastorCoordinates() {
+        final AccountRoles team = with(VerificationStatus.VERIFIED, Role.WELCOME_TEAM);
+        assertThat(team.requireWelcomer().coordinatesWelcome()).isFalse();
+        assertThat(with(VerificationStatus.VERIFIED, Role.PASTOR).requireWelcomer().coordinatesWelcome()).isTrue();
+        final AccountRoles leader = with(VerificationStatus.VERIFIED, Role.GROUP_LEADER);
+        assertThat(leader.welcomesPeople()).isFalse();
+        assertThatThrownBy(leader::requireWelcomer).isInstanceOf(RoleChangeException.class);
+    }
 }

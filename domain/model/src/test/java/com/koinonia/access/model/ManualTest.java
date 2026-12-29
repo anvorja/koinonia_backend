@@ -52,6 +52,7 @@ class ManualTest {
         assertThat(titles.contains("Aprobar grupos")).isEqualTo(role.approvesGroups());
         assertThat(titles.contains("Pedir voluntarios")).isEqualTo(role.organizesService());
         assertThat(titles.contains("Autorizar tareas delicadas")).isEqualTo(role.clearsVolunteers());
+        assertThat(titles.contains("Acompañar a personas nuevas")).isEqualTo(role.welcomesPeople());
         assertThat(titles.contains("Dirigir tu grupo"))
                 .isEqualTo(role == Role.GROUP_LEADER || role == Role.SUPER_ADMIN);
         assertThat(titles.contains("Atender denuncias")).isEqualTo(role.attendsReports());

@@ -23,4 +23,6 @@ public interface Quotas {
     void signUpForEvent(String subject);
 
     void offerService(String subject);
+
+    void askForCompany(String subject);
 }
