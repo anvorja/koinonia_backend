@@ -69,6 +69,16 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR;
     }
 
+    /** May say what any ministry needs, and let someone do delicate tasks, such as caring for children. */
+    public boolean clearsVolunteers() {
+        return this == SUPER_ADMIN || this == PASTOR;
+    }
+
+    /** May ask for people to serve; who leads a ministry, only in that one. */
+    public boolean organizesService() {
+        return clearsVolunteers() || this == MINISTRY_LEADER;
+    }
+
     /** May confirm who a person is, by inviting them or by verifying their account. */
     public boolean verifiesPeople() {
         return this == SUPER_ADMIN || this == PASTOR || this == SECRETARY;

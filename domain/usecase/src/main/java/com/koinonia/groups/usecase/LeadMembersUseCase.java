@@ -83,6 +83,18 @@ public class LeadMembersUseCase {
         });
     }
 
+    /** The leader makes the group in WhatsApp. Whoever does not want to be there still belongs to this one. */
+    public void chatAt(String subject, UUID id, String link) {
+        requireLeader(subject, id);
+        unitOfWork.run(() -> {
+            if (!groups.update(groups.findForChange(id).orElseThrow(GroupException::notFound)
+                    .chatAt(link, clock.instant()))) {
+                throw GroupException.changed();
+            }
+            return id;
+        });
+    }
+
     private void requireAble(UUID accountId, Group group) {
         if (group.isPaused()) {
             throw GroupException.paused();

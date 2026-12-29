@@ -130,6 +130,24 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean clearsVolunteers() {
+        return effective().stream().anyMatch(Role::clearsVolunteers);
+    }
+
+    public AccountRoles requireVolunteerClearer() {
+        require(clearsVolunteers());
+        return this;
+    }
+
+    public boolean organizesService() {
+        return effective().stream().anyMatch(Role::organizesService);
+    }
+
+    public AccountRoles requireServiceOrganizer() {
+        require(organizesService());
+        return this;
+    }
+
     public boolean editsAgenda() {
         return effective().stream().anyMatch(Role::editsAgenda);
     }

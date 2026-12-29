@@ -92,7 +92,8 @@ public class JoinGroupsUseCase {
                     knowsHost && group.hostId() != null ? names.get(group.hostId()) : null,
                     inside && (!group.isPaused() || group.isHostedBy(caller)) ? group.place() : null, status,
                     leading, group.isHostedBy(caller), caller.equals(group.proposedBy()),
-                    leading ? waiting(group.id()) : 0));
+                    leading ? waiting(group.id()) : 0,
+                    inside && !group.isPaused() || leading ? group.chat() : null));
         }
         return result.stream().sorted(Comparator.comparing(Own::name, String.CASE_INSENSITIVE_ORDER)).toList();
     }
@@ -167,9 +168,11 @@ public class JoinGroupsUseCase {
      * @param host    {@code null} when nobody hosts it or the reader may not know who
      * @param place   {@code null} when the reader may not know it; while it is paused only its host does
      * @param waiting how many asked to join, only for the leader
+     * @param chat    {@code null} when there is none or the reader may not know it
      */
     public record Own(Group group, String name, int spots, List<Identity> leaders, Identity host, String place,
-                      Membership.Status status, boolean leading, boolean hosting, boolean proposed, int waiting) {
+                      Membership.Status status, boolean leading, boolean hosting, boolean proposed, int waiting,
+                      String chat) {
         @Override
         public String toString() {
             return "Own[" + group + "]";

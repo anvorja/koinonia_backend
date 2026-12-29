@@ -112,6 +112,13 @@ class GroupController {
         hostGroups.leave(principal.getName(), id);
     }
 
+    /** Only its leader. Without a link there is no group. */
+    @PutMapping("/groups/{id}/chat")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void chat(Principal principal, @PathVariable UUID id, @RequestBody ChatBody body) {
+        leadMembers.chatAt(principal.getName(), id, body.link());
+    }
+
     @GetMapping("/groups/{id}/members")
     List<PersonResponse> people(Principal principal, @PathVariable UUID id) {
         return leadMembers.people(principal.getName(), id).stream().map(PersonResponse::of).toList();
@@ -203,7 +210,8 @@ class GroupController {
                        @JsonFormat(pattern = "HH:mm") LocalTime time, int capacity, int spots,
                        List<String> leaders, String host, boolean hostAgreed, String place, GroupStatus state,
                        boolean paused, String pausedWhy, String note, Membership.Status status,
-                       boolean leading, boolean hosting, boolean proposed, int waiting, int version) {
+                       boolean leading, boolean hosting, boolean proposed, int waiting, String chat,
+                       int version) {
         static OwnResponse of(JoinGroupsUseCase.Own own) {
             final Group group = own.group();
             final Group.Details details = group.details();
@@ -213,12 +221,15 @@ class GroupController {
                     own.host() == null ? null : own.host().displayName(), group.hostAgreed(), own.place(),
                     group.status(), group.isPaused(), own.leading() ? group.pausedWhy() : null,
                     own.proposed() ? group.note() : null, own.status(), own.leading(), own.hosting(),
-                    own.proposed(), own.waiting(), group.version());
+                    own.proposed(), own.waiting(), own.chat(), group.version());
         }
     }
 
     /** @param time {@code null} for the usual one */
     record MeetingBody(LocalTime time, String topic, boolean cancelled) {
+    }
+
+    record ChatBody(String link) {
     }
 
     record AttendanceBody(boolean going) {

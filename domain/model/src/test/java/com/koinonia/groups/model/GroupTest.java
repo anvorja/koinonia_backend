@@ -94,6 +94,19 @@ class GroupTest {
     }
 
     @Test
+    void onlyAnOfficialOneHasAWhatsAppGroup() {
+        final Group proposed = Group.atHome(ana, DETAILS, "Calle falsa 123", NOW);
+        assertThatThrownBy(() -> proposed.chatAt("https://chat.whatsapp.com/ABCDEF123456", NOW))
+                .isInstanceOf(GroupException.class);
+        final Group official = proposed.approve(NOW);
+        final Group linked = official.chatAt("https://chat.whatsapp.com/ABCDEF123456?mode=ems", NOW);
+        assertThat(linked.chat()).isEqualTo("https://chat.whatsapp.com/ABCDEF123456");
+        assertThat(linked.version()).isEqualTo(official.version() + 1);
+        assertThatThrownBy(() -> linked.chatAt("https://otra.test/x", NOW)).hasMessageContaining("WhatsApp");
+        assertThat(linked.chatAt(null, NOW).chat()).isNull();
+    }
+
+    @Test
     void incompleteDetailsAreExplained() {
         for (final Group.Details wrong : List.of(details("a", 8), details(null, 8), details("Norte", 1),
                 details("Norte", 51), details("x".repeat(81), 8),

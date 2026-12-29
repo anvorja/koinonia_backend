@@ -42,6 +42,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> ORGANIZERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, CHURCH_ADMIN);
     private static final Set<Role> WRITERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, Role.WELCOME_TEAM);
     private static final Set<Role> PROTECTORS = EnumSet.of(SUPER_ADMIN, PASTOR, Role.CARE_TEAM);
+    private static final Set<Role> MINISTRIES = EnumSet.of(SUPER_ADMIN, PASTOR, Role.MINISTRY_LEADER);
     private static final String EVENT = "{\"title\":\" \",\"weeks\":1,\"publish\":false,\"version\":1}";
     private static final String TEXT = "{\"title\":\" \",\"version\":0}";
     private static final String VERSION = "{\"version\":1}";
@@ -134,6 +135,17 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /groups/{id}/pause", PASTORS, "{\"reason\":\"Prueba\",\"version\":1}"),
             rule("POST /groups/{id}/resumption", PASTORS, VERSION),
             rule("PUT /groups/{id}/leader", PASTORS, "{\"code\":\"x\"}"),
+            rule("GET /clearances", PASTORS, ""),
+            rule("POST /clearances", PASTORS, "{\"code\":\"x\"}"),
+            rule("DELETE /clearances/{accountId}/{risk}", PASTORS, ""),
+            rule("GET /services", MINISTRIES, ""),
+            rule("POST /services", MINISTRIES, "{\"title\":\" \"}"),
+            rule("PUT /services/{id}", MINISTRIES, "{\"title\":\" \",\"version\":1}"),
+            rule("POST /services/{id}/closure", MINISTRIES, VERSION),
+            rule("POST /services/{id}/cancellation", MINISTRIES, "{\"reason\":\"Prueba\",\"version\":1}"),
+            rule("GET /services/{id}/people", MINISTRIES, ""),
+            rule("POST /services/{id}/people/{accountId}/answer", MINISTRIES, "{\"accepted\":false}"),
+            rule("DELETE /services/{id}/people/{accountId}", MINISTRIES, ""),
             rule("GET /data-requests", OFFICE, ""),
             rule("POST /data-requests/{id}/answer", OFFICE, "{\"accepted\":false,\"answer\":\"x\"}"));
 

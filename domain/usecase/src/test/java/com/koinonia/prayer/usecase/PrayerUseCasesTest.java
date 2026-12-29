@@ -388,6 +388,11 @@ class PrayerUseCasesTest {
         }
 
         @Override
+        public void offerService(String subject) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void signUpForEvent(String subject) {
         }
 

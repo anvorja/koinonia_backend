@@ -264,6 +264,22 @@ Un miembro verificado y mayor de edad propone un grupo, y un pastor o el superad
 - **Los bloqueos:** quien bloqueó al líder o al anfitrión no ve el grupo, y si ya estaba dentro deja de ver la dirección.
 - **El borrado:** retirar «Guardar mis datos» borra la dirección, las solicitudes y las propuestas. Un grupo cerrado se borra en la limpieza diaria. Quedan las decisiones, sin direcciones, en `groups.group_event`.
 
+### Voluntariado
+
+Quien lidera un ministerio publica ahí lo que se necesita; un pastor o el superadministrador, en cualquiera. El ministerio y el tipo de tarea no se cambian después: hay que cerrar ese servicio y publicar otro.
+
+| Quién | Qué ve |
+|---|---|
+| Comunidad verificada | Tareas, requisitos, cuándo, dónde, cupos y quién lidera |
+| Quien se ofreció | Además, su propio estado |
+| Líder del ministerio | Además, quién se ofreció, su mensaje y si está autorizado para esa tarea |
+| Pastor | Además, las autorizaciones y qué se revisó en cada una |
+
+- **Tareas delicadas** (menores, personas vulnerables, dinero): aceptar a alguien exige una autorización vigente de ese tipo (`volunteers.clearance`). Ser miembro o estar bautizado no la da, y nadie se autoriza a sí mismo. Quitarla lo saca de esas tareas en ese momento.
+- **Los cupos:** aceptar bloquea la fila del servicio, así que el último cupo se da una sola vez.
+- **El borrado:** retirar «Guardar mis datos» borra ofrecimientos y autorizaciones. Los servicios terminados se borran a los 90 días. Quedan las decisiones, sin textos, en `volunteers.volunteer_event`.
+- **El grupo de WhatsApp** (también en los grupos en hogares): quien lidera pega la invitación. Solo se acepta `https://chat.whatsapp.com/…`, y la ven solo las personas aceptadas. La aplicación no sabe quién entró ni puede sacar a nadie de allí.
+
 ### Cerca de Ti
 
 1. **Marcar la casa:** la persona la señala en el mapa. No se usa el GPS ni un servicio que convierta direcciones, así que nadie de fuera sabe dónde vive. Marcarla no muestra nada: aparecer es otro permiso, `COMMUNITY_NEARBY`, que depende de «Mostrar mi perfil». No aparecen menores ni perfiles ocultados.
@@ -310,6 +326,7 @@ Quien se registra necesita una clave de al menos 12 caracteres y distinta de su 
 | Proponer o cambiar un grupo, buscar quién lo recibe o pedir ingreso | 20 al día | `LIMIT_GROUP_REQUEST` |
 | Enviar o corregir la solicitud de verificación | 20 al día | `LIMIT_VERIFICATION_REQUEST` |
 | Inscribirse en encuentros | 40 al día | `LIMIT_EVENT_SIGN_UP` |
+| Ofrecerse para servir | 20 al día | `LIMIT_SERVICE_OFFER` |
 
 | Acción | Tope por IP | Dónde se ajusta |
 |---|---|---|

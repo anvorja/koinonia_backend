@@ -21,7 +21,11 @@ public enum NoticeKind {
     GROUP_HOST_ASKED("Un grupo en tu casa", "Te preguntan si quieres recibir un grupo en tu casa. Decide."),
     GROUP_JOIN_ASKED("Solicitud de ingreso", "Una persona quiere entrar a tu grupo. Decide."),
     GROUP_CHANGED("Novedad en un grupo", "Hay una novedad en un grupo tuyo o al que pediste entrar."),
-    EVENT_CHANGED("Cambio en un encuentro", "Cambió o se canceló un encuentro en el que te inscribiste.");
+    EVENT_CHANGED("Cambio en un encuentro", "Cambió o se canceló un encuentro en el que te inscribiste."),
+    SERVICE_OFFERED("Alguien quiere servir", "Una persona se ofreció para servir en tu ministerio. Decide."),
+    SERVICE_LEFT("Un cupo para servir quedó libre", "Una persona dejó de servir en tu ministerio."),
+    SERVICE_CHANGED("Novedad en un servicio", "Hay una novedad sobre tu servicio en la iglesia."),
+    CLEARANCE_WAITING("Autorización por revisar", "Una persona se ofreció para una tarea delicada. Revísala.");
 
     private final String title;
     private final String text;
