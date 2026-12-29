@@ -97,6 +97,7 @@ abstract class SharingFixture {
     BringSuppliesUseCase bring;
     ManageStoreUseCase manage;
     DeliverSuppliesUseCase deliver;
+    ManageKitsUseCase kits;
 
     @BeforeEach
     void aChurch() {
@@ -138,6 +139,7 @@ abstract class SharingFixture {
         bring = new BringSuppliesUseCase(keep, store, supplies, DIRECT);
         manage = new ManageStoreUseCase(keep, store, office, medicineCheckers, supplies, DIRECT);
         deliver = new DeliverSuppliesUseCase(keep, store, manage, office, medicineCheckers, gifts, supplies, DIRECT);
+        kits = new ManageKitsUseCase(keep, store, office, new InMemoryKits(), supplies, DIRECT);
         give = new GiveUseCase(keep, store, gifts, supplies, DIRECT);
         attend = new AttendSharingUseCase(keep, office, medicineCheckers, give, gifts, loans, supplies, DIRECT);
         check = new CheckMedicinesUseCase(keep, medicineCheckers, give, attend, gifts, DIRECT);

@@ -50,7 +50,8 @@ class StoreIntegrationTest extends IntegrationTest {
 
     @AfterEach
     void clean() {
-        jdbc.sql("TRUNCATE sharing.wanted, sharing.lot, sharing.movement, sharing.supply_offer, sharing.delivery, "
+        jdbc.sql("TRUNCATE sharing.kit, sharing.kit_part, "
+                + "sharing.wanted, sharing.lot, sharing.movement, sharing.supply_offer, sharing.delivery, "
                 + "sharing.delivery_line, sharing.need, sharing.sharing_event, volunteers.clearance, "
                 + "volunteers.volunteer_event, notices.notice, privacy.consent_event, people.personal_data, "
                 + "access.attempt").update();
@@ -183,6 +184,40 @@ class StoreIntegrationTest extends IntegrationTest {
                 "{\"version\":1,\"lines\":" + lines(id, 2) + "}"));
         consent(ANDRES, false);
         assertThat(count("sharing.lot WHERE quantity = 5")).isEqualTo(1);
+    }
+
+    @Test
+    void itSaysForHowManyFamiliesThereIsEnough() {
+        final String kit = "{\"name\":\"Mercado básico\",\"families\":4,\"version\":%d,"
+                + "\"lines\":[{\"category\":\"FOOD\","
+                + "\"name\":\"Atún\",\"measure\":\"CAN\",\"quantity\":3},{\"category\":\"HYGIENE\",\"name\":\"Jabón\","
+                + "\"measure\":\"CAN\",\"quantity\":1}]}";
+        assertThat(send(HttpMethod.POST, KEEPER, "/admin/kits", kit.formatted(0))).hasStatus(HttpStatus.FORBIDDEN);
+        done(send(HttpMethod.POST, SECRETARY, "/admin/kits", kit.formatted(0)));
+        shelve(KEEPER, "FOOD", "atun", 4, today().plusDays(200));
+        shelve(KEEPER, "FOOD", "Atún", 3, today().plusDays(9));
+        shelve(KEEPER, "HYGIENE", "Jabón", 9, null);
+        final String read = body(send(HttpMethod.GET, KEEPER, "/store/kits", ""));
+        final String path = "/admin/kits/" + JsonPath.read(read, "$[0].id");
+        assertThat((int) JsonPath.read(read, "$[0].complete")).isEqualTo(2);
+        assertThat((int) JsonPath.read(read, "$[0].lines[0].missing")).isEqualTo(5);
+        assertThat(body(send(HttpMethod.GET, NURSE, "/store/kits", ""))).isEqualTo("[]");
+        assertThat(send(HttpMethod.GET, MARCELA, "/store/kits", "")).hasStatus(HttpStatus.FORBIDDEN);
+        final String pick = path.replace("/admin", STORE) + "/pick?families=";
+        final String taken = body(send(HttpMethod.GET, KEEPER, pick + 2, ""));
+        final List<Integer> amounts = JsonPath.read(taken, "$[*].quantity");
+        assertThat(amounts).containsExactly(3, 3, 2);
+        assertThat(send(HttpMethod.GET, KEEPER, pick + 3, "")).hasStatus(HttpStatus.CONFLICT);
+        assertThat(send(HttpMethod.POST, KEEPER, INTERNAL, "{\"purpose\":\"Jornada\",\"lines\":" + taken + "}"))
+                .hasStatusOk();
+        done(send(HttpMethod.POST, PASTOR, path + "/request", ""));
+        final String wanted = body(mvc.perform(MockMvcRequestBuilders.get("/api/v1/supplies/wanted")));
+        assertThat(wanted).contains("Sobre todo: Atún").doesNotContain("Jabón", "Mercado");
+        done(send(HttpMethod.PUT, PASTOR, path, kit.formatted(1).replace("básico", "grande")));
+        assertThat(send(HttpMethod.PUT, PASTOR, path, kit.formatted(1))).hasStatus(HttpStatus.CONFLICT);
+        assertThat(body(send(HttpMethod.GET, SECRETARY, "/store/kits", ""))).contains("Mercado grande");
+        done(send(HttpMethod.DELETE, SECRETARY, path, ""));
+        assertThat(count("sharing.kit_part")).isZero();
     }
 
     private void shelve(String who, String category, String name, int quantity, LocalDate expiresOn) {

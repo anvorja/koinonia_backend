@@ -1,6 +1,7 @@
 package com.koinonia.sharing.model;
 
-import java.util.Objects;
+import java.text.Normalizer;
+import java.util.Locale;
 
 /** @param size of clothes or diapers; {@code null} for the rest */
 public record Supply(Category category, String name, String size, Measure measure) {
@@ -22,10 +23,15 @@ public record Supply(Category category, String name, String size, Measure measur
         return category == Category.MEDICINES;
     }
 
-    /** The same thing, whoever wrote it. */
+    /** The same thing, whoever wrote it: capitals, accents and spaces do not matter. */
     public boolean isSame(Supply other) {
-        return category == other.category && measure == other.measure && name.equalsIgnoreCase(other.name)
-                && Objects.requireNonNullElse(size, "").equalsIgnoreCase(Objects.requireNonNullElse(other.size, ""));
+        return category == other.category && measure == other.measure && plain(name).equals(plain(other.name))
+                && plain(size).equals(plain(other.size));
+    }
+
+    private static String plain(String text) {
+        return text == null ? "" : Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     public String describe(int quantity) {

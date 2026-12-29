@@ -260,6 +260,7 @@ Las medicinas que llegan en cantidad están en «Abrir el inventario», «En la 
 Es para quien un pastor autorizó. En «Donaciones y préstamos», pulsa «Abrir el inventario».
 - «Por llegar»: lo que las personas dijeron que traen. Cuando llegue, pulsa «Ya llegó», cuéntalo y pulsa «Sumar al inventario».
 - «En la iglesia»: lo que hay. Con «Anotar lo que llegó» registras lo que traen sin usar la aplicación.
+- «Mercados por familia»: para cuántas familias alcanza lo que hay y qué falta. Los escribe la oficina, y tú puedes usarlos en «Nueva entrega».
 - «Entregas a personas»: lo que está separado para alguien. Pulsa «Ya se entregó» cuando lo recoja.
 - «Entregas hechas»: lo que salió para una institución o para una jornada de la iglesia.
 No ves las medicinas. Los nombres que leas allí no los cuentes a nadie.
@@ -697,6 +698,14 @@ En la web, en «Administración», abre «Cuidado» y entra a «Inventario de do
 No recibas dinero, alcohol, comida abierta ni nada vencido. Si algo no se puede recibir, pulsa «No recibir» y escribe el motivo: la persona lo lee.
 ## Corregir o descartar
 En «En la iglesia», abre algo y usa «Corregir cantidad» o «Descartar». Siempre se pide el motivo y queda tu nombre en «Ver movimientos». Te avisamos 30 días antes de que algo venza. Lo vencido no se puede entregar.
+## Saber para cuántas familias alcanza
+En «Mercados por familia» escribes una vez qué recibe cada familia, y Koinonía te dice para cuántas alcanza hoy y qué falta para las demás.
+1. Pulsa «Nuevo mercado». Escribe un nombre y para cuántas familias lo quieres.
+2. En «Agregar algo», elige una cosa del inventario o escríbela, di cuánto recibe cada familia y pulsa «Agregar». Cuéntala igual que en el inventario: si el arroz está guardado por bolsas, escríbelo por bolsas.
+3. Pulsa «Guardar mercado».
+Lo vencido no se cuenta. Si dos mercados llevan lo mismo, no sumes sus familias: cada uno se calcula por separado.
+Con «Pedir lo que falta» avisas en «Qué se necesita hoy». La gente lee los nombres de las cosas, nunca las cantidades. Si esa categoría ya tenía una nota, se reemplaza.
+Para entregarlos, en «Nueva entrega» o en «Elegir del inventario», elige el mercado y pulsa «Llenar cantidades». Toma primero lo que vence antes. Revisa las cantidades y cámbialas si hace falta: nada sale hasta que registres la entrega.
 ## Entregar a una institución pública
 1. Pulsa «Nueva entrega» y elige «A una institución pública».
 2. Escribe la institución, el nombre y el cargo de quien recibe, y marca qué y cuánto sale.

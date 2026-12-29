@@ -35,7 +35,7 @@ GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitatio
 -- Temporary, drafts, or erased when the person asks for it.
 GRANT SELECT, INSERT, UPDATE, DELETE ON care.care_case, care.incident, care.visit, access.temporary_access, access.web_session, access.web_session_attributes,
     people.declaration, people.import_row, people.personal_data, events.church_event, events.sign_up,
-    safety.block, safety.hidden_profile, sharing.delivery, sharing.delivery_line, sharing.gift, sharing.loan, sharing.lot, sharing.need, sharing.problem,
+    safety.block, safety.hidden_profile, sharing.delivery, sharing.delivery_line, sharing.gift, sharing.kit, sharing.kit_part, sharing.loan, sharing.lot, sharing.need, sharing.problem,
     sharing.supply_offer, sharing.thing, sharing.wanted, family.home, family.home_member, family.home_stay, family.minor, family.tie, nearby.home, newcomers.welcome,
     groups.attendance, groups.church_group, groups.interest, groups.meeting, groups.membership,
     notices.device, notices.notice, notices.silenced_topic, prayer.prayer, prayer.reminder, prayer.saved,
