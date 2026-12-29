@@ -13,6 +13,7 @@ final class FakeProvider implements CredentialProvider {
     final Map<String, String> passwords = new HashMap<>();
     final Map<String, Instant> unconfirmed = new HashMap<>();
     final List<String> expired = new ArrayList<>();
+    final List<String> deleted = new ArrayList<>();
     boolean chosen;
     boolean down;
 
@@ -53,6 +54,10 @@ final class FakeProvider implements CredentialProvider {
 
     @Override
     public void delete(String subject) {
+        if (down) {
+            throw AccessException.unavailable();
+        }
+        deleted.add(subject);
         unconfirmed.remove(subject);
     }
 }

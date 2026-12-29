@@ -50,4 +50,9 @@ class JdbcDeviceRepository implements DeviceRepository {
         jdbc.sql("DELETE FROM notices.device WHERE token = :token AND account_id = :account")
                 .param(TOKEN, token).param(ACCOUNT, accountId).update();
     }
+
+    @Override
+    public void forgetAll(UUID accountId) {
+        jdbc.sql("DELETE FROM notices.device WHERE account_id = :account").param(ACCOUNT, accountId).update();
+    }
 }

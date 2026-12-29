@@ -21,6 +21,12 @@ public class AccountNotActiveException extends DomainException {
         super(CODE, ErrorKind.FORBIDDEN, message);
     }
 
+    /** @param end when its data is erased */
+    public static AccountNotActiveException closed(Instant end) {
+        return new AccountNotActiveException("La iglesia cerró tu cuenta. Tus datos se borran para siempre después del "
+                + DAY.format(end.minusSeconds(1)) + ". Si es un error, comunícate antes con la iglesia.");
+    }
+
     /** @param end the first moment when the account works again */
     public static AccountNotActiveException until(Instant end) {
         return new AccountNotActiveException("Tu cuenta está suspendida hasta el " + DAY.format(end.minusSeconds(1))

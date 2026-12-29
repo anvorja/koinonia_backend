@@ -103,6 +103,15 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean closesAccounts() {
+        return effective().stream().anyMatch(Role::closesAccounts);
+    }
+
+    public AccountRoles requireCloser() {
+        require(closesAccounts());
+        return this;
+    }
+
     public boolean attendsReports() {
         return effective().stream().anyMatch(Role::attendsReports);
     }

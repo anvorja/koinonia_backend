@@ -1,6 +1,7 @@
 package com.koinonia.access.tasks;
 
 import com.koinonia.access.usecase.CleanAccessUseCase;
+import com.koinonia.access.usecase.CloseAccountUseCase;
 import com.koinonia.access.usecase.SuspendAccountUseCase;
 import com.koinonia.shared.DomainException;
 import java.util.concurrent.TimeUnit;
@@ -22,16 +23,20 @@ class CleanAccessTask {
 
     private final CleanAccessUseCase cleanAccess;
     private final SuspendAccountUseCase suspendAccount;
+    private final CloseAccountUseCase closeAccount;
 
-    CleanAccessTask(CleanAccessUseCase cleanAccess, SuspendAccountUseCase suspendAccount) {
+    CleanAccessTask(CleanAccessUseCase cleanAccess, SuspendAccountUseCase suspendAccount,
+                    CloseAccountUseCase closeAccount) {
         this.cleanAccess = cleanAccess;
         this.suspendAccount = suspendAccount;
+        this.closeAccount = closeAccount;
     }
 
     @Scheduled(initialDelay = 5, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
     void clean() {
         attempt("Temporary passwords ended", cleanAccess::endTemporaryPasswords);
         attempt("Unconfirmed registrations deleted", cleanAccess::deleteUnconfirmed);
+        attempt("Closed accounts erased", closeAccount::eraseDue);
     }
 
     @Scheduled(initialDelay = 1, fixedDelay = 5, timeUnit = TimeUnit.MINUTES)

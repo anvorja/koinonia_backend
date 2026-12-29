@@ -1,8 +1,10 @@
 package com.koinonia;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 
+import com.koinonia.access.usecase.CloseAccountUseCase;
 import com.koinonia.access.usecase.SuspendAccountUseCase;
 import com.koinonia.security.SecondFactor;
 import java.net.URLDecoder;
@@ -27,6 +29,8 @@ class AccountProtectionIntegrationTest extends IntegrationTest {
 
     @Autowired
     private SuspendAccountUseCase suspendAccount;
+    @Autowired
+    private CloseAccountUseCase closeAccount;
 
     @Test
     void aPasswordAloneDoesNotOpenAPrivilegedRole() {
@@ -90,6 +94,52 @@ class AccountProtectionIntegrationTest extends IntegrationTest {
         assertThat(suspendAccount.endLapsed()).isEqualTo(1);
         assertThat(suspendAccount.endLapsed()).isZero();
         assertThat(mvc.get().uri("/api/v1/me").with(bearer(CARE))).hasStatusOk();
+    }
+
+    @Test
+    void aClosedAccountIsErasedWithEverythingItKept() {
+        final UUID gone = UUID.randomUUID();
+        final String subject = gone.toString();
+        final String code = subject.substring(28);
+        jdbc.sql("INSERT INTO access.account (id, identity_subject, display_name, status, verification) "
+                + "VALUES (:id, :subject, 'Persona Inventada', 'ACTIVE', 'VERIFIED')")
+                .param("id", gone).param("subject", subject).update();
+        jdbc.sql("INSERT INTO notices.device (token, account_id, registered_at) VALUES (:subject, :id, now())")
+                .param("id", gone).param("subject", subject).update();
+        assertThat(close(CHURCH_ADMIN, gone, "00000000")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(close(CHURCH_ADMIN, gone, code)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(mvc.get().uri("/api/v1/me").with(bearer(subject))).hasStatus(HttpStatus.FORBIDDEN).bodyText()
+                .contains("cerró tu cuenta").doesNotContain("Lo pidió");
+        assertThat(mvc.get().uri(ACCOUNTS + "?query=inventada").with(bearer(CHURCH_ADMIN))).bodyText()
+                .contains("\"closed\":true", "Lo pidió");
+        assertThat(mvc.delete().uri(ACCOUNTS + "/" + gone + "/closure").with(bearer(CHURCH_ADMIN)))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(mvc.get().uri("/api/v1/me").with(bearer(subject))).hasStatusOk();
+
+        assertThat(close(SUPER_ADMIN, gone, code)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(closeAccount.eraseDue()).isZero();
+        jdbc.sql("UPDATE access.status_change SET changed_at = now() - interval '1 minute', until = now() "
+                + "WHERE account_id = :id AND current = 'CLOSED'").param("id", gone).update();
+        assertThat(closeAccount.eraseDue()).isEqualTo(1);
+        assertThat(closeAccount.eraseDue()).isZero();
+        verify(credentials).delete(subject);
+        assertThat(jdbc.sql("SELECT identity_subject || coalesce(display_name, '') FROM access.account WHERE id = :id")
+                .param("id", gone).query(String.class).single()).isEqualTo("erased:" + gone);
+        assertThat(jdbc.sql("SELECT count(*) FROM notices.device WHERE account_id = :id").param("id", gone)
+                .query(Integer.class).single()).isZero();
+        assertThat(mvc.get().uri(ACCOUNTS + "?query=" + code).with(bearer(CHURCH_ADMIN))).hasStatusOk()
+                .bodyText().isEqualTo("[]");
+        assertThat(mvc.delete().uri(ACCOUNTS + "/" + gone + "/closure").with(bearer(CHURCH_ADMIN)))
+                .hasStatus(HttpStatus.NOT_FOUND);
+        // Other tests count the accounts of the sample.
+        jdbc.sql("DELETE FROM access.status_change WHERE account_id = :id").param("id", gone).update();
+        jdbc.sql("DELETE FROM access.account WHERE id = :id").param("id", gone).update();
+    }
+
+    private MvcTestResult close(String who, UUID account, String code) {
+        return mvc.put().uri(ACCOUNTS + "/" + account + "/closure").with(bearer(who))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"reason\":\"Lo pidió\",\"code\":\"" + code + "\"}").exchange();
     }
 
     private String signInAddress(String query) {

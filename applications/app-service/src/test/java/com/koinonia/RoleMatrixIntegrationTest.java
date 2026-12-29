@@ -36,6 +36,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  */
 class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> OFFICE = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY);
+    private static final Set<Role> CLOSERS = EnumSet.of(SUPER_ADMIN, CHURCH_ADMIN);
     private static final Set<Role> SUSPENDERS = EnumSet.of(SUPER_ADMIN, PASTOR, CHURCH_ADMIN);
     private static final Set<Role> PASTORS = EnumSet.of(SUPER_ADMIN, PASTOR);
     private static final Set<Role> MANAGERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, CHURCH_ADMIN,
@@ -60,6 +61,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("PUT /accounts/{accountId}/verification", OFFICE, "{\"verified\":true}"),
             rule("PUT /accounts/{accountId}/suspension", SUSPENDERS, "{\"reason\":\"Prueba\"}"),
             rule("DELETE /accounts/{accountId}/suspension", SUSPENDERS, ""),
+            rule("PUT /accounts/{accountId}/closure", CLOSERS, "{\"reason\":\"Prueba\",\"code\":\"x\"}"),
+            rule("DELETE /accounts/{accountId}/closure", CLOSERS, ""),
             rule("GET /accounts/{accountId}/record", OFFICE, ""),
             rule("PUT /accounts/{accountId}/record", OFFICE, RECORD),
             rule("GET /invitations", OFFICE, ""),

@@ -15,4 +15,6 @@ public interface SilencedTopicRepository {
     void silence(UUID accountId, NoticeTopic topic);
 
     void allow(UUID accountId, NoticeTopic topic);
+
+    void deleteAll(UUID accountId);
 }

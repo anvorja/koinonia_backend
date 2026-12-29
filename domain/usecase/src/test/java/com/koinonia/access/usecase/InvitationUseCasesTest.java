@@ -156,9 +156,9 @@ class InvitationUseCasesTest {
         suspend.suspend("boss", rosa.id(), "  Cuenta robada ", null);
         assertThatThrownBy(() -> resolveAccount.resolve("rosa")).isInstanceOf(DomainException.class);
         assertRejected("STATUS_UNCHANGED", () -> suspend.suspend("boss", rosa.id(), "Otra vez", null));
-        assertThat(suspend.suspensions(caller("boss"), List.of(rosa.id())).get(rosa.id()).reason())
+        assertThat(suspend.stops(caller("boss"), List.of(rosa.id())).get(rosa.id()).reason())
                 .isEqualTo("Cuenta robada");
-        assertThat(suspend.suspensions(caller("secretary"), List.of(rosa.id()))).isEmpty();
+        assertThat(suspend.stops(caller("secretary"), List.of(rosa.id()))).isEmpty();
         suspend.reactivate("boss", rosa.id());
         assertThat(resolveAccount.resolve("rosa").isVerified()).isTrue();
         assertRejected("STATUS_UNCHANGED", () -> suspend.reactivate("boss", rosa.id()));

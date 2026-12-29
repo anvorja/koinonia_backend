@@ -97,8 +97,8 @@ class DeliverNoticesUseCaseTest {
         }
     }
 
-    private static final class Phones implements DeviceRepository {
-        private final List<String> tokens = new ArrayList<>();
+    static final class Phones implements DeviceRepository {
+        final List<String> tokens = new ArrayList<>();
 
         @Override
         public void register(String token, UUID accountId, Instant now, int max) {
@@ -118,6 +118,11 @@ class DeliverNoticesUseCaseTest {
         @Override
         public void forget(String token, UUID accountId) {
             throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void forgetAll(UUID accountId) {
+            tokens.clear();
         }
     }
 

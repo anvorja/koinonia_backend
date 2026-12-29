@@ -19,4 +19,6 @@ public interface NoticeRepository {
     void markRead(UUID accountId, Instant until, Instant now);
 
     int deleteBefore(Instant when);
+
+    void deleteAll(UUID accountId);
 }

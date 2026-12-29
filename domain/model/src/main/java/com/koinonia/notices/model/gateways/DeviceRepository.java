@@ -15,4 +15,6 @@ public interface DeviceRepository {
 
     /** Only when it is of that person. */
     void forget(String token, UUID accountId);
+
+    void forgetAll(UUID accountId);
 }

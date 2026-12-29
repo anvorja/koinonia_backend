@@ -2,6 +2,7 @@ package com.koinonia.access.usecase;
 
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
+import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.RoleChangeException;
 import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.model.gateways.AccountRepository;
@@ -49,15 +50,15 @@ public class SuspendAccountUseCase {
         return unitOfWork.run(() -> {
             roles.lockChanges();
             final Instant now = clock.instant();
-            return (int) accounts.findLapsedSuspensions(now).stream()
+            return (int) accounts.findLapsed(AccountStatus.SUSPENDED, now).stream()
                     .filter(each -> accounts.changeStatus(StatusChange.lapse(each, now))).count();
         });
     }
 
-    /** Reasons are only for those who may suspend; everyone else gets none. */
-    public Map<UUID, StatusChange> suspensions(AccountRoles caller, Collection<UUID> accountIds) {
+    /** What stopped each account. Reasons are only for those who may suspend; everyone else gets none. */
+    public Map<UUID, StatusChange> stops(AccountRoles caller, Collection<UUID> accountIds) {
         return caller.suspendsPeople()
-                ? accounts.findSuspensions(accountIds).stream()
+                ? accounts.findStops(accountIds).stream()
                         .collect(Collectors.toMap(StatusChange::accountId, Function.identity()))
                 : Map.of();
     }

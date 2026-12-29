@@ -4,6 +4,7 @@ import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.model.VerificationChange;
+import com.koinonia.access.model.VerificationStatus;
 import com.koinonia.access.model.gateways.AccountRepository;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -59,18 +60,26 @@ class InMemoryAccounts implements AccountRepository {
     }
 
     @Override
-    public List<StatusChange> findSuspensions(Collection<UUID> accountIds) {
-        return statusChanges.stream().filter(change -> accountIds.contains(change.accountId()))
-                .filter(change -> change.current() == AccountStatus.SUSPENDED).toList();
+    public List<StatusChange> findStops(Collection<UUID> accountIds) {
+        return bySubject.values().stream().filter(each -> accountIds.contains(each.id()))
+                .filter(each -> each.status() != AccountStatus.ACTIVE && !each.subject().startsWith("erased:"))
+                .flatMap(each -> statusChanges.reversed().stream()
+                        .filter(change -> change.accountId().equals(each.id())).limit(1)).toList();
     }
 
     @Override
-    public List<UUID> findLapsedSuspensions(Instant now) {
-        return bySubject.values().stream().filter(each -> each.status() == AccountStatus.SUSPENDED).map(Account::id)
-                .filter(id -> {
-                    final Instant until = findSuspensions(List.of(id)).getLast().until();
-                    return until != null && !until.isAfter(now);
-                }).toList();
+    public List<UUID> findLapsed(AccountStatus status, Instant now) {
+        return findStops(bySubject.values().stream().filter(each -> each.status() == status).map(Account::id)
+                .toList()).stream().filter(stop -> stop.until() != null && !stop.until().isAfter(now))
+                .map(StatusChange::accountId).toList();
+    }
+
+    @Override
+    public void erase(UUID accountId) {
+        final Account old = findById(accountId).orElseThrow();
+        bySubject.remove(old.subject());
+        bySubject.put("erased:" + accountId, new Account(accountId, "erased:" + accountId, null, old.status(),
+                VerificationStatus.NOT_STARTED));
     }
 
     @Override

@@ -20,11 +20,12 @@ public class ResolveAccountUseCase {
     public Account resolve(String subject) {
         final Account account = accounts.findBySubject(subject)
                 .orElseGet(() -> accounts.createIfAbsent(Account.visitor(UUID.randomUUID(), subject)));
-        if (account.status() == AccountStatus.SUSPENDED) {
+        if (account.status() != AccountStatus.ACTIVE) {
             // Who waits for a day is told which one. The reason stays with the church.
-            accounts.findSuspensions(List.of(account.id())).stream().map(StatusChange::until)
+            accounts.findStops(List.of(account.id())).stream().map(StatusChange::until)
                     .filter(Objects::nonNull).findFirst().ifPresent(end -> {
-                        throw AccountNotActiveException.until(end);
+                        throw account.status() == AccountStatus.CLOSED ? AccountNotActiveException.closed(end)
+                                : AccountNotActiveException.until(end);
                     });
         }
         return account.requireActive();

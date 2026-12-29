@@ -54,6 +54,11 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR || this == CHURCH_ADMIN;
     }
 
+    /** May close an account for ever. */
+    public boolean closesAccounts() {
+        return this == SUPER_ADMIN || this == CHURCH_ADMIN;
+    }
+
     /** May read and attend what people report about others. */
     public boolean attendsReports() {
         return this == SUPER_ADMIN || this == PASTOR || this == CARE_TEAM;
