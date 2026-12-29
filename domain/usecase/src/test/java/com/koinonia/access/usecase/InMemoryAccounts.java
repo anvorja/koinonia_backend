@@ -60,6 +60,12 @@ class InMemoryAccounts implements AccountRepository {
     }
 
     @Override
+    public List<UUID> findCommunity() {
+        return bySubject.values().stream().filter(each -> each.status() == AccountStatus.ACTIVE
+                && each.verification() == VerificationStatus.VERIFIED).map(Account::id).toList();
+    }
+
+    @Override
     public List<StatusChange> findStops(Collection<UUID> accountIds) {
         return bySubject.values().stream().filter(each -> accountIds.contains(each.id()))
                 .filter(each -> each.status() != AccountStatus.ACTIVE && !each.subject().startsWith("erased:"))

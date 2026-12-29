@@ -43,7 +43,11 @@ public enum NoticeKind {
     SHARING_CHANGED("Novedad en donaciones y préstamos", "Hay una novedad en algo que das, pides o prestas."),
     LOAN_ASKED("Alguien pide algo prestado", "Una persona quiere algo que prestas. Decide."),
     MEDICINE_WAITING("Algo por revisar en la iglesia", "Hay una donación que espera tu revisión."),
-    STORE_WAITING("Inventario de donaciones", "Hay algo por mirar en el inventario de donaciones.");
+    STORE_WAITING("Inventario de donaciones", "Hay algo por mirar en el inventario de donaciones."),
+    EMERGENCY("Emergencia: aviso de la iglesia", "Ábrelo y cuéntanos si estás bien. Si hay peligro, llama al 123."),
+    EMERGENCY_HELP("Alguien necesita ayuda", "Hay algo por atender en la emergencia."),
+    EMERGENCY_TASK("Te necesitan para ayudar", "Mira si puedes ir. No salgas antes de leerlo."),
+    EMERGENCY_CHANGED("Novedad en la emergencia", "Hay una novedad en la ayuda. Míralo antes de salir.");
 
     private final String title;
     private final String text;
@@ -65,7 +69,8 @@ public enum NoticeKind {
     public Optional<NoticeTopic> topic() {
         return Optional.ofNullable(switch (this) {
             case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, URGENT_REPORT, VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED,
-                 CARE_VISIT, CARE_CHANGED, CARE_INCIDENT -> null;
+                 CARE_VISIT, CARE_CHANGED, CARE_INCIDENT, EMERGENCY,
+                 EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED -> null;
             case CONTACT_ASKED, CONTACT_ANSWERED -> NoticeTopic.CONTACTS;
             case FAMILY_ASKED, HOME_INVITED -> NoticeTopic.FAMILY;
             case PRAYER_ANSWERED, PRAYER_REMINDER -> NoticeTopic.PRAYER;

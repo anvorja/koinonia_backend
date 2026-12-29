@@ -14,7 +14,8 @@ class NoticeKindTest {
                 .containsExactlyInAnyOrder(NoticeKind.ACCOUNT_VERIFIED, NoticeKind.ACCOUNT_ANSWERED,
                         NoticeKind.URGENT_REPORT, NoticeKind.VISIT_ASSIGNED, NoticeKind.EVENT_CHANGED,
                         NoticeKind.TRIP_CHANGED, NoticeKind.CARE_VISIT, NoticeKind.CARE_CHANGED,
-                        NoticeKind.CARE_INCIDENT);
+                        NoticeKind.CARE_INCIDENT, NoticeKind.EMERGENCY, NoticeKind.EMERGENCY_HELP,
+                        NoticeKind.EMERGENCY_TASK, NoticeKind.EMERGENCY_CHANGED);
     }
 
     @Test

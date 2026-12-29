@@ -147,6 +147,23 @@ Pulsa «Ya no lo necesito» cuando quieras, sin dar explicaciones. Si había una
 ## Si te piden ir a una casa
 Las visitas que vas a hacer salen en la misma página, cuando la persona las aceptó. Pulsa «Ver la dirección» al salir: queda registrado. Al terminar, pulsa «Ya fuimos». Si no puedes ir, pulsa «No puedo ir»: la visita se cancela, porque la persona aceptó a quienes iban.
 
+# Emergencias | EVERYONE
+## Primero, el 123
+Si alguien está en peligro, llama al 123. Koinonía no reemplaza a las autoridades: sirve para que la iglesia se organice y ayude.
+## Cuando la iglesia avisa
+Si un pastor activa una emergencia, te llega un aviso aunque hayas silenciado los demás. Ábrelo, o entra a «Emergencias». Lo que dicen las autoridades sale aparte, con el nombre de la entidad.
+## Decir cómo estás
+1. Pulsa «Estoy bien» o «Necesito ayuda». Es voluntario.
+2. Escribe cuántas personas están contigo, contándote a ti. Un adulto responde por los menores que lo acompañan.
+3. Si necesitas ayuda, elige qué te hace falta y escribe dónde estás. No escribas diagnósticos.
+Lo ven solo los pastores y las personas que ellos autorizan para esa emergencia. La comunidad nunca ve quién pidió ayuda. Puedes cambiar tu respuesta o borrarla cuando quieras.
+## Ofrecer ayuda
+Pulsa «Puedo ayudar» y elige: hospedaje, carro, comida o manos. Si quieres llevar ropa, alimentos u otras cosas, usa «Donaciones y préstamos».
+## Si te piden ir
+Solo va quien un pastor autorizó, siempre con otra persona. Pulsa «Puedo ir» o «No puedo ir». Cuando todos aceptan, ves a quién ayudas y puedes pulsar «Ver el lugar»: queda registrado. No entres a zonas cerradas. Al terminar, pulsa «Ya ayudamos».
+## Cuánto se guarda
+Lo que escribiste se borra 30 días después de cerrar la emergencia. Solo quedan las cantidades, sin nombres.
+
 # Oración | EVERYONE
 ## Para qué sirve
 Aquí pides oración y oras por otras personas. Tú decides quién lee cada petición. Las de la comunidad las ven solo las cuentas verificadas, y las de tu grupo, solo las personas de ese grupo; si la tuya todavía no lo está, puedes escribir para ti o para los pastores.
@@ -514,6 +531,25 @@ Si le quitas la autorización, sus viajes se cancelan en unos minutos y avisamos
 Debe ser una persona del área de la salud nombrada por la iglesia. Mira su tarjeta profesional, sin guardar copia. Luego usa «Autorizar a otra persona» y elige «Revisar medicinas». Sin nadie autorizado no se puede entregar ninguna medicina.
 ## Quién puede llevar el inventario
 Una persona de confianza que recibe, cuenta y entrega lo que la gente dona. Usa «Autorizar a otra persona» y elige «Llevar el inventario de donaciones». Verá el nombre de quien trae algo y de quien recoge, pero no las medicinas ni lo que las personas escribieron al pedir ayuda.
+## Quién puede activar una emergencia o ir a ayudar
+«Activar y dirigir emergencias» permite avisar a toda la comunidad. «Ir a ayudar en emergencias» permite recibir el nombre y el lugar de quien pidió ayuda, solo cuando le toca ir. Autoriza a personas preparadas antes de necesitarlas.
+
+# Dirigir una emergencia | PASTOR
+## Activarla
+1. Entra a «Emergencias» y pulsa «Activar una emergencia».
+2. Escribe qué pasa, dónde, las zonas cerradas y qué debe hacer la comunidad. Pide que llamen al 123 si hay peligro.
+3. Confirma. El aviso llega a toda la comunidad verificada, así que no lo uses para probar.
+También puede activarla quien autorizaste en «Tareas delicadas».
+## Informar
+Pulsa «Publicar un mensaje». Si lo dijo una autoridad, marca «Es de una entidad oficial» y escribe cuál. Copia solo lo que hayas visto en su canal oficial.
+## Quién más ve las solicitudes
+En «Quién dirige», un pastor agrega a personas autorizadas. Solo ellas y los pastores ven quién pidió ayuda.
+## Enviar ayuda
+1. En «Necesitan ayuda», pulsa «Enviar personas».
+2. Elige dos o más y confirma que el lugar no está en una zona cerrada.
+Si alguien no puede ir, la salida se cancela y debes elegir de nuevo. Las cosas del inventario se entregan desde «Inventario».
+## Cerrarla
+Pulsa «Cerrar la emergencia» cuando pase. Se cancelan las salidas pendientes y queda un resumen con cantidades. A los 30 días se borra lo que escribieron las personas.
 
 # Rol: administrador de la iglesia | CHURCH_ADMIN
 ## Qué puedes hacer

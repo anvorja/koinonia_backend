@@ -18,6 +18,7 @@ import org.springframework.web.ErrorResponseException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -59,7 +60,7 @@ public class GlobalErrorHandler {
 
     @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class,
         HttpMediaTypeNotSupportedException.class, MissingServletRequestPartException.class,
-        ErrorResponseException.class})
+        MissingServletRequestParameterException.class, ErrorResponseException.class})
     ResponseEntity<ErrorResponse> onHttpError(Exception error, HttpServletRequest request) {
         final HttpStatusCode status = ((org.springframework.web.ErrorResponse) error).getStatusCode();
         if (status.is5xxServerError()) {

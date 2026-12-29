@@ -416,6 +416,23 @@ Segunda entrega de Red Ágape, en el módulo `sharing`. Las ocho reglas y el tex
 5. **Tarea nocturna:** avisa una sola vez de lo que vence en 30 días y devuelve al inventario lo que nadie recogió en 180.
 6. **Al retirar «Guardar mis datos»** se borra lo que la persona dijo que traía; lo recibido queda en el inventario sin su nombre.
 
+### Emergencias
+
+Tercera entrega de Red Ágape, en el módulo `emergency` (EMR-01, EMR-02, RN-11 y AT-19). Las ocho reglas y el texto de la política los aprobaron la iglesia y su abogado el 2026-12-29. No reemplaza al 123 ni a las autoridades: lo que dice una entidad oficial se guarda y se muestra aparte, con su nombre.
+
+| Quién | Qué puede |
+|---|---|
+| Comunidad verificada | Leer los mensajes, decir si está bien o necesita ayuda, y ofrecer ayuda (`/community/emergencies`, `/me/emergencies`) |
+| Pastores, con segundo factor | Activar, informar, ver quién pidió ayuda, enviar personas, cerrar y decidir quién más dirige (`/emergencies`) |
+| Autorizados para dirigir (`Risk.EMERGENCY`) | Activar. De otra emergencia ven las solicitudes solo si un pastor los agrega |
+| Autorizados para ir (`Risk.RESCUE`) | Su salida (`/me/emergency-tasks`) |
+| Superadministrador | Nada de esto por serlo: son datos privados |
+
+1. **Nadie va solo:** entre 2 y 6 personas. El nombre y el lugar se ven cuando todas aceptan, mientras todas sigan autorizadas y hasta que terminan. Cada lectura del lugar queda registrada.
+2. **Un cambio a la vez:** todo lo que cambia dentro de una emergencia bloquea primero su fila, y un índice único impide dos salidas abiertas para la misma persona.
+3. **Los avisos** llegan aunque la persona haya silenciado los demás, y nunca dicen quién pidió ayuda.
+4. **Al cerrar** quedan las cantidades. A los 30 días `EmergencyTask` borra respuestas, ofrecimientos, salidas y equipo. Al retirar «Guardar mis datos» se borra enseguida.
+
 ### Manual de usuario
 
 Está en `domain/model/src/main/resources/manual/manual.txt` y sale en `GET /api/v1/me/manual`, así que la web y la app muestran el mismo texto. Cada capítulo dice para qué roles es (`# Título | ROL, ROL`, o `EVERYONE`) y el servidor entrega solo los de quien pregunta. El superadministrador recibe todos.
