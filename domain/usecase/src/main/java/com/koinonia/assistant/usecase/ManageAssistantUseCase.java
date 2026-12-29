@@ -9,6 +9,7 @@ import com.koinonia.assistant.model.gateways.AssistantSettingsRepository;
 import com.koinonia.assistant.model.gateways.LanguageModel;
 import com.koinonia.assistant.model.gateways.SpendRepository;
 import com.koinonia.privacy.PolicyText;
+import com.koinonia.privacy.Purpose;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
 import java.time.Duration;
@@ -20,8 +21,6 @@ import java.util.UUID;
 /** Who answers, how much it may cost and how much it has cost. Only for the super administrator. */
 public class ManageAssistantUseCase {
     private static final Duration SHOWN = Duration.ofDays(180);
-    /** Title of the part of the policy that says that the questions go to a company. */
-    private static final String POLICY_PART = "\nAsistente\n";
 
     private final Supervision supervision;
     private final People people;
@@ -77,7 +76,7 @@ public class ManageAssistantUseCase {
     }
 
     private boolean policyReady() {
-        return policy.inForce().filter(text -> text.contains(POLICY_PART)).isPresent();
+        return policy.inForce().filter(Purpose.ASSISTANT::isExplainedIn).isPresent();
     }
 
     /** @param balance as the company writes it; {@code null} when it does not say */

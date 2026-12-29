@@ -24,6 +24,11 @@ public final class PrivacyException extends DomainException {
                 "La política de datos cambió. Actualiza la página y léela antes de decidir.");
     }
 
+    public static PrivacyException notExplained() {
+        return new PrivacyException("POLICY_DOES_NOT_EXPLAIN", ErrorKind.CONFLICT,
+                "Todavía no puedes autorizarlo: la política de datos aún no lo explica.");
+    }
+
     public static PrivacyException needsParent() {
         return new PrivacyException("CONSENT_NEEDS_ANOTHER", ErrorKind.CONFLICT,
                 "Antes debes autorizar la opción de la que depende esta.");

@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.security.Principal;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,7 +64,7 @@ class PrivacyController {
     record PrivacyResponse(Integer policyVersion, List<ChoiceResponse> choices, List<EventResponse> history) {
         static PrivacyResponse of(PrivacyChoices choices) {
             return new PrivacyResponse(choices.currentPolicy().map(Policy::version).orElse(null),
-                    Arrays.stream(Purpose.values()).map(purpose -> new ChoiceResponse(purpose, purpose.audience(),
+                    choices.offered().stream().map(purpose -> new ChoiceResponse(purpose, purpose.audience(),
                             purpose.parent(), choices.status(purpose))).toList(),
                     choices.history().reversed().stream().map(event -> new EventResponse(event.purpose(),
                             event.granted(), event.policyVersion(), event.origin(), event.decidedAt())).toList());

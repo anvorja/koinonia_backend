@@ -41,6 +41,11 @@ public enum Purpose {
         return parent != null && (parent == other || parent.dependsOn(other));
     }
 
+    /** Nobody can decide on something that the policy they read does not explain. */
+    public boolean isExplainedIn(String policy) {
+        return this != ASSISTANT || policy.contains("\nAsistente\n");
+    }
+
     public enum Audience {
         CHURCH_OFFICE,
         COMMUNITY
