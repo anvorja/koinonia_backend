@@ -474,6 +474,8 @@ Tu rol cuida información de otras personas, así que necesitas tu clave y un c�
 2. En la web, abre «Perfil» y pulsa «Confirmar con un código».
 3. Escanea el código QR y escribe los 6 números.
 4. Ingresa de nuevo con tu clave y el código. Si ya usaste un código, espera a que cambie.
+5. En tu celular, abre Koinonía y pulsa también «Confirmar con un código».
+Se confirma en cada dispositivo: hacerlo en la web no abre la administración en el celular, ni al revés. Así, quien conozca tu clave no puede usar tu rol en otro aparato.
 La app se configura en la web y después sirve también en el celular.
 ## Dónde está
 La administración completa está en la web. En una pantalla grande aparece en el menú, y en una pequeña, dentro de «Perfil».
