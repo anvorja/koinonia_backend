@@ -2,6 +2,7 @@ package com.koinonia.family.model.gateways;
 
 import com.koinonia.family.model.Home;
 import com.koinonia.family.model.HomeMember;
+import com.koinonia.family.model.HomeStay;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +15,8 @@ public interface HomeRepository {
     Optional<Home> lock(UUID id);
 
     void open(Home home);
+
+    void rename(Home home);
 
     /** With the last adult gone, the home goes too. */
     void deleteIfEmpty(UUID homeId);
@@ -28,6 +31,18 @@ public interface HomeRepository {
 
     /** Everything this adult brought to a home: the minors and the invitations without answer. */
     void removeBroughtBy(UUID homeId, UUID accountId);
+
+    /** Where this adult lived before. */
+    void keep(HomeStay stay);
+
+    List<HomeStay> findStays(UUID accountId);
+
+    void deleteStay(UUID id);
+
+    void deleteStays(UUID accountId);
+
+    /** @return how many were deleted */
+    int deleteStaysBefore(Instant until);
 
     /** Those who live there and those invited, oldest first. */
     List<HomeMember> findMembers(UUID homeId);

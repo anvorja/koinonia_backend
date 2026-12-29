@@ -4,6 +4,7 @@ import com.koinonia.access.Identity;
 import com.koinonia.family.model.FamilyException;
 import com.koinonia.family.model.Home;
 import com.koinonia.family.model.HomeMember;
+import com.koinonia.family.model.HomeStay;
 import com.koinonia.family.model.Minor;
 import com.koinonia.family.model.MinorStatus;
 import com.koinonia.family.model.gateways.HomeRepository;
@@ -13,6 +14,7 @@ import com.koinonia.notices.Notices;
 import com.koinonia.people.MinorRecords;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -63,6 +65,17 @@ public class ManageHomeUseCase {
             }
             homes.open(home);
             return enter(HomeMember.founder(home.id(), caller, clock.instant()));
+        });
+    }
+
+    /** Any adult of the home: nobody is in charge. */
+    public void rename(String subject, String name) {
+        final UUID caller = meet.requireReady(subject);
+        final UUID homeId = ownPlace(caller).orElseThrow(FamilyException::notFound).homeId();
+        unitOfWork.run(() -> {
+            final Home next = lockOwn(caller, homeId).rename(name);
+            homes.rename(next);
+            return next;
         });
     }
 
@@ -122,10 +135,11 @@ public class ManageHomeUseCase {
         final UUID caller = meet.caller(subject);
         unitOfWork.run(() -> {
             final UUID homeId = ownPlace(caller).orElseThrow(FamilyException::notFound).homeId();
-            homes.lock(homeId).orElseThrow(FamilyException::notFound);
+            final Home home = homes.lock(homeId).orElseThrow(FamilyException::notFound);
             final HomeMember member = homes.findMembers(homeId).stream().filter(each -> each.id().equals(memberId))
                     .findFirst().orElseThrow(FamilyException::notFound);
             if (caller.equals(member.accountId())) {
+                homes.keep(HomeStay.of(member, home, clock.instant()));
                 leave(member);
             } else if (caller.equals(member.invitedBy()) && (!member.active() || member.minorId() != null)) {
                 homes.remove(memberId);
@@ -139,6 +153,7 @@ public class ManageHomeUseCase {
     /** In the current transaction. */
     void forget(UUID accountId) {
         homes.findByAccount(accountId).forEach(each -> homes.lock(each.homeId()).ifPresent(home -> leave(each)));
+        homes.deleteStays(accountId);
     }
 
     private void leave(HomeMember member) {
@@ -154,7 +169,9 @@ public class ManageHomeUseCase {
         final Map<UUID, UUID> own = minors.findByRepresentative(caller).stream()
                 .filter(each -> each.recordId() != null)
                 .collect(Collectors.toMap(Minor::recordId, Minor::id, (one, other) -> one));
-        return new Lived(home.name(), all.stream().flatMap(each -> nameOf(each, names)
+        final Instant since = all.stream().filter(each -> caller.equals(each.accountId())).map(HomeMember::since)
+                .findFirst().orElse(null);
+        return new Lived(home.name(), since, all.stream().flatMap(each -> nameOf(each, names)
                 .map(name -> new Resident(each.id(), name, each.minorId() != null,
                         recordOf(each).map(own::get).orElse(null), each.active(),
                         caller.equals(each.accountId()), caller.equals(each.accountId())
@@ -178,11 +195,16 @@ public class ManageHomeUseCase {
     }
 
     private void requireRoom(UUID caller, UUID homeId) {
-        homes.lock(homeId).filter(home -> ownPlace(caller).filter(each -> each.homeId().equals(home.id())).isPresent())
-                .orElseThrow(FamilyException::changed);
+        lockOwn(caller, homeId);
         if (homes.findMembers(homeId).size() >= Home.MAX_MEMBERS) {
             throw FamilyException.tooMany(Home.MAX_MEMBERS);
         }
+    }
+
+    private Home lockOwn(UUID caller, UUID homeId) {
+        return homes.lock(homeId)
+                .filter(home -> ownPlace(caller).filter(each -> each.homeId().equals(home.id())).isPresent())
+                .orElseThrow(FamilyException::changed);
     }
 
     private HomeMember enter(HomeMember member) {
@@ -199,7 +221,8 @@ public class ManageHomeUseCase {
     public record View(Optional<Lived> home, List<Invitation> invitations) {
     }
 
-    public record Lived(String name, List<Resident> residents) {
+    /** @param since since when the caller lives there; the others do not see it */
+    public record Lived(String name, Instant since, List<Resident> residents) {
     }
 
     /**

@@ -246,7 +246,9 @@ Son tres cosas distintas, y ninguna lleva a la otra: el parentesco, la convivenc
 5. **Qué ve quien representa:** nombre, fecha de nacimiento, desde cuándo asiste y bautismo, leídos de la ficha. Desde el día en que cumple 18 no ve nada. En el hogar, los demás ven solo el primer nombre del menor.
 6. **Terminar:** lo hace el adulto o la oficina, por ejemplo si cambia la custodia. La ficha de la iglesia se conserva; para borrarla se pide en «Tus datos».
 7. **Código que no se encuentra:** la respuesta es la misma si no existe, si la persona bloqueó, si no está verificada o si es menor. Hay un tope diario de búsquedas.
-8. **Borrado:** al retirar «Guardar mis datos» se borran parentescos, hogar y representaciones. `family.minor_event` conserva quién autorizó, confirmó o terminó, sin datos del menor.
+8. **Corregir:** si el parentesco quedó mal, una persona propone el correcto y vale cuando la otra lo confirma; mientras tanto sigue el anterior. Quien lo pidió puede retirarlo. Cada corrección cuenta para el tope diario. El nombre del hogar lo cambia cualquiera de sus adultos.
+9. **Historial:** un parentesco guarda desde cuándo cuenta y hasta cuándo contó. Al salir de un hogar queda su nombre y las fechas (`family.home_stay`), sin decir quién más vivía ahí, y solo lo lee quien salió. Cada persona puede borrar lo suyo; un parentesco terminado se borra para las dos. `FamilyTask` borra todo al año, y las solicitudes no aceptadas a los 30 días.
+10. **Borrado:** al retirar «Guardar mis datos» se borran parentescos, hogar, historial y representaciones. `family.minor_event` conserva quién autorizó, confirmó o terminó, sin datos del menor.
 
 ### Grupos en hogares
 

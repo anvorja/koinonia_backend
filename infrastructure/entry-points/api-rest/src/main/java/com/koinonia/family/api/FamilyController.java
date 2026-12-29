@@ -7,6 +7,7 @@ import com.koinonia.family.usecase.ManageHomeUseCase;
 import com.koinonia.family.usecase.ManageMinorsUseCase;
 import com.koinonia.family.usecase.ManageTiesUseCase;
 import com.koinonia.family.usecase.MeetFamilyUseCase;
+import com.koinonia.family.usecase.ReadFamilyHistoryUseCase;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -29,13 +31,15 @@ class FamilyController {
     private final ManageTiesUseCase manageTies;
     private final ManageHomeUseCase manageHome;
     private final ManageMinorsUseCase manageMinors;
+    private final ReadFamilyHistoryUseCase history;
 
     FamilyController(MeetFamilyUseCase meetFamily, ManageTiesUseCase manageTies, ManageHomeUseCase manageHome,
-                     ManageMinorsUseCase manageMinors) {
+                     ManageMinorsUseCase manageMinors, ReadFamilyHistoryUseCase history) {
         this.meetFamily = meetFamily;
         this.manageTies = manageTies;
         this.manageHome = manageHome;
         this.manageMinors = manageMinors;
+        this.history = history;
     }
 
     @GetMapping
@@ -44,7 +48,7 @@ class FamilyController {
         final ManageHomeUseCase.View home = manageHome.view(subject);
         return new FamilyResponse(meetFamily.need(subject).orElse(null), manageTies.list(subject),
                 home.home().orElse(null), home.invitations(),
-                manageMinors.list(subject).stream().map(MinorResponse::of).toList());
+                manageMinors.list(subject).stream().map(MinorResponse::of).toList(), history.list(subject));
     }
 
     @PostMapping("/relatives")
@@ -63,6 +67,31 @@ class FamilyController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void endRelative(Principal principal, @PathVariable UUID id) {
         manageTies.end(principal.getName(), id);
+    }
+
+    @PostMapping("/relatives/{id}/correction")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void correct(Principal principal, @PathVariable UUID id, @RequestBody CorrectionBody body) {
+        manageTies.correct(principal.getName(), id, body.kind());
+    }
+
+    /** Whoever asked for it takes it back by not accepting it. */
+    @PostMapping("/relatives/{id}/correction/answer")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void answerCorrection(Principal principal, @PathVariable UUID id, @RequestBody AnswerBody body) {
+        manageTies.answerCorrection(principal.getName(), id, body.accepted());
+    }
+
+    @DeleteMapping("/history/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deletePast(Principal principal, @PathVariable UUID id) {
+        history.delete(principal.getName(), id);
+    }
+
+    @PutMapping("/home")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void renameHome(Principal principal, @RequestBody HomeBody body) {
+        manageHome.rename(principal.getName(), body.name());
     }
 
     @PostMapping("/home")
@@ -111,6 +140,9 @@ class FamilyController {
     record RelativeBody(String code, TieKind kind) {
     }
 
+    record CorrectionBody(TieKind kind) {
+    }
+
     record AnswerBody(boolean accepted) {
     }
 
@@ -130,10 +162,13 @@ class FamilyController {
         }
     }
 
-    /** @param needs what this person still has to do before taking part, or {@code null} */
+    /**
+     * @param needs what this person still has to do before taking part, or {@code null}
+     * @param past  what ended in the last year
+     */
     record FamilyResponse(MeetFamilyUseCase.Need needs, List<ManageTiesUseCase.Relative> relatives,
                           ManageHomeUseCase.Lived home, List<ManageHomeUseCase.Invitation> invitations,
-                          List<MinorResponse> minors) {
+                          List<MinorResponse> minors, List<ReadFamilyHistoryUseCase.Past> past) {
     }
 
     record MinorResponse(UUID id, TieKind kind, MinorStatus status, String legalName, LocalDate birthDate,

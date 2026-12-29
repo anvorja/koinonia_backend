@@ -9,6 +9,14 @@ public record Home(UUID id, String name) {
     private static final int NAME_MAX = 60;
 
     public static Home open(String name) {
-        return new Home(UUID.randomUUID(), Texts.required(name, NAME_MIN, NAME_MAX, "Nombre del hogar"));
+        return new Home(UUID.randomUUID(), clean(name));
+    }
+
+    public Home rename(String next) {
+        return new Home(id, clean(next));
+    }
+
+    private static String clean(String name) {
+        return Texts.required(name, NAME_MIN, NAME_MAX, "Nombre del hogar");
     }
 }

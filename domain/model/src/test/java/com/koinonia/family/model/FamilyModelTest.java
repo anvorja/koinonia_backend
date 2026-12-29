@@ -44,6 +44,27 @@ class FamilyModelTest {
     }
 
     @Test
+    void aCorrectionReadsTheSameFromBothSidesAndEndsWithTheTie() {
+        final Tie tie = propose(List.of());
+        rejected("FAMILY_CHANGED", () -> tie.correct(ANA, TieKind.SIBLING));
+        final Tie confirmed = tie.answer(LUIS, true, NOW);
+        assertThat(confirmed.confirmedAt()).isEqualTo(NOW);
+        assertThat(confirmed.correctionFor(ANA)).isNull();
+        rejected("INVALID_FAMILY", () -> confirmed.correct(ANA, null));
+        rejected("INVALID_FAMILY", () -> confirmed.correct(ANA, TieKind.SPOUSE));
+        rejected("FAMILY_CHANGED", () -> confirmed.answerCorrection(ANA, false));
+        final Tie asked = confirmed.correct(LUIS, TieKind.PARENT);
+        assertThat(asked.correctionFor(LUIS)).isEqualTo(TieKind.PARENT);
+        assertThat(asked.correctionFor(ANA)).isEqualTo(TieKind.CHILD);
+        rejected("ALREADY_THERE", () -> asked.correct(ANA, TieKind.SIBLING));
+        assertThat(asked.answerCorrection(ANA, true).kindFor(LUIS)).isEqualTo(TieKind.PARENT);
+        assertThat(asked.answerCorrection(ANA, false)).isEqualTo(confirmed);
+        final Tie ended = asked.end(ANA, NOW.plusSeconds(60));
+        assertThat(ended.correction()).isNull();
+        assertThat(ended.confirmedAt()).isEqualTo(NOW);
+    }
+
+    @Test
     void nobodyInsistsAfterANo() {
         final Tie tie = propose(List.of());
         rejected("ALREADY_THERE", () -> propose(List.of(tie)));
@@ -98,6 +119,10 @@ class FamilyModelTest {
     void aHomeHasANameAndNoAddress() {
         assertThat(Home.open("  Casa   de los Pérez ").name()).isEqualTo("Casa de los Pérez");
         rejected("INVALID_FAMILY", () -> Home.open(null));
+        final Home old = Home.open("Casa vieja");
+        assertThat(old.rename("Casa nueva")).isEqualTo(new Home(old.id(), "Casa nueva"));
+        final HomeMember late = HomeMember.founder(old.id(), ANA, NOW);
+        assertThat(HomeStay.of(late, old, NOW.minusSeconds(1)).until()).isEqualTo(NOW);
         final UUID home = UUID.randomUUID();
         assertThat(HomeMember.founder(home, ANA, NOW).active()).isTrue();
         assertThat(HomeMember.invited(home, LUIS, ANA, NOW).active()).isFalse();
