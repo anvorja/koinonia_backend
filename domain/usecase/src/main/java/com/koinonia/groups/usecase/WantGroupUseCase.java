@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /** Someone wants a group near their home. The church opens it or not: this only says that they wait. */
 public class WantGroupUseCase implements GroupDemand {
