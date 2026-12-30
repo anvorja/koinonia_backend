@@ -22,6 +22,15 @@ public final class WelcomeException extends DomainException {
                 "Otra persona cambió este texto. Actualiza la página y léelo de nuevo.");
     }
 
+    public static WelcomeException closureNotFound() {
+        return new WelcomeException("CLOSURE_NOT_FOUND", ErrorKind.NOT_FOUND, "Ese aviso ya no está.");
+    }
+
+    public static WelcomeException tooManyClosures(int max) {
+        return new WelcomeException("TOO_MANY_CLOSURES", ErrorKind.CONFLICT,
+                "Puedes tener máximo " + max + " avisos. Quita uno que ya no haga falta.");
+    }
+
     public static WelcomeException tooMany(int max) {
         return new WelcomeException("TOO_MANY_TEXTS", ErrorKind.CONFLICT,
                 "Primeros Pasos admite máximo " + max + " textos. Cambia uno que ya exista.");

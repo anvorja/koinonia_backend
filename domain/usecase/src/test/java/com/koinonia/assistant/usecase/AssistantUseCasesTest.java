@@ -37,6 +37,7 @@ import com.koinonia.privacy.PolicyText;
 import com.koinonia.privacy.Purpose;
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.UnitOfWork;
+import com.koinonia.welcome.ChurchFacts;
 import com.koinonia.welcome.WelcomeTexts;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
@@ -190,7 +191,8 @@ class AssistantUseCasesTest {
                 Duration.ofMinutes(10), List.of(Duration.ofMinutes(15), Duration.ofHours(1), Duration.ofDays(1))),
                 DIRECT, clock);
         assistant = new AskAssistantUseCase(people, supervision, guard, consents,
-                new KnowUseCase(handbook, welcome, text, agenda, access), kept, spend, models, DIRECT, clock);
+                new KnowUseCase(handbook, welcome, () -> List.of(new ChurchFacts.Fact("Horario de la secretaría",
+                        "Lunes: 8:00 a. m. a 12:00 p. m.")), text, agenda, access), kept, spend, models, DIRECT, clock);
         manage = new ManageAssistantUseCase(supervision, people, assistant, guard, kept, spend, changes, models,
                 text, DIRECT,
                 clock);

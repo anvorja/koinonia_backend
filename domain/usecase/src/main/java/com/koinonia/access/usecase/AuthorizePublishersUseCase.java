@@ -20,6 +20,11 @@ public class AuthorizePublishersUseCase implements Publishers {
     }
 
     @Override
+    public Identity churchEditor(String subject) {
+        return identity(caller(subject).requireChurchEditor());
+    }
+
+    @Override
     public Identity welcomeWriter(String subject) {
         return identity(caller(subject).requireWelcomeWriter());
     }

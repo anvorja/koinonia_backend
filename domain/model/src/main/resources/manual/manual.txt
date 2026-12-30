@@ -53,6 +53,8 @@ Si no puedes ir, pulsa «Ya no voy» para que otra persona use el cupo. Te avisa
 Para inscribirte necesitas ingresar, tener tu nombre en Perfil, activar «Guardar mis datos» en Privacidad y escribir tu fecha de nacimiento en «Tus datos», porque es para mayores de edad. La comunidad no ve quién se inscribió: solo la oficina.
 ## Conocer la iglesia
 En «Primeros Pasos» hay textos cortos para quien llega por primera vez. Un pastor los aprueba antes de publicarlos. Más abajo están los horarios de la semana y «En qué creemos», con los siete principios de los bautistas: pulsa uno para leerlo.
+## Saber cuándo atiende la secretaría
+En «Primeros Pasos» está «Secretaría», con el horario de cada día. Si no atiende por vacaciones o por otro motivo, allí mismo y en «Inicio» ves las fechas. También puedes preguntarle al asistente.
 ## Hablar con un pastor
 1. En «Primeros Pasos», baja hasta «Hablar con un pastor» y pulsa «Escribir a los pastores».
 2. Pulsa «Escribir una petición» y cuenta que quieres hablar con un pastor y cómo llamarte. No escribas detalles delicados si prefieres decirlos en persona.
@@ -710,7 +712,7 @@ Su cuenta debe estar verificada. Pídele a la secretaría o a un pastor que la v
 - Dar el rol de superadministrador, a otra persona o a ti. Nadie puede: se define en el servidor.
 - Dar o quitar los roles de administrador de la iglesia y administrador técnico. Eso lo hace el superadministrador.
 - Cambiar tus propios roles.
-- Ver fichas, denuncias o peticiones de oración, ni verificar personas. Por eso tu menú de «Administración» solo trae «Personas y roles» y «Grupos, ministerios y sectores».
+- Ver fichas, denuncias o peticiones de oración, ni verificar personas. Por eso tu menú de «Administración» solo trae «Personas y roles», «Grupos, ministerios y sectores» y «Datos de la iglesia».
 ## Quién te nombra
 Solo el superadministrador te da o te quita este rol.
 
@@ -1008,6 +1010,22 @@ La lista se borra 30 días después del encuentro. No la copies ni la compartas.
 2. Escribe el título, un resumen de una frase y el texto. Deja una línea en blanco entre párrafos.
 3. Pulsa «Guardar borrador».
 Nadie más lo ve hasta que un pastor lo apruebe. Si cambias uno que ya está publicado, se sigue leyendo el anterior mientras tanto.
+
+# Actualizar los datos de la iglesia | SECRETARY, CHURCH_ADMIN
+## Decir a qué hora atiende la secretaría
+1. En la web, abre «Administración» y luego «Datos de la iglesia».
+2. En «Horario de la secretaría», marca los días en que atiendes y escribe las horas. Si cierras al mediodía, pulsa «Agregar otra jornada». Con «Copiar de martes a viernes» repites el horario del lunes.
+3. Pulsa «Guardar el horario».
+Se publica al momento para todas las personas, en la web, en la app y en el asistente.
+## Avisar que no vas a atender
+1. En «Días sin atención», pulsa «Avisar que no habrá atención».
+2. Elige el primer día y el último. Para un solo día, pon la misma fecha en los dos.
+3. Si quieres, escribe el motivo, por ejemplo «Vacaciones». Lo lee cualquier persona: no escribas motivos de salud ni datos de nadie.
+4. Pulsa «Publicar el aviso».
+El aviso se quita solo cuando pasan las fechas. Antes puedes cambiarlo con «Cambiar», o quitarlo con «Quitar».
+## Cambiar la misión, la visión, la historia o los ministerios
+En «Lo que la iglesia dice de sí misma», pulsa «Cambiar» en el texto, corrígelo y pulsa «Guardar y publicar». Escribe un ministerio en cada línea. En «Culto en vivo» escribe si se transmite y dónde verlo. Si lo dejas vacío, no se muestra.
+Queda guardado quién hizo cada cambio.
 
 # Aprobar Primeros Pasos | PASTOR
 ## Aprobar y publicar

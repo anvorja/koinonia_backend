@@ -26,11 +26,11 @@ GRANT SELECT, INSERT ON access.status_change, access.verification_change, people
     people.record_access, people.record_export, people.record_export_person, people.import_result, privacy.consent_event, events.event_change,
     safety.report_event, safety.report_access, family.minor_event, visits.visit_event,
     talents.talent_review, prayer.prayer_event, groups.group_event, volunteers.volunteer_event,
-    newcomers.welcome_event, territory.sector_change, trips.trip_event, care.care_event, emergency.bulletin, emergency.emergency_event, sharing.movement, sharing.sharing_event, welcome.content_change TO koinonia_api;
+    newcomers.welcome_event, territory.sector_change, trips.trip_event, care.care_event, emergency.bulletin, emergency.emergency_event, sharing.movement, sharing.sharing_event, welcome.content_change, welcome.church_change TO koinonia_api;
 
 GRANT SELECT, INSERT, UPDATE ON access.account, access.attempt, access.invitation, access.role_assignment,
     access.scope, people.data_request, people.import_job, people.official_record,
-    emergency.emergency, safety.report, visits.visit, welcome.content TO koinonia_api;
+    emergency.emergency, safety.report, visits.visit, welcome.content, welcome.church_text TO koinonia_api;
 
 -- Temporary, drafts, or erased when the person asks for it.
 GRANT SELECT, INSERT, UPDATE, DELETE ON market.ad, market.application, learning.workshop, learning.mentor, learning.mentoring, emergency.answer, emergency.mission, emergency.offer, emergency.responsible, care.care_case, care.incident, care.visit, access.temporary_access, access.web_session, access.web_session_attributes,
@@ -40,7 +40,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON market.ad, market.application, learning.
     groups.attendance, groups.church_group, groups.interest, groups.meeting, groups.membership,
     notices.device, notices.notice, notices.silenced_topic, prayer.prayer, prayer.reminder, prayer.saved,
     talents.connection, talents.talent, trips.seat, trips.trip, volunteers.candidacy, volunteers.clearance, volunteers.opportunity,
-    welcome.draft TO koinonia_api;
+    welcome.draft, welcome.office_hour, welcome.office_closure TO koinonia_api;
 
 -- Erased with what they are about. A seat never changes hands.
 GRANT SELECT, INSERT, DELETE ON learning.seat, learning.learning_event TO koinonia_api;

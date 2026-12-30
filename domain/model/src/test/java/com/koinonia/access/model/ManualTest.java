@@ -40,6 +40,7 @@ class ManualTest {
         assertThat(titles.contains("Fichas y acceso")).isEqualTo(role.verifiesPeople());
         assertThat(titles.contains("Responder a las personas")).isEqualTo(role.verifiesPeople());
         assertThat(titles.contains("Publicar la agenda")).isEqualTo(role.editsAgenda());
+        assertThat(titles.contains("Actualizar los datos de la iglesia")).isEqualTo(role.editsChurch());
         assertThat(titles.contains("Escribir Primeros Pasos")).isEqualTo(role.writesWelcome());
         assertThat(titles.contains("Aprobar Primeros Pasos")).isEqualTo(role.approvesWelcome());
         assertThat(titles.contains("Dar y quitar roles")).isEqualTo(!role.grants().isEmpty());
