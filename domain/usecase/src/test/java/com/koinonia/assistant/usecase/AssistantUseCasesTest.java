@@ -316,6 +316,27 @@ class AssistantUseCasesTest {
     }
 
     @Test
+    void whoTriesItHasNoLimitsOfTheirOwnButNeverSpendsMore() {
+        guards.pause(identity(BOSS).id(), NOW, NOW.plus(Duration.ofDays(1)));
+        assertThat(assistant.pausedUntil(BOSS)).isNull();
+        for (int each = 0; each < 90; each++) {
+            assertThat(assistant.ask(BOSS, ASK).kind()).isEqualTo(Answer.Kind.ANSWERED);
+        }
+        assertThat(guards.counts).containsOnlyKeys(new UUID(0, 0) + "MINUTE");
+        assertThat(totals).containsEntry(Tally.ASKED, 90L).doesNotContainKey(Tally.LIMITED);
+        guards.counts.put(identity(BOSS).id() + "COMPANY_DAY", 20);
+        assertThat(assistant.ask(BOSS, UNSURE).kind()).isEqualTo(Answer.Kind.ANSWERED);
+        assertThat(sent).hasSize(1);
+        // What protects the money and the server is for everyone.
+        guards.full = true;
+        fails("ASSISTANT_BUSY", () -> assistant.ask(BOSS, UNSURE + " mañana"));
+        guards.full = false;
+        guards.counts.put(new UUID(0, 0) + "MINUTE", 100);
+        fails("TOO_MANY_ATTEMPTS", () -> assistant.ask(BOSS, ASK));
+        assertThat(sent).hasSize(1);
+    }
+
+    @Test
     void nothingIsSpentWhenTheControlsFail() {
         guards.broken = true;
         assertThatThrownBy(() -> assistant.ask(ANA, UNSURE)).isInstanceOf(IllegalStateException.class);

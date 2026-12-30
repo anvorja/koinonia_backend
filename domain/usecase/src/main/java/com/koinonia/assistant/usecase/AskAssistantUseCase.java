@@ -91,7 +91,8 @@ public class AskAssistantUseCase {
 
     /** {@code null} when the assistant is not paused for this person. */
     public Instant pausedUntil(String subject) {
-        return guard.pausedUntil(people.caller(subject).id());
+        final UUID caller = people.caller(subject).id();
+        return supervision.isSupervisor(subject) ? null : guard.pausedUntil(caller);
     }
 
     public Answer ask(String subject, String text) {
@@ -105,38 +106,43 @@ public class AskAssistantUseCase {
         if (need != null) {
             throw AssistantException.notReady(need.message);
         }
-        guard.admit(caller);
+        final boolean tester = supervision.isSupervisor(subject);
+        if (tester) {
+            guard.admitTester();
+        } else {
+            guard.admit(caller);
+        }
         final Verdict verdict = doorkeeper.judge(question, know.texts(subject));
         return switch (verdict.kind()) {
-            case ALLOWED -> choose(caller, question, verdict.candidates());
+            case ALLOWED -> choose(caller, tester, question, verdict.candidates());
             case KNOWN -> {
                 guard.count(Tally.KNOWN);
                 yield Answer.of(verdict.passage());
             }
-            default -> refuse(subject, caller, verdict);
+            default -> refuse(caller, tester, verdict);
         };
     }
 
-    private Answer refuse(String subject, UUID caller, Verdict verdict) {
+    private Answer refuse(UUID caller, boolean tester, Verdict verdict) {
         guard.count(Tally.valueOf(verdict.kind().name()));
         return switch (verdict.kind()) {
             case ADVICE -> Answer.ADVICE;
             case AMBIGUOUS -> Answer.UNCLEAR;
             // Who tries it before opening it has to be able to ask what is not allowed.
-            default -> verdict.clear() && !supervision.isSupervisor(subject)
+            default -> verdict.clear() && !tester
                     ? Answer.warning(guard.strike(caller)) : Answer.OUTSIDE;
         };
     }
 
     /** A company points to one of the approved texts, and the server shows that text as it is. */
-    private Answer choose(UUID caller, Question question, List<Passage> candidates) {
+    private Answer choose(UUID caller, boolean tester, Question question, List<Passage> candidates) {
         final String key = Doorkeeper.signature(question, candidates);
         final Optional<String> before = remembered.find(key, clock.instant());
         if (before.isPresent()) {
             guard.count(Tally.REMEMBERED);
             return show(before.get(), candidates);
         }
-        if (breaker.isOpen(clock.instant()) || !guard.mayAskCompany(caller)) {
+        if (breaker.isOpen(clock.instant()) || !tester && !guard.mayAskCompany(caller)) {
             return postpone();
         }
         final boolean saving = settings.find().level(spend.since(startOfMonth())) == BudgetLevel.ECONOMY;

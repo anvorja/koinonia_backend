@@ -57,6 +57,16 @@ public class GuardAssistantUseCase {
         limit(account, Period.MINUTE, limits.minute());
         limit(account, Period.HOUR, limits.hour());
         limit(account, Period.DAY, limits.day());
+        admitAmongAll();
+    }
+
+    /** Who tries the assistant before opening it has no limits of their own, but shares those of everyone. */
+    void admitTester() {
+        count(Tally.ASKED);
+        admitAmongAll();
+    }
+
+    private void admitAmongAll() {
         limit(EVERYONE, Period.MINUTE, limits.churchMinute());
     }
 
