@@ -3,6 +3,14 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-restclient'
     // Official library of Anthropic. DeepSeek publishes none for Java, so it goes over HTTP.
     implementation "com.anthropic:anthropic-java:${anthropicVersion}"
+    implementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
+    implementation('software.amazon.awssdk:ssm') {
+        // One small synchronous client is enough.
+        exclude group: 'software.amazon.awssdk', module: 'netty-nio-client'
+        exclude group: 'software.amazon.awssdk', module: 'apache-client'
+        exclude group: 'software.amazon.awssdk', module: 'apache5-client'
+    }
+    implementation 'software.amazon.awssdk:url-connection-client'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-restclient-test'
 }

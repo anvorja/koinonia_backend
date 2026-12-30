@@ -170,6 +170,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /care-incidents/{id}/review", CARERS, "{\"outcome\":\"x\"}"),
             rule("GET /assistant", TECHNICAL, ""),
             rule("PUT /assistant", TECHNICAL, "{\"open\":false,\"version\":99}"),
+            rule("PUT /assistant/key", TECHNICAL, "{\"key\":\"x\"}"),
+            rule("POST /assistant/key/removal", TECHNICAL, "{}"),
             rule("GET /assistant/requests", NEEDS_OFFICE, ""),
             rule("POST /assistant/requests/{id}/answer", NEEDS_OFFICE, "{\"answer\":\"x\",\"version\":1}"),
             rule("GET /market", NEEDS_OFFICE, ""),

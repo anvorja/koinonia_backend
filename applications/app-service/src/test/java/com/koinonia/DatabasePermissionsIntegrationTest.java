@@ -43,6 +43,7 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "UPDATE emergency.bulletin SET body = body",
         "DELETE FROM assistant.settings",
         "UPDATE assistant.settings_change SET open = true",
+        "DELETE FROM assistant.key_change",
         "DELETE FROM assistant.spend",
         "DELETE FROM market.ad_event",
         "UPDATE market.ad_event SET kind = 'x'",

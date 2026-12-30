@@ -6,6 +6,8 @@ import com.koinonia.assistant.model.AssistantException;
 import com.koinonia.assistant.model.AssistantModel;
 import com.koinonia.assistant.model.AssistantSettings;
 import com.koinonia.assistant.model.gateways.AssistantSettingsRepository;
+import com.koinonia.assistant.model.gateways.KeyChangeRepository;
+import com.koinonia.assistant.model.gateways.KeyChangeRepository.KeyChange;
 import com.koinonia.assistant.model.gateways.LanguageModel;
 import com.koinonia.assistant.model.gateways.SpendRepository;
 import com.koinonia.privacy.PolicyText;
@@ -16,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Who answers, how much it may cost and how much it has cost. Only for the super administrator. */
@@ -27,19 +30,22 @@ public class ManageAssistantUseCase {
     private final AskAssistantUseCase asking;
     private final AssistantSettingsRepository settings;
     private final SpendRepository spend;
+    private final KeyChangeRepository keys;
     private final LanguageModel models;
     private final PolicyText policy;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ManageAssistantUseCase(Supervision supervision, People people, AskAssistantUseCase asking,
-                                  AssistantSettingsRepository settings, SpendRepository spend, LanguageModel models,
-                                  PolicyText policy, UnitOfWork unitOfWork, Clock clock) {
+                                  AssistantSettingsRepository settings, SpendRepository spend,
+                                  KeyChangeRepository keys, LanguageModel models, PolicyText policy,
+                                  UnitOfWork unitOfWork, Clock clock) {
         this.supervision = supervision;
         this.people = people;
         this.asking = asking;
         this.settings = settings;
         this.spend = spend;
+        this.keys = keys;
         this.models = models;
         this.policy = policy;
         this.unitOfWork = unitOfWork;
@@ -49,11 +55,16 @@ public class ManageAssistantUseCase {
     public Panel panel(String subject) {
         supervision.check(subject);
         final Instant now = clock.instant();
+        final Map<AssistantModel, KeyChange> changes = keys.latest();
         return new Panel(settings.find(), policyReady(), spend.since(asking.startOfMonth()),
                 Arrays.stream(AssistantModel.values())
-                        .map(each -> new Option(each, models.isReady(each), models.balance(each).orElse(null)))
-                        .toList(),
+                        .map(each -> option(each, changes.get(each))).toList(),
                 spend.daily(now.minus(SHOWN)));
+    }
+
+    private Option option(AssistantModel model, KeyChange change) {
+        final boolean ready = models.isReady(model);
+        return new Option(model, ready, models.balance(model).orElse(null), ready ? change : null);
     }
 
     public void change(String subject, boolean open, AssistantModel model, int dollars, int version) {
@@ -63,7 +74,7 @@ public class ManageAssistantUseCase {
             throw AssistantException.invalid("Elige un modelo.");
         }
         if (open && !models.isReady(model)) {
-            throw AssistantException.notReady("Falta la clave de " + model.company() + " en el servidor.");
+            throw AssistantException.notReady("Falta la clave de " + model.company() + ".");
         }
         if (open && !policyReady()) {
             throw AssistantException.notReady("Antes de abrirlo, la política de datos debe explicar el asistente.");
@@ -79,8 +90,11 @@ public class ManageAssistantUseCase {
         return policy.inForce().filter(Purpose.ASSISTANT::isExplainedIn).isPresent();
     }
 
-    /** @param balance as the company writes it; {@code null} when it does not say */
-    public record Option(AssistantModel model, boolean ready, String balance) {
+    /**
+     * @param balance as the company writes it; {@code null} when it does not say
+     * @param key     when it was put and how it ends; {@code null} without a key, or when it came with the server
+     */
+    public record Option(AssistantModel model, boolean ready, String balance, KeyChange key) {
     }
 
     /** @param spent this month, with the questions that are being answered */

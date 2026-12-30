@@ -1,6 +1,7 @@
 package com.koinonia.assistant.language;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -10,17 +11,21 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.koinonia.assistant.model.Answer;
+import com.koinonia.assistant.model.AssistantException;
 import com.koinonia.assistant.model.AssistantModel;
 import com.koinonia.assistant.model.Prompt;
 import com.koinonia.assistant.model.Reply;
 import com.koinonia.assistant.model.Reply.Outcome;
 import com.koinonia.assistant.model.Tokens;
+import com.koinonia.assistant.model.gateways.LanguageModel;
+import com.koinonia.assistant.model.gateways.LanguageModel.Check;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -28,6 +33,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+import software.amazon.awssdk.core.exception.SdkClientException;
+import software.amazon.awssdk.services.ssm.SsmClient;
+import software.amazon.awssdk.services.ssm.model.DeleteParameterRequest;
+import software.amazon.awssdk.services.ssm.model.DeleteParameterResponse;
+import software.amazon.awssdk.services.ssm.model.GetParameterRequest;
+import software.amazon.awssdk.services.ssm.model.GetParameterResponse;
+import software.amazon.awssdk.services.ssm.model.ParameterNotFoundException;
+import software.amazon.awssdk.services.ssm.model.ParameterType;
+import software.amazon.awssdk.services.ssm.model.PutParameterRequest;
+import software.amazon.awssdk.services.ssm.model.PutParameterResponse;
 import tools.jackson.databind.json.JsonMapper;
 
 class CompaniesTest {
@@ -117,13 +132,125 @@ class CompaniesTest {
     }
 
     @Test
+    void deepSeekSaysWhetherItKnowsAKey() {
+        final RestClient.Builder http = RestClient.builder();
+        final MockRestServiceServer server = MockRestServiceServer.bindTo(http).build();
+        final DeepSeek company = new DeepSeek(http, "key");
+        final String balance = DeepSeek.URL + "/user/balance";
+        server.expect(requestTo(balance)).andExpect(header("Authorization", "Bearer key")).andRespond(withSuccess());
+        server.expect(requestTo(balance)).andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+        server.expect(requestTo(balance)).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+        assertThat(company.check("m")).isEqualTo(Check.KNOWN);
+        assertThat(company.check("m")).isEqualTo(Check.REFUSED);
+        assertThat(company.check("m")).isEqualTo(Check.SILENT);
+    }
+
+    @Test
+    void claudeSaysWhetherItKnowsAKey() throws IOException {
+        final AtomicReference<Integer> status = new AtomicReference<>(200);
+        final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/v1/models/claude-haiku-5-5", exchange -> {
+            final byte[] body = "{\"id\":\"claude-haiku-5-5\",\"type\":\"model\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(status.get(), body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        final Claude company = new Claude(AnthropicOkHttpClient.builder().apiKey("key").maxRetries(0)
+                .timeout(Duration.ofSeconds(5)).baseUrl("http://localhost:" + server.getAddress().getPort()).build());
+        try {
+            assertThat(company.check("claude-haiku-5-5")).isEqualTo(Check.KNOWN);
+            status.set(401);
+            assertThat(company.check("claude-haiku-5-5")).isEqualTo(Check.REFUSED);
+            status.set(500);
+            assertThat(company.check("claude-haiku-5-5")).isEqualTo(Check.SILENT);
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void withoutAKeyNobodyIsAsked() {
-        final Companies none = (Companies) new LanguageConfig().languageModel("", " ");
+        final LanguageModel none = new LanguageConfig().languageModel("", "", "", " ");
         assertThat(none.isReady(AssistantModel.CLAUDE_HAIKU)).isFalse();
         assertThat(none.ask(AssistantModel.CLAUDE_HAIKU, PROMPT)).isEqualTo(Reply.without(Outcome.REFUSED));
         assertThat(none.balance(AssistantModel.DEEPSEEK_FLASH)).isEmpty();
-        final Companies both = (Companies) new LanguageConfig().languageModel("a", "b");
-        assertThat(both.ready()).containsOnlyKeys(AssistantModel.values());
+        final LanguageModel both = new LanguageConfig().languageModel("", "", "a", "b");
+        assertThat(AssistantModel.values()).allMatch(both::isReady);
+        both.forget(AssistantModel.CLAUDE_HAIKU);
+        assertThat(both.isReady(AssistantModel.CLAUDE_HAIKU)).isFalse();
+        both.use(AssistantModel.CLAUDE_HAIKU, "c");
+        assertThat(both.isReady(AssistantModel.CLAUDE_HAIKU)).isTrue();
+    }
+
+    @Test
+    void theKeysAreKeptEncryptedInAws() {
+        final Map<String, String> kept = new HashMap<>();
+        final AtomicReference<RuntimeException> failure = new AtomicReference<>();
+        final Companies companies = new Companies(new ParameterVault(new FakeParameters(kept, failure), "/claves"),
+                Map.of(AssistantModel.CLAUDE_HAIKU, key -> new DeepSeek(RestClient.builder(), key)));
+        failure.set(SdkClientException.create("down"));
+        assertThat(companies.isReady(AssistantModel.CLAUDE_HAIKU)).isFalse();
+        assertThatThrownBy(() -> companies.use(AssistantModel.CLAUDE_HAIKU, "k"))
+                .isInstanceOf(AssistantException.class);
+        failure.set(null);
+        kept.put("/claves/ANTHROPIC_API_KEY", "old");
+        // It was not read before, so it is read now.
+        assertThat(companies.isReady(AssistantModel.CLAUDE_HAIKU)).isTrue();
+        companies.use(AssistantModel.CLAUDE_HAIKU, "new");
+        assertThat(kept).containsEntry("/claves/ANTHROPIC_API_KEY", "new");
+        companies.forget(AssistantModel.CLAUDE_HAIKU);
+        companies.forget(AssistantModel.CLAUDE_HAIKU);
+        assertThat(kept).isEmpty();
+        assertThat(companies.isReady(AssistantModel.CLAUDE_HAIKU)).isFalse();
+    }
+
+    private record FakeParameters(Map<String, String> kept, AtomicReference<RuntimeException> failure)
+            implements SsmClient {
+        @Override
+        public GetParameterResponse getParameter(GetParameterRequest request) {
+            assertThat(request.withDecryption()).isTrue();
+            return GetParameterResponse.builder().parameter(part -> part.value(find(request.name()))).build();
+        }
+
+        @Override
+        public PutParameterResponse putParameter(PutParameterRequest request) {
+            down();
+            assertThat(request.type()).isEqualTo(ParameterType.SECURE_STRING);
+            kept.put(request.name(), request.value());
+            return PutParameterResponse.builder().build();
+        }
+
+        @Override
+        public DeleteParameterResponse deleteParameter(DeleteParameterRequest request) {
+            kept.remove(request.name(), find(request.name()));
+            return DeleteParameterResponse.builder().build();
+        }
+
+        private String find(String name) {
+            down();
+            if (!kept.containsKey(name)) {
+                throw ParameterNotFoundException.builder().build();
+            }
+            return kept.get(name);
+        }
+
+        private void down() {
+            if (failure.get() != null) {
+                throw failure.get();
+            }
+        }
+
+        @Override
+        public String serviceName() {
+            return "ssm";
+        }
+
+        @Override
+        public void close() {
+            // Nothing is open.
+        }
     }
 
     private static Reply ask(Company company) {

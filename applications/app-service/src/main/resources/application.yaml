@@ -120,7 +120,10 @@ koinonia:
         attempts: ${LIMIT_ASSISTANT_QUESTION:20}
         period: 24h
   assistant:
-    # Without the key of a company its model cannot be chosen, and the rest works.
+    # Without the key of a company its model cannot be chosen, and the rest works. In AWS the super administrator puts
+    # them, in this path. The two below are only for development, without a path.
+    keys-path: ${ASSISTANT_KEYS_PATH:}
+    keys-region: ${ASSISTANT_KEYS_REGION:}
     anthropic-key: ${ANTHROPIC_API_KEY:}
     deepseek-key: ${DEEPSEEK_API_KEY:}
   identity:

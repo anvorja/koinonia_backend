@@ -54,8 +54,8 @@ class AssistantIntegrationTest extends IntegrationTest {
     @BeforeEach
     @AfterEach
     void closed() {
-        jdbc.sql("TRUNCATE assistant.spend, assistant.request, assistant.settings_change, notices.notice, "
-                + "privacy.consent_event, access.attempt").update();
+        jdbc.sql("TRUNCATE assistant.spend, assistant.request, assistant.settings_change, assistant.key_change, "
+                + "notices.notice, privacy.consent_event, access.attempt").update();
         jdbc.sql("UPDATE assistant.settings SET open = false, model = 'CLAUDE_HAIKU', dollars = 10, version = 1")
                 .update();
         when(models.isReady(any())).thenReturn(true);
@@ -115,6 +115,27 @@ class AssistantIntegrationTest extends IntegrationTest {
         verify(models).ask(eq(AssistantModel.DEEPSEEK_FLASH), any());
         jdbc.sql("UPDATE assistant.spend SET cost = 5000000000").update();
         assertThat(send(HttpMethod.POST, SUPER, QUESTIONS, ASK)).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @Test
+    void aKeyIsCheckedAndNeverShownAgain() {
+        final String key = "prueba-".repeat(4) + "abcd";
+        final String body = "{\"model\":\"CLAUDE_HAIKU\",\"key\":\"" + key + "\"}";
+        assertThat(send(HttpMethod.PUT, CHURCH_ADMIN, PANEL + "/key", body)).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(send(HttpMethod.PUT, PASSWORD_ONLY + SUPER, PANEL + "/key", body)).hasStatus(HttpStatus.FORBIDDEN);
+        when(models.check(any(), any())).thenReturn(LanguageModel.Check.REFUSED);
+        assertThat(send(HttpMethod.PUT, SUPER, PANEL + "/key", body)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        verify(models, never()).use(any(), any());
+        when(models.check(any(), any())).thenReturn(LanguageModel.Check.KNOWN);
+        done(HttpMethod.PUT, SUPER, PANEL + "/key", body);
+        verify(models).use(AssistantModel.CLAUDE_HAIKU, key);
+        final String panel = body(send(HttpMethod.GET, SUPER, PANEL, ""));
+        assertThat(panel).doesNotContain("prueba-prueba");
+        assertThat(JsonPath.<String>read(panel, "$.options[0].keyEnding")).isEqualTo("abcd");
+        done(HttpMethod.POST, SUPER, PANEL + "/key/removal", "{\"model\":\"CLAUDE_HAIKU\"}");
+        verify(models).forget(AssistantModel.CLAUDE_HAIKU);
+        assertThat(jdbc.sql("SELECT count(*) FROM assistant.key_change WHERE done_by = :id")
+                .param("id", UUID.fromString(ID.formatted("a000", "13"))).query(Integer.class).single()).isEqualTo(2);
     }
 
     @Test

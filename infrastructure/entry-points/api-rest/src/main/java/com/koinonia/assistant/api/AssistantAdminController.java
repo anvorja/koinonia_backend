@@ -6,6 +6,7 @@ import com.koinonia.assistant.model.Request;
 import com.koinonia.assistant.model.gateways.SpendRepository;
 import com.koinonia.assistant.usecase.AskPersonUseCase;
 import com.koinonia.assistant.usecase.ManageAssistantUseCase;
+import com.koinonia.assistant.usecase.ManageKeysUseCase;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.Instant;
@@ -30,10 +31,12 @@ class AssistantAdminController {
     private static final int UNITS_PER_DOLLAR = 9;
 
     private final ManageAssistantUseCase manage;
+    private final ManageKeysUseCase keys;
     private final AskPersonUseCase person;
 
-    AssistantAdminController(ManageAssistantUseCase manage, AskPersonUseCase person) {
+    AssistantAdminController(ManageAssistantUseCase manage, ManageKeysUseCase keys, AskPersonUseCase person) {
         this.manage = manage;
+        this.keys = keys;
         this.person = person;
     }
 
@@ -50,6 +53,18 @@ class AssistantAdminController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void change(Principal principal, @RequestBody SettingsBody body) {
         manage.change(principal.getName(), body.open(), body.model(), body.dollars(), body.version());
+    }
+
+    @PutMapping("/key")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void putKey(Principal principal, @RequestBody KeyBody body) {
+        keys.put(principal.getName(), body.model(), body.key());
+    }
+
+    @PostMapping("/key/removal")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeKey(Principal principal, @RequestBody RemovalBody body) {
+        keys.remove(principal.getName(), body.model());
     }
 
     @GetMapping("/requests")
@@ -72,6 +87,17 @@ class AssistantAdminController {
     record SettingsBody(boolean open, AssistantModel model, int dollars, int version) {
     }
 
+    record KeyBody(AssistantModel model, String key) {
+        /** It never reaches a log. */
+        @Override
+        public String toString() {
+            return "KeyBody[" + model + "]";
+        }
+    }
+
+    record RemovalBody(AssistantModel model) {
+    }
+
     record AnswerBody(String answer, int version) {
     }
 
@@ -80,10 +106,12 @@ class AssistantAdminController {
                          BigDecimal spent, List<OptionResponse> options, List<DayResponse> days) {
     }
 
-    record OptionResponse(AssistantModel model, String company, String title, boolean ready, String balance) {
+    record OptionResponse(AssistantModel model, String company, String title, boolean ready, String balance,
+                          String keyEnding, Instant keySince) {
         static OptionResponse of(ManageAssistantUseCase.Option option) {
             return new OptionResponse(option.model(), option.model().company(), option.model().title(),
-                    option.ready(), option.balance());
+                    option.ready(), option.balance(), option.key() == null ? null : option.key().ending(),
+                    option.key() == null ? null : option.key().at());
         }
     }
 
