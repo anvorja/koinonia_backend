@@ -9,6 +9,7 @@ import com.koinonia.assistant.model.AssistantSettings;
 import com.koinonia.assistant.model.Breaker;
 import com.koinonia.assistant.model.BudgetLevel;
 import com.koinonia.assistant.model.Doorkeeper;
+import com.koinonia.assistant.model.Insistence;
 import com.koinonia.assistant.model.Passage;
 import com.koinonia.assistant.model.Prompt;
 import com.koinonia.assistant.model.Question;
@@ -41,6 +42,7 @@ public class AskAssistantUseCase {
     private final Doorkeeper doorkeeper = new Doorkeeper();
     private final Remembered remembered = new Remembered();
     private final Breaker breaker = new Breaker();
+    private final Insistence insistence = new Insistence();
     private final People people;
     private final Supervision supervision;
     private final GuardAssistantUseCase guard;
@@ -118,14 +120,24 @@ public class AskAssistantUseCase {
             guard.admit(caller);
         }
         final Verdict verdict = doorkeeper.judge(question, know.texts(subject));
+        if (verdict.kind() == Verdict.Kind.SMALL_TALK) {
+            return chat(caller, verdict);
+        }
+        insistence.asked(caller);
         return switch (verdict.kind()) {
-            case ALLOWED -> choose(caller, tester, question, verdict.candidates());
+            case ALLOWED -> choose(caller, tester, verdict.question(), verdict.candidates());
             case KNOWN -> {
                 guard.count(Tally.KNOWN);
                 yield Answer.of(verdict.passage());
             }
             default -> refuse(caller, tester, verdict);
         };
+    }
+
+    /** Always a fixed text: a new one each time would invite them to go on. */
+    private Answer chat(UUID caller, Verdict verdict) {
+        guard.count(Tally.SMALL_TALK);
+        return !verdict.talk().courtesy() && insistence.chatted(caller) ? Answer.INSISTENCE : Answer.to(verdict);
     }
 
     private Answer refuse(UUID caller, boolean tester, Verdict verdict) {

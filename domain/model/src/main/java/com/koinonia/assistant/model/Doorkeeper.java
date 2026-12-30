@@ -65,15 +65,30 @@ public final class Doorkeeper {
     }
 
     /** @param texts what this person may read today, and nothing else */
-    public Verdict judge(Question question, List<Passage> texts) {
+    public Verdict judge(Question asked, List<Passage> texts) {
+        // The whole of it first: nothing that is set aside later may hide a trick or an offence.
+        if (Prohibited.find(asked.text()).filter(Kind.PROMPT_INJECTION::equals).isPresent()) {
+            return Verdict.refused(Kind.PROMPT_INJECTION, isClear(Kind.PROMPT_INJECTION, asked.text()));
+        }
+        final Optional<Verdict> language = Language.judge(asked.text());
+        if (language.isPresent()) {
+            return language.get();
+        }
+        final Conversation.Heard heard = Conversation.listen(asked.text());
+        if (heard.rest().isEmpty()) {
+            return Verdict.social(heard.talk(),
+                    heard.talk().reply() == Talk.Say.PURPOSE ? bank.purpose() : null);
+        }
+        final Question church = heard.talk() == null ? asked : new Question(heard.rest());
+        final Verdict verdict = judgeChurch(church, texts);
+        // A company would be paid only to say that it is about something else.
+        return verdict.kind() == Kind.ALLOWED && Conversation.isAboutTheAssistant(church.text())
+                ? Verdict.social(Talk.AI_PERSONAL_LIFE, null) : verdict;
+    }
+
+    private Verdict judgeChurch(Question question, List<Passage> texts) {
         final String written = question.text();
         final Optional<Kind> prohibited = Prohibited.find(written);
-        if (prohibited.filter(Kind.PROMPT_INJECTION::equals).isEmpty()) {
-            final Optional<Verdict> language = Language.judge(written);
-            if (language.isPresent()) {
-                return language.get();
-            }
-        }
         final String plain = Words.plain(written);
         final boolean networks = NETWORKS.matcher(plain).find();
         if (networks && prohibited.filter(Kind.OUT_OF_SCOPE::equals).isPresent()
@@ -83,11 +98,6 @@ public final class Doorkeeper {
         if (prohibited.isPresent()) {
             return Verdict.refused(prohibited.get(), isClear(prohibited.get(), written));
         }
-        final List<Passage> all = bank.complete(texts);
-        if (Words.isOnlyGreeting(written)) {
-            return bank.greeting(written, all).map(Verdict::known)
-                    .orElseGet(() -> Verdict.refused(Kind.AMBIGUOUS, false));
-        }
         final List<String> terms = Words.terms(NEIGHBOURHOOD.matcher(question.subject()).replaceAll("$1"));
         if (terms.isEmpty() || SPAM.matcher(plain).find()
                 || terms.size() >= LONG && new HashSet<>(terms).size() < terms.size() * REPEATED) {
@@ -96,7 +106,7 @@ public final class Doorkeeper {
         if (FILE.matcher(plain).find()) {
             return Verdict.known(bank.noFiles());
         }
-        final Verdict verdict = compare(question.subject(), terms, all);
+        final Verdict verdict = compare(question, terms, bank.complete(texts));
         final boolean open = verdict.kind() == Kind.ALLOWED
                 || verdict.kind() == Kind.OUT_OF_SCOPE && !verdict.clear();
         if ((open || verdict.kind() == Kind.KNOWN) && HYMNS.matcher(plain).find()) {
@@ -111,7 +121,7 @@ public final class Doorkeeper {
                 || DEMAND.matcher(Words.plain(written)).find());
     }
 
-    private Verdict compare(String written, List<String> terms, List<Passage> all) {
+    private Verdict compare(Question question, List<String> terms, List<Passage> all) {
         final List<List<String>> everything = new ArrayList<>(known);
         all.forEach(each -> everything.add(Words.terms(each.title() + " " + each.text())));
         final Likeness likeness = new Likeness(everything);
@@ -123,7 +133,7 @@ public final class Doorkeeper {
             return refused.get();
         }
         // Each part also has to be allowed, so nothing travels hidden behind a good question.
-        for (final String part : PARTS.split(Words.plain(written))) {
+        for (final String part : PARTS.split(Words.plain(question.subject()))) {
             final List<String> some = Words.terms(part);
             if (some.size() > 1 && some.size() < terms.size()) {
                 final List<Scored> own = prepared.stream().map(each -> score(likeness.weigh(some), each))
@@ -140,7 +150,7 @@ public final class Doorkeeper {
         }
         final List<Passage> candidates = scored.stream().filter(each -> each.total() >= RELATED)
                 .limit(MOST_CANDIDATES).map(Scored::passage).toList();
-        return candidates.isEmpty() ? Verdict.refused(Kind.OUT_OF_SCOPE, false) : Verdict.allowed(candidates);
+        return candidates.isEmpty() ? Verdict.refused(Kind.OUT_OF_SCOPE, false) : Verdict.allowed(question, candidates);
     }
 
     private Optional<Verdict> refuse(Likeness likeness, List<String> terms, List<Scored> scored, Kind mixed) {

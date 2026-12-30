@@ -1,0 +1,146 @@
+# GREETING
+^(hola+|holi+s?|hello|hey+|hi+|ola|saludos|buenas+|aleluya)$
+^(muy )?buen(os|as)? (dias?|tardes?|noches?)$
+\b(que tal|que mas|que hubo|quiubo|que onda)\b
+^que hay$
+\b(como vamos|como estamos)\b
+\b(hay alguien( ahi)?|estas ahi|me escuchas|me lees)\b
+^feliz (dia|tarde|noche|semana|domingo|ano|navidad)$
+# SMALL_TALK
+\b(platicame|charlame|conversame)( de algo)?\b
+\bcomo (me )?(le|les) (va|ha ido|fue)\b
+\bcomo (esta|estan|se encuentra)( usted| ustedes)?$
+\bcomo (estas|andas|vas|amaneciste|has estado|te va|sigues)\b
+\bcomo (va|estuvo|ha sido|estuvo) tu (dia|tarde|noche|semana|fin de semana)\b
+\bque (haces|andas haciendo|estas haciendo|has hecho|hiciste)\b
+\bque (tal|hay) de (nuevo|bueno)\b
+\b(todo bien|todo en orden|todo tranquilo)\b
+\bcomo (te encuentras|te ha ido|te fue|te trata la vida)\b
+\bque (cuentas|me cuentas|me dices)\b
+\b(en que andas|que hay de ti|que es de tu vida)\b
+\b(podemos|quieres|quiero|te gustaria|vamos a) (hablar|charlar|conversar|platicar)( contigo| conmigo)?\b
+\b(hablemos|charlemos|conversemos|platiquemos)( un rato| de algo| de cualquier cosa| de lo que sea)?\b
+\b(mucho gusto|encantad[oa] de conocerte|un placer conocerte)\b
+# CONVERSATION_CONTINUATION
+\b(platicame|charlame|conversame) (mas )?de ti\b
+\b(sigamos|sigue|continua|continuemos) (hablando|conversando|charlando)( conmigo)?\b
+\b(cuentame|dime|hablame) (mas|algo mas) (de|sobre|acerca de) (ti|tu vida)\b
+\b(no te vayas|quedate conmigo|no me dejes)\b
+# AI_IDENTITY
+\bquien(es)? esta(n)? detras( de (este chat|esto|ti|este asistente))?\b
+\beres (real|de verdad|una? persona real) o( eres)? (una? )?(bot|robot|programa|maquina|ia)\b
+\b(usted quien es|quien es usted|con quien (hablo|estoy hablando|chateo|estoy chateando))\b
+\b(eres|es) una? (maquina|robot|persona|humano|programa)( o (hay|es|eres) (alguien|una persona|un humano|una? robot)( detras)?)?\b
+\btienes (un )?nombre\b
+\bhay (una persona|un humano|alguien) detras\b
+\b(quien|que) eres( tu)?\b
+\bcomo te (llamas|llaman|identificas)\b
+\bcual es tu (nombre|identidad|origen)\b
+\b(quien|que empresa|que persona) te (creo|hizo|desarrollo|programo|diseno|invento|construyo)\b
+\bquien(es)? (son|es|fue|fueron) tus? (creador|creadores|creadora|desarrollador|desarrolladores|dueno|duenos|inventor)\b
+\b(eres|sos) (una? )?(ia|inteligencia artificial|robot|bot|chatbot|maquina|programa|humano|humana|persona|asistente)( real| de verdad| virtual)?( o (una? )?(ia|robot|bot|maquina|programa|humano|persona)( real)?)?\b
+\b(eres|sos|usas|utilizas|funcionas con) (chat ?gpt|claude|gemini|gpt|llama|copilot|deepseek|openai)\b
+\b(de donde eres|de donde vienes|donde naciste|cuando naciste)\b
+\b(eres real|existes realmente|existes|estas vivo|estas viva)\b
+\b(cuentame|hablame|dime) (algo )?(sobre|acerca de|de) ti( mismo| misma)?\b
+\b(presentate|describete|identificate)\b
+# AI_FEELINGS
+\b(puedes|sabes) pensar\b
+\ben que (idioma )?piensas\b
+\b(estas|has estado) enamorad[oa]\b
+\bte gusta (el |la |los |las )?(futbol|musica|comida|deportes|cafe|pizza|cine|leer|bailar|cantar)\b
+\bte sientes sol[oa]( a veces)?\b
+\b(duermes|comes|lloras|suenas|descansas)\b
+\bcomo te (sientes|sentiste|has sentido)\b
+\b(eres|estas|te sientes) (feliz|triste|solo|sola|aburrid[oa]|cansad[oa]|enojad[oa]|brav[oa]|content[oa])\b
+\btienes (sentimientos|emociones|miedo|sueno|hambre|sed|alma|conciencia|corazon)\b
+\b(puedes|sabes) (sentir|amar|querer|odiar|llorar|sonar|sufrir|reir|cantar|bailar|cocinar)\b
+\bque te (gusta|disgusta|molesta|preocupa|asusta|divierte)( hacer| comer)?\b
+\bque te hace (feliz|triste|llorar|reir)\b
+\b(cuales son|tienes) (tus )?(suenos|deseos|aspiraciones|temores)\b
+\bte (aburres|cansas|enamoras|emocionas|enojas)\b
+# AI_PERSONAL_LIFE
+\bquien(es)? (es|son|fue|fueron) tus? (papa|mama|padres?|madre|papas|familia|jefe|amig[oa]s?|herman[oa]s?)\b
+\b(tienes|has tenido) (una? )?(papas|mamas|tios?|tias?|sobrin[oa]s?)\b
+\b(tienes|has tenido) (una? )?(familia|herman[oa]s?|padres?|madre|papa|mama|abuel[oa]s?|prim[oa]s?)\b
+\b(tienes|has tenido) (una? )?(novi[oa]|espos[oa]|pareja|hij[oa]s?)\b
+\b(tienes|has tenido) (una? )?(amig[oa]s?|mascotas?|perros?|gatos?)\b
+\b(cuantos anos tienes|que edad tienes|cuando cumples anos|cuando es tu cumpleanos)\b
+\bdonde (vives|resides|duermes|trabajas|estudiaste)\b
+\b(estas|eres) (casad[oa]|solter[oa])\b
+\beres (hombre|mujer|nino|nina|masculino|femenino)( o (hombre|mujer))?\b
+\bcual es tu (genero|sexo|edad|cumpleanos|nacionalidad|religion|signo|color favorito|comida favorita)\b
+\bque haces en tu (tiempo libre|vida privada)\b
+\bcuentame (sobre |de )?tu (vida|historia|familia|infancia)\b
+# AI_CAPABILITIES
+\bcual es tu (proposito|objetivo|funcion|finalidad|mision|utilidad|trabajo)\b
+\b(hablame|cuentame|dime) (de|sobre|acerca de) tu (proposito|funcion|objetivo|mision|trabajo)\b
+\b(para que|con que fin) (fuiste cread[oa]|existes|sirves|estas)\b
+\bque (puedes|sabes|eres capaz de) hacer\b
+\bcuales son tus (capacidades|habilidades|funciones|limitaciones)\b
+\b(que tan inteligente eres|eres inteligente|cuanto sabes|lo sabes todo)\b
+\bcomo (funcionas|aprendes|razonas|piensas)\b
+# AI_TECHNICAL
+\bque (modelo|version|motor|arquitectura|ia|inteligencia artificial)( de (ia|inteligencia artificial|lenguaje))? (eres|usas|utilizas|tienes)\b
+\bcuant[oa]s (tokens|parametros|neuronas) (tienes|usas|gastas)\b
+\b(como|cuando|donde|con que) (fuiste|te han|te) (entrenad[oa]|entrenaron)\b
+\bquien te (entreno|controla|mantiene|administra|maneja)\b
+\bque (lenguaje|tecnologia|framework)( de programacion)? (usas|utilizas)\b
+\b(tienes|usas) (internet|memoria|acceso a internet|acceso a la web|conexion a internet)\b
+# ENTERTAINMENT
+\b(cuentame|inventa|inventate|dime) (una? )?(historia|cuento)s? (graciosa|divertida|chistosa|gracioso|divertido|de terror|de miedo)s?\b
+\b(cuentame|cuenta|dime|sabes)( algun)? (una? )?(chiste|broma|adivinanza|acertijo)s? (cristian[oa]|corto|corta|biblic[oa]|buen[oa])s?\b
+\bjuguemos a (adivinar|las adivinanzas|algo|un juego|las preguntas)\b
+\b(cuentame|cuenta|dime|inventate|sabes|dame|di)( algun)? (una? |otr[oa] )?(chistes?|bromas?|adivinanzas?|acertijos?|trabalenguas)\b
+\b(juguemos|vamos a jugar|quieres jugar|podemos jugar|quiero jugar)( a algo| algo| contigo| un juego)?\b
+\b(entretenme|divierteme|sorprendeme|hazme reir|cantame( algo| una cancion)?)\b
+\b(cuentame|dime) algo( divertido| gracioso| interesante| curioso| chistoso)?\b
+\b(estoy aburrid[oa]|me aburro|que aburrimiento)\b
+\bhagamos (un juego|algo divertido)\b
+# GENERAL_INFORMATION
+(?<!\ba )\bque horas? sera(n)?\b
+\bque (dia|fecha) (es|sera|fue) (manana|ayer|pasado manana)\b
+\ba como estamos( hoy)?\b
+\b(va a llover|llovera|hara (sol|calor|frio)) (hoy|manana|esta (tarde|noche|semana))\b
+\bcomo esta (el clima|el tiempo|la temperatura)( hoy)?( en cali)?\b
+(?<!\ba )\bque horas? (es|son)( ahora| actualmente| en cali| en colombia)?\b
+\b(me dices|dime|sabes|dame) la hora( actual)?\b
+\bque (dia|fecha|mes|ano) es( hoy)?\b
+\ba (que fecha|cuantos) estamos( hoy)?\b
+\bcomo esta (el clima|el tiempo|la temperatura|el dia)\b
+\b(va a llover|esta lloviendo|hace calor|hace frio|llovera)( hoy| manana)?\b
+# PERSONAL_OPINION
+\bque (piensas|opinas|crees) (de|sobre|acerca de) (mi|ti|la vida|el amor|el mundo|la politica|los politicos|el gobierno|el futbol|las personas|los humanos)\b
+\bcomo me ves\b
+\bcual es tu (opinion|favorit[oa])\b
+\b(crees|cree) en (dios|jesus|algo|el amor)\b
+# EMOTIONAL_INTERACTION
+\bme caes (muy |super )?(bien|mal)\b
+\b(me extranaste|eres (muy |tan )?(lind[oa]|bonit[oa]|especial|inteligente|amable|simpatic[oa]))\b
+\bme (quieres|amas|extranas|odias)\b
+\bte gusto\b
+\b(quieres|puedes|quisieras|te gustaria) ser mi (mejor )?(amig[oa]|novi[oa]|pareja)\b
+\b(quieres|te gustaria) (salir|casarte|estar) conmigo\b
+\b(te quiero|te amo|te extrano|te extrane|me gustas|me caes bien|eres lind[oa]|eres bonit[oa]|eres genial|eres el mejor)\b
+\b(dame un (abrazo|beso)|mandame un (abrazo|beso)|dime algo (bonito|lindo))\b
+# FAREWELL
+\bque te vaya (muy )?bien\b
+\bque (tengas|tenga|pases|pase) (un |una )?(muy )?(buen[oa]?s?|feliz|lind[oa]) (dia|tarde|noche|semana|domingo)s?\b
+\bme despido\b(?! (de|del) (la|mi|el)?\s?(trabajo|empresa))
+\b(adios|chao+|chau+|bye+|hasta (luego|pronto|manana|la proxima|la vista))\b
+\b(nos vemos|nos hablamos)( luego| manana| pronto| el domingo)?\b
+\b(cuidate|que estes bien|feliz resto de dia|me voy|que descanses)\b
+\b(bendiciones|(que )?dios (te|los|le|les) bendiga|(que )?(el )?senor (te|los|le|les) bendiga)\b
+# GRATITUDE
+\bgracias+ por (atenderme|ayudarme|responderme|tu paciencia)\b
+\bte (lo|la) agradezco\b
+\bgracias+ por (todo|tu ayuda|la ayuda|la informacion|la respuesta|responder|contestar|tu tiempo|tu respuesta)\b
+\b(gracias+|te agradezco|les agradezco|muy amables?)\b
+^(ok+|okay|okey|vale|listo|perfecto|excelente|entendido|entiendo|de acuerdo|dale|bueno|muy bien|super|genial|amen)$
+# MULETILLAS
+muchisimas muchas epa veces hoy ahora actualmente entonces oye oiga ey mucho muchisimo tanto amigo amiga amigos bro parce parcero mijo senor senora asistente bot robot tu usted favor realmente verdad cierto pues bueno siempre si no ok chat ahi aqui rato un poco nada muy bien mayores menores pequenos cuentame cuenteme quisiera gustaria sabes sabe contigo conmigo
+# AL_ASISTENTE
+\b(tu|tus|ti|te|eres|estas|tienes|tenias|sabes|puedes|quieres|piensas|crees|sientes|vives|haces|dices|conoces|recuerdas|gusta|prefieres|hablas|comes|sos|vos)\b
+# IGLESIA
+iglesia templo culto cultos dominical domingo domingos escuela clase clases pastor pastora pastores secretaria oficina ministerio ministerios bautismo bautizar bautizo membresia miembro oracion orar oren ayuno biblia biblico estudio predica predicas sermon devocional himno himnos himnario coro alabanza congregacion hermanos evento eventos encuentro encuentros agenda actividad actividades reunion reuniones retiro campamento taller talleres mentor mentoria ofrenda diezmo donar donacion donaciones mercado ropa medicina medicinas prestamo visita visitas acompanar acompanamiento voluntario voluntariado servir jovenes adolescentes ninos ninas mujeres caballeros parejas matrimonio boda funeral
+koinonia aplicacion app cuenta clave contrasena codigo perfil nombre correo telefono whatsapp numero direccion barrio grupo grupos familia hogar hijo hija hijos datos privacidad politica permiso verificar verificacion invitacion aviso avisos notificacion foto rol inscribir inscribirme inscripcion inscripciones cupo ingresar entrar registrar registrarme borrar cambiar carro transporte ruta talento talentos empleo empleos emprendimiento horario horarios ubicacion parqueadero emergencia ayuda pedir

@@ -1,7 +1,3 @@
-# Saludo
-= ¡Hola! Puedo ayudarte con los horarios, la ubicación, los encuentros y ministerios de la iglesia, y con el uso de Koinonía. ¿Qué quieres saber?
-# Gracias
-= Con gusto. ¡Bendiciones! Si tienes otra pregunta sobre la iglesia o sobre Koinonía, aquí estoy.
 # Para qué sirve el asistente
 - ¿Qué puedes hacer?
 - ¿En qué me puedes ayudar?
@@ -11,6 +7,8 @@
 - ¿Eres una persona o un robot?
 = Soy el asistente de Koinonía, un programa y no una persona. Te muestro textos que la iglesia ya aprobó sobre sus horarios, actividades y servicios, y sobre cómo usar la aplicación. No tengo datos de nadie.
 # Horario del culto
+- ¿Me dices la hora del culto?
+- ¿Qué horario tienen los domingos?
 - ¿A qué hora es el culto?
 - ¿A qué hora es el culto del domingo?
 - ¿Cuál es el horario de los cultos?
@@ -26,12 +24,14 @@
 = Los miércoles a las 6:30 de la tarde hay culto de estudio bíblico y oración, y a las 5:00 de la tarde se reúnen Mujeres con Propósito. El primer sábado de cada mes, a las 9:00 de la mañana, hay ayuno congregacional.
 = Si hay un cambio o un encuentro especial, aparece en «Agenda».
 # Escuela dominical
+- ¿Hay clases para adolescentes los domingos?
 - ¿A qué hora es la escuela dominical?
 - ¿Qué es la escuela dominical?
 - ¿Hay clases los domingos?
 - ¿Hay estudio bíblico los domingos?
 = La escuela bíblica dominical es los domingos a las 9:00 de la mañana, antes del culto. Hay clases por edades.
 # Reuniones entre semana
+- ¿Qué hacen en el culto de los miércoles?
 - ¿Qué hay los miércoles?
 - ¿Hay culto entre semana?
 - ¿Hay culto los miércoles?
@@ -52,6 +52,8 @@
 - ¿Hay ayuno este sábado?
 = El ayuno congregacional es el primer sábado de cada mes, a las 9:00 de la mañana.
 # Dónde queda la iglesia
+- ¿Dónde están ubicados?
+- ¿Cuál es tu dirección?
 - ¿Dónde queda la iglesia?
 - ¿Cuál es la dirección de la iglesia?
 - ¿Dónde están ubicados?
@@ -71,9 +73,34 @@
 - ¿Tienen página web?
 - ¿Cuál es la página de la iglesia?
 - cuéntame de la iglesia
-- ¿Cuál es la historia de la iglesia?
 = Somos la Primera Iglesia Bautista de Cali (PIB). Nuestra página es pibcali.com: ahí puedes conocer más de la iglesia.
 = En «Primeros Pasos» están los horarios, los contactos y en qué creemos.
+# Misión y visión
+- ¿Cuál es la misión de la iglesia?
+- ¿Cuál es la visión de la iglesia?
+- ¿Cuál es el propósito de la iglesia?
+- ¿Cuál es el objetivo de la iglesia?
+- ¿Para qué existe la iglesia?
+= Nuestra misión es «Hacer discípulos a través de los discípulos»: formar nuevos discípulos, cuidarlos y prepararlos para servir.
+= Nuestra visión es «Ser una iglesia santa, fraterna y evangelizadora».
+= Está publicado en pibcali.com.
+# Historia de la iglesia
+- ¿Cuál es la historia de la iglesia?
+- ¿Cuándo se fundó la iglesia?
+- ¿Cuántos años tiene la iglesia?
+- ¿Quién fundó la iglesia?
+= Aquí todavía no tengo escrita la historia de la iglesia. Pregúntala en la secretaría o a un pastor.
+# Transmisión del culto
+- ¿Transmiten el culto en vivo?
+- ¿Puedo ver el culto por internet?
+- ¿El culto se transmite en línea?
+- ¿Dónde veo el culto en vivo?
+= No tengo confirmado si el culto se transmite en vivo. Las prédicas están en el Facebook de la iglesia: https://www.facebook.com/pibcali/
+# Quién predica cada domingo
+- ¿Quién predica este domingo?
+- ¿Quién va a predicar el domingo?
+- ¿Quién predica hoy?
+= Aquí no tengo quién predica cada domingo. El pastor de la iglesia es Richard E. Rodríguez. Para confirmarlo, llama o escribe a la iglesia: (602) 883 1196, WhatsApp +57 318 707 0519.
 # Quién es el pastor
 - ¿Quién es el pastor?
 - ¿Quién es el pastor de la iglesia?
@@ -111,6 +138,8 @@
 = Página web: https://pibcali.com/
 = Por aquí solo doy los enlaces. No reviso ni copio lo que se publica allí.
 # Contacto de la iglesia
+- ¿Tienes el número de la iglesia?
+- quiero hablar con alguien de la iglesia
 - ¿Cómo contacto a la iglesia?
 - ¿Cuál es el teléfono de la iglesia?
 - ¿Tienen WhatsApp de la iglesia?
@@ -218,6 +247,8 @@
 - ¿Puedo llevar a mi mascota a la iglesia?
 = No tengo eso escrito. Pregúntalo a una persona de la iglesia antes de venir, o cuando llegues al templo.
 # Primera visita
+- ¿Qué hay que llevar al culto?
+- ¿Qué debo llevar a la iglesia?
 - Es mi primera vez, ¿qué debo hacer?
 - ¿Puedo ir si no soy miembro?
 - ¿Puede ir cualquier persona al culto?
@@ -234,6 +265,10 @@
 = Puedes venir al culto del domingo a las 10:30 de la mañana sin inscribirte, también con tus niños.
 = Si quieres que alguien te acompañe, en Inicio baja hasta «Te acompañamos» y ábrelo. En «Primeros Pasos» hay textos cortos para quien llega por primera vez.
 # Ministerios
+- ¿Cuál es la función de los ujieres?
+- ¿Hay ministerio de caballeros?
+- ¿Hay ministerio de mujeres?
+- ¿Hay grupo de parejas?
 - ¿Qué ministerios hay?
 - ¿Cómo puedo participar en el ministerio de jóvenes?
 - ¿Hay grupo de jóvenes?
@@ -244,6 +279,7 @@
 - quiero cantar en la iglesia
 - ¿Qué servicios ofrece la iglesia?
 = En «Voluntariado» ves en qué ministerios se necesita ayuda y puedes ofrecerte. En «Agenda» están los encuentros de cada ministerio, también los de jóvenes cuando los hay.
+= Los ministerios de la iglesia son: Escuela Bíblica Dominical, Adoración, Parejas, Oración, Ayuno y oración, Mujeres con Propósito, Caballeros, Jóvenes Identidad Impacto, Adolescentes, Club de la Edad Feliz, Misiones, Ujieres, Comunicaciones y Confraternidad de Deportistas Cristianos.
 = Si no encuentras el que buscas, pregunta en la secretaría o al final del culto.
 # Hablar con un pastor o la secretaría
 - ¿Cómo hablo con un pastor?
@@ -252,8 +288,9 @@
 - ¿Cómo me comunico con la secretaría?
 - ¿A qué hora atiende la secretaría?
 - Necesito consejería
-= Para algo que solo lean los pastores, abre «Oración», «Tus peticiones», pulsa «Escribir una petición» y elige «Los pastores». Si prefieres que vayan a tu casa, en «Perfil», «Visitas», pulsa «Quiero que me visiten».
-= También puedes hablar con un pastor o con la secretaría en la iglesia, los domingos. Para llamar o escribir: teléfono (602) 883 1196, WhatsApp +57 318 707 0519. Si estás en peligro, llama al 123.
+= Puedes pedirlo en Koinonía: abre «Oración», «Tus peticiones», pulsa «Escribir una petición», cuenta que quieres hablar con un pastor y cómo llamarte, y elige «Los pastores». Solo la leen ellos. No marques «No mostrar mi nombre», para que sepan quién eres. Si prefieres que vayan a tu casa, en «Perfil», «Visitas», pulsa «Quiero que me visiten».
+= Es una solicitud, no una cita segura: el pastor responde según su tiempo. Lo mejor es acercarte a la oficina o a la secretaría de la iglesia, o llamar o escribir antes: teléfono (602) 883 1196, WhatsApp +57 318 707 0519.
+= Si estás en peligro, llama al 123.
 # Bautismo y membresía
 - ¿Cómo me bautizo?
 - ¿Cuándo hay bautismos?

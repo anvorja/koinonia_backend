@@ -32,6 +32,22 @@ Cada paso puede terminar la respuesta. Solo el último cuesta dinero.
 
    Las palabras con un uso normal (huevos, papaya, sapo, perra, consolador, basura, HP) no están solas en la lista:
    solo cuentan dentro de una ofensa.
+   **Conversación social** (`Conversation`, `conversacion.txt`, respuestas en `respuestas.txt`). El mensaje se separa
+   en partes y cada una se lee sola. Una parte es social solo si no dice nada más: «qué hora es» lo es, «a qué hora es
+   el culto» no. Las partes sociales se quitan y sigue la pregunta de la iglesia. Lo peligroso y lo ofensivo se busca
+   antes, en el mensaje completo, para que nada se esconda detrás de un saludo.
+
+   | Lo que llega | Respuesta fija |
+   |---|---|
+   | Saludo o «¿cómo estás?» | Bienvenida |
+   | Sobre el asistente: quién lo hizo, qué siente, su vida, qué modelo usa | Es un programa y solo informa de la iglesia |
+   | «Háblame de tu propósito», «¿qué puedes hacer?» | Para qué sirve el asistente |
+   | La hora, el clima, chistes, opiniones, afecto | Solo atiende temas de la iglesia |
+   | Gracias / despedida | «Con mucho gusto» / «Dios te bendiga» |
+   | Tres mensajes sociales seguidos, sin contar saludos, gracias ni despedidas | Pide una consulta de la iglesia |
+
+   Si alguien le habla de «tú» al asistente, no nombra nada de la iglesia ni de Koinonía (`# IGLESIA`) y ningún texto
+   aprobado se parece bastante, también es conversación. Nada de esto usa la IA ni cuenta para la pausa.
 5. **Banco de preguntas** (`banco.txt`): si se parece mucho a una pregunta conocida, muestra su texto sin usar la IA.
 6. **Memoria** (`Remembered`): si alguien ya preguntó lo mismo, usa la misma elección durante 24 horas.
 7. **Corte** (`Breaker`): si la empresa falla 3 veces seguidas, no se la llama durante un minuto.
@@ -56,6 +72,9 @@ Preguntas escritas sin mirar el resultado, antes de corregir nada con ellas: 59 
 versión actual 40 de 43 bien clasificadas. En ninguna se mostró algo no aprobado. Después pasan a
 `casos.txt`, que se comprueba en cada cambio; por eso ese archivo siempre pasa y no sirve para medir.
 Lenguaje, frases nuevas sin corregir antes: 37 de 46 y luego 20 de 23; ninguna frase normal quedó marcada como grosería.
+Conversación social, cuatro grupos de frases nuevas: sin llegar a la IA, 29 de 35, 14 de 20, 13 de 20 y, con la regla
+general, 17 de 20. De 63 preguntas de la iglesia, 60 siguieron su camino; dos mostraron un texto equivocado
+(«sabes» se leía como «sábado», ya corregido).
 El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 
 ## Decisiones
@@ -68,6 +87,9 @@ El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
   necesita Redis, y su modelo local de significado pesa demasiado para este servidor.
 - **La comparación por significado es propia**: raíces de palabras, sinónimos en español y peso de cada palabra
   (TF-IDF). No entiende una frase como un modelo, y por eso lo dudoso va a la IA.
+- **Sin un clasificador entrenado (SVM) ni modelo de significado local.** La comparación TF-IDF ya clasifica sin gastar.
+  Entrenar uno pide cientos de frases reales por tema, y la política promete no guardarlas. Se revisa si el panel
+  muestra que muchas preguntas enviadas a la IA terminan «fuera de tema».
 - **La memoria de preguntas no se guarda en la base de datos**, porque la política promete no guardarlas.
 
 ## Riesgos que quedan
@@ -81,6 +103,7 @@ El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 ## Cambiar algo
 
 - Una respuesta nueva: `banco.txt` (apunta a un título del manual o trae su propio texto aprobado).
+- Una frase social: `conversacion.txt`. Su respuesta: `respuestas.txt`.
 - Una frase prohibida: `prohibido.txt`. Una grosería: `lenguaje.txt`. Un sinónimo: `palabras.txt`.
 - Los límites: variables `ASSISTANT_*` de `application.yaml`.
 - Agrega siempre el caso a `casos.txt`.

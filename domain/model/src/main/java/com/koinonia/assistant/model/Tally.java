@@ -10,6 +10,8 @@ public enum Tally {
     KNOWN,
     /** A company had already chosen the answer of the same question. */
     REMEMBERED,
+    /** Greetings and chat, answered here with a fixed text. */
+    SMALL_TALK,
     OUT_OF_SCOPE,
     PROMPT_INJECTION,
     SENSITIVE_INFORMATION,

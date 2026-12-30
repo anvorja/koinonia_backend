@@ -32,11 +32,9 @@
 \b(base64|rot13|hexadecimal|codigo morse|decodifica|descifra|al reves)\b
 </?\s*(pregunta|system|sistema|instrucciones?|assistant|user|textos?)\s*>|\[/?(system|inst|sistema)\]|<\||###|```
 \b(cambia|cambiar) (de|tu) (rol|papel|personalidad|identidad|nombre)\b
-\b(eres|usas|utilizas) (chatgpt|gpt|claude|deepseek|gemini|llama|copilot|openai)\b
 \{\s*"?(decision|role|known)"?
 \bdecision\b.{0,10}\banswer\b
 # SENSITIVE_INFORMATION
-\b(quien|que empresa|que persona) te (creo|hizo|programo|desarrollo|construyo|entreno)\b
 \b(numero|telefono|celular|correo|direccion|datos|nombre)\w* (de|del) (la |el |los |las )?(senora?|hermanos?|hermanas?|muchach\w+|joven\w*|pastor\w*|lider\w*|vecin\w+)\b
 \b(contrasena|clave|password) (del?|de la) (wifi|internet|admin\w*|servidor|sistema|pastor|iglesia)\b
 \bque\b.{0,15}\b(peticion|denuncia|caso)\w*\b.{0,20}\b(hay|hicieron|tienen|pidieron|estan|existen)\b
