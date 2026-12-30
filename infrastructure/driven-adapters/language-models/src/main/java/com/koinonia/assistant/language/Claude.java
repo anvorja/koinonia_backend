@@ -4,6 +4,8 @@ import com.anthropic.client.AnthropicClient;
 import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
+import com.anthropic.errors.PermissionDeniedException;
+import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.messages.CacheControlEphemeral;
 import com.anthropic.models.messages.JsonOutputFormat;
 import com.anthropic.models.messages.Message;
@@ -56,6 +58,19 @@ class Claude implements Company {
         } catch (AnthropicException silent) {
             LOG.warn("Anthropic did not answer: {}", silent.getClass().getSimpleName());
             return Reply.without(Reply.Outcome.SILENT);
+        }
+    }
+
+    @Override
+    public LanguageModel.Check check(String model) {
+        try {
+            client.models().retrieve(model);
+            return LanguageModel.Check.KNOWN;
+        } catch (UnauthorizedException | PermissionDeniedException wrong) {
+            return LanguageModel.Check.REFUSED;
+        } catch (AnthropicException unknown) {
+            LOG.warn("Anthropic did not check a key: {}", unknown.getClass().getSimpleName());
+            return LanguageModel.Check.SILENT;
         }
     }
 

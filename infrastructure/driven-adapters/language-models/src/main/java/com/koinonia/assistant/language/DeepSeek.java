@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -74,6 +75,19 @@ class DeepSeek implements Company {
         } catch (RestClientException unknown) {
             LOG.warn("DeepSeek did not say its balance: {}", unknown.getClass().getSimpleName());
             return Optional.empty();
+        }
+    }
+
+    @Override
+    public LanguageModel.Check check(String model) {
+        try {
+            http.get().uri("/user/balance").retrieve().toBodilessEntity();
+            return LanguageModel.Check.KNOWN;
+        } catch (HttpClientErrorException.Unauthorized | HttpClientErrorException.Forbidden wrong) {
+            return LanguageModel.Check.REFUSED;
+        } catch (RestClientException unknown) {
+            LOG.warn("DeepSeek did not check a key: {}", unknown.getClass().getSimpleName());
+            return LanguageModel.Check.SILENT;
         }
     }
 

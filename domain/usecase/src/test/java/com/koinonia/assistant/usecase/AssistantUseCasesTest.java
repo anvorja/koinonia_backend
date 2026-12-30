@@ -19,6 +19,8 @@ import com.koinonia.assistant.model.Reply;
 import com.koinonia.assistant.model.Request;
 import com.koinonia.assistant.model.Tokens;
 import com.koinonia.assistant.model.gateways.AssistantSettingsRepository;
+import com.koinonia.assistant.model.gateways.KeyChangeRepository;
+import com.koinonia.assistant.model.gateways.KeyChangeRepository.KeyChange;
 import com.koinonia.assistant.model.gateways.LanguageModel;
 import com.koinonia.assistant.model.gateways.RequestRepository;
 import com.koinonia.assistant.model.gateways.SpendRepository;
@@ -35,6 +37,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,6 +56,7 @@ class AssistantUseCasesTest {
     private static final String BOSS = "superadmin";
     private static final String OFFICE = "secretaria";
     private static final String ASK = "¿A qué hora es el culto?";
+    private static final String INVALID = "INVALID_QUESTION";
     private static final String NOT_READY = "NOT_READY";
     private static final String UNAVAILABLE = "ASSISTANT_UNAVAILABLE";
     private static final Answer SUNDAY = new Answer(Answer.Kind.ANSWERED, "Los domingos a las 10.", "La iglesia");
@@ -65,6 +69,7 @@ class AssistantUseCasesTest {
 
     private final Set<Purpose> granted = EnumSet.allOf(Purpose.class);
     private final Set<AssistantModel> keys = EnumSet.allOf(AssistantModel.class);
+    private final Map<AssistantModel, KeyChange> endings = new EnumMap<>(AssistantModel.class);
     private final Map<UUID, Long> spent = new LinkedHashMap<>();
     private final Map<UUID, Request> requests = new LinkedHashMap<>();
     private final List<Prompt> sent = new ArrayList<>();
@@ -73,9 +78,11 @@ class AssistantUseCasesTest {
     private Reply reply = new Reply(Reply.Outcome.ANSWERED, SUNDAY, new Tokens(1000, 0, 0, 100));
     private String policy = "Política\n\nAsistente\nLas preguntas van a una empresa.";
     private boolean community = true;
+    private LanguageModel.Check check = LanguageModel.Check.KNOWN;
     private int questions;
     private AskAssistantUseCase assistant;
     private ManageAssistantUseCase manage;
+    private ManageKeysUseCase keyring;
     private AskPersonUseCase person;
 
     @BeforeEach
@@ -115,12 +122,21 @@ class AssistantUseCasesTest {
         });
         final LanguageModel models = fake(LanguageModel.class, (method, given) -> switch (method) {
             case "isReady" -> keys.contains(given[0]);
+            case "check" -> check;
+            case "use" -> keys.add((AssistantModel) given[0]);
+            case "forget" -> keys.remove(given[0]);
             case "balance" -> given[0] == AssistantModel.DEEPSEEK_FLASH ? Optional.of("4.20 USD") : Optional.empty();
             default -> {
                 assertThat(spent).as("reserved before asking").hasSizeGreaterThan(sent.size());
                 sent.add((Prompt) given[1]);
                 yield reply;
             }
+        });
+        final KeyChangeRepository changes = fake(KeyChangeRepository.class, (method, given) -> {
+            if ("add".equals(method)) {
+                endings.put((AssistantModel) given[0], new KeyChange((String) given[1], (Instant) given[3]));
+            }
+            return endings;
         });
         final PolicyText text = () -> Optional.ofNullable(policy);
         final Agenda agenda = fake(Agenda.class, (method, given) -> (Boolean) given[0]
@@ -131,7 +147,9 @@ class AssistantUseCasesTest {
         final WelcomeTexts welcome = () -> List.of(new WelcomeTexts.Text("Bautismo", "Habla con un pastor."));
         assistant = new AskAssistantUseCase(people, supervision, quotas, consents,
                 new KnowUseCase(handbook, welcome, text, agenda, access, clock), kept, spend, models, DIRECT, clock);
-        manage = new ManageAssistantUseCase(supervision, people, assistant, kept, spend, models, text, DIRECT, clock);
+        manage = new ManageAssistantUseCase(supervision, people, assistant, kept, spend, changes, models, text, DIRECT,
+                clock);
+        keyring = new ManageKeysUseCase(supervision, people, models, changes, DIRECT, clock);
         final NeedsOffice office = fake(NeedsOffice.class, (method, given) -> {
             if ("officers".equals(method)) {
                 return List.of(identity(OFFICE));
@@ -184,6 +202,34 @@ class AssistantUseCasesTest {
         keys.clear();
         assertThat(assistant.need(BOSS)).isEqualTo(AskAssistantUseCase.Need.CLOSED);
         assertThat(sent).isEmpty();
+    }
+
+    @Test
+    void aKeyIsKeptOnlyWhenTheCompanyKnowsIt() {
+        final AssistantModel model = AssistantModel.CLAUDE_HAIKU;
+        final String key = "prueba-".repeat(4) + "abcd";
+        keys.clear();
+        fails("NOT_FOUND", () -> keyring.put(ANA, model, key));
+        fails("NOT_FOUND", () -> keyring.remove(ANA, model));
+        fails(INVALID, () -> keyring.put(BOSS, null, key));
+        fails(INVALID, () -> keyring.put(BOSS, model, null));
+        fails(INVALID, () -> keyring.put(BOSS, model, "sk-corta"));
+        fails(INVALID, () -> keyring.put(BOSS, model, key + "\nX-Otra: 1"));
+        check = LanguageModel.Check.REFUSED;
+        fails(INVALID, () -> keyring.put(BOSS, model, key));
+        check = LanguageModel.Check.SILENT;
+        fails(UNAVAILABLE, () -> keyring.put(BOSS, model, key));
+        fails(NOT_READY, () -> keyring.remove(BOSS, model));
+        assertThat(keys).isEmpty();
+        assertThat(endings).isEmpty();
+        check = LanguageModel.Check.KNOWN;
+        keyring.put(BOSS, model, " " + key + "\n");
+        assertThat(keys).containsExactly(model);
+        assertThat(manage.panel(BOSS).options()).extracting(ManageAssistantUseCase.Option::key)
+                .containsExactly(new KeyChange("abcd", NOW), null);
+        keyring.remove(BOSS, model);
+        assertThat(keys).isEmpty();
+        assertThat(manage.panel(BOSS).options()).extracting(ManageAssistantUseCase.Option::key).containsOnlyNulls();
     }
 
     @Test

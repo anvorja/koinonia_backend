@@ -315,13 +315,20 @@ En «Administración», «Preguntas». Son las que el asistente no supo responde
 No se puede cambiar después. Si varias personas preguntan lo mismo, conviene escribirlo en Primeros Pasos: así el asistente lo responde solo.
 
 # Manejar el asistente | SUPER_ADMIN
+## Dónde está
+En la web: «Administración», «Publicaciones», «Manejar el asistente». En la app: «Administración», «Manejar el asistente».
+## Poner la clave de la empresa
+Solo se hace en la web. La clave se crea en la página de Anthropic o de DeepSeek, con la cuenta de la iglesia. Pon allá también un límite de gasto.
+1. En «Claves», busca la empresa y pulsa «Poner clave».
+2. Pega la clave y pulsa «Guardar clave».
+Koinonía le pregunta a la empresa si la clave sirve, sin gastar saldo, y la guarda cifrada. No se vuelve a mostrar: solo ves sus últimas 4 letras y la fecha. Con «Cambiar clave» pones otra. Con «Quitar clave» ese modelo deja de responder hasta que pongas una. Si alguien más vio la clave, bórrala también en la página de la empresa.
 ## Probarlo antes de abrirlo
-En «Administración», «Asistente», eliges el modelo. Con la clave de su empresa puesta en el servidor, puedes preguntar tú en «Asistente» aunque esté cerrado para los demás. Pruébalo con preguntas difíciles antes de abrirlo.
+Elige el modelo. Con la clave de su empresa puesta, puedes preguntar tú en «Asistente» aunque esté cerrado para los demás. Pruébalo con preguntas difíciles antes de abrirlo.
 ## Elegir quién responde
 1. Elige «Claude Haiku 5.5», de Anthropic, o «DeepSeek Flash», de DeepSeek, sin su modo de razonamiento.
 2. Escribe el tope del mes en dólares.
 3. Pulsa «Guardar cambios».
-Si dice «Falta la clave», quien maneja el servidor debe ponerla. Las claves nunca se escriben en esta página.
+Si dice «Falta la clave», ponla primero en «Claves».
 ## Abrirlo a la comunidad
 Enciende «Abierto a la comunidad» y pulsa «Guardar cambios». Solo se puede cuando la política de datos ya explica el asistente. Para cerrarlo, apágalo: deja de responder enseguida.
 ## Ver el gasto
