@@ -3,7 +3,10 @@ package com.koinonia.safety.persistence;
 import com.koinonia.safety.model.gateways.SafeguardRepository;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -64,5 +67,20 @@ class JdbcSafeguardRepository implements SafeguardRepository {
     public boolean isProfileHidden(UUID accountId) {
         return jdbc.sql("SELECT EXISTS (SELECT 1 FROM safety.hidden_profile WHERE account_id = :account)")
                 .param("account", accountId).query(Boolean.class).single();
+    }
+
+    @Override
+    public Set<UUID> findApart(UUID one, Collection<UUID> others) {
+        return new HashSet<>(jdbc.sql("""
+                        SELECT blocked_id FROM safety.block WHERE blocker_id = :one AND blocked_id = ANY (:others)
+                        UNION SELECT blocker_id FROM safety.block WHERE blocked_id = :one AND blocker_id = ANY (:others)
+                        """)
+                .param("one", one).param("others", others.toArray(UUID[]::new)).query(UUID.class).list());
+    }
+
+    @Override
+    public Set<UUID> findHidden(Collection<UUID> accountIds) {
+        return new HashSet<>(jdbc.sql("SELECT account_id FROM safety.hidden_profile WHERE account_id = ANY (:accounts)")
+                .param("accounts", accountIds.toArray(UUID[]::new)).query(UUID.class).list());
     }
 }

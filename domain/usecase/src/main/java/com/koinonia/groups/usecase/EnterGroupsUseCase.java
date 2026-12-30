@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -130,6 +131,17 @@ public class EnterGroupsUseCase {
 
     boolean isInCommunity(UUID accountId) {
         return people.isInCommunity(accountId);
+    }
+
+    Set<UUID> inCommunity(Collection<UUID> accounts) {
+        return people.inCommunity(accounts);
+    }
+
+    /** Of these people, those who belong and have nothing left to do before taking part. */
+    Set<UUID> ready(Collection<UUID> accounts) {
+        final Map<UUID, Set<Purpose>> given = consents.givenBy(accounts);
+        return people.inCommunity(accounts).stream().filter(each -> given.get(each).contains(Purpose.PERSONAL_DATA))
+                .filter(records::isAdult).collect(Collectors.toSet());
     }
 
     boolean areApart(UUID one, UUID other) {

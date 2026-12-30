@@ -2,6 +2,8 @@ package com.koinonia.people.persistence;
 
 import com.koinonia.people.model.PersonalData;
 import com.koinonia.people.model.gateways.PersonalDataRepository;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -27,10 +29,23 @@ class JdbcPersonalDataRepository implements PersonalDataRepository {
         return jdbc.sql("SELECT phone, neighborhood, about, birth_date, address FROM people.personal_data "
                         + "WHERE account_id = :account")
                 .param("account", accountId)
-                .query((row, index) -> new PersonalData(row.getString("phone"), row.getString("neighborhood"),
-                        row.getString("about"), row.getObject("birth_date", LocalDate.class),
-                        row.getString("address")))
+                .query((row, index) -> data(row))
                 .optional();
+    }
+
+    @Override
+    public Map<UUID, PersonalData> findAll(Collection<UUID> accountIds) {
+        final Map<UUID, PersonalData> found = new HashMap<>();
+        jdbc.sql("SELECT account_id, phone, neighborhood, about, birth_date, address FROM people.personal_data "
+                        + "WHERE account_id = ANY (:accounts)")
+                .param("accounts", accountIds.toArray(UUID[]::new))
+                .query((row, index) -> found.put(row.getObject("account_id", UUID.class), data(row))).list();
+        return found;
+    }
+
+    private static PersonalData data(ResultSet row) throws SQLException {
+        return new PersonalData(row.getString("phone"), row.getString("neighborhood"), row.getString("about"),
+                row.getObject("birth_date", LocalDate.class), row.getString("address"));
     }
 
     @Override

@@ -17,6 +17,7 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +29,7 @@ import java.util.random.RandomGenerator;
  */
 public class FindNeighboursUseCase {
     static final int MAX_FOUND = 100;
+    private static final int AT_ONCE = 150;
 
     private final People people;
     private final Quotas quotas;
@@ -96,22 +98,30 @@ public class FindNeighboursUseCase {
                 .filter(each -> from.distanceTo(each.shown()) <= within.meters())
                 .sorted(Comparator.comparingDouble(each -> from.distanceTo(each.shown()))).toList();
         final List<Neighbour> found = new ArrayList<>();
-        for (final HomePoint each : candidates) {
-            final Optional<CommunityMember> member = visibleTo(caller, each.accountId());
-            if (member.isPresent()) {
-                if (found.size() == MAX_FOUND) {
-                    return new Search(found, true);
+        // Some at a time: the closest ones are usually enough.
+        for (int start = 0; start < candidates.size(); start += AT_ONCE) {
+            final List<HomePoint> some = candidates.subList(start, Math.min(start + AT_ONCE, candidates.size()));
+            final Map<UUID, CommunityMember> visible = visibleTo(caller, some.stream().map(HomePoint::accountId)
+                    .toList());
+            for (final HomePoint each : some) {
+                final CommunityMember member = visible.get(each.accountId());
+                if (member != null) {
+                    if (found.size() == MAX_FOUND) {
+                        return new Search(found, true);
+                    }
+                    found.add(new Neighbour(member, each.shown(), Closeness.of(from.distanceTo(each.shown()))));
                 }
-                found.add(new Neighbour(member.get(), each.shown(), Closeness.of(from.distanceTo(each.shown()))));
             }
         }
         return new Search(found, false);
     }
 
-    /** Asked again for each person and on each search. */
-    private Optional<CommunityMember> visibleTo(UUID caller, UUID other) {
-        return consents.given(other).contains(Purpose.COMMUNITY_NEARBY) && !safeguards.areApart(caller, other)
-                ? profiles.visible(other) : Optional.empty();
+    /** Asked again on each search. */
+    private Map<UUID, CommunityMember> visibleTo(UUID caller, List<UUID> others) {
+        final Map<UUID, Set<Purpose>> given = consents.givenBy(others);
+        final Set<UUID> apart = safeguards.apartFrom(caller, others);
+        return profiles.visibleAmong(others.stream().filter(each -> given.get(each).contains(Purpose.COMMUNITY_NEARBY))
+                .filter(each -> !apart.contains(each)).toList());
     }
 
     private Need need(UUID caller, boolean marked) {

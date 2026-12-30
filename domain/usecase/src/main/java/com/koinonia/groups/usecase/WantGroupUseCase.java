@@ -11,12 +11,12 @@ import com.koinonia.groups.model.gateways.InterestRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /** Someone wants a group near their home. The church opens it or not: this only says that they wait. */
 public class WantGroupUseCase implements GroupDemand {
@@ -80,9 +80,9 @@ public class WantGroupUseCase implements GroupDemand {
 
     @Override
     public Set<UUID> interested() {
-        return interests.findAll().stream()
-                .filter(each -> enter.isInCommunity(each) && mates.groupsOf(each).isEmpty())
-                .collect(Collectors.toSet());
+        final Set<UUID> waiting = new HashSet<>(enter.inCommunity(interests.findAll()));
+        waiting.removeAll(mates.inSome(waiting));
+        return waiting;
     }
 
     public record Needs(boolean near, boolean stepFree) {

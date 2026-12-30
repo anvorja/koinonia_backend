@@ -11,7 +11,9 @@ import com.koinonia.people.CommunityProfiles;
 import com.koinonia.privacy.Consents;
 import com.koinonia.privacy.Purpose;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * What the community sees of each other, for who runs the platform. They have no home here: they get the same points
@@ -36,19 +38,21 @@ public class WatchNeighboursUseCase implements ShownHomes {
     public Watch everyone(String subject) {
         supervision.check(subject);
         final List<HomePoint> all = homes.findAll(MAX_HOMES + 1);
-        return new Watch(all.stream().limit(MAX_HOMES).flatMap(this::shown).toList(), all.size() > MAX_HOMES);
+        return new Watch(shown(all.stream().limit(MAX_HOMES).toList()), all.size() > MAX_HOMES);
     }
 
     @Override
     public List<HomePlaces.Point> points() {
-        return homes.findAll(Integer.MAX_VALUE).stream().flatMap(this::shown).map(Shown::point)
+        return shown(homes.findAll(Integer.MAX_VALUE)).stream().map(Shown::point)
                 .map(each -> new HomePlaces.Point(each.latitude(), each.longitude())).toList();
     }
 
-    private Stream<Shown> shown(HomePoint home) {
-        return consents.given(home.accountId()).contains(Purpose.COMMUNITY_NEARBY)
-                ? profiles.visible(home.accountId()).map(member -> new Shown(member, home.shown())).stream()
-                : Stream.empty();
+    private List<Shown> shown(List<HomePoint> all) {
+        final Map<UUID, Set<Purpose>> given = consents.givenBy(all.stream().map(HomePoint::accountId).toList());
+        final Map<UUID, CommunityMember> visible = profiles.visibleAmong(given.entrySet().stream()
+                .filter(each -> each.getValue().contains(Purpose.COMMUNITY_NEARBY)).map(Map.Entry::getKey).toList());
+        return all.stream().filter(each -> visible.containsKey(each.accountId()))
+                .map(each -> new Shown(visible.get(each.accountId()), each.shown())).toList();
     }
 
     /** @param point the one that stands for the home, never the home */
