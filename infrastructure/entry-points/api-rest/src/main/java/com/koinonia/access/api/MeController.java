@@ -92,6 +92,7 @@ class MeController {
      * @param approvesGroups whether the caller decides which groups are of the church
      * @param seesCoverage whether the caller sees where groups are missing, in their sector or in all the city
      * @param seesWholeCity whether the caller says which areas each sector has
+     * @param seesDistribution whether the caller sees how many people live in each comuna
      * @param organizesService whether the caller asks for people to serve, in the ministries they lead or in all
      * @param clearsVolunteers whether the caller lets people do delicate tasks, in any ministry
      * @param welcomesPeople whether the caller accompanies who is new
@@ -108,6 +109,7 @@ class MeController {
                       boolean verifiesPeople, boolean suspendsPeople, boolean closesAccounts,
                       boolean attendsReports, boolean reviewsPrayers,
                       boolean approvesGroups, boolean seesCoverage, boolean seesWholeCity,
+                      boolean seesDistribution,
                       boolean organizesService, boolean clearsVolunteers,
                       boolean welcomesPeople, boolean caresAtHome, boolean attendsNeeds,
                       boolean editsAgenda, boolean editsChurch, boolean writesWelcome,
@@ -122,7 +124,7 @@ class MeController {
                                     scopes.get(given.scopeId()).name())).toList(),
                     caller.grantable(), caller.verifiesPeople(), caller.suspendsPeople(), caller.closesAccounts(),
                     caller.attendsReports(), caller.reviewsPrayers(), caller.approvesGroups(),
-                    caller.seesCoverage(), caller.seesWholeCity(),
+                    caller.seesCoverage(), caller.seesWholeCity(), caller.seesDistribution(),
                     caller.organizesService(), caller.clearsVolunteers(), caller.welcomesPeople(),
                     caller.caresAtHome(), caller.attendsNeeds(), caller.editsAgenda(),
                     caller.editsChurch(), caller.writesWelcome(), caller.approvesWelcome(), caller.needsSecondFactor());

@@ -76,6 +76,11 @@ class NearbyIntegrationTest extends IntegrationTest {
         assertThat(JsonPath.<List<Object>>read(watched, "$.people[?(@.displayName =~ /Paola.*/)].point"))
                 .containsExactly(JsonPath.<Object>read(found, "$.found[0].point"));
         assertThat(get(SECRETARY, "/admin/nearby")).hasStatus(HttpStatus.FORBIDDEN);
+        // They are two: the number is not told, neither here nor by subtraction.
+        final String counted = text(get(SUPER_ADMIN, "/admin/community-by-comuna"));
+        assertThat(counted).doesNotContain("Paola", "Marcela", "latitude");
+        assertThat(JsonPath.<List<Object>>read(counted, "$.comunas[*].people")).isNotEmpty().containsOnlyNulls();
+        assertThat(JsonPath.<Object>read(counted, "$.total")).isNull();
         assertThat(get(SUPER_ADMIN, NEAR + "ONE_KM")).hasStatus(HttpStatus.FORBIDDEN);
 
         assertThat(request(HttpMethod.PUT, LEADER, "/safety/blocks/" + MEMBER_ACCOUNT, ""))

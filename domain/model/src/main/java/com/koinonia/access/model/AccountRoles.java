@@ -158,6 +158,15 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean seesDistribution() {
+        return effective().stream().anyMatch(Role::seesDistribution);
+    }
+
+    public AccountRoles requireDistributionViewer() {
+        require(seesDistribution());
+        return this;
+    }
+
     public boolean clearsVolunteers() {
         return effective().stream().anyMatch(Role::clearsVolunteers);
     }

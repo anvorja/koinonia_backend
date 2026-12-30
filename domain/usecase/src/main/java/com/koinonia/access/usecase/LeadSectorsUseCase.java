@@ -38,6 +38,11 @@ public class LeadSectorsUseCase implements Sectors {
     }
 
     @Override
+    public void checkDistributionViewer(String subject) {
+        caller(subject).requireDistributionViewer();
+    }
+
+    @Override
     public Map<UUID, String> all() {
         return scopes.findAll().stream().filter(each -> each.kind() == ScopeKind.SECTOR)
                 .collect(Collectors.toMap(Scope::id, Scope::name));

@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -38,6 +39,7 @@ class TerritoryUseCasesTest {
     private static final UUID NORTH = UUID.randomUUID();
     private static final UUID SOUTH = UUID.randomUUID();
     private static final HomePlaces.Point SAN_ANTONIO = new HomePlaces.Point(3.4475, -76.5405);
+    private static final HomePlaces.Point MELENDEZ = new HomePlaces.Point(3.3745, -76.5445);
     private static final HomePlaces.Point JAMUNDI = new HomePlaces.Point(3.2612, -76.5389);
 
     private final Map<UUID, HomePlaces.Point> homes = new HashMap<>();
@@ -47,18 +49,22 @@ class TerritoryUseCasesTest {
     private final Drawn drawn = new Drawn();
     private final Church church = new Church();
     private final LocatePeopleUseCase locate = new LocatePeopleUseCase(church, ids -> homes, ids -> written);
-    private final SummarizeTerritoryUseCase summarize = new SummarizeTerritoryUseCase(church, drawn, locate,
-            new GroupDemand() {
-                @Override
-                public List<Open> open() {
-                    return open;
-                }
+    private final GroupDemand demand = new GroupDemand() {
+        @Override
+        public List<Open> open() {
+            return open;
+        }
 
-                @Override
-                public Set<UUID> interested() {
-                    return interested;
-                }
-            }, () -> 15, CLOCK);
+        @Override
+        public Set<UUID> interested() {
+            return interested;
+        }
+    };
+    private final List<HomePlaces.Point> shown = new ArrayList<>();
+    private final CountByComunaUseCase byComuna =
+            new CountByComunaUseCase(church, () -> shown, locate, demand, CLOCK);
+    private final SummarizeTerritoryUseCase summarize = new SummarizeTerritoryUseCase(church, drawn, locate,
+            demand, () -> 15, CLOCK);
     private final DrawSectorsUseCase draw = new DrawSectorsUseCase(church, drawn, locate, DIRECT, CLOCK);
 
     @Test
@@ -143,6 +149,28 @@ class TerritoryUseCasesTest {
         assertThat(drawn.changes).isEmpty();
     }
 
+    @Test
+    void theCommunityIsCountedByComunaWithoutSmallNumbers() {
+        shown.addAll(Collections.nCopies(6, SAN_ANTONIO));
+        shown.addAll(Collections.nCopies(5, JAMUNDI));
+        open.add(new GroupDemand.Open(UUID.randomUUID(), "Casa azul", "ciudad jardin", 4));
+        open.add(new GroupDemand.Open(UUID.randomUUID(), "Sin mapa", "cerca al parque", 9));
+        final CountByComunaUseCase.Distribution all = byComuna.count("admin");
+        assertThat(all.total().number()).isEqualTo(11);
+        assertThat(all.outside().number()).isEqualTo(5);
+        assertThat(all.comunas()).extracting(CountByComunaUseCase.Comuna::code).containsExactly("03", "22");
+        assertThat(all.comunas()).extracting(each -> each.people().number()).containsExactly(6, 0);
+        assertThat(all.comunas().getLast().groups()).isOne();
+        assertThat(all.comunas().getLast().free()).isEqualTo(4);
+        assertThat(all.at()).isEqualTo(CLOCK.instant());
+        shown.add(MELENDEZ);
+        final CountByComunaUseCase.Distribution few = byComuna.count("admin");
+        // With the total, the only one of that comuna would be known.
+        assertThat(few.total().number()).isNull();
+        assertThat(few.comunas()).extracting(each -> each.people().number()).containsExactly(6, null, 0);
+        assertThatThrownBy(() -> byComuna.count("pastor")).isInstanceOf(TerritoryException.class);
+    }
+
     private void people(int many, String neighborhood) {
         for (int i = 0; i < many; i++) {
             final UUID id = UUID.randomUUID();
@@ -181,6 +209,13 @@ class TerritoryUseCasesTest {
         @Override
         public Identity organizer(String subject) {
             return someone;
+        }
+
+        @Override
+        public void checkDistributionViewer(String subject) {
+            if (!"admin".equals(subject)) {
+                throw TerritoryException.unknownArea();
+            }
         }
 
         @Override
