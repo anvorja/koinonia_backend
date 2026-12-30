@@ -121,7 +121,7 @@ No usamos el GPS para seguirte ni guardamos por dónde andas.
 ## Ver la lista y buscar a alguien
 La lista tiene a las mismas personas del mapa, de la más cercana a la más lejana. En el celular está debajo del mapa y en el computador, al lado. Escribe un nombre o un barrio en «Buscar por nombre o barrio» para encontrar a alguien. Si tocas un punto del mapa, la lista muestra solo a quienes están ahí; para volver, pulsa «Ver a todos».
 ## El punto no es tu casa
-En el mapa de los demás no está tu casa, sino un punto movido a propósito unos 40 metros, a veces más y a veces menos. Quienes viven en el mismo edificio comparten el punto. No cambia si repites la búsqueda.
+En el mapa de los demás no está tu casa, sino un punto movido a propósito unos 40 metros, a veces más y a veces menos. Quienes viven en el mismo edificio comparten el punto. No cambia si repites la búsqueda. El superadministrador también ve esos puntos, para cuidar la comunidad.
 ## Si te mudas
 Marca tu casa nueva. Se puede cambiar pocas veces al mes, para proteger a todos.
 
