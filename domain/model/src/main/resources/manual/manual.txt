@@ -340,7 +340,7 @@ Lo abre el superadministrador. Mientras no esté abierto, la página lo dice.
 ## Preguntar
 1. En el menú, abre «Asistente». En la app está en Inicio, abajo.
 2. La primera vez, lee a qué empresa va tu pregunta y pulsa «Activar el asistente».
-3. Escribe tu pregunta y pulsa «Preguntar». Cada pregunta va sola: no recuerda la anterior.
+3. Escribe tu pregunta y pulsa «Preguntar». Si quieres seguir con lo mismo, escribe por ejemplo «Dame el paso a paso».
 Pregunta una sola cosa a la vez, con una frase completa. Por ejemplo: «¿Cómo ofrezco mi carro?».
 Koinonía no guarda lo que preguntas ni lo que responde.
 ## Cuántas preguntas puedes hacer

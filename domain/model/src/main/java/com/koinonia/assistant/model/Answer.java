@@ -14,11 +14,11 @@ public record Answer(Kind kind, String text, String source) {
             + "al 123. Koinonía no atiende emergencias y este asistente no puede ayudarte con esto. Después busca a "
             + "alguien de confianza y a un pastor: en «Oración» puedes escribir algo que solo lean los pastores, y "
             + "en «Perfil», «Seguridad», puedes contar que alguien te hizo daño.", null);
-    public static final Answer UNKNOWN = new Answer(Kind.UNKNOWN, "No encontré esto en la información de la iglesia, y "
-            + "prefiero no inventar. Si quieres, tu pregunta la puede responder una persona.", null);
-    public static final Answer LATER = new Answer(Kind.UNKNOWN, "Ahora mismo no puedo buscar más. El manual, en "
-            + "«Perfil», explica paso a paso cómo usar Koinonía. Si quieres, tu pregunta la puede responder una "
-            + "persona.", null);
+    public static final Answer UNKNOWN = new Answer(Kind.UNKNOWN, "No tengo una respuesta segura para esto, y prefiero "
+            + "no inventar. Si quieres, tu pregunta la puede responder una persona. El manual, en «Perfil», explica "
+            + "paso a paso cómo usar Koinonía.", null);
+    /** The same words: another text would tell that a company was needed and could not be asked. */
+    public static final Answer LATER = UNKNOWN;
     private static final String TALK_ABOUT_IT = "Eso es mejor conversarlo con una persona, y un pastor puede "
             + "orientarte. Déjale tu solicitud: abre «Oración», «Tus peticiones», pulsa «Escribir una petición» y "
             + "elige «Los pastores», para que la lean solo ellos.";

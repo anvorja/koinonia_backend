@@ -1,37 +1,51 @@
 package com.koinonia.assistant.api;
 
+import com.koinonia.assistant.model.AssistantBusyException;
+import com.koinonia.assistant.usecase.AskAssistantUseCase;
 import java.time.Duration;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * An answer that is ready at once waits as long as one that a company chose, so the time does not tell who looks at the
- * page of the browser which one it was.
+ * Nothing that reaches the browser tells whether a company was asked: each answer takes as long as the others, and each
+ * person asks one thing at a time, whoever answers it.
  */
 @Component
 class EvenWait {
-    private final Duration least;
-    private final Duration more;
+    private static final Duration SOON = Duration.ofSeconds(5);
 
-    EvenWait(@Value("${koinonia.assistant.least-wait}") Duration least,
-             @Value("${koinonia.assistant.wait-spread}") Duration more) {
-        if (least.isNegative() || more.isNegative()) {
-            throw new IllegalArgumentException("The wait of the assistant cannot be negative");
-        }
-        this.least = least;
-        this.more = more;
+    private final boolean waits;
+    private final Set<String> asking = ConcurrentHashMap.newKeySet();
+
+    EvenWait(@Value("${koinonia.assistant.even-wait}") boolean waits) {
+        this.waits = waits;
     }
 
-    /** @param start of the question, as {@link System#nanoTime()} */
-    void until(long start) {
-        final long end = start + least.toNanos()
-                + (more.isZero() ? 0 : ThreadLocalRandom.current().nextLong(more.toNanos()));
-        long left = end - System.nanoTime();
+    AskAssistantUseCase.Asked answer(String subject, Supplier<AskAssistantUseCase.Asked> ask) {
+        if (!asking.add(subject)) {
+            throw AssistantBusyException.together(SOON);
+        }
+        try {
+            final long start = System.nanoTime();
+            final AskAssistantUseCase.Asked asked = ask.get();
+            if (waits) {
+                sleep(start + asked.atLeast().toNanos());
+            }
+            return asked;
+        } finally {
+            asking.remove(subject);
+        }
+    }
+
+    private static void sleep(long until) {
+        long left = until - System.nanoTime();
         while (left > 0 && !Thread.currentThread().isInterrupted()) {
             LockSupport.parkNanos(left);
-            left = end - System.nanoTime();
+            left = until - System.nanoTime();
         }
     }
 }

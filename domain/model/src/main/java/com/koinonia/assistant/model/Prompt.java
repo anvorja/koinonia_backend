@@ -29,8 +29,9 @@ public record Prompt(String rules, String texts, String question, List<String> c
         for (final Passage each : candidates) {
             final String choice = "T" + (choices.size() + 1);
             choices.add(choice);
-            texts.append('[').append(choice).append("] ").append(each.title()).append('\n')
-                    .append(each.text(), 0, Math.min(LONGEST, each.text().length())).append("\n\n");
+            final String text = Words.visible(each.text());
+            texts.append('[').append(choice).append("] ").append(Words.visible(each.title())).append('\n')
+                    .append(text, 0, Math.min(LONGEST, text.length())).append("\n\n");
         }
         choices.add(NONE);
         choices.add(OUTSIDE);

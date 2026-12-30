@@ -12,6 +12,7 @@ import com.koinonia.assistant.model.Doorkeeper;
 import com.koinonia.assistant.model.FollowUp;
 import com.koinonia.assistant.model.Insistence;
 import com.koinonia.assistant.model.LastShown;
+import com.koinonia.assistant.model.Pace;
 import com.koinonia.assistant.model.Passage;
 import com.koinonia.assistant.model.Prompt;
 import com.koinonia.assistant.model.Question;
@@ -25,6 +26,7 @@ import com.koinonia.assistant.model.gateways.SpendRepository;
 import com.koinonia.privacy.Consents;
 import com.koinonia.privacy.Purpose;
 import com.koinonia.shared.UnitOfWork;
+import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -33,7 +35,9 @@ import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Answers with what the church approved. Neither the question nor the answer is written anywhere. */
 public class AskAssistantUseCase {
@@ -46,6 +50,9 @@ public class AskAssistantUseCase {
     private final Breaker breaker = new Breaker();
     private final Insistence insistence = new Insistence();
     private final LastShown last = new LastShown();
+    private final Pace pace = new Pace(new SecureRandom());
+    /** Whose question went to a company just now. */
+    private final Set<UUID> byCompany = ConcurrentHashMap.newKeySet();
     private final People people;
     private final Supervision supervision;
     private final GuardAssistantUseCase guard;
@@ -103,6 +110,23 @@ public class AskAssistantUseCase {
     /** Only while they turned it on: the rest of the time they are treated as anyone. */
     private boolean isTester(String subject) {
         return supervision.isSupervisor(subject) && settings.find().testing();
+    }
+
+    /** Someone in danger never waits, not even for another question of theirs. */
+    public boolean isUrgent(String text) {
+        return new Question(text).speaksOfDanger();
+    }
+
+    /** The answer, and how long it has to take so nothing tells who gave it. */
+    public Asked asked(String subject, String text) {
+        final Instant start = clock.instant();
+        final UUID caller = people.caller(subject).id();
+        final Answer answer = ask(subject, text);
+        if (byCompany.remove(caller)) {
+            pace.learn(Duration.between(start, clock.instant()));
+            return new Asked(answer, Pace.least());
+        }
+        return new Asked(answer, answer.kind() == Answer.Kind.DANGER ? Duration.ZERO : pace.like());
     }
 
     public Answer ask(String subject, String text) {
@@ -185,7 +209,7 @@ public class AskAssistantUseCase {
             guard.count(Tally.REMEMBERED);
             return show(caller, before.get(), candidates);
         }
-        if (breaker.isOpen(clock.instant()) || !tester && !guard.mayAskCompany(caller)) {
+        if (breaker.isOpen(clock.instant()) || !tester && !guard.mayAskCompany(caller, people.isInCommunity(caller))) {
             return postpone();
         }
         final boolean saving = settings.find().level(spend.since(startOfMonth())) == BudgetLevel.ECONOMY;
@@ -196,6 +220,7 @@ public class AskAssistantUseCase {
         if (model == null) {
             return postpone();
         }
+        byCompany.add(caller);
         final Reply reply = askCompany(id, model, prompt);
         if (reply.outcome() != Reply.Outcome.ANSWERED) {
             return reply.outcome() == Reply.Outcome.USELESS ? Answer.UNKNOWN : postpone();
@@ -267,6 +292,10 @@ public class AskAssistantUseCase {
     Instant startOfMonth() {
         return ZonedDateTime.ofInstant(clock.instant(), CHURCH).withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS)
                 .toInstant();
+    }
+
+    /** @param atLeast since the question arrived */
+    public record Asked(Answer answer, Duration atLeast) {
     }
 
     public enum Need {

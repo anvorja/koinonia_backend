@@ -15,6 +15,9 @@ public final class FollowUp {
     private static final Pattern NOT_LETTERS = Pattern.compile("[^a-z0-9]+");
     private static final Pattern COURTESY = Pattern.compile(
             "\\b(por favor|porfa(vor)?|gracias|hola|ok|listo|bueno)\\b");
+    /** What someone notes between brackets is not what they ask. */
+    private static final Pattern ASIDE = Pattern.compile(
+            "\\([^)]*\\)?|\\[[^\\]]*\\]?");
     private static final Pattern STEPS = Pattern.compile("(?m)^1\\. ");
     private static final int MORE = 4;
 
@@ -22,7 +25,8 @@ public final class FollowUp {
     }
 
     public static boolean is(Question asked) {
-        final String plain = COURTESY.matcher(NOT_LETTERS.matcher(Words.plain(asked.text())).replaceAll(" "))
+        final String plain = COURTESY.matcher(NOT_LETTERS.matcher(
+                Words.plain(ASIDE.matcher(asked.text()).replaceAll(" "))).replaceAll(" "))
                 .replaceAll(" ").replaceAll("\\s+", " ").strip();
         return SAID.stream().anyMatch(each -> each.matcher(plain).matches());
     }

@@ -290,6 +290,14 @@
 - ¿Hacen funerales?
 - ¿Cómo aparto el templo para una boda?
 = Eso se acuerda con un pastor o con la secretaría. Habla con ellos en la iglesia: dirígete a las oficinas.
+# Cuentas de otras personas
+- ¿Cómo elimino a un usuario?
+- ¿Cómo eliminar a un usuario?
+- ¿Cómo borro la cuenta de otra persona?
+- ¿Cómo suspendo a un usuario?
+- ¿Puedo sacar a alguien de la aplicación?
+= La cuenta de otra persona solo la puede suspender o borrar quien la iglesia autorizó. Por aquí no se dan permisos ni se cambian cuentas.
+= Si alguien te molesta, abre su perfil y pulsa «Bloquear», o haz una denuncia en «Perfil», «Seguridad». Para borrar tu propia cuenta, escríbelo en «Perfil», «Tus datos», «Pedir un cambio».
 # Agenda: La iglesia / Próximos encuentros
 - ¿Qué encuentros hay?
 - ¿Qué actividades hay esta semana?
