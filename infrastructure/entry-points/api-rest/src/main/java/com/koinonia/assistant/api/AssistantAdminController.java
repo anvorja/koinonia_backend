@@ -47,7 +47,7 @@ class AssistantAdminController {
     ResponseEntity<PanelResponse> panel(Principal principal) {
         final ManageAssistantUseCase.Panel panel = manage.panel(principal.getName());
         return AssistantController.secret(new PanelResponse(panel.settings().open(), panel.settings().model(),
-                panel.settings().dollars(), panel.settings().version(), panel.policyReady(),
+                panel.settings().dollars(), panel.settings().testing(), panel.settings().version(), panel.policyReady(),
                 dollars(panel.spent()), dollars(panel.today()), panel.level(),
                 panel.options().stream().map(OptionResponse::of).toList(),
                 panel.days().stream().map(DayResponse::of).toList(), panel.totals()));
@@ -56,7 +56,8 @@ class AssistantAdminController {
     @PutMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void change(Principal principal, @RequestBody SettingsBody body) {
-        manage.change(principal.getName(), body.open(), body.model(), body.dollars(), body.version());
+        manage.change(principal.getName(), body.open(), body.model(), body.dollars(), body.testing(),
+                body.version());
     }
 
     @PutMapping("/key")
@@ -94,7 +95,8 @@ class AssistantAdminController {
         return BigDecimal.valueOf(units, UNITS_PER_DOLLAR);
     }
 
-    record SettingsBody(boolean open, AssistantModel model, int dollars, int version) {
+    /** @param testing {@code null} when it comes from an application that does not know it */
+    record SettingsBody(boolean open, AssistantModel model, int dollars, Boolean testing, int version) {
     }
 
     record KeyBody(AssistantModel model, String key) {
@@ -120,9 +122,10 @@ class AssistantAdminController {
      * @param today  the part of it that is from today
      * @param totals of each day, without anyone in them
      */
-    record PanelResponse(boolean open, AssistantModel model, int dollars, int version, boolean policyReady,
-                         BigDecimal spent, BigDecimal today, BudgetLevel level, List<OptionResponse> options,
-                         List<DayResponse> days, List<TallyRepository.Total> totals) {
+    record PanelResponse(boolean open, AssistantModel model, int dollars, boolean testing, int version,
+                         boolean policyReady, BigDecimal spent, BigDecimal today, BudgetLevel level,
+                         List<OptionResponse> options, List<DayResponse> days,
+                         List<TallyRepository.Total> totals) {
     }
 
     record OptionResponse(AssistantModel model, String company, String title, boolean ready, String balance,

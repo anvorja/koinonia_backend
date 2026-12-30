@@ -7,8 +7,9 @@ import java.util.Objects;
  *
  * @param open    whether people may ask; before that only the super administrator does, to try it
  * @param dollars the most that all the questions of a month may cost
+ * @param testing whether the super administrator asks without limits of their own, while they try it
  */
-public record AssistantSettings(boolean open, AssistantModel model, int dollars, int version) {
+public record AssistantSettings(boolean open, AssistantModel model, int dollars, boolean testing, int version) {
     private static final long UNITS_PER_DOLLAR = 1_000_000_000L;
     private static final int MAX_DOLLARS = 100;
     private static final int PERCENT = 100;
@@ -20,11 +21,12 @@ public record AssistantSettings(boolean open, AssistantModel model, int dollars,
         }
     }
 
-    public AssistantSettings change(boolean opened, AssistantModel chosen, int most, int seen) {
+    /** @param tests {@code null} leaves it as it was, for an application from before it existed */
+    public AssistantSettings change(boolean opened, AssistantModel chosen, int most, Boolean tests, int seen) {
         if (seen != version) {
             throw AssistantException.changed();
         }
-        return new AssistantSettings(opened, chosen, most, version + 1);
+        return new AssistantSettings(opened, chosen, most, tests == null ? testing : tests, version + 1);
     }
 
     /**

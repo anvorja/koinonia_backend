@@ -88,7 +88,7 @@ class AssistantUseCasesTest {
     private final Map<UUID, Request> requests = new LinkedHashMap<>();
     private final List<Prompt> sent = new ArrayList<>();
     private final List<String> told = new ArrayList<>();
-    private AssistantSettings settings = new AssistantSettings(true, AssistantModel.CLAUDE_HAIKU, 10, 1);
+    private AssistantSettings settings = new AssistantSettings(true, AssistantModel.CLAUDE_HAIKU, 10, true, 1);
     private final Map<Tally, Long> totals = new EnumMap<>(Tally.class);
     private final InMemoryGuard guards = new InMemoryGuard();
     private Instant now = NOW;
@@ -337,6 +337,25 @@ class AssistantUseCasesTest {
     }
 
     @Test
+    void afterTryingItTheyAreTreatedAsAnyone() {
+        manage.change(BOSS, false, AssistantModel.CLAUDE_HAIKU, 10, false, 1);
+        assertThat(settings.testing()).isFalse();
+        // It is still closed for the rest, and still open for them.
+        assertThat(assistant.ask(BOSS, TRICK).text()).contains("Si haces varias");
+        assistant.ask(BOSS, TRICK);
+        fails(PAUSED, () -> assistant.ask(BOSS, TRICK));
+        assertThat(assistant.pausedUntil(BOSS)).isEqualTo(NOW.plus(Duration.ofMinutes(15)));
+        fails(PAUSED, () -> assistant.ask(BOSS, ASK));
+        // An application from before does not turn it on nor off.
+        manage.change(BOSS, false, AssistantModel.CLAUDE_HAIKU, 10, null, 2);
+        assertThat(settings.testing()).isFalse();
+        manage.change(BOSS, false, AssistantModel.CLAUDE_HAIKU, 10, true, 3);
+        assertThat(assistant.pausedUntil(BOSS)).isNull();
+        assertThat(assistant.ask(BOSS, ASK).kind()).isEqualTo(Answer.Kind.ANSWERED);
+        nothingWasSpent();
+    }
+
+    @Test
     void nothingIsSpentWhenTheControlsFail() {
         guards.broken = true;
         assertThatThrownBy(() -> assistant.ask(ANA, UNSURE)).isInstanceOf(IllegalStateException.class);
@@ -379,7 +398,7 @@ class AssistantUseCasesTest {
 
     @Test
     void whoIsInDangerIsAnsweredWithoutAskingAnyone() {
-        settings = new AssistantSettings(false, AssistantModel.CLAUDE_HAIKU, 10, 1);
+        settings = new AssistantSettings(false, AssistantModel.CLAUDE_HAIKU, 10, true, 1);
         granted.clear();
         assertThat(assistant.ask(ANA, "ya no quiero vivir")).isEqualTo(Answer.DANGER);
         assertThat(sent).isEmpty();
@@ -393,7 +412,7 @@ class AssistantUseCasesTest {
         granted.remove(Purpose.ASSISTANT);
         assertThat(assistant.need(ANA)).isEqualTo(AskAssistantUseCase.Need.CONSENT);
         fails(NOT_READY, () -> assistant.ask(ANA, ASK));
-        settings = new AssistantSettings(false, AssistantModel.CLAUDE_HAIKU, 10, 1);
+        settings = new AssistantSettings(false, AssistantModel.CLAUDE_HAIKU, 10, true, 1);
         assertThat(assistant.need(ANA)).isEqualTo(AskAssistantUseCase.Need.CLOSED);
         assertThat(assistant.need(BOSS)).isNull();
         keys.clear();
@@ -460,22 +479,22 @@ class AssistantUseCasesTest {
     @Test
     void onlyTheSuperAdministratorChoosesAndSeesTheSpend() {
         fails("NOT_FOUND", () -> manage.panel(ANA));
-        fails("NOT_FOUND", () -> manage.change(ANA, true, AssistantModel.CLAUDE_HAIKU, 10, 1));
+        fails("NOT_FOUND", () -> manage.change(ANA, true, AssistantModel.CLAUDE_HAIKU, 10, null, 1));
         spent.put(UUID.randomUUID(), 7L);
         final ManageAssistantUseCase.Panel panel = manage.panel(BOSS);
         assertThat(panel.spent()).isEqualTo(7);
         assertThat(panel.policyReady()).isTrue();
         assertThat(panel.options()).extracting(ManageAssistantUseCase.Option::balance)
                 .containsExactly(null, "4.20 USD");
-        manage.change(BOSS, true, AssistantModel.DEEPSEEK_FLASH, 5, 1);
-        assertThat(settings).isEqualTo(new AssistantSettings(true, AssistantModel.DEEPSEEK_FLASH, 5, 2));
-        fails("INVALID_QUESTION", () -> manage.change(BOSS, true, null, 5, 2));
+        manage.change(BOSS, true, AssistantModel.DEEPSEEK_FLASH, 5, null, 1);
+        assertThat(settings).isEqualTo(new AssistantSettings(true, AssistantModel.DEEPSEEK_FLASH, 5, true, 2));
+        fails("INVALID_QUESTION", () -> manage.change(BOSS, true, null, 5, null, 2));
         policy = "Política sin esa parte";
-        fails(NOT_READY, () -> manage.change(BOSS, true, AssistantModel.CLAUDE_HAIKU, 5, 2));
+        fails(NOT_READY, () -> manage.change(BOSS, true, AssistantModel.CLAUDE_HAIKU, 5, null, 2));
         policy = null;
-        manage.change(BOSS, false, AssistantModel.CLAUDE_HAIKU, 5, 2);
+        manage.change(BOSS, false, AssistantModel.CLAUDE_HAIKU, 5, null, 2);
         keys.clear();
-        fails(NOT_READY, () -> manage.change(BOSS, true, AssistantModel.CLAUDE_HAIKU, 5, 3));
+        fails(NOT_READY, () -> manage.change(BOSS, true, AssistantModel.CLAUDE_HAIKU, 5, null, 3));
     }
 
     @Test
