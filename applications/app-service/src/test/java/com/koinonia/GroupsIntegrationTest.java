@@ -9,6 +9,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ class GroupsIntegrationTest extends IntegrationTest {
     private static final String CARER_ACCOUNT = ID.formatted("a000", "09");
     private static final String PASTOR = ID.formatted("9000", "10");
     private static final String SECRETARY = ID.formatted("9000", "11");
+    private static final String SUPER = ID.formatted("9000", "13");
     private static final String BOARD = "/community/groups";
     private static final String QUEUE = "/admin/groups";
     private static final String PLACE = "Calle falsa 123";
@@ -42,7 +44,9 @@ class GroupsIntegrationTest extends IntegrationTest {
     @BeforeEach
     @AfterEach
     void onlyTheSample() {
-        jdbc.sql("TRUNCATE groups.home_offer, groups.home_offer_event, groups.church_group, "
+        jdbc.sql("TRUNCATE planner.home_call, nearby.home, groups.interest, groups.home_offer, "
+                + "groups.home_offer_event, "
+                + "groups.church_group, "
                 + "groups.membership, groups.group_event, groups.meeting, "
                 + "groups.attendance, prayer.prayer, prayer.prayer_event, prayer.saved, safety.block, notices.notice, "
                 + "privacy.consent_event, people.personal_data").update();
@@ -286,6 +290,57 @@ class GroupsIntegrationTest extends IntegrationTest {
         assertThat(request(HttpMethod.PUT, MEMBER, offer, home("null", true))).hasStatusOk();
         consent(MEMBER, false);
         assertThat(count("groups.home_offer")).isZero();
+    }
+
+    /** AT-13 of the SRS, one step further: from who waits to a group, always asking the home first. */
+    @Test
+    void aGroupIsPlannedWithoutNamingWhoWaits() throws Exception {
+        final String plans = "/admin/group-plans";
+        final String slot = "\"day\":\"FRIDAY\",\"time\":\"19:00\",\"rhythm\":\"TWICE_A_MONTH\"";
+        ready(CARER);
+        assertThat(request(HttpMethod.PUT, CARER, "/me/home-offer", home("null", true))).hasStatusOk();
+        ready(MEMBER);
+        jdbc.sql("UPDATE groups.home_offer SET status = 'APPROVED'").update();
+        jdbc.sql("""
+                INSERT INTO nearby.home (account_id, latitude, longitude, shown_latitude, shown_longitude, moved_at)
+                SELECT id, 3.4475, -76.5405, 3.4475, -76.5405, now() FROM access.account
+                WHERE verification = 'VERIFIED' AND status = 'ACTIVE'""").update();
+        jdbc.sql("""
+                INSERT INTO groups.interest (account_id, asked_at) SELECT id, now() FROM access.account
+                WHERE verification = 'VERIFIED' AND status = 'ACTIVE' AND id <> :host""")
+                .param("host", UUID.fromString(CARER_ACCOUNT)).update();
+
+        final MvcTestResult planned = post(PASTOR, plans, "{\"goal\":\"NEW_GROUP\"," + slot + "}");
+        assertThat(planned).hasStatusOk().bodyText().contains("Gloria", "San Antonio", "Pueden llegar")
+                .doesNotContain(CARER_ACCOUNT, "Marcela", "latitude", "3.44");
+        final String offer = JsonPath.read(planned.getResponse().getContentAsString(),
+                "$.options[0].homes[0].offerId");
+        assertThat(post(PASTOR, plans, "{\"goal\":\"SPREAD\"," + slot + "}")).hasStatusOk();
+        assertThat(post(PASTOR, plans, "{\"goal\":\"GAPS\",\"day\":\"MONDAY\",\"time\":\"19:00\","
+                + "\"rhythm\":\"EVERY_WEEK\"}")).bodyText().contains("\"area\":\"San Antonio\"");
+        final String leader = MEMBER_ACCOUNT.substring(MEMBER_ACCOUNT.length() - 8).toUpperCase();
+        assertThat(post(PASTOR, plans + "/homes/" + offer, "{\"name\":\"Grupo San Antonio\",\"leaderCode\":\""
+                + leader + "\"," + slot + "}")).hasStatus(HttpStatus.NO_CONTENT);
+        final MvcTestResult asked = get(CARER, "/me/groups");
+        assertThat(asked).bodyText().contains("Grupo San Antonio", "\"hostAgreed\":false", "TWICE_A_MONTH");
+        final String id = JsonPath.read(asked.getResponse().getContentAsString(), "$[0].id");
+        assertThat(request(HttpMethod.PUT, CARER, "/groups/" + id + "/hosting", "{\"place\":\"" + PLACE + "\"}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(count("notices.notice WHERE kind = 'GROUP_NEAR'")).isZero();
+        assertThat(post(PASTOR, QUEUE + "/" + id + "/approval", version(2))).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(count("notices.notice WHERE kind = 'GROUP_NEAR'")).isGreaterThan(4);
+        assertThat(post(PASTOR, plans + "/groups/" + id + "/notice", "")).bodyText().contains("\"people\":0");
+
+        assertThat(post(PASTOR, "/admin/home-calls", "{\"area\":\"san antonio\"}")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(post(PASTOR, "/admin/home-calls", "{\"area\":\"San Antonio\"}")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(MEMBER, "/community/home-calls")).bodyText().isEqualTo("[\"San Antonio\"]");
+        assertThat(get(CARER, "/community/home-calls")).bodyText().isEqualTo("[]");
+        assertThat(get(VISITOR, "/community/home-calls")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(get(PASTOR, plans + "/settings")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(get(SUPER, plans + "/settings")).bodyText().contains("\"reach\":3000");
+        assertThat(request(HttpMethod.PUT, SUPER, plans + "/settings", "{\"reach\":3000,\"nearReach\":1000,"
+                + "\"least\":5,\"ideal\":8,\"most\":12,\"rest\":1,\"version\":1}")).hasStatus(HttpStatus.NO_CONTENT);
+        jdbc.sql("UPDATE planner.settings SET version = 1, changed_by = NULL").update();
     }
 
     private static String home(String version, boolean agree) {

@@ -2,6 +2,7 @@ package com.koinonia.territory.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.koinonia.shared.Headcount;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;

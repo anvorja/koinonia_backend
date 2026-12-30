@@ -89,6 +89,11 @@ public final class GroupException extends DomainException {
                 "Esta oferta cambió mientras la mirabas. Actualiza la página.");
     }
 
+    public static GroupException leaderBusy() {
+        return new GroupException("TOO_MANY_GROUPS", ErrorKind.CONFLICT,
+                "Esa persona ya tiene " + Group.MAX_PROPOSALS + " propuestas sin aprobar. Elige a otra.");
+    }
+
     public static GroupException ownHome() {
         return new GroupException("OWN_HOME", ErrorKind.FORBIDDEN, "Es tu casa: la debe revisar otro pastor.");
     }

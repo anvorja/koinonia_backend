@@ -1,5 +1,6 @@
 package com.koinonia.groups.model;
 
+import com.koinonia.groups.Rhythm;
 import com.koinonia.shared.WhatsAppGroup;
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -51,10 +52,10 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
         final Details clean = given.checked();
         if (status == GroupStatus.OFFICIAL) {
             return with(new Details(details.name(), clean.about(), clean.zone(), clean.day(), clean.time(),
-                    clean.capacity()), status, note, now);
+                    clean.capacity(), given.rhythm() == null ? details.rhythm() : clean.rhythm()), status, note, now);
         }
         requireOpen();
-        return with(clean, GroupStatus.PROPOSED, null, now);
+        return with(given.rhythm() == null ? clean.every(details.rhythm()) : clean, GroupStatus.PROPOSED, null, now);
     }
 
     /**
@@ -130,6 +131,11 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
                 now, version + 1);
     }
 
+    public boolean sameSchedule(Group other) {
+        return details.day() == other.details.day() && details.time().equals(other.details.time())
+                && details.rhythm() == other.details.rhythm();
+    }
+
     public boolean isPaused() {
         return pausedWhy != null;
     }
@@ -192,8 +198,19 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
      *
      * @param zone     neighborhood, or part of the city
      * @param capacity how many may join, without counting who leads and who hosts
+     * @param rhythm   how often they meet; {@code null} only in what someone writes, to leave it as it was
      */
-    public record Details(String name, String about, String zone, DayOfWeek day, LocalTime time, int capacity) {
+    public record Details(String name, String about, String zone, DayOfWeek day, LocalTime time, int capacity,
+                          Rhythm rhythm) {
+        /** Every week, or as it was. */
+        public Details(String name, String about, String zone, DayOfWeek day, LocalTime time, int capacity) {
+            this(name, about, zone, day, time, capacity, null);
+        }
+
+        private Details every(Rhythm other) {
+            return new Details(name, about, zone, day, time, capacity, other);
+        }
+
         Details checked() {
             if (day == null || time == null) {
                 throw GroupException.invalid("Elige el día y la hora en que se reúnen.");
@@ -204,7 +221,8 @@ public record Group(UUID id, UUID proposedBy, Details details, UUID hostId, bool
             }
             return new Details(clean(name, NAME_MIN, NAME_MAX, "Nombre").replaceAll("\\s+", " "),
                     clean(about, ABOUT_MIN, ABOUT_MAX, "De qué se trata"),
-                    clean(zone, NAME_MIN, ZONE_MAX, "Barrio").replaceAll("\\s+", " "), day, time, capacity);
+                    clean(zone, NAME_MIN, ZONE_MAX, "Barrio").replaceAll("\\s+", " "), day, time, capacity,
+                    rhythm == null ? Rhythm.EVERY_WEEK : rhythm);
         }
     }
 }

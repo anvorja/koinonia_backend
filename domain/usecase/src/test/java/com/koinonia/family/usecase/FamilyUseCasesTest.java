@@ -44,6 +44,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
@@ -68,6 +69,16 @@ class FamilyUseCasesTest {
     private final UUID ana = church.add("ana");
     private final UUID luis = church.add("luis");
     private final UUID eva = church.add("eva");
+
+    @Test
+    void whoLivesTogetherIsKnownOnlyByTheirHome() {
+        final Homes some = new Homes();
+        final UUID home = UUID.randomUUID();
+        final UUID adult = UUID.randomUUID();
+        some.add(HomeMember.founder(home, adult, Instant.EPOCH));
+        assertThat(new FindHouseholdsUseCase(some).of(List.of(adult, UUID.randomUUID()))).containsExactly(
+                Map.entry(adult, home));
+    }
 
     @Test
     void theOtherPersonIsToldThatSomethingWaits() {
@@ -816,6 +827,13 @@ class FamilyUseCasesTest {
         @Override
         public List<HomeMember> findByAccount(UUID accountId) {
             return members.values().stream().filter(each -> accountId.equals(each.accountId())).toList();
+        }
+
+        @Override
+        public Map<UUID, UUID> findHomes(Collection<UUID> accountIds) {
+            return members.values().stream().filter(HomeMember::active)
+                    .filter(each -> accountIds.contains(each.accountId()))
+                    .collect(Collectors.toMap(HomeMember::accountId, HomeMember::homeId));
         }
     }
 }

@@ -93,6 +93,15 @@ public class EnterGroupsUseCase {
         return found;
     }
 
+    /** Whoever plans may name anyone who can, also themselves. */
+    UUID findReady(String code) {
+        final UUID found = findPerson(code);
+        if (!isReady(found)) {
+            throw GroupException.personNotFound();
+        }
+        return found;
+    }
+
     private UUID findPerson(String code) {
         return protection.findByCode(code == null ? "" : code.strip()).map(Identity::id)
                 .orElseThrow(GroupException::personNotFound);

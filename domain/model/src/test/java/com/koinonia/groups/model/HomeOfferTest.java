@@ -3,9 +3,9 @@ package com.koinonia.groups.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.HomeOffer.Access;
 import com.koinonia.groups.model.HomeOffer.Availability;
-import com.koinonia.groups.model.HomeOffer.Frequency;
 import com.koinonia.groups.model.HomeOffer.Status;
 import com.koinonia.groups.model.HomeOffer.Terms;
 import java.time.DayOfWeek;
@@ -26,12 +26,12 @@ class HomeOfferTest {
 
     @Test
     void itsTimeChangesFreelyAndTheHomeIsReadAgain() {
-        final HomeOffer offered = HomeOffer.of(HOST, terms(10, Frequency.ONCE_A_MONTH), true, TODAY, NOW);
+        final HomeOffer offered = HomeOffer.of(HOST, terms(10, Rhythm.ONCE_A_MONTH), true, TODAY, NOW);
         assertThat(offered.status()).isEqualTo(Status.WAITING);
         final HomeOffer approved = offered.approve(1, NOW);
-        assertThat(approved.change(terms(10, Frequency.LAST_WEEK), true, 2, TODAY, NOW).status())
+        assertThat(approved.change(terms(10, Rhythm.LAST_WEEK), true, 2, TODAY, NOW).status())
                 .isEqualTo(Status.APPROVED);
-        assertThat(approved.change(terms(11, Frequency.LAST_WEEK), true, 2, TODAY, NOW).status())
+        assertThat(approved.change(terms(11, Rhythm.LAST_WEEK), true, 2, TODAY, NOW).status())
                 .isEqualTo(Status.WAITING);
         assertThatThrownBy(() -> approved.approve(2, NOW)).isInstanceOf(GroupException.class);
         assertThatThrownBy(() -> approved.approve(1, NOW)).isInstanceOf(GroupException.class);
@@ -48,7 +48,7 @@ class HomeOfferTest {
     void theDatesAreOnlyForWhoOffersSomeDays() {
         assertThat(HomeOffer.of(HOST, dates(TODAY, TODAY.plusDays(9)), true, TODAY, NOW).terms().lastDay())
                 .isEqualTo(TODAY.plusDays(9));
-        final Terms always = new Terms(Availability.ALWAYS, 8, FRIDAY, SIX, NINE, Frequency.EVERY_WEEK, false, true,
+        final Terms always = new Terms(Availability.ALWAYS, 8, FRIDAY, SIX, NINE, Rhythm.EVERY_WEEK, false, true,
                 true, Access.ELEVATOR, TODAY, TODAY);
         assertThat(HomeOffer.of(HOST, always, true, TODAY, NOW).terms().firstDay()).isNull();
         refused(dates(null, TODAY), "fechas");
@@ -60,19 +60,19 @@ class HomeOfferTest {
 
     @Test
     void whatIsMissingIsSaid() {
-        refused(terms(1, Frequency.EVERY_WEEK), "Personas");
-        refused(terms(51, Frequency.EVERY_WEEK), "Personas");
+        refused(terms(1, Rhythm.EVERY_WEEK), "Personas");
+        refused(terms(51, Rhythm.EVERY_WEEK), "Personas");
         refused(terms(8, null), "cada cuánto");
         refused(when(null, SIX, NINE), "día de la semana");
         refused(when(Set.of(), SIX, NINE), "día de la semana");
         refused(when(FRIDAY, NINE, SIX), "horario");
         refused(when(FRIDAY, null, SIX), "horario");
         refused(when(FRIDAY, SIX, null), "horario");
-        refused(new Terms(null, 8, FRIDAY, SIX, NINE, Frequency.EVERY_WEEK, false, true, true, Access.STAIRS, null,
+        refused(new Terms(null, 8, FRIDAY, SIX, NINE, Rhythm.EVERY_WEEK, false, true, true, Access.STAIRS, null,
                 null), "Elige");
-        refused(new Terms(Availability.ASK_FIRST, 8, FRIDAY, SIX, NINE, Frequency.EVERY_WEEK, false, true, true,
+        refused(new Terms(Availability.ASK_FIRST, 8, FRIDAY, SIX, NINE, Rhythm.EVERY_WEEK, false, true, true,
                 null, null, null), "Elige");
-        assertThatThrownBy(() -> HomeOffer.of(HOST, terms(8, Frequency.EVERY_WEEK), false, TODAY, NOW))
+        assertThatThrownBy(() -> HomeOffer.of(HOST, terms(8, Rhythm.EVERY_WEEK), false, TODAY, NOW))
                 .hasMessageContaining("demás adultos");
     }
 
@@ -81,18 +81,18 @@ class HomeOfferTest {
                 .hasMessageContaining(why);
     }
 
-    private static Terms terms(int capacity, Frequency frequency) {
+    private static Terms terms(int capacity, Rhythm frequency) {
         return new Terms(Availability.SOMETIMES, capacity, FRIDAY, SIX, NINE, frequency, false, true, true,
                 Access.NO_STAIRS, null, null);
     }
 
     private static Terms when(Set<DayOfWeek> days, LocalTime from, LocalTime until) {
-        return new Terms(Availability.ALWAYS, 8, days, from, until, Frequency.EVERY_WEEK, false, true, true,
+        return new Terms(Availability.ALWAYS, 8, days, from, until, Rhythm.EVERY_WEEK, false, true, true,
                 Access.NO_STAIRS, null, null);
     }
 
     private static Terms dates(LocalDate first, LocalDate last) {
-        return new Terms(Availability.DATES, 8, FRIDAY, SIX, NINE, Frequency.EVERY_WEEK, false, true, true,
+        return new Terms(Availability.DATES, 8, FRIDAY, SIX, NINE, Rhythm.EVERY_WEEK, false, true, true,
                 Access.NO_STAIRS, first, last);
     }
 }

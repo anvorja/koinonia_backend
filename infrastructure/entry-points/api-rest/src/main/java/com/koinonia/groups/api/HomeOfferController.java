@@ -1,6 +1,7 @@
 package com.koinonia.groups.api;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.HomeOffer;
 import com.koinonia.groups.usecase.EnterGroupsUseCase;
 import com.koinonia.groups.usecase.OfferHomeUseCase;
@@ -95,7 +96,7 @@ class HomeOfferController {
     /** @param version {@code null} the first time */
     record OfferBody(HomeOffer.Availability availability, int capacity, Set<DayOfWeek> days,
                      @JsonFormat(pattern = "HH:mm") LocalTime from, @JsonFormat(pattern = "HH:mm") LocalTime until,
-                     HomeOffer.Frequency frequency, boolean restWeek, boolean children, boolean parking,
+                     Rhythm frequency, boolean restWeek, boolean children, boolean parking,
                      HomeOffer.Access access, LocalDate firstDay, LocalDate lastDay, boolean othersAgree,
                      Integer version) {
         HomeOffer.Terms terms() {
@@ -116,7 +117,7 @@ class HomeOfferController {
 
     record OfferResponse(HomeOffer.Availability availability, int capacity, List<DayOfWeek> days,
                          @JsonFormat(pattern = "HH:mm") LocalTime from,
-                         @JsonFormat(pattern = "HH:mm") LocalTime until, HomeOffer.Frequency frequency,
+                         @JsonFormat(pattern = "HH:mm") LocalTime until, Rhythm frequency,
                          boolean restWeek, boolean children, boolean parking, HomeOffer.Access access,
                          LocalDate firstDay, LocalDate lastDay, HomeOffer.Status status, boolean paused, String note,
                          Instant createdAt, int version) {

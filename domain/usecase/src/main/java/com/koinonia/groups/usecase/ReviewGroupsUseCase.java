@@ -24,16 +24,19 @@ public class ReviewGroupsUseCase {
     private final GroupLeaders leaders;
     private final GroupRepository groups;
     private final MembershipRepository members;
+    private final TellSeekersUseCase seekers;
     private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ReviewGroupsUseCase(EnterGroupsUseCase enter, GroupLeaders leaders, GroupRepository groups,
-                               MembershipRepository members, Notices notices, UnitOfWork unitOfWork, Clock clock) {
+                               MembershipRepository members, TellSeekersUseCase seekers, Notices notices,
+                               UnitOfWork unitOfWork, Clock clock) {
         this.enter = enter;
         this.leaders = leaders;
         this.groups = groups;
         this.members = members;
+        this.seekers = seekers;
         this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
@@ -102,6 +105,9 @@ public class ReviewGroupsUseCase {
             groups.log(new GroupEvent(id, kind, approver, now));
             notices.send(NoticeKind.GROUP_CHANGED, Stream.of(current.proposedBy(), current.hostId())
                     .filter(each -> each != null).distinct().toList());
+            if (kind == GroupEvent.Kind.APPROVED) {
+                seekers.tell(current);
+            }
             return id;
         });
     }

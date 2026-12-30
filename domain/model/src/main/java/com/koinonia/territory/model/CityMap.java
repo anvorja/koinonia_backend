@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.Collator;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -89,6 +90,11 @@ public final class CityMap {
         return areas.values().stream().filter(each -> shapes.get(each.code()).covers(latitude, longitude)).findFirst();
     }
 
+    /** Latitude and longitude of the middle of an area, for who did not mark their home. */
+    public double[] middle(Area area) {
+        return shapes.get(area.code()).middle();
+    }
+
     /** What someone wrote. Empty when it is not known, or when two areas could be the one. */
     public Optional<Area> named(String written) {
         return written == null ? Optional.empty() : Stream.of(plain(written), brief(written)).map(byName::get)
@@ -121,6 +127,12 @@ public final class CityMap {
                 latitudes[i] = Double.parseDouble(points[i].substring(comma + 1));
             }
             return new Shape(longitudes, latitudes);
+        }
+
+        double[] middle() {
+            return new double[] {(Arrays.stream(latitudes).min().orElseThrow()
+                    + Arrays.stream(latitudes).max().orElseThrow()) / 2, (Arrays.stream(longitudes).min().orElseThrow()
+                    + Arrays.stream(longitudes).max().orElseThrow()) / 2};
         }
 
         /** A line that leaves from inside crosses the border an odd number of times. */

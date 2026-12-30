@@ -14,7 +14,8 @@ class ModularityTest {
         assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
                 .contains("access", "assistant", "care", "emergency", "events", "family", "groups", "learning",
                         "market",
-                        "nearby", "newcomers", "notices", "overview", "people", "prayer", "privacy", "safety",
+                        "nearby", "newcomers", "notices", "overview", "people",
+                        "planner", "prayer", "privacy", "safety",
                         "shared", "sharing", "talents", "territory", "trips", "visits", "volunteers", "welcome");
         assertThat(modules.getModuleByName("access").orElseThrow()
                 .contains("com.koinonia.access.persistence.JdbcAccountRepository")).isTrue();
