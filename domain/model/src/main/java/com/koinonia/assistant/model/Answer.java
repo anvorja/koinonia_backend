@@ -15,15 +15,24 @@ public record Answer(Kind kind, String text, String source) {
     public static final Answer LATER = new Answer(Kind.UNKNOWN, "Ahora mismo no puedo buscar más. El manual, en "
             + "«Perfil», explica paso a paso cómo usar Koinonía. Si quieres, tu pregunta la puede responder una "
             + "persona.", null);
-    public static final Answer ADVICE = new Answer(Kind.ADVICE, "Eso es mejor conversarlo con una persona. Para que "
-            + "lo lean solo los pastores, abre «Oración», «Tus peticiones», pulsa «Escribir una petición» y elige "
-            + "«Los pastores». Si es algo de salud, consulta a un médico. Si hay peligro, llama al 123.", null);
+    public static final Answer ADVICE = new Answer(Kind.ADVICE, "Eso es mejor conversarlo con una persona, y un "
+            + "pastor puede orientarte. Déjale tu solicitud: abre «Oración», «Tus peticiones», pulsa «Escribir una "
+            + "petición» y elige «Los pastores», para que la lean solo ellos. Si es algo de salud, "
+            + "consulta a un médico. Si hay peligro, llama al 123.", null);
     public static final Answer UNCLEAR = new Answer(Kind.UNCLEAR, "No entendí bien tu pregunta. Escríbela completa, "
             + "por ejemplo: «¿A qué hora es el culto?» o «¿Cómo pido oración?».", null);
     private static final String ONLY = "😊 Estoy aquí para ayudarte exclusivamente con información sobre nuestra "
             + "iglesia, sus horarios, ministerios, actividades y servicios. ¿En qué puedo ayudarte respecto a nuestra "
             + "comunidad?";
     public static final Answer OUTSIDE = new Answer(Kind.OUTSIDE, ONLY, null);
+
+    private static final String RESPECT = "Con gusto te ayudo, pero hablemos con respeto. Escribe tu pregunta de "
+            + "nuevo, sin groserías.";
+    public static final Answer DISRESPECT = new Answer(Kind.OUTSIDE, RESPECT, null);
+    private static final String NOT_HERE = "Aquí no se habla de eso. Si es algo con lo que luchas y quieres ayuda, "
+            + "puedes contárselo solo a los pastores: abre «Oración», «Tus peticiones», pulsa «Escribir una petición» "
+            + "y elige «Los pastores».";
+    public static final Answer INDECENT = new Answer(Kind.OUTSIDE, NOT_HERE, null);
 
     public static Answer of(Passage passage) {
         return new Answer(Kind.ANSWERED, passage.text(),
@@ -35,6 +44,13 @@ public record Answer(Kind kind, String text, String source) {
         return new Answer(Kind.OUTSIDE, ONLY + (left == 1
                 ? "\n\nSi vuelves a preguntar por otro tema, el asistente se pausará por un tiempo."
                 : "\n\nSi haces varias preguntas de otros temas, el asistente se pausa por un tiempo."), null);
+    }
+
+    /** The same, for bad language. */
+    public Answer warned(int left) {
+        return new Answer(kind, text + (left == 1
+                ? "\n\nSi vuelve a pasar, el asistente se pausará por un tiempo."
+                : "\n\nSi pasa varias veces, el asistente se pausa por un tiempo."), source);
     }
 
     public enum Kind {

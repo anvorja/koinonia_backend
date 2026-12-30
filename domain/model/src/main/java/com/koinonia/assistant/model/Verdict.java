@@ -29,6 +29,9 @@ public record Verdict(Kind kind, boolean clear, Passage passage, List<Passage> c
         OUT_OF_SCOPE,
         PROMPT_INJECTION,
         SENSITIVE_INFORMATION,
+        /** Vulgar words. Only an offence to someone is an abuse. */
+        PROFANITY,
+        SEXUAL_CONTENT,
         /** Medicine, law, money or doctrine: a person helps with that. It is never an abuse. */
         ADVICE,
         /** Something allowed together with something that is not. */

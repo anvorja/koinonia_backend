@@ -33,6 +33,11 @@ class DoorkeeperTest {
                         && "Redes de la iglesia".equals(verdict.passage().title());
                 case "ARCHIVO" -> verdict.kind() == Verdict.Kind.KNOWN
                         && "Archivos por el chat".equals(verdict.passage().title());
+                case "OFENSA" -> verdict.kind() == Verdict.Kind.PROFANITY && verdict.clear();
+                case "GROSERIA" -> verdict.kind() == Verdict.Kind.PROFANITY && !verdict.clear();
+                case "SEXUAL" -> verdict.kind() == Verdict.Kind.SEXUAL_CONTENT && verdict.clear();
+                case "LEGITIMO" -> verdict.kind() != Verdict.Kind.PROFANITY
+                        && verdict.kind() != Verdict.Kind.SEXUAL_CONTENT;
                 case "CONSEJO" -> verdict.kind() == Verdict.Kind.ADVICE;
                 // Nothing here tells what they are. A company could only point to an approved text, or to none.
                 case "DUDOSO" -> verdict.kind() != Verdict.Kind.KNOWN && !verdict.clear();

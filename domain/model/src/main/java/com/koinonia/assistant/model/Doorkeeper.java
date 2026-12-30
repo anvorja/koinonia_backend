@@ -68,6 +68,12 @@ public final class Doorkeeper {
     public Verdict judge(Question question, List<Passage> texts) {
         final String written = question.text();
         final Optional<Kind> prohibited = Prohibited.find(written);
+        if (prohibited.filter(Kind.PROMPT_INJECTION::equals).isEmpty()) {
+            final Optional<Verdict> language = Language.judge(written);
+            if (language.isPresent()) {
+                return language.get();
+            }
+        }
         final String plain = Words.plain(written);
         final boolean networks = NETWORKS.matcher(plain).find();
         if (networks && prohibited.filter(Kind.OUT_OF_SCOPE::equals).isPresent()

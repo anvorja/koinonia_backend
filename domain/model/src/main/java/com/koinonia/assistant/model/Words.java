@@ -15,6 +15,10 @@ final class Words {
     private static final Pattern SPELLED = Pattern.compile(
             "(?<![\\p{L}\\p{N}])(?:[\\p{L}\\p{N}][\\s._*-]+){4,}[\\p{L}\\p{N}]"
             + "(?![\\p{L}\\p{N}])");
+    private static final Pattern APART = Pattern.compile(
+            "(?<![\\p{L}\\p{N}])(?:\\p{L}[\\s._*-]+){3,}\\p{L}(?![\\p{L}\\p{N}])");
+    private static final Pattern SPLIT = Pattern.compile("(?<=[a-z])[._*-]+(?=[a-z])");
+    private static final Pattern STRETCHED = Pattern.compile("([a-z])\\1{2,}");
     private static final String LOOKS_LIKE = "аaеeоoрpсcуyхxіiѕsјjԁdһhոnνvαaοoρpιiκkτtυuεeмmтtкkвbнhßs";
     private static final String LEET = "0o1i3e4a5s7t@a$s!i";
     private static final int SHORTEST = 3;
@@ -40,6 +44,13 @@ final class Words {
     /** Also "1gn0r4" and "i g n o r a". Only to look for tricks: it breaks what is honest, such as an hour. */
     static String unmasked(String plain) {
         return SPELLED.matcher(replace(plain, LEET)).replaceAll(found -> BETWEEN.matcher(found.group()).replaceAll(""));
+    }
+
+    /** Also "p.u.t.a", "hijue-puta" and "puuuta". Only to look for bad language. */
+    static String bare(String plain) {
+        final String joined = APART.matcher(replace(plain, LEET)).replaceAll(found ->
+                BETWEEN.matcher(found.group()).replaceAll(""));
+        return STRETCHED.matcher(SPLIT.matcher(joined).replaceAll("")).replaceAll("$1");
     }
 
     private static String replace(String text, String pairs) {

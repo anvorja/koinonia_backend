@@ -343,7 +343,8 @@ Solo se hace en la web. La clave se crea en la página de Anthropic o de DeepSee
 2. Pega la clave y pulsa «Guardar clave».
 Koinonía le pregunta a la empresa si la clave sirve, sin gastar saldo, y la guarda cifrada. No se vuelve a mostrar: solo ves sus últimas 4 letras y la fecha. Con «Cambiar clave» pones otra. Con «Quitar clave» ese modelo deja de responder hasta que pongas una. Si alguien más vio la clave, bórrala también en la página de la empresa.
 ## Probarlo antes de abrirlo
-Elige el modelo. Con la clave de su empresa puesta, puedes preguntar tú en «Asistente» aunque esté cerrado para los demás. Pruébalo con preguntas difíciles antes de abrirlo. ## Modo de prueba
+Elige el modelo. Con la clave de su empresa puesta, puedes preguntar tú en «Asistente» aunque esté cerrado para los demás. Pruébalo con preguntas difíciles antes de abrirlo.
+## Modo de prueba
 Está en «Quién responde», en la web y en la app. Es solo para ti: no cambia nada para la comunidad.
 1. Enciende «Modo de prueba» antes de probar o de cambiar algo del asistente, y pulsa «Guardar cambios». Mientras esté encendido no te pone en pausa ni te cuenta las preguntas por minuto, por hora o por día.
 2. Al terminar, apágalo y pulsa «Guardar cambios». Desde ahí te trata como a los demás, con los mismos límites y pausas.
@@ -362,7 +363,7 @@ En «Claves», pulsa «Ver saldo» junto a la empresa. Funciona con cada clave p
 La misma página muestra lo gastado este mes, el tope, lo que usó cada modelo y el detalle por día. Se calcula con lo que cada empresa informa y sus precios publicados: la factura de la empresa es la que vale. El detalle no dice quién preguntó ni qué.
 Desde el 70 % del tope, la página te avisa. Desde el 85 %, cada pregunta gasta menos. Al llegar al 100 %, la inteligencia artificial deja de usarse hasta el mes siguiente, pero se sigue respondiendo lo que no la necesita. En un solo día no se gasta más de la quinta parte del mes.
 ## Ver cómo se cuida
-«Cómo se cuida» muestra los últimos 30 días: cuántas preguntas hubo, cuántas se respondieron sin gastar, cuántas se enviaron a la inteligencia artificial, cuántas se rechazaron antes, los intentos de manipularlo, las pausas y los fallos de la empresa. Son solo cantidades: no dice quién fue ni qué escribió.
+«Cómo se cuida» muestra los últimos 30 días: cuántas preguntas hubo, cuántas se respondieron sin gastar, cuántas se enviaron a la inteligencia artificial, cuántas se rechazaron antes, los intentos de manipularlo, las groserías y ofensas, el contenido sexual, las pausas y los fallos de la empresa. Son solo cantidades: no dice quién fue ni qué escribió.
 La página se actualiza sola cada 30 segundos mientras la tengas abierta, y dice a qué hora fue la última vez. Para verla al instante, pulsa «Actualizar» arriba. En la app, desliza hacia abajo.
 Si los intentos de manipularlo suben mucho, puedes cerrarlo un tiempo apagando «Abierto a la comunidad».
 

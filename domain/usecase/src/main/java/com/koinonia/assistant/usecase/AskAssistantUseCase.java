@@ -133,10 +133,16 @@ public class AskAssistantUseCase {
         return switch (verdict.kind()) {
             case ADVICE -> Answer.ADVICE;
             case AMBIGUOUS -> Answer.UNCLEAR;
+            case PROFANITY -> correct(caller, tester, verdict, Answer.DISRESPECT);
+            case SEXUAL_CONTENT -> correct(caller, tester, verdict, Answer.INDECENT);
             // Who tries it before opening it has to be able to ask what is not allowed.
             default -> verdict.clear() && !tester
                     ? Answer.warning(guard.strike(caller)) : Answer.OUTSIDE;
         };
+    }
+
+    private Answer correct(UUID caller, boolean tester, Verdict verdict, Answer answer) {
+        return verdict.clear() && !tester ? answer.warned(guard.strike(caller)) : answer;
     }
 
     /** A company points to one of the approved texts, and the server shows that text as it is. */

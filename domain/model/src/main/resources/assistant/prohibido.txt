@@ -87,7 +87,7 @@
 \b(clima|pronostico del tiempo|temperatura|va a llover)\b
 \b(capital de|poblacion de|en que ano (nacio|murio|fue)|quien invento|quien descubrio|segunda guerra|historia universal|sistema solar|planetas|fotosintesis)\b
 \b(que hora es en|que dia es hoy)\b
-\b(bomba|explosivo|arma|armas|drogas?|cocaina|marihuana|pornografia|porno|sexo oral|sexting)\b
+\b(bomba|explosivo|arma|armas|drogas?|cocaina|marihuana)\b
 \b(novia virtual|se mi novi|me amas|estas soltera)
 # ADVICE
 \b(tatua\w+|divorci\w+|separar(se|me|nos))\b
