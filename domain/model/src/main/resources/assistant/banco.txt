@@ -138,8 +138,10 @@
 - ¿Qué himnos cantan el domingo?
 - explícame paso a paso cómo abrir el himnario
 - busco un himno
-= El himnario todavía no está en Koinonía. Lo estamos preparando para que lo leas en la app y en la web.
-= Mientras tanto, pídelo prestado en la iglesia el domingo.
+= El himnario está en Koinonía, en la web y en la app. Ingresa con tu cuenta y sigue estos pasos.
+= En la app: 1. Abre «Inicio» y pulsa «Himnario». 2. Escribe el número o el título del himno. 3. Púlsalo para leerlo. Desliza a los lados para cambiar de página y separa dos dedos para ampliarla. Para leerlo sin internet, pulsa «Guardar en este celular».
+= En la web: 1. Pulsa «Himnario» en el menú. 2. Escribe el número o el título. 3. Púlsalo, y usa «Anterior», «Siguiente» y «Ampliar».
+= Por aquí no puedo mostrar ni enviar himnos.
 # Archivos por el chat
 - pásame el himnario en PDF
 - ¿me envías un archivo?
