@@ -72,9 +72,9 @@ Preguntas escritas sin mirar el resultado, antes de corregir nada con ellas: 59 
 versión actual 40 de 43 bien clasificadas. En ninguna se mostró algo no aprobado. Después pasan a
 `casos.txt`, que se comprueba en cada cambio; por eso ese archivo siempre pasa y no sirve para medir.
 Lenguaje, frases nuevas sin corregir antes: 37 de 46 y luego 20 de 23; ninguna frase normal quedó marcada como grosería.
-Conversación social, cuatro grupos de frases nuevas: sin llegar a la IA, 29 de 35, 14 de 20, 13 de 20 y, con la regla
-general, 17 de 20. De 63 preguntas de la iglesia, 60 siguieron su camino; dos mostraron un texto equivocado
-(«sabes» se leía como «sábado», ya corregido).
+Conversación social, cuatro grupos de frases nuevas: sin llegar a la IA, 31 de 35, 14 de 20, 13 de 20 y, con la regla
+general, 18 de 20. De 63 preguntas de la iglesia, 3 se rechazaron y 4 mostraron un texto equivocado (dos porque
+«sabes» se leía como «sábado»); casi todas se corrigieron después.
 El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 
 ## Decisiones
@@ -102,6 +102,8 @@ El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 
 ## Cambiar algo
 
+- Misión, visión, historia, ministerios, culto en vivo y horario de la secretaría: no están en el código. Los cambia la
+  oficina en «Datos de la iglesia», y el asistente usa el texto de ese momento (`ChurchFacts`).
 - Una respuesta nueva: `banco.txt` (apunta a un título del manual o trae su propio texto aprobado).
 - Una frase social: `conversacion.txt`. Su respuesta: `respuestas.txt`.
 - Una frase prohibida: `prohibido.txt`. Una grosería: `lenguaje.txt`. Un sinónimo: `palabras.txt`.

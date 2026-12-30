@@ -236,6 +236,15 @@ public record AccountRoles(Account account, List<RoleAssignment> assignments, bo
         return this;
     }
 
+    public boolean editsChurch() {
+        return effective().stream().anyMatch(Role::editsChurch);
+    }
+
+    public AccountRoles requireChurchEditor() {
+        require(editsChurch());
+        return this;
+    }
+
     public boolean writesWelcome() {
         return effective().stream().anyMatch(Role::writesWelcome);
     }

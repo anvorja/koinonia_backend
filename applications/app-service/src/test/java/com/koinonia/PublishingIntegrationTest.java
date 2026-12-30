@@ -28,9 +28,40 @@ class PublishingIntegrationTest extends IntegrationTest {
         jdbc.sql("DELETE FROM events.church_event WHERE id IN (SELECT event_id FROM events.event_change)").update();
         jdbc.sql("DELETE FROM events.event_change").update();
         jdbc.sql("DELETE FROM welcome.draft").update();
+        jdbc.sql("DELETE FROM welcome.church_change").update();
+        jdbc.sql("DELETE FROM welcome.office_hour").update();
+        jdbc.sql("DELETE FROM welcome.office_closure").update();
+        jdbc.sql("DELETE FROM welcome.church_text WHERE topic = 'LIVE'").update();
         jdbc.sql("DELETE FROM welcome.content WHERE slug LIKE 'prueba%'").update();
         jdbc.sql("DELETE FROM welcome.content_change").update();
         jdbc.sql("UPDATE welcome.content SET status = 'APPROVED' WHERE slug <> 'borrador'").update();
+    }
+
+    @Test
+    void theOfficeSaysWhenItAttendsAndAnyoneReadsItAtOnce() throws Exception {
+        final String church = "/admin/church";
+        final String anyone = "/api/v1/welcome/church";
+        assertThat(mvc.get().uri(anyone)).bodyText().contains("desde 1948", "Jóvenes Identidad Impacto",
+                "La libertad religiosa", "\"hours\":[]");
+        assertThat(send(HttpMethod.PUT, SECRETARY, church + "/office-hours", """
+                {"hours":[{"day":"MONDAY","opens":"08:00","closes":"12:00"},
+                          {"day":"TUESDAY","opens":"08:00","closes":"12:00"}]}""")).hasStatus(HttpStatus.NO_CONTENT);
+        final LocalDate far = LocalDate.now().plusDays(40);
+        final String id = read(send(HttpMethod.POST, SECRETARY, church + "/closures",
+                "{\"from\":\"" + far + "\",\"to\":\"" + far + "\",\"reason\":\"Vacaciones\"}"), "$.id");
+        assertThat(mvc.get().uri(anyone)).bodyJson().extractingPath("$.office.hours[0].days")
+                .isEqualTo("Lunes y martes");
+        assertThat(mvc.get().uri(anyone)).bodyText().contains("La secretaría no atiende el", "Vacaciones");
+        assertThat(send(HttpMethod.PUT, SECRETARY, church + "/closures/" + id,
+                "{\"from\":\"" + far + "\",\"to\":\"" + far.plusDays(1) + "\"}")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(mvc.get().uri(anyone)).bodyText().contains("no atiende del").doesNotContain("Vacaciones");
+        assertThat(send(HttpMethod.DELETE, SECRETARY, church + "/closures/" + id, ""))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        final String live = "{\"text\":\"Por YouTube\",\"version\":0}";
+        assertThat(send(HttpMethod.PUT, SECRETARY, church + "/texts/LIVE", live)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(send(HttpMethod.PUT, SECRETARY, church + "/texts/LIVE", live)).hasStatus(HttpStatus.CONFLICT);
+        assertThat(send(HttpMethod.GET, SECRETARY, church, "")).bodyText().contains("Por YouTube", "08:00");
+        assertThat(jdbc.sql("SELECT count(*) FROM welcome.church_change").query(Integer.class).single()).isEqualTo(5);
     }
 
     @Test

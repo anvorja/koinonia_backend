@@ -135,6 +135,11 @@ public enum Role {
         return this == SUPER_ADMIN || this == PASTOR;
     }
 
+    /** May say when the office attends and what the church says about itself. */
+    public boolean editsChurch() {
+        return this == SUPER_ADMIN || this == CHURCH_ADMIN || this == SECRETARY;
+    }
+
     /** May prepare the texts of the first steps. */
     public boolean writesWelcome() {
         return approvesWelcome() || this == SECRETARY || this == WELCOME_TEAM;

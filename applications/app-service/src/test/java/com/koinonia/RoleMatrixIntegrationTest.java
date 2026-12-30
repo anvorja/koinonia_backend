@@ -38,6 +38,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
     private static final Set<Role> OFFICE = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY);
     private static final Set<Role> TECHNICAL = EnumSet.of(SUPER_ADMIN);
     private static final Set<Role> CLOSERS = EnumSet.of(SUPER_ADMIN, CHURCH_ADMIN);
+    private static final Set<Role> CHURCH_EDITORS = EnumSet.of(SUPER_ADMIN, CHURCH_ADMIN, SECRETARY);
     private static final Set<Role> SUSPENDERS = EnumSet.of(SUPER_ADMIN, PASTOR, CHURCH_ADMIN);
     private static final Set<Role> PASTORS = EnumSet.of(SUPER_ADMIN, PASTOR);
     private static final Set<Role> MANAGERS = EnumSet.of(SUPER_ADMIN, PASTOR, SECRETARY, CHURCH_ADMIN,
@@ -102,6 +103,12 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("DELETE /events/{id}", OFFICE, ""),
             rule("GET /events/{id}/sign-ups", OFFICE, ""),
             rule("PUT /events/{id}/sign-ups/{accountId}", OFFICE, "{\"came\":true}"),
+            rule("GET /church", CHURCH_EDITORS, ""),
+            rule("PUT /church/texts/{topic}", CHURCH_EDITORS, "{\"text\":\"\",\"version\":99}"),
+            rule("PUT /church/office-hours", CHURCH_EDITORS, "{\"hours\":[{}]}"),
+            rule("POST /church/closures", CHURCH_EDITORS, "{}"),
+            rule("PUT /church/closures/{id}", CHURCH_EDITORS, "{}"),
+            rule("DELETE /church/closures/{id}", CHURCH_EDITORS, ""),
             rule("GET /welcome", WRITERS, ""),
             rule("POST /welcome", WRITERS, TEXT),
             rule("PUT /welcome/{slug}/draft", WRITERS, TEXT),
@@ -324,7 +331,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
     private int status(String operation, String body, String token) {
         final String[] parts = operation.split(" ");
         final String path = (parts[1].startsWith("/api") || parts[1].startsWith("/bff") ? "" : ADMIN)
-                + parts[1].replaceAll("\\{[^}]+}", UUID.randomUUID().toString());
+                + parts[1].replace("/church/texts/{topic}", "/church/texts/LIVE")
+                .replaceAll("\\{[^}]+}", UUID.randomUUID().toString());
         final boolean file = "POST".equals(parts[0]) && path.endsWith("/import-jobs");
         final AbstractMockHttpServletRequestBuilder<?> request = file
                 ? MockMvcRequestBuilders.multipart(path).file(new MockMultipartFile("file", new byte[] {1}))

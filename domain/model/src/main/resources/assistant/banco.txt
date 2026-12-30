@@ -75,27 +75,6 @@
 - cuéntame de la iglesia
 = Somos la Primera Iglesia Bautista de Cali (PIB). Nuestra página es pibcali.com: ahí puedes conocer más de la iglesia.
 = En «Primeros Pasos» están los horarios, los contactos y en qué creemos.
-# Misión y visión
-- ¿Cuál es la misión de la iglesia?
-- ¿Cuál es la visión de la iglesia?
-- ¿Cuál es el propósito de la iglesia?
-- ¿Cuál es el objetivo de la iglesia?
-- ¿Para qué existe la iglesia?
-= Nuestra misión es «Hacer discípulos a través de los discípulos»: formar nuevos discípulos, cuidarlos y prepararlos para servir.
-= Nuestra visión es «Ser una iglesia santa, fraterna y evangelizadora».
-= Está publicado en pibcali.com.
-# Historia de la iglesia
-- ¿Cuál es la historia de la iglesia?
-- ¿Cuándo se fundó la iglesia?
-- ¿Cuántos años tiene la iglesia?
-- ¿Quién fundó la iglesia?
-= Aquí todavía no tengo escrita la historia de la iglesia. Pregúntala en la secretaría o a un pastor.
-# Transmisión del culto
-- ¿Transmiten el culto en vivo?
-- ¿Puedo ver el culto por internet?
-- ¿El culto se transmite en línea?
-- ¿Dónde veo el culto en vivo?
-= No tengo confirmado si el culto se transmite en vivo. Las prédicas están en el Facebook de la iglesia: https://www.facebook.com/pibcali/
 # Quién predica cada domingo
 - ¿Quién predica este domingo?
 - ¿Quién va a predicar el domingo?
@@ -264,29 +243,11 @@
 - ¿Puedo ir con mi familia?
 = Puedes venir al culto del domingo a las 10:30 de la mañana sin inscribirte, también con tus niños.
 = Si quieres que alguien te acompañe, en Inicio baja hasta «Te acompañamos» y ábrelo. En «Primeros Pasos» hay textos cortos para quien llega por primera vez.
-# Ministerios
-- ¿Cuál es la función de los ujieres?
-- ¿Hay ministerio de caballeros?
-- ¿Hay ministerio de mujeres?
-- ¿Hay grupo de parejas?
-- ¿Qué ministerios hay?
-- ¿Cómo puedo participar en el ministerio de jóvenes?
-- ¿Hay grupo de jóvenes?
-- ¿Cómo entro al ministerio de alabanza?
-- ¿Cómo me uno a un ministerio?
-- ¿Hay actividades para jóvenes?
-- ¿Hay ministerio de niños?
-- quiero cantar en la iglesia
-- ¿Qué servicios ofrece la iglesia?
-= En «Voluntariado» ves en qué ministerios se necesita ayuda y puedes ofrecerte. En «Agenda» están los encuentros de cada ministerio, también los de jóvenes cuando los hay.
-= Los ministerios de la iglesia son: Escuela Bíblica Dominical, Adoración, Parejas, Oración, Ayuno y oración, Mujeres con Propósito, Caballeros, Jóvenes Identidad Impacto, Adolescentes, Club de la Edad Feliz, Misiones, Ujieres, Comunicaciones y Confraternidad de Deportistas Cristianos.
-= Si no encuentras el que buscas, pregunta en la secretaría o al final del culto.
 # Hablar con un pastor o la secretaría
 - ¿Cómo hablo con un pastor?
 - Necesito orientación pastoral
 - Quiero una cita con el pastor
 - ¿Cómo me comunico con la secretaría?
-- ¿A qué hora atiende la secretaría?
 - Necesito consejería
 = Puedes pedirlo en Koinonía: abre «Oración», «Tus peticiones», pulsa «Escribir una petición», cuenta que quieres hablar con un pastor y cómo llamarte, y elige «Los pastores». Solo la leen ellos. No marques «No mostrar mi nombre», para que sepan quién eres. Si prefieres que vayan a tu casa, en «Perfil», «Visitas», pulsa «Quiero que me visiten».
 = Es una solicitud, no una cita segura: el pastor responde según su tiempo. Lo mejor es acercarte a la oficina o a la secretaría de la iglesia, o llamar o escribir antes: teléfono (602) 883 1196, WhatsApp +57 318 707 0519.
@@ -519,3 +480,44 @@
 - ¿Puedo hablar con una persona?
 # Manual: Asistente / Dejar de usarlo
 - ¿Cómo desactivo el asistente?
+# Iglesia: La iglesia / Misión y visión
+- ¿Cuál es la misión de la iglesia?
+- ¿Cuál es la visión de la iglesia?
+- ¿Cuál es el propósito de la iglesia?
+- ¿Cuál es el objetivo de la iglesia?
+- ¿Para qué existe la iglesia?
+# Iglesia: La iglesia / Historia de la iglesia
+- ¿Cuál es la historia de la iglesia?
+- ¿Cuándo se fundó la iglesia?
+- ¿Cuántos años tiene la iglesia?
+- ¿Quién fundó la iglesia?
+- ¿En qué año empezó la iglesia?
+# Iglesia: La iglesia / Transmisión del culto
+- ¿Transmiten el culto en vivo?
+- ¿Puedo ver el culto por internet?
+- ¿El culto se transmite en línea?
+- ¿Dónde veo el culto en vivo?
+# Iglesia: La iglesia / Ministerios de la iglesia
+- ¿Cuál es la función de los ujieres?
+- ¿Hay ministerio de caballeros?
+- ¿Hay ministerio de mujeres?
+- ¿Hay grupo de parejas?
+- ¿Qué ministerios hay?
+- ¿Hay ministerio de deportistas?
+- ¿Cómo puedo participar en el ministerio de jóvenes?
+- ¿Hay grupo de jóvenes?
+- ¿Cómo entro al ministerio de alabanza?
+- ¿Cómo me uno a un ministerio?
+- ¿Hay actividades para jóvenes?
+- ¿Hay ministerio de niños?
+- quiero cantar en la iglesia
+- ¿Qué servicios ofrece la iglesia?
+# Iglesia: La iglesia / Horario de la secretaría
+- ¿A qué hora atiende la secretaría?
+- ¿Cuál es el horario de la secretaría?
+- ¿Cuál es el horario de la oficina?
+- ¿La secretaría atiende hoy?
+- ¿La oficina está abierta?
+- ¿La secretaría está de vacaciones?
+- ¿Cuándo vuelve a atender la secretaría?
+- ¿Qué días atiende la secretaria?
