@@ -62,7 +62,7 @@ public class KnowUseCase {
 
     private String agenda(boolean community) {
         final List<Agenda.Announcement> events = agenda.announced(community);
-        return events.isEmpty() ? "No hay encuentros publicados. El culto es los domingos a las 10 de la mañana."
+        return events.isEmpty() ? "No hay encuentros publicados. El culto es los domingos a las 10:30 de la mañana."
                 : events.stream().map(KnowUseCase::line).collect(Collectors.joining("\n"));
     }
 

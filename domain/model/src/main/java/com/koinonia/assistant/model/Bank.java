@@ -13,6 +13,9 @@ final class Bank {
     private static final String TEXT = "= ";
     private static final String GREETING = "Saludo";
     private static final String THANKS = "Gracias";
+    private static final String HYMNAL = "Himnario";
+    private static final String NETWORKS = "Redes de la iglesia";
+    private static final String NO_FILES = "Archivos por el chat";
 
     private final List<Passage> own;
     private final Map<String, List<String>> elsewhere;
@@ -54,6 +57,22 @@ final class Bank {
         final String title = Words.plain(written).contains("graci") || Words.plain(written).contains("bendi")
                 || Words.plain(written).contains("adios") ? THANKS : GREETING;
         return all.stream().filter(each -> title.equals(each.title())).findFirst();
+    }
+
+    Passage hymnal() {
+        return titled(HYMNAL);
+    }
+
+    Passage networks() {
+        return titled(NETWORKS);
+    }
+
+    Passage noFiles() {
+        return titled(NO_FILES);
+    }
+
+    private Passage titled(String title) {
+        return own.stream().filter(each -> title.equals(each.title())).findFirst().orElseThrow();
     }
 
     List<String> examples() {

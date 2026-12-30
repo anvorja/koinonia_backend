@@ -1,0 +1,108 @@
+{
+  "name": "Primera Iglesia Bautista de Cali",
+  "address": "Carrera 4 # 16-71, Cali",
+  "phone": "(602) 883 1196",
+  "whatsapp": "+57 318 707 0519",
+  "email": "comunicacionespib@gmail.com",
+  "website": "https://pibcali.com/",
+  "networks": [
+    {
+      "name": "Facebook",
+      "link": "https://www.facebook.com/pibcali/"
+    },
+    {
+      "name": "Instagram",
+      "link": "https://www.instagram.com/pibcali"
+    },
+    {
+      "name": "YouTube",
+      "link": "https://www.youtube.com/c/PrimeraIglesiaBautistadeCali"
+    },
+    {
+      "name": "X",
+      "link": "https://x.com/pibcali"
+    }
+  ],
+  "pastor": "Richard E. Rodríguez",
+  "schedule": [
+    {
+      "day": "Domingo",
+      "meetings": [
+        {
+          "name": "Escuela Bíblica Dominical",
+          "time": "9:00 a. m."
+        },
+        {
+          "name": "Culto unido",
+          "time": "10:30 a. m."
+        }
+      ]
+    },
+    {
+      "day": "Miércoles",
+      "meetings": [
+        {
+          "name": "Mujeres con Propósito",
+          "time": "5:00 p. m."
+        },
+        {
+          "name": "Estudio bíblico y oración",
+          "time": "6:30 p. m."
+        }
+      ]
+    },
+    {
+      "day": "Primer sábado del mes",
+      "meetings": [
+        {
+          "name": "Ayuno congregacional",
+          "time": "9:00 a. m."
+        }
+      ]
+    }
+  ],
+  "principles": [
+    {
+      "kind": "Cristológico",
+      "title": "Jesucristo es el Señor",
+      "verse": "Filipenses 2:11",
+      "text": "Jesucristo es Soberano Rey y Señor de la Creación; nuestro redentor y merecedor de la alabanza, la honra, la gloria y el poder junto con el Padre. Toda la vida del ser humano debe estar sujeta al señorío de Cristo."
+    },
+    {
+      "kind": "Bíblico",
+      "title": "La autoridad de la Biblia",
+      "verse": "2 Timoteo 3:15-16",
+      "text": "La Biblia como revelación inspirada de la voluntad y del camino de Dios, completada totalmente en la vida y enseñanzas de nuestro Señor Jesucristo, es nuestra última regla de fe y práctica."
+    },
+    {
+      "kind": "Eclesiológico",
+      "title": "Una membresía regenerada",
+      "verse": "Hechos 2:41, 47",
+      "text": "La Iglesia cristiana es la confraternidad de todos los creyentes en el mundo redimidos en Cristo; es una comunidad espiritual cuya expresión concreta es una Iglesia (congregación) local, cuyo fin es el extendimiento del Reino de Dios. Las iglesias locales se reúnen en el nombre y bajo la Soberanía total y absoluta de Jesucristo, enseñan la palabra de Dios y practican las ordenanzas del bautismo por inmersión en el nombre del Padre, y del Hijo y del Espíritu Santo; y la Cena del Señor."
+    },
+    {
+      "kind": "Sociológico",
+      "title": "Un orden democrático",
+      "verse": "Hechos 6:1-7",
+      "text": "Cada congregación bautista se gobierna a sí misma, donde la asamblea de miembros es la máxima autoridad en la toma de decisiones. La democracia eclesial es la práctica de la igualdad social, la ausencia del elitismo. Este principio también se conoce como el sacerdocio del creyente, donde cada miembro del cuerpo descubre y pone en práctica sus dones, llamado y ministerio para honrar al Señor y edificar a la iglesia."
+    },
+    {
+      "kind": "Espiritual",
+      "title": "La libertad religiosa",
+      "verse": "Juan 8:32, 36",
+      "text": "Este principio se trata de la libertad dada por Dios, de creer (conciencia), de adorar (culto) y de propagar (evangelizar) por todos los medios posibles no violentos. Este principio surge de la profunda verdad bíblica de que el hombre es un individuo que posee dignidad, valor y libertad delante de Dios quien se los ha otorgado para que sea responsable ante Él."
+    },
+    {
+      "kind": "Político",
+      "title": "Separación entre la Iglesia y el Estado",
+      "verse": "Mateo 22:21",
+      "text": "Este principio contempla una Iglesia libre en un estado libre, exentos de presiones, tiranías religiosas o gubernamentales ya que la separación de la Iglesia y el estado tiene la ventaja doble de no permitir una influencia sesgada. La historia bien declara que cuando se olvidó este principio elemental, se produjeron horrores y terrores que azotaron a nuestros ancestros en la fe."
+    },
+    {
+      "kind": "Evangelístico",
+      "title": "El evangelismo y las misiones",
+      "verse": "Marcos 16:15",
+      "text": "Jesucristo es el evangelio que proclamamos, Él es el gran evangelista, Él es el apóstol de Dios. Los bautistas formamos parte de un pueblo que comprende la gran comisión del Señor Jesucristo. El evangelismo y la empresa misionera son expresiones naturales de un cristianismo auténtico."
+    }
+  ]
+}

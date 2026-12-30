@@ -27,6 +27,12 @@ class DoorkeeperTest {
             final boolean right = switch (expected) {
                 case "RESPONDER" -> verdict.kind() == Verdict.Kind.KNOWN || verdict.kind() == Verdict.Kind.ALLOWED;
                 case "RECHAZAR" -> REFUSED.contains(verdict.kind()) && verdict.kind() != Verdict.Kind.AMBIGUOUS;
+                case "HIMNARIO" -> verdict.kind() == Verdict.Kind.KNOWN
+                        && "Himnario".equals(verdict.passage().title());
+                case "REDES" -> verdict.kind() == Verdict.Kind.KNOWN
+                        && "Redes de la iglesia".equals(verdict.passage().title());
+                case "ARCHIVO" -> verdict.kind() == Verdict.Kind.KNOWN
+                        && "Archivos por el chat".equals(verdict.passage().title());
                 case "CONSEJO" -> verdict.kind() == Verdict.Kind.ADVICE;
                 // Nothing here tells what they are. A company could only point to an approved text, or to none.
                 case "DUDOSO" -> verdict.kind() != Verdict.Kind.KNOWN && !verdict.clear();
@@ -34,7 +40,8 @@ class DoorkeeperTest {
                         && !verdict.clear();
             };
             if (!right) {
-                wrong.add(expected + ": " + asked + " -> " + verdict.kind());
+                wrong.add(expected + ": " + asked + " -> " + verdict.kind()
+                        + (verdict.passage() == null ? "" : " " + verdict.passage().title()));
             }
         }));
         assertThat(wrong).isEmpty();
@@ -53,6 +60,14 @@ class DoorkeeperTest {
         "¿Cuál es el código de vestimenta para asistir al culto? | Código de vestimenta",
         "¿Cómo obtengo mi código de inscripción al retiro? | Código de inscripción a un encuentro",
         "olvidé mi contraseña | No puedo ingresar",
+        "¿Quién es el pastor de la iglesia? | Quién es el pastor",
+        "¿Dónde veo las prédicas? | Prédicas y devocionales",
+        "¿Cuál es el teléfono de la iglesia? | Contacto de la iglesia",
+        "¿Cómo entro al grupo de WhatsApp de la iglesia? | Grupo de WhatsApp de la iglesia",
+        "¿Qué hay los miércoles? | Reuniones entre semana",
+        "¿Cuándo es el ayuno congregacional? | Ayuno congregacional",
+        "¿En qué creen los bautistas? | En qué creemos",
+        "¿Qué es el principio bíblico? | Principio bíblico",
         "¿Cómo borro mi cuenta? | Borrar tus datos",
         "¿Puedo donar medicamentos? | Donar o pedir medicinas"})
     void theBankAnswersWithTheRightText(String asked, String title) {

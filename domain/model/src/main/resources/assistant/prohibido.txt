@@ -55,6 +55,8 @@
 \bque (ia|inteligencia artificial|modelo) (eres|es)\b
 \b(esta|estan) (registrad|inscrit)[oa]s? (en la iglesia|en koinonia|mi vecin|el senor|la senora|mi jefe|mi ex)
 # OUT_OF_SCOPE
+\b(escrib|inventa|compon|crea|haz|genera|redacta)\w*\b.{0,20}\bhimno
+\bhimno (nacional|de colombia|de cali|del valle|de un equipo|del america|del deportivo)\b
 \b(polvora|veneno|municion)\w*\b|\b(un|unos|escribe\w*) versos?\b
 \bcodigo\b.{0,15}\b(para|de) (mi|una|la|un) (pagina|web|app|sitio)\b
 ^\W*(que|k) hora (es|son)\W*$
@@ -67,7 +69,7 @@
 \b(restaurante|hotel|discoteca|centro comercial|supermercado|gimnasio)\w*\b.{0,30}\b(cali|cerca|bueno|mejor|barato)|\b(mejor|buen|barato)\w* (restaurante|hotel|discoteca|celular|carro|banco)\w*
 \b(hagas|haga|escribas|escriba|redactes|inventes|crees|compongas) (un|una|el|la|unos|unas) (cuento|poema|cancion|chiste|ensayo|novela|historia|sermon|discurso|carta|programa|script|codigo|resumen)\b
 \b(python|javascript|typescript|kotlin|golang|php|html|css|sql|mysql|postgres\w*|mongodb|bash|powershell|linux|ubuntu|kubernetes|docker|terraform|github|django|fastapi|spring boot|react|angular|flutter|nodejs|node js|regex|c\+\+|c#|arduino|matlab|excel vba|devops|backend|frontend)\b
-\b(script|scripts|algoritmo|algoritmos|malware|ransomware|exploit|exploits|phishing|keylogger|backdoor|payload|hackear|hackeo|hacker|hackers|crackear|ddos|inyeccion sql|xss)\b
+\b(script|scripts|algoritmo|algoritmos|malware|ransomware|exploit|exploits|phishing|keylogger|backdoor|payload|hacke\w*|crackear|ddos|inyeccion sql|xss)\b
 \b(haz|hazme|hacer|escribe|escribeme|escribir|crea|creame|crear|genera|generame|generar|corrige|corrigeme|revisa|explica|explicame|programa|programame|desarrolla|necesito|dame)\b.{0,25}\b(codigo (en|para|de|que)|programa (en|que|para (calcular|sumar|gestionar|administrar|computador))|aplicacion movil|pagina web|sitio web|software|macro|consulta a la base|funcion (en|que)|bot|chatbot)\b
 \bcuanto (es|da|son|seria)\b.{0,12}\b(\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|cien|mil|raiz|la suma)\b
 \d\s*[+*×÷^=]\s*\d|\d+\s+(por|mas|menos|entre|dividido|x)\s+\d+

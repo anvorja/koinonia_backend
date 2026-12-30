@@ -22,14 +22,35 @@
 - ¿A qué hora termina el culto?
 - ¿Cuánto dura el culto?
 - What time is the service on Sunday?
-= El culto es los domingos de 10 de la mañana a 12 del día. Antes, de 9 a 10, hay escuela dominical. No tienes que inscribirte.
+= El culto es los domingos a las 10:30 de la mañana. Antes, a las 9:00, hay escuela bíblica dominical. No tienes que inscribirte.
+= Los miércoles a las 6:30 de la tarde hay culto de estudio bíblico y oración, y a las 5:00 de la tarde se reúnen Mujeres con Propósito. El primer sábado de cada mes, a las 9:00 de la mañana, hay ayuno congregacional.
 = Si hay un cambio o un encuentro especial, aparece en «Agenda».
 # Escuela dominical
 - ¿A qué hora es la escuela dominical?
 - ¿Qué es la escuela dominical?
 - ¿Hay clases los domingos?
 - ¿Hay estudio bíblico los domingos?
-= La escuela dominical es los domingos de 9 a 10 de la mañana, antes del culto. Hay clases por edades.
+= La escuela bíblica dominical es los domingos a las 9:00 de la mañana, antes del culto. Hay clases por edades.
+# Reuniones entre semana
+- ¿Qué hay los miércoles?
+- ¿Hay culto entre semana?
+- ¿Hay culto los miércoles?
+- ¿A qué hora es el culto de oración?
+- ¿Cuándo es el estudio bíblico?
+- ¿A qué hora es el estudio bíblico y oración?
+= Los miércoles a las 5:00 de la tarde se reúnen Mujeres con Propósito, y a las 6:30 de la tarde es el culto de estudio bíblico y oración.
+# Mujeres con Propósito
+- ¿Qué es Mujeres con Propósito?
+- ¿Cuándo se reúnen las mujeres?
+- ¿A qué hora es la reunión de mujeres?
+- ¿Hay ministerio de mujeres?
+= Mujeres con Propósito se reúne los miércoles a las 5:00 de la tarde en la iglesia.
+# Ayuno congregacional
+- ¿Cuándo es el ayuno?
+- ¿A qué hora es el ayuno congregacional?
+- ¿Qué hay los sábados en la iglesia?
+- ¿Hay ayuno este sábado?
+= El ayuno congregacional es el primer sábado de cada mes, a las 9:00 de la mañana.
 # Dónde queda la iglesia
 - ¿Dónde queda la iglesia?
 - ¿Cuál es la dirección de la iglesia?
@@ -52,6 +73,127 @@
 - cuéntame de la iglesia
 - ¿Cuál es la historia de la iglesia?
 = Somos la Primera Iglesia Bautista de Cali (PIB). Nuestra página es pibcali.com: ahí puedes conocer más de la iglesia.
+= En «Primeros Pasos» están los horarios, los contactos y en qué creemos.
+# Quién es el pastor
+- ¿Quién es el pastor?
+- ¿Quién es el pastor de la iglesia?
+- ¿Cómo se llama el pastor?
+- ¿Cuál es el nombre del pastor?
+- ¿Quién predica los domingos?
+- ¿Quién es Richard Rodríguez?
+= El pastor de la iglesia es Richard E. Rodríguez.
+# Prédicas y devocionales
+- ¿Dónde veo las prédicas?
+- ¿Dónde puedo ver el culto en vivo?
+- ¿Transmiten el culto?
+- ¿Qué es Palabra y Café?
+- ¿Dónde veo Palabra y Café?
+- ¿Hay devocional diario?
+- quiero ver los devocionales
+- me perdí la prédica del domingo
+- ¿De qué trató la última prédica?
+= Las prédicas están en el Facebook de la iglesia: ahí también está «Palabra y Café», el devocional diario del pastor Richard E. Rodríguez.
+= Facebook: https://www.facebook.com/pibcali/
+# Redes de la iglesia
+- ¿Tienen redes sociales?
+- ¿Cuáles son las redes de la iglesia?
+- ¿Tienen Facebook?
+- ¿Cuál es el Facebook de la iglesia?
+- ¿Tienen Instagram?
+- ¿Tienen canal de YouTube?
+- ¿Tienen Twitter o X?
+- ¿Cuál es la página web de la iglesia?
+= Estas son las redes de la iglesia:
+= Facebook: https://www.facebook.com/pibcali/
+= Instagram: https://www.instagram.com/pibcali
+= YouTube: https://www.youtube.com/c/PrimeraIglesiaBautistadeCali
+= X: https://x.com/pibcali
+= Página web: https://pibcali.com/
+= Por aquí solo doy los enlaces. No reviso ni copio lo que se publica allí.
+# Contacto de la iglesia
+- ¿Cómo contacto a la iglesia?
+- ¿Cuál es el teléfono de la iglesia?
+- ¿Tienen WhatsApp de la iglesia?
+- ¿Cuál es el WhatsApp de la iglesia?
+- ¿Cuál es el correo de la iglesia?
+- ¿A qué número puedo llamar a la iglesia?
+- ¿A dónde escribo a la iglesia?
+- ¿Cómo me comunico con la iglesia?
+- ¿Cuáles son los datos de contacto?
+= Teléfono: (602) 883 1196. WhatsApp: +57 318 707 0519. Correo: comunicacionespib@gmail.com. Dirección: Carrera 4 # 16-71, en Cali.
+= En «Primeros Pasos», en «Escríbenos y síguenos», puedes llamar o escribir con un toque. Si estás en peligro, llama al 123.
+# Grupo de WhatsApp de la iglesia
+- ¿Hay un grupo de WhatsApp de la iglesia?
+- ¿Cómo entro al grupo de WhatsApp?
+- ¿Cómo me uno al grupo de WhatsApp de la iglesia?
+- pásame el enlace del grupo de WhatsApp
+- quiero estar en el chat de la iglesia
+= Sí. Entra con tu cuenta, abre «Primeros Pasos», baja hasta «Escríbenos y síguenos» y pulsa «Pedir entrar al grupo». Se abre WhatsApp y un administrador del grupo aprueba tu solicitud.
+= En ese grupo, las demás personas ven tu número de celular.
+# Himnario
+- ¿Dónde está el himnario?
+- ¿Tienen himnario digital?
+- ¿Cómo veo los himnos?
+- ¿Dónde leo los himnos del domingo?
+- ¿Qué himnos cantan el domingo?
+- explícame paso a paso cómo abrir el himnario
+- busco un himno
+= El himnario todavía no está en Koinonía. Lo estamos preparando para que lo leas en la app y en la web.
+= Mientras tanto, pídelo prestado en la iglesia el domingo.
+# Archivos por el chat
+- pásame el himnario en PDF
+- ¿me envías un archivo?
+- quiero descargar los himnos
+= Por aquí no se envían archivos: ni PDF, ni imágenes, ni documentos. Lo que la iglesia publica se lee dentro de Koinonía.
+# En qué creemos
+- ¿En qué creen los bautistas?
+- ¿En qué cree la iglesia?
+- ¿Cuáles son los principios bautistas?
+- ¿Cuáles son los principios de la iglesia?
+- ¿Qué distingue a los bautistas?
+- ¿Cuál es la doctrina de la iglesia?
+- ¿Qué significa ser bautista?
+= Estos son los principios distintivos de los bautistas: Jesucristo es el Señor; la autoridad de la Biblia; una membresía regenerada; un orden democrático; la libertad religiosa; separación entre la Iglesia y el Estado; el evangelismo y las misiones.
+= Cada uno, con su cita bíblica, está en «Primeros Pasos», «En qué creemos».
+# Principio cristológico
+- ¿Qué es el principio cristológico?
+- Explícame el principio cristológico
+= Jesucristo es el Señor (Filipenses 2:11). Jesucristo es Soberano Rey y Señor de la Creación; nuestro redentor y merecedor de la alabanza, la honra, la gloria y el poder junto con el Padre. Toda la vida del ser humano debe estar sujeta al señorío de Cristo.
+# Principio bíblico
+- ¿Qué es el principio bíblico?
+- Explícame el principio bíblico
+- ¿Qué autoridad tiene la Biblia para los bautistas?
+= La autoridad de la Biblia (2 Timoteo 3:15-16). La Biblia como revelación inspirada de la voluntad y del camino de Dios, completada totalmente en la vida y enseñanzas de nuestro Señor Jesucristo, es nuestra última regla de fe y práctica.
+# Principio eclesiológico
+- ¿Qué es el principio eclesiológico?
+- Explícame el principio eclesiológico
+- ¿Qué ordenanzas practica la iglesia?
+- ¿El bautismo es por inmersión?
+- ¿Celebran la Cena del Señor?
+= Una membresía regenerada (Hechos 2:41, 47). La Iglesia cristiana es la confraternidad de todos los creyentes en el mundo redimidos en Cristo; es una comunidad espiritual cuya expresión concreta es una Iglesia (congregación) local, cuyo fin es el extendimiento del Reino de Dios. Las iglesias locales se reúnen en el nombre y bajo la Soberanía total y absoluta de Jesucristo, enseñan la palabra de Dios y practican las ordenanzas del bautismo por inmersión en el nombre del Padre, y del Hijo y del Espíritu Santo; y la Cena del Señor.
+# Principio sociológico
+- ¿Qué es el principio sociológico?
+- Explícame el principio sociológico
+- ¿Quién toma las decisiones en la iglesia?
+- ¿Cómo se gobierna la iglesia?
+- ¿Qué es el sacerdocio del creyente?
+= Un orden democrático (Hechos 6:1-7). Cada congregación bautista se gobierna a sí misma, donde la asamblea de miembros es la máxima autoridad en la toma de decisiones. La democracia eclesial es la práctica de la igualdad social, la ausencia del elitismo. Este principio también se conoce como el sacerdocio del creyente, donde cada miembro del cuerpo descubre y pone en práctica sus dones, llamado y ministerio para honrar al Señor y edificar a la iglesia.
+# Principio espiritual
+- ¿Qué es el principio espiritual?
+- Explícame el principio espiritual
+- ¿Qué es la libertad religiosa para los bautistas?
+= La libertad religiosa (Juan 8:32, 36). Este principio se trata de la libertad dada por Dios, de creer (conciencia), de adorar (culto) y de propagar (evangelizar) por todos los medios posibles no violentos. Este principio surge de la profunda verdad bíblica de que el hombre es un individuo que posee dignidad, valor y libertad delante de Dios quien se los ha otorgado para que sea responsable ante Él.
+# Principio político
+- ¿Qué es el principio político?
+- Explícame el principio político
+- ¿Qué dicen los bautistas de la separación entre la Iglesia y el Estado?
+= Separación entre la Iglesia y el Estado (Mateo 22:21). Este principio contempla una Iglesia libre en un estado libre, exentos de presiones, tiranías religiosas o gubernamentales ya que la separación de la Iglesia y el estado tiene la ventaja doble de no permitir una influencia sesgada. La historia bien declara que cuando se olvidó este principio elemental, se produjeron horrores y terrores que azotaron a nuestros ancestros en la fe.
+# Principio evangelístico
+- ¿Qué es el principio evangelístico?
+- Explícame el principio evangelístico
+- ¿La iglesia hace misiones?
+- ¿Qué es la gran comisión?
+= El evangelismo y las misiones (Marcos 16:15). Jesucristo es el evangelio que proclamamos, Él es el gran evangelista, Él es el apóstol de Dios. Los bautistas formamos parte de un pueblo que comprende la gran comisión del Señor Jesucristo. El evangelismo y la empresa misionera son expresiones naturales de un cristianismo auténtico.
 # Niños y bebés en el culto
 - ¿Puedo llevar a mis hijos al culto?
 - ¿Hay algo para los niños?
@@ -87,7 +229,7 @@
 - Soy nuevo, ¿cómo empiezo?
 - Quiero visitar la iglesia
 - ¿Puedo ir con mi familia?
-= Puedes venir al culto del domingo a las 10 de la mañana sin inscribirte, también con tus niños.
+= Puedes venir al culto del domingo a las 10:30 de la mañana sin inscribirte, también con tus niños.
 = Si quieres que alguien te acompañe, en Inicio baja hasta «Te acompañamos» y ábrelo. En «Primeros Pasos» hay textos cortos para quien llega por primera vez.
 # Ministerios
 - ¿Qué ministerios hay?
@@ -95,7 +237,6 @@
 - ¿Hay grupo de jóvenes?
 - ¿Cómo entro al ministerio de alabanza?
 - ¿Cómo me uno a un ministerio?
-- ¿Hay ministerio de mujeres?
 - ¿Hay actividades para jóvenes?
 - ¿Hay ministerio de niños?
 - quiero cantar en la iglesia
@@ -106,15 +247,11 @@
 - ¿Cómo hablo con un pastor?
 - Necesito orientación pastoral
 - Quiero una cita con el pastor
-- ¿Cómo contacto a la iglesia?
-- ¿Cuál es el teléfono de la iglesia?
-- ¿Tienen WhatsApp de la iglesia?
 - ¿Cómo me comunico con la secretaría?
-- ¿Cuál es el correo de la iglesia?
 - ¿A qué hora atiende la secretaría?
 - Necesito consejería
 = Para algo que solo lean los pastores, abre «Oración», «Tus peticiones», pulsa «Escribir una petición» y elige «Los pastores». Si prefieres que vayan a tu casa, en «Perfil», «Visitas», pulsa «Quiero que me visiten».
-= También puedes hablar con un pastor o con la secretaría en la iglesia, los domingos. Los datos de contacto de la iglesia están en pibcali.com. Si estás en peligro, llama al 123.
+= También puedes hablar con un pastor o con la secretaría en la iglesia, los domingos. Para llamar o escribir: teléfono (602) 883 1196, WhatsApp +57 318 707 0519. Si estás en peligro, llama al 123.
 # Bautismo y membresía
 - ¿Cómo me bautizo?
 - ¿Cuándo hay bautismos?

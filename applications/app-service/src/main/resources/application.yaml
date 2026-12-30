@@ -119,6 +119,9 @@ koinonia:
       assistant-question:
         attempts: ${LIMIT_ASSISTANT_QUESTION:20}
         period: 24h
+  church:
+    # Invitation to the WhatsApp group of the church. It never goes in the repository.
+    group-link: ${CHURCH_GROUP_LINK:}
   assistant:
     # Without the key of a company its model cannot be chosen, and the rest works. In AWS the super administrator puts
     # them, in this path. The two below are only for development, without a path.

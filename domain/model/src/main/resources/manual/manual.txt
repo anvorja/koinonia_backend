@@ -52,7 +52,16 @@ No hay que inscribirse. Lleva a tus niños: hay clases por edades y una sala cun
 Si no puedes ir, pulsa «Ya no voy» para que otra persona use el cupo. Te avisamos si cambia la hora o el lugar, o si se cancela.
 Para inscribirte necesitas ingresar, tener tu nombre en Perfil, activar «Guardar mis datos» en Privacidad y escribir tu fecha de nacimiento en «Tus datos», porque es para mayores de edad. La comunidad no ve quién se inscribió: solo la oficina.
 ## Conocer la iglesia
-En «Primeros Pasos» hay textos cortos para quien llega por primera vez. Un pastor los aprueba antes de publicarlos.
+En «Primeros Pasos» hay textos cortos para quien llega por primera vez. Un pastor los aprueba antes de publicarlos. Más abajo están los horarios de la semana y «En qué creemos», con los siete principios de los bautistas: pulsa uno para leerlo.
+## Llamar, escribir o seguir a la iglesia
+1. En «Primeros Pasos», baja hasta «Escríbenos y síguenos».
+2. Pulsa el teléfono, el WhatsApp o el correo, y se abre la aplicación para llamar o escribir.
+3. Pulsa «Facebook» para las prédicas y «Palabra y Café», el devocional diario del pastor. También están «Instagram», «YouTube», «X» y «Página web».
+## Entrar al grupo de WhatsApp de la iglesia
+1. Ingresa con tu cuenta y abre «Primeros Pasos».
+2. Baja hasta «Escríbenos y síguenos» y pulsa «Pedir entrar al grupo». Se abre WhatsApp.
+3. Pide unirte. Un administrador del grupo aprueba las solicitudes.
+En ese grupo, las demás personas ven tu número de celular.
 
 # Si eres nuevo en la iglesia | EVERYONE
 ## Pedir que te acompañen
@@ -302,6 +311,8 @@ Koinonía no guarda lo que preguntas ni lo que responde.
 Hasta 6 por minuto, 30 por hora y 60 al día. De esas, hasta 20 al día pueden usar la inteligencia artificial. Si llegas al límite, la página te dice cuánto esperar.
 ## Si no responde lo que preguntaste
 Solo habla de la iglesia y de Koinonía. A lo demás responde que está aquí para eso: tareas, noticias, cálculos, compras o cualquier otro tema.
+Tampoco envía archivos: ni PDF, ni imágenes, ni documentos.
+Si preguntas por las redes de la iglesia, te da los enlaces. No entra a internet ni revisa lo que se publica allí.
 Tampoco da datos de otras personas, ni sus peticiones de oración, ni claves. Si tu pregunta mezcla dos temas, haz solo la de la iglesia.
 ## Si se pone en pausa
 Si haces varias preguntas claramente no permitidas en pocos minutos, se pausa: 15 minutos la primera vez, 1 hora la segunda y 24 horas desde la tercera en una semana. Antes te avisa. La página dice desde qué hora puedes volver a preguntar. Lo demás de Koinonía funciona igual, y la página te muestra el 123 por si tú u otra persona está en peligro.

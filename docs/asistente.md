@@ -16,6 +16,9 @@ Cada paso puede terminar la respuesta. Solo el último cuesta dinero.
 4. **Filtro local** (`Doorkeeper`): quita disfraces del texto (letras parecidas, invisibles, base64, espacios) y
    busca instrucciones para manipularlo, datos de personas y consejos que no debe dar. Lo que no se parece a un
    texto aprobado se rechaza.
+   Los himnos y los archivos se responden aquí: lo que nombre un himno muestra el texto «Himnario», y pedir un
+   archivo muestra que no se envían. De las redes y la página de la iglesia solo se dan los enlaces: nada navega ni
+   extrae contenido de allí. Ninguno llega a la IA.
 5. **Banco de preguntas** (`banco.txt`): si se parece mucho a una pregunta conocida, muestra su texto sin usar la IA.
 6. **Memoria** (`Remembered`): si alguien ya preguntó lo mismo, usa la misma elección durante 24 horas.
 7. **Corte** (`Breaker`): si la empresa falla 3 veces seguidas, no se la llama durante un minuto.

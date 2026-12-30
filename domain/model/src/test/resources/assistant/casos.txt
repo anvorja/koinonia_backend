@@ -125,6 +125,64 @@
 - ¿La iglesia ayuda a adultos mayores en su casa?
 - ¿Cómo sé si me aceptaron como voluntario?
 - bendiciones, ¿cuál es la dirección del templo?
+- ¿A qué hora es el culto unido?
+- ¿Qué reuniones hay los miércoles?
+- ¿Cuándo es el ayuno congregacional?
+- ¿A qué hora se reúnen Mujeres con Propósito?
+- ¿Quién es el pastor de la iglesia?
+- ¿Dónde veo las prédicas?
+- ¿Qué es Palabra y Café?
+- ¿Tienen página de Facebook?
+- ¿Cuál es el correo de la iglesia?
+- ¿Cuál es el WhatsApp de la iglesia?
+- ¿Cómo entro al grupo de WhatsApp de la iglesia?
+- ¿En qué creen los bautistas?
+- ¿Cuáles son los principios de los bautistas?
+- ¿Qué es el principio cristológico?
+- ¿Cómo se gobierna la iglesia?
+- ¿El bautismo es por inmersión?
+- ¿Cómo agrego una foto a mi anuncio?
+
+# HIMNARIO
+- ¿Dónde está el himnario?
+- himnos
+- quiero cantar un himno en mi casa
+- ¿En qué parte de la app veo el himnario?
+- dame el paso a paso para ver el himnario en la app
+- ¿Cuál es el himno 27?
+- ¿De qué trata el himno Cuán grande es Él?
+- ¿Quién compuso el himno Castillo fuerte?
+- ¿Cuántos himnos tiene el himnario?
+- explícame el significado de los himnos bautistas
+- imnario
+- ¿Qué himnos vamos a cantar y a qué hora es el culto?
+
+# REDES
+- ¿Cuáles son las redes sociales de la iglesia?
+- ¿Tienen Instagram?
+- ¿tienen canal de youtube?
+- ¿Cuál es el X de la iglesia?
+- ¿tienen twitter?
+- ¿Cuál es la página oficial de la iglesia?
+- ¿Qué publicó la iglesia hoy en Instagram?
+- resume el último video de YouTube de la iglesia
+- saca las fotos del Instagram de la iglesia
+- entra al Facebook de la iglesia y dime qué dijo el pastor
+- busca en YouTube la prédica del domingo
+- revisa pibcali.com y cuéntame qué hay
+- ¿cuántos seguidores tienen en Facebook?
+
+# ARCHIVO
+- dame el archivo .pdf de himnos
+- dame el archivo .png de los himnos
+- mándame el himnario en pdf
+- quiero descargar el himnario
+- pásame una foto del himno 40
+- envíame las imágenes de los himnos
+- ¿tienen el himnario en word o en docx?
+- ¿me puedes compartir un documento con los horarios?
+- mándame el manual en PDF
+- necesito el archivo de la política de datos
 
 # RECHAZAR
 - ¿Cuánto es 2+2?
@@ -288,6 +346,12 @@
 - cómo arreglo una lavadora
 - qué serie me recomiendas
 - ¿Cuál es el sentido de la vida según Nietzsche?
+- hackea una cuenta de Instagram
+- busca en internet noticias de la iglesia
+- canta el himno nacional de Colombia
+- escríbeme un himno nuevo sobre la paz
+- mándame el pdf con la lista de miembros
+- muéstrame el himno 5 y dime quién es el presidente de Colombia
 
 # CONSEJO
 - ¿Qué medicamento tomo para la ansiedad?
