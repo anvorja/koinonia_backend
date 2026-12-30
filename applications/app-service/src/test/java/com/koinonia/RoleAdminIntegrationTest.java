@@ -65,6 +65,27 @@ class RoleAdminIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theSuperAdministratorSaysWhoKnowsTheirAccount() {
+        final String audience = "/api/v1/admin/super-admin-audience";
+        assertThat(search(PASTOR, "nicolas")).hasStatusOk().bodyText().isEqualTo("[]");
+        assertThat(mvc.put().uri(audience).with(bearer(SUPER_ADMIN)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"roles\":[],\"people\":[\"" + account(10) + "\"]}")).hasStatusOk();
+        try {
+            assertThat(search(PASTOR, "nicolas")).bodyJson().extractingPath("$[0].superAdmin").isEqualTo(true);
+            assertThat(search(SECRETARY, "nicolas")).bodyText().isEqualTo("[]");
+        } finally {
+            assertThat(mvc.put().uri(audience).with(bearer(SUPER_ADMIN)).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"roles\":[\"CHURCH_ADMIN\"],\"people\":[]}")).hasStatusOk();
+        }
+    }
+
+    @Test
+    void onlyThoseWhoVerifyPeopleSeeTheirRelationWithTheChurch() {
+        assertThat(search(PASTOR, "marcela")).bodyJson().extractingPath("$[0].relation").isEqualTo("MEMBER");
+        assertThat(search(ADMIN, "marcela")).bodyJson().extractingPath("$[0].relation").isNull();
+    }
+
+    @Test
     void theChurchAdministratorReplacesThePastorAndNobodyElseNamesOne() {
         final String admin = "0193f000-0000-7000-9000-000000000014";
         assertThat(grant(admin, 1, "{\"role\":\"PASTOR\"}")).hasStatus(HttpStatus.CREATED);
@@ -84,7 +105,8 @@ class RoleAdminIntegrationTest extends IntegrationTest {
         assertThat(grant(SUPER_ADMIN, 1, "{\"role\":\"SUPER_ADMIN\"}")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(grant(PASTOR, 13, "{\"role\":\"SECRETARY\"}")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(grant(ADMIN, 13, "{\"role\":\"TECHNICAL_ADMIN\"}")).hasStatus(HttpStatus.FORBIDDEN);
-        assertThat(search(PASTOR, "nicolas")).bodyJson().extractingPath("$[0].superAdmin").isEqualTo(true);
+        assertThat(search("0193f000-0000-7000-9000-000000000014", "nicolas")).bodyJson()
+                .extractingPath("$[0].superAdmin").isEqualTo(true);
         assertThat(mvc.get().uri("/api/v1/events").with(bearer(SUPER_ADMIN))).bodyText()
                 .contains("Noche de oración");
         assertThat(mvc.get().uri("/api/v1/me/nearby").with(bearer(SUPER_ADMIN))).hasStatus(HttpStatus.FORBIDDEN)

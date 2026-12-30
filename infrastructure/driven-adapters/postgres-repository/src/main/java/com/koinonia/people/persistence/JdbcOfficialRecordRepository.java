@@ -17,6 +17,7 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -49,6 +50,17 @@ class JdbcOfficialRecordRepository implements OfficialRecordRepository {
     public Optional<OfficialRecord> findByAccount(UUID accountId) {
         return jdbc.sql(SELECT + "WHERE account_id = :account").param(ACCOUNT, accountId)
                 .query(JdbcOfficialRecordRepository::toRecord).optional();
+    }
+
+    @Override
+    public Map<UUID, Membership> findMemberships(Collection<UUID> accountIds) {
+        final Map<UUID, Membership> found = new HashMap<>();
+        jdbc.sql("SELECT account_id, membership FROM people.official_record WHERE account_id = ANY (:accounts)")
+                .param("accounts", accountIds.toArray(UUID[]::new))
+                .query(row -> {
+                    found.put(row.getObject("account_id", UUID.class), Membership.valueOf(row.getString("membership")));
+                });
+        return found;
     }
 
     @Override

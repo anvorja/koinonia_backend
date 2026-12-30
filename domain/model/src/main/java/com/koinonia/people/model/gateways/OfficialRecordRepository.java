@@ -8,11 +8,15 @@ import com.koinonia.people.model.RecordTotals;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface OfficialRecordRepository {
     Optional<OfficialRecord> findByAccount(UUID accountId);
+
+    /** By account, only of those who have a record. */
+    Map<UUID, Membership> findMemberships(Collection<UUID> accountIds);
 
     Optional<OfficialRecord> findById(UUID id);
 

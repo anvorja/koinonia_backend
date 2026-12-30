@@ -24,6 +24,14 @@ class InMemoryRecords implements OfficialRecordRepository {
     private final List<RecordChange> changes = new ArrayList<>();
 
     @Override
+    public Map<UUID, Membership> findMemberships(Collection<UUID> accountIds) {
+        final Map<UUID, Membership> found = new LinkedHashMap<>();
+        stored.values().stream().filter(each -> accountIds.contains(each.accountId()))
+                .forEach(each -> found.put(each.accountId(), each.facts().membership()));
+        return found;
+    }
+
+    @Override
     public Optional<OfficialRecord> findByAccount(UUID accountId) {
         return stored.values().stream().filter(each -> accountId.equals(each.accountId())).findFirst();
     }

@@ -20,7 +20,7 @@ class ViewRoleHoldersUseCaseTest {
     private final InMemoryRoles roles = new InMemoryRoles();
     private final InMemoryAccounts accounts = new InMemoryAccounts(roles);
     private final RoleHolders holders = new ViewRoleHoldersUseCase(accounts, roles, () -> Set.of("root", "nobody"),
-            Clock.fixed(NOW, ZoneOffset.UTC));
+            hide(), Clock.fixed(NOW, ZoneOffset.UTC));
     private final UUID root = add("root");
     private final UUID ana = add("ana");
     private final UUID luis = add("luis");
@@ -37,9 +37,16 @@ class ViewRoleHoldersUseCaseTest {
         assertThat(count.without()).isEqualTo(1);
         assertThat(count.byRole()).hasSize(Role.values().length).containsEntry("SUPER_ADMIN", 1)
                 .containsEntry("GROUP_LEADER", 1).containsEntry("SECRETARY", 1).containsEntry("PASTOR", 0);
-        assertThat(holders.rolesOf(List.of(ana, luis))).containsOnlyKeys(ana);
-        assertThat(holders.rolesOf(List.of(ana)).get(ana)).containsExactly("SECRETARY", "GROUP_LEADER");
-        assertThat(holders.rolesOf(List.of(root)).get(root)).containsExactly("SUPER_ADMIN");
+        assertThat(holders.rolesOf("root", List.of(ana, luis))).containsOnlyKeys(ana);
+        assertThat(holders.rolesOf("root", List.of(ana)).get(ana)).containsExactly("SECRETARY", "GROUP_LEADER");
+        assertThat(holders.rolesOf("root", List.of(root)).get(root)).containsExactly("SUPER_ADMIN");
+    }
+
+    private HideSuperAdminsUseCase hide() {
+        final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
+        return new HideSuperAdminsUseCase(accounts, new ResolveAccountUseCase(accounts),
+                new ResolveRolesUseCase(roles, () -> Set.of("root"), () -> true, clock), new InMemoryAudience(), null,
+                clock);
     }
 
     private UUID add(String subject) {

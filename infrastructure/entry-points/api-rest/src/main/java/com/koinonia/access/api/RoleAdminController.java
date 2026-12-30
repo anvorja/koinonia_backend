@@ -1,5 +1,6 @@
 package com.koinonia.access.api;
 
+import com.koinonia.access.ChurchRelations;
 import com.koinonia.access.model.Account;
 import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.AccountStatus;
@@ -53,11 +54,13 @@ class RoleAdminController {
     private final SuspendAccountUseCase suspendAccount;
     private final CloseAccountUseCase closeAccount;
     private final FindScopesUseCase findScopes;
+    private final ChurchRelations relations;
 
     RoleAdminController(ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
                         FindAccountsUseCase findAccounts, ChangeRolesUseCase changeRoles,
                         ChangeVerificationUseCase changeVerification, SuspendAccountUseCase suspendAccount,
-                        CloseAccountUseCase closeAccount, FindScopesUseCase findScopes) {
+                        CloseAccountUseCase closeAccount, FindScopesUseCase findScopes,
+                        ChurchRelations relations) {
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
         this.findAccounts = findAccounts;
@@ -66,6 +69,7 @@ class RoleAdminController {
         this.suspendAccount = suspendAccount;
         this.closeAccount = closeAccount;
         this.findScopes = findScopes;
+        this.relations = relations;
     }
 
     @GetMapping
@@ -76,8 +80,11 @@ class RoleAdminController {
                 suspendAccount.stops(caller, found.stream().map(each -> each.account().id()).toList());
         final Map<UUID, Scope> scopes =
                 findScopes.of(found.stream().flatMap(each -> each.assignments().stream()).toList());
-        return found.stream().map(each -> AccountResponse.of(each, caller.account(),
-                stops.get(each.account().id()), scopes)).toList();
+        // It tells the faith of the person: only for those who keep that data.
+        final Map<UUID, String> related = caller.verifiesPeople()
+                ? relations.of(found.stream().map(each -> each.account().id()).toList()) : Map.of();
+        return found.stream().map(each -> AccountResponse.of(each, caller.account(), stops.get(each.account().id()),
+                scopes, related.get(each.account().id()))).toList();
     }
 
     @PostMapping("/{accountId}/roles")
@@ -173,19 +180,21 @@ class RoleAdminController {
     /**
      * @param suspension reason and day, only for those who may suspend
      * @param closure    the same, with the last day to undo it
+     * @param relation   with the church, only for those who verify people; {@code null} while nobody confirmed it
      */
     record AccountResponse(UUID id, String displayName, String code, String verification, boolean self,
                            boolean superAdmin, boolean suspended, SuspensionResponse suspension,
-                           boolean closed, SuspensionResponse closure, List<RoleResponse> roles) {
+                           boolean closed, SuspensionResponse closure, List<RoleResponse> roles,
+                           String relation) {
         static AccountResponse of(AccountRoles found, Account caller, StatusChange stop,
-                                  Map<UUID, Scope> scopes) {
+                                  Map<UUID, Scope> scopes, String relation) {
             final Account account = found.account();
             final boolean closed = account.status() == AccountStatus.CLOSED;
             return new AccountResponse(account.id(), account.displayName(), account.code(),
                     account.verification().name(), account.id().equals(caller.id()), found.superAdmin(),
                     account.status() == AccountStatus.SUSPENDED, SuspensionResponse.of(closed ? null : stop),
                     closed, SuspensionResponse.of(closed ? stop : null),
-                    found.assignments().stream().map(role -> RoleResponse.of(role, scopes)).toList());
+                    found.assignments().stream().map(role -> RoleResponse.of(role, scopes)).toList(), relation);
         }
     }
 

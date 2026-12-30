@@ -24,14 +24,17 @@ public class FindAccountsUseCase {
     private final AccountRepository accounts;
     private final RoleAssignmentRepository roles;
     private final SuperAdmins superAdmins;
+    private final HideSuperAdminsUseCase hideSuperAdmins;
     private final LimitAttemptsUseCase limitAttempts;
     private final Clock clock;
 
     public FindAccountsUseCase(AccountRepository accounts, RoleAssignmentRepository roles, SuperAdmins superAdmins,
-                               LimitAttemptsUseCase limitAttempts, Clock clock) {
+                               HideSuperAdminsUseCase hideSuperAdmins, LimitAttemptsUseCase limitAttempts,
+                               Clock clock) {
         this.accounts = accounts;
         this.roles = roles;
         this.superAdmins = superAdmins;
+        this.hideSuperAdmins = hideSuperAdmins;
         this.limitAttempts = limitAttempts;
         this.clock = clock;
     }
@@ -42,16 +45,20 @@ public class FindAccountsUseCase {
         final Instant now = clock.instant();
         final String clean = text == null ? "" : text.strip();
         if (clean.isEmpty()) {
-            return withRoles(accounts.findWithRoles(now, STAFF_LIMIT), now);
+            return withRoles(caller, accounts.findWithRoles(now, STAFF_LIMIT), now);
         }
         if (clean.length() < SEARCH_MIN) {
             throw RoleChangeException.shortSearch();
         }
         limitAttempts.register(caller.account(), LimitedAction.PEOPLE_SEARCH);
-        return withRoles(accounts.search(clean, SEARCH_LIMIT), now);
+        return withRoles(caller, accounts.search(clean, SEARCH_LIMIT), now);
     }
 
-    private List<AccountRoles> withRoles(List<Account> found, Instant now) {
+    /** To who may not know them, a super administrator is nobody: no other answer would keep the secret. */
+    private List<AccountRoles> withRoles(AccountRoles caller, List<Account> all, Instant now) {
+        final boolean told = hideSuperAdmins.mayKnow(caller);
+        final List<Account> found = all.stream().filter(each -> told || !superAdmins.includes(each.subject()))
+                .toList();
         final Map<UUID, List<RoleAssignment>> byAccount = roles
                 .findCurrent(found.stream().map(Account::id).toList(), now)
                 .stream().collect(Collectors.groupingBy(RoleAssignment::accountId));

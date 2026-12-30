@@ -24,21 +24,24 @@ public class ViewRoleHoldersUseCase implements RoleHolders {
     private final AccountRepository accounts;
     private final RoleAssignmentRepository roles;
     private final SuperAdmins superAdmins;
+    private final HideSuperAdminsUseCase hideSuperAdmins;
     private final Clock clock;
 
     public ViewRoleHoldersUseCase(AccountRepository accounts, RoleAssignmentRepository roles,
-                                  SuperAdmins superAdmins, Clock clock) {
+                                  SuperAdmins superAdmins, HideSuperAdminsUseCase hideSuperAdmins, Clock clock) {
         this.accounts = accounts;
         this.roles = roles;
         this.superAdmins = superAdmins;
+        this.hideSuperAdmins = hideSuperAdmins;
         this.clock = clock;
     }
 
     @Override
-    public Map<UUID, List<String>> rolesOf(Collection<UUID> accountIds) {
+    public Map<UUID, List<String>> rolesOf(String viewer, Collection<UUID> accountIds) {
+        final boolean told = hideSuperAdmins.mayKnow(viewer);
         final Map<UUID, List<String>> names = new HashMap<>();
         held(roles.findCurrent(accountIds, clock.instant())).forEach((account, held) -> {
-            if (accountIds.contains(account)) {
+            if (accountIds.contains(account) && (told || !held.contains(Role.SUPER_ADMIN))) {
                 names.put(account, held.stream().map(Role::name).toList());
             }
         });

@@ -42,6 +42,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON market.ad, market.application, learning.
     talents.connection, talents.talent, trips.seat, trips.trip, volunteers.candidacy, volunteers.clearance, volunteers.opportunity,
     welcome.draft, welcome.office_hour, welcome.office_closure TO koinonia_api;
 
+GRANT SELECT, INSERT, DELETE ON access.super_admin_viewer TO koinonia_api;
+
 -- Erased with what they are about. A seat never changes hands.
 GRANT SELECT, INSERT, DELETE ON learning.seat, learning.learning_event TO koinonia_api;
 -- Only quantities, which grow.

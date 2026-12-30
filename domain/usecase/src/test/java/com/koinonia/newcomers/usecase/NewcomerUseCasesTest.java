@@ -91,7 +91,7 @@ class NewcomerUseCasesTest {
                 ? identity(id((String) given[0]))
                 : ((java.util.Collection<?>) given[0]).stream().map(each -> identity((UUID) each)).toList());
         final Welcomers welcomers = fake(Welcomers.class, (method, given) -> {
-            if (method.equals("team")) {
+            if (method.equals("team") || method.equals("companions")) {
                 return team.stream().map(this::identity).toList();
             }
             if (!team.contains(id((String) given[0]))) {
