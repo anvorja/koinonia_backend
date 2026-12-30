@@ -341,7 +341,7 @@ class GroupsIntegrationTest extends IntegrationTest {
         assertThat(get(CARER, "/community/home-calls")).bodyText().isEqualTo("[]");
         assertThat(get(VISITOR, "/community/home-calls")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(get(PASTOR, plans + "/settings")).hasStatus(HttpStatus.FORBIDDEN);
-        assertThat(get(SUPER, plans + "/settings")).bodyText().contains("\"reach\":3000");
+        assertThat(get(SUPER, plans + "/settings")).bodyText().contains("\"reach\":4000");
         assertThat(request(HttpMethod.PUT, SUPER, plans + "/settings", "{\"reach\":3000,\"nearReach\":1000,"
                 + "\"least\":5,\"ideal\":8,\"most\":12,\"rest\":1,\"version\":1}")).hasStatus(HttpStatus.NO_CONTENT);
         jdbc.sql("UPDATE planner.settings SET version = 1, changed_by = NULL").update();

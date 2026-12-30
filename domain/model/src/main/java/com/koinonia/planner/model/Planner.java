@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -36,24 +37,30 @@ public final class Planner {
     private final List<Venue> venues;
     private final PlannerSettings settings;
     private final Preference preference;
+    private final double[][] ways;
     private final double[][] costs;
     private final Map<Set<Integer>, Plan> known = new HashMap<>();
     private int tries;
 
     /** @param venues only those that may be used: whoever did not offer their home is not here */
-    public Planner(List<Party> parties, List<Venue> venues, PlannerSettings settings, Preference preference) {
+    public Planner(List<Party> parties, List<Venue> venues, PlannerSettings settings, Preference preference,
+                   Streets streets) {
         // The same people and homes give the same answer, whatever order they come in.
         this.parties = parties.stream().sorted(Comparator.comparing(each -> each.people().getFirst().id())).toList();
         this.venues = venues.stream().sorted(Comparator.comparing(Venue::id)).toList();
         this.settings = settings;
         this.preference = preference.resting(settings.rest());
-        this.costs = this.parties.stream().map(party -> this.venues.stream()
-                .mapToDouble(venue -> cost(party, venue)).toArray()).toArray(double[][]::new);
+        final List<ToDoubleFunction<Spot>> doors = this.venues.stream()
+                .map(each -> streets.to(each.spot(), settings.reach())).toList();
+        this.ways = this.parties.stream().map(party -> doors.stream()
+                .mapToDouble(each -> each.applyAsDouble(party.spot())).toArray()).toArray(double[][]::new);
+        this.costs = IntStream.range(0, this.parties.size()).mapToObj(party -> IntStream.range(0, this.venues.size())
+                .mapToDouble(venue -> cost(this.parties.get(party), this.venues.get(venue), ways[party][venue]))
+                .toArray()).toArray(double[][]::new);
     }
 
     /** What cannot be is infinite: nothing makes up for it. */
-    private double cost(Party party, Venue venue) {
-        final double away = party.spot().to(venue.spot());
+    private double cost(Party party, Venue venue, double away) {
         final double most = party.near() ? settings.nearReach() : settings.reach();
         if (away > most || party.stepFree() && !venue.stepFree() || party.size() > venue.room()) {
             return Double.POSITIVE_INFINITY;
@@ -361,12 +368,14 @@ public final class Planner {
         private Plan plan() {
             final Map<Venue, List<Party>> seats = new LinkedHashMap<>();
             final List<Party> left = new ArrayList<>();
+            final Map<Party, Double> walks = new HashMap<>();
             double cost = 0;
             for (int party = 0; party < at.length; party++) {
                 if (at[party] < 0) {
                     left.add(parties.get(party));
                 } else {
                     seats.computeIfAbsent(venues.get(at[party]), each -> new ArrayList<>()).add(parties.get(party));
+                    walks.put(parties.get(party), ways[party][at[party]]);
                     cost += costs[party][at[party]];
                 }
             }
@@ -375,7 +384,7 @@ public final class Planner {
                 cost += each.going() || taken[venue] == 0 ? 0
                         : preference.opening() + preference.resting() * each.load() + sizes(venue, 0);
             }
-            return new Plan(seats, left, cost);
+            return new Plan(seats, left, walks, cost);
         }
     }
 }

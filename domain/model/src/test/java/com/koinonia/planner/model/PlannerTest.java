@@ -32,7 +32,7 @@ class PlannerTest {
         final List<Party> people = around(0, 0, 200, 8);
         final Venue close = home(150, 0, 10);
         final Venue far = home(900, 0, 14);
-        final Planner planner = new Planner(people, List.of(far, close), SETTINGS, Preference.CLOSE);
+        final Planner planner = new Planner(people, List.of(far, close), SETTINGS, Preference.CLOSE, Streets.STRAIGHT);
         final Plan plan = planner.spread();
         assertThat(plan.opened()).containsExactly(close.id());
         assertThat(plan.pending()).isZero();
@@ -41,6 +41,8 @@ class PlannerTest {
         assertThat(plan.average(close)).isBetween(10.0, 500.0).isLessThanOrEqualTo(plan.farthest(close));
         assertThat(plan.average()).isEqualTo(plan.average(close));
         assertThat(planner.with(far).people(far)).isEqualTo(8);
+        assertThat(plan.beyond(close, 500)).isZero();
+        assertThat(plan.beyond(close, 0)).isEqualTo(8);
         assertThat(planner.with(far).isBetterThan(plan)).isFalse();
     }
 
@@ -51,10 +53,11 @@ class PlannerTest {
         final Party needsNoStairs = one(0, 0, false, true);
         final Party tooFar = one(0, 9000, false, false);
         people.addAll(List.of(needsNear, needsNoStairs, tooFar));
-        final Plan plan = new Planner(people, List.of(home(0, 0, 12)), SETTINGS, Preference.CLOSE).spread();
+        final Plan plan = new Planner(people, List.of(home(0, 0, 12)), SETTINGS, Preference.CLOSE,
+                Streets.STRAIGHT).spread();
         assertThat(plan.left()).containsExactlyInAnyOrder(needsNear, needsNoStairs, tooFar);
         final Venue flat = new Venue(UUID.randomUUID(), spot(0, 0), 12, true, false, 0);
-        assertThat(new Planner(people, List.of(flat), SETTINGS, Preference.CLOSE).spread().left())
+        assertThat(new Planner(people, List.of(flat), SETTINGS, Preference.CLOSE, Streets.STRAIGHT).spread().left())
                 .containsExactlyInAnyOrder(needsNear, tooFar);
     }
 
@@ -66,7 +69,8 @@ class PlannerTest {
         people.add(family);
         final Venue one = home(0, 0, 6);
         final Venue other = home(400, 0, 6);
-        final Plan plan = new Planner(people, List.of(one, other), SETTINGS, Preference.CLOSE).spread();
+        final Plan plan = new Planner(people, List.of(one, other), SETTINGS, Preference.CLOSE,
+                Streets.STRAIGHT).spread();
         assertThat(plan.pending()).isZero();
         assertThat(plan.seats().values()).anyMatch(each -> each.contains(family));
         assertThat(plan.people(one)).isLessThanOrEqualTo(6);
@@ -78,7 +82,7 @@ class PlannerTest {
     void aGroupThatGoesOnTakesEvenOnePersonAndANewOneNeedsEnough() {
         final Venue going = new Venue(UUID.randomUUID(), spot(0, 0), 3, false, true, 1);
         final Plan plan = new Planner(around(0, 0, 100, 4), List.of(going, home(50, 0, 12)), SETTINGS,
-                Preference.CLOSE).spread();
+                Preference.CLOSE, Streets.STRAIGHT).spread();
         assertThat(plan.people(going)).isEqualTo(3);
         assertThat(plan.opened()).isEmpty();
         assertThat(plan.pending()).isEqualTo(1);
@@ -89,16 +93,19 @@ class PlannerTest {
         final List<Party> people = new ArrayList<>(around(0, 0, 100, 6));
         people.addAll(around(1200, 0, 100, 6));
         final List<Venue> homes = List.of(home(0, 0, 12), home(1200, 0, 12));
-        assertThat(new Planner(people, homes, SETTINGS, Preference.CLOSE).spread().opened()).hasSize(2);
-        assertThat(new Planner(people, homes, SETTINGS, Preference.FEW).spread().opened()).hasSize(1);
+        assertThat(new Planner(people, homes, SETTINGS, Preference.CLOSE,
+                Streets.STRAIGHT).spread().opened()).hasSize(2);
+        assertThat(new Planner(people, homes, SETTINGS, Preference.FEW, Streets.STRAIGHT).spread().opened()).hasSize(1);
         // The one that already hosts a group rests, although it is a little closer.
         final Venue tired = new Venue(UUID.randomUUID(), spot(0, 0), 12, false, false, 2);
         final Venue rested = home(300, 0, 12);
         final List<Party> few = around(0, 0, 100, 7);
-        assertThat(new Planner(few, List.of(tired, rested), SETTINGS, Preference.EVEN).spread().opened())
+        assertThat(new Planner(few, List.of(tired, rested), SETTINGS, Preference.EVEN,
+                Streets.STRAIGHT).spread().opened())
                 .containsExactly(rested.id());
         final PlannerSettings noRest = new PlannerSettings(3000, 1000, 5, 8, 12, 0, 1);
-        assertThat(new Planner(few, List.of(tired, rested), noRest, Preference.EVEN).spread().opened())
+        assertThat(new Planner(few, List.of(tired, rested), noRest, Preference.EVEN,
+                Streets.STRAIGHT).spread().opened())
                 .containsExactly(tired.id());
     }
 
@@ -115,7 +122,7 @@ class PlannerTest {
             final List<Venue> homes = IntStream.range(0, 3).mapToObj(i -> new Venue(UUID.randomUUID(),
                     spot(random.nextInt(4000), random.nextInt(4000)), 2 + random.nextInt(4), random.nextBoolean(),
                     random.nextInt(4) == 0, random.nextInt(2))).toList();
-            final Plan found = new Planner(people, homes, SMALL, goal.preference).spread();
+            final Plan found = new Planner(people, homes, SMALL, goal.preference, Streets.STRAIGHT).spread();
             final Best best = new Best(people, homes, goal.preference);
             if (found.pending() > best.pending) {
                 assertThat(found.pending() - best.pending).isEqualTo(1);
@@ -141,13 +148,13 @@ class PlannerTest {
                 spot(random.nextInt(9000), random.nextInt(9000)), 6 + random.nextInt(8), i % 2 == 0, false, i % 3))
                 .toList());
         final long start = System.nanoTime();
-        final Plan plan = new Planner(people, homes, SETTINGS, Preference.CLOSE).spread();
+        final Plan plan = new Planner(people, homes, SETTINGS, Preference.CLOSE, Streets.STRAIGHT).spread();
         final Duration took = Duration.ofNanos(System.nanoTime() - start);
         assertThat(took).isLessThan(Duration.ofSeconds(20));
         plan.seats().forEach((venue, seated) -> assertThat(plan.people(venue)).isBetween(5, venue.room()));
         Collections.shuffle(people, random);
         Collections.shuffle(homes, random);
-        assertThat(new Planner(people, homes, SETTINGS, Preference.CLOSE).spread().opened())
+        assertThat(new Planner(people, homes, SETTINGS, Preference.CLOSE, Streets.STRAIGHT).spread().opened())
                 .isEqualTo(plan.opened());
     }
 

@@ -4,7 +4,7 @@ package com.koinonia.planner.model;
 public record Spot(double latitude, double longitude) {
     private static final double EARTH_RADIUS = 6_371_000;
 
-    /** In meters and in a straight line: the streets always take longer. */
+    /** In meters and in a straight line: {@link Streets} says how long the way is. */
     public double to(Spot other) {
         final double north = Math.toRadians(other.latitude - latitude);
         final double east = Math.toRadians(other.longitude - longitude);

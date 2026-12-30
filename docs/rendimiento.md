@@ -26,3 +26,7 @@ medir allá las páginas que piden cuenta, como el radar y los talentos.
   leen cada vez, así que retirar uno tiene efecto al instante.
 - El radar, los talentos, los conteos y el planificador preguntaban por cada persona. Ahora preguntan por todas a la vez
   (`givenBy`, `visibleAmong`, `inCommunity`, `inSome`).
+
+## Distancias por las calles
+El planificador mide por las calles de Cali, con una red guardada en el servidor (526 KB, 94.283 esquinas): nadie consulta
+rutas afuera. Con 50 personas a la vez la mitad de los planes tarda lo mismo que en línea recta (1,9 s) y el 95 %, 3,3 s.

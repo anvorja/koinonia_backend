@@ -12,12 +12,14 @@ import java.util.stream.DoubleStream;
  *
  * @param seats who would go to each home that is used
  * @param left  those for whom there is no place
+ * @param ways  what each one of them would walk, in meters
  * @param cost  the smaller, the better, among plans that leave out the same number
  */
-public record Plan(Map<Venue, List<Party>> seats, List<Party> left, double cost) {
+public record Plan(Map<Venue, List<Party>> seats, List<Party> left, Map<Party, Double> ways, double cost) {
     public Plan {
         seats = Map.copyOf(seats);
         left = List.copyOf(left);
+        ways = Map.copyOf(ways);
     }
 
     public int pending() {
@@ -52,12 +54,16 @@ public record Plan(Map<Venue, List<Party>> seats, List<Party> left, double cost)
         return distances(venue).max().orElse(0);
     }
 
+    public int beyond(Venue venue, double meters) {
+        return (int) distances(venue).filter(each -> each > meters).count();
+    }
+
     public double average() {
         return seats.keySet().stream().flatMapToDouble(this::distances).average().orElse(0);
     }
 
     private DoubleStream distances(Venue venue) {
-        return seats.getOrDefault(venue, List.of()).stream().flatMap(each -> each.people().stream())
-                .mapToDouble(each -> each.spot().to(venue.spot()));
+        return seats.getOrDefault(venue, List.of()).stream()
+                .flatMapToDouble(each -> DoubleStream.generate(() -> ways.get(each)).limit(each.size()));
     }
 }
