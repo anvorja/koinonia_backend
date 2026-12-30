@@ -84,7 +84,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(requests -> {
                     requests.requestMatchers(HttpMethod.GET, PUBLIC_READS).permitAll()
                             .requestMatchers("/actuator/health/**").permitAll()
-                            .requestMatchers("/api/v1/**", "/bff/second-factor").authenticated();
+                            .requestMatchers("/api/v1/**", "/bff/second-factor", "/bff/password")
+                            .authenticated();
                     if (docsEnabled) {
                         requests.requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll();
                     }

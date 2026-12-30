@@ -2,6 +2,7 @@ package com.koinonia;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.koinonia.access.model.gateways.WebSessions;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -32,6 +33,8 @@ import org.springframework.test.context.TestPropertySource;
 class WebSessionIntegrationTest extends IntegrationTest {
     @Autowired
     private SessionRepository<? extends Session> sessions;
+    @Autowired
+    private WebSessions browsers;
     @LocalServerPort
     private int port;
 
@@ -53,6 +56,17 @@ class WebSessionIntegrationTest extends IntegrationTest {
                 .header("X-XSRF-TOKEN", "known").POST(HttpRequest.BodyPublishers.noBody()));
         assertThat(answer.statusCode()).isEqualTo(302);
         assertThat(get("/api/v1/me", "10.0.0.2", cookie).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void beforeANewPasswordEveryBrowserIsClosedAndOnlyOfThatPerson() throws Exception {
+        final String here = signIn(sessions, "session-password");
+        final String there = signIn(sessions, "session-password");
+        final String other = signIn(sessions, "session-neighbour");
+        browsers.closeAll("session-password");
+        assertThat(get("/api/v1/me", "10.0.0.7", here).statusCode()).isEqualTo(401);
+        assertThat(get("/api/v1/me", "10.0.0.7", there).statusCode()).isEqualTo(401);
+        assertThat(get("/api/v1/me", "10.0.0.7", other).statusCode()).isEqualTo(200);
     }
 
     @Test

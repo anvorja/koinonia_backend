@@ -2,6 +2,7 @@ package com.koinonia;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Client;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 
 import java.util.concurrent.Callable;
@@ -96,6 +97,15 @@ class ApiIntegrationTest extends IntegrationTest {
         assertThat(mvc.get().uri("/bff/session")).bodyJson().extractingPath("$.secondFactorHere").isEqualTo(false);
         assertThat(mvc.get().uri("/bff/second-factor")).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(mvc.get().uri("/bff/second-factor").with(bearer(MEMBER))).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void thePasswordIsChangedAtTheProviderAndOnlyFromTheWebSession() {
+        assertThat(mvc.post().uri("/bff/password").with(csrf())).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(mvc.post().uri("/bff/password").with(bearer(MEMBER))).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(mvc.post().uri("/bff/password").with(oidcLogin())).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(mvc.post().uri("/bff/password").with(oidcLogin()).with(oauth2Client("koinonia")).with(csrf()))
+                .hasStatus(HttpStatus.NO_CONTENT);
     }
 
     @Test
