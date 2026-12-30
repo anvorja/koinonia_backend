@@ -117,6 +117,42 @@ class PlannerUseCasesTest {
     }
 
     @Test
+    void whenBothPartsAreManyTheNumberIsTold() {
+        waiting(5, 2000, false, false);
+        waiting(6, 0, false, false);
+        home("Casa", 0, 14, true, 0);
+        assertThat(plan.plan(PASTOR, Goal.NEW_GROUP, SLOT).options().getFirst().homes().getFirst().why())
+                .contains("5 personas quedan a más de 20 minutos a pie: pregunta si necesitan transporte.");
+    }
+
+    @Test
+    void whatTheHostSaidIsToldBeforeAskingThem() {
+        waiting(6, 0, false, false);
+        final UUID host = UUID.randomUUID();
+        city.put(host, 0);
+        planning.fit.add(new HomePlanning.Home(UUID.randomUUID(), host, "Ana", 12, false, false, false, true, 2));
+        assertThat(plan.plan(PASTOR, Goal.NEW_GROUP, SLOT).options().getFirst().homes().getFirst().why())
+                .contains("Ya recibe 2 grupos: piensa si conviene que descanse.",
+                        "No recibe niños y no hay parqueadero.",
+                        "Antes de proponerle algo, habla con esa persona: así lo pidió.")
+                .noneMatch(each -> each.contains("sin escaleras"));
+    }
+
+    @Test
+    void withoutADayAnHourOrARhythmNothingIsPlanned() {
+        final UUID offer = home("Casa", 0, 10, true, 0);
+        for (final HomePlanning.Slot slot : List.of(
+                new HomePlanning.Slot(null, SLOT.time(), SLOT.rhythm()),
+                new HomePlanning.Slot(SLOT.day(), null, SLOT.rhythm()),
+                new HomePlanning.Slot(SLOT.day(), SLOT.time(), null))) {
+            assertThatThrownBy(() -> plan.plan(PASTOR, Goal.NEW_GROUP, slot)).hasMessageContaining("Elige");
+            assertThatThrownBy(() -> plan.prepare(PASTOR, offer, slot, "Grupo", "AAAA"))
+                    .isInstanceOf(PlannerException.class);
+        }
+        assertThat(planning.prepared).isEmpty();
+    }
+
+    @Test
     void peopleFindAPlaceInNewHomesAndInGroupsThatGoOn() {
         waiting(9, 0, false, false);
         waiting(8, 6000, false, false);
