@@ -9,6 +9,8 @@ import java.util.Optional;
 public enum NoticeKind {
     ACCOUNT_VERIFIED("Tu cuenta ya está verificada", "La iglesia confirmó tu cuenta. Ya puedes ver la comunidad."),
     ACCOUNT_ANSWERED("Respuesta a tu verificación", "La oficina respondió tu solicitud. Ábrela para leerla."),
+    AUTHENTICATOR_REMOVED("Cambió la seguridad de tu cuenta",
+            "Quitaron tu app de autenticación. Si no lo pediste, avisa a la iglesia."),
     DATA_CHANGED("Tus datos cambiaron", "La iglesia actualizó tu ficha. Ábrela y revisa que esté bien."),
     DATA_ANSWERED("Respuesta sobre tus datos", "La oficina respondió lo que pediste. Ábrelo para leerlo."),
     VERIFICATION_WAITING("Verificación por responder", "Una persona espera que la oficina la verifique."),
@@ -86,7 +88,7 @@ public enum NoticeKind {
     /** Empty for what always reaches the phone: without it someone would be in danger, or would go for nothing. */
     public Optional<NoticeTopic> topic() {
         return Optional.ofNullable(switch (this) {
-            case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, DATA_CHANGED, DATA_ANSWERED, URGENT_REPORT,
+            case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, AUTHENTICATOR_REMOVED, DATA_CHANGED, DATA_ANSWERED, URGENT_REPORT,
                  VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED, CARE_VISIT, CARE_CHANGED, CARE_INCIDENT, EMERGENCY,
                  EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED, WORKSHOP_CHANGED,
                  ASSISTANT_ANSWERED -> null;

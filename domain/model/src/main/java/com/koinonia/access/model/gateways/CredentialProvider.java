@@ -29,4 +29,11 @@ public interface CredentialProvider {
     List<String> findUnconfirmed(Instant before);
 
     void delete(String subject);
+
+    /**
+     * The person signs in only with their password until they set up another app. Whoever has the old one is out.
+     *
+     * @return {@code false}, without changing anything, when they had none
+     */
+    boolean removeAuthenticator(String subject);
 }

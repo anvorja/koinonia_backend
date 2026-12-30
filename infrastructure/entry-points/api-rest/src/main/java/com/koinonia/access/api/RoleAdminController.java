@@ -13,6 +13,7 @@ import com.koinonia.access.usecase.ChangeVerificationUseCase;
 import com.koinonia.access.usecase.CloseAccountUseCase;
 import com.koinonia.access.usecase.FindAccountsUseCase;
 import com.koinonia.access.usecase.FindScopesUseCase;
+import com.koinonia.access.usecase.RemoveAuthenticatorUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
 import com.koinonia.access.usecase.ResolveRolesUseCase;
 import com.koinonia.access.usecase.SuspendAccountUseCase;
@@ -53,13 +54,15 @@ class RoleAdminController {
     private final ChangeVerificationUseCase changeVerification;
     private final SuspendAccountUseCase suspendAccount;
     private final CloseAccountUseCase closeAccount;
+    private final RemoveAuthenticatorUseCase removeAuthenticator;
     private final FindScopesUseCase findScopes;
     private final ChurchRelations relations;
 
     RoleAdminController(ResolveAccountUseCase resolveAccount, ResolveRolesUseCase resolveRoles,
                         FindAccountsUseCase findAccounts, ChangeRolesUseCase changeRoles,
                         ChangeVerificationUseCase changeVerification, SuspendAccountUseCase suspendAccount,
-                        CloseAccountUseCase closeAccount, FindScopesUseCase findScopes,
+                        CloseAccountUseCase closeAccount, RemoveAuthenticatorUseCase removeAuthenticator,
+                        FindScopesUseCase findScopes,
                         ChurchRelations relations) {
         this.resolveAccount = resolveAccount;
         this.resolveRoles = resolveRoles;
@@ -68,6 +71,7 @@ class RoleAdminController {
         this.changeVerification = changeVerification;
         this.suspendAccount = suspendAccount;
         this.closeAccount = closeAccount;
+        this.removeAuthenticator = removeAuthenticator;
         this.findScopes = findScopes;
         this.relations = relations;
     }
@@ -139,6 +143,14 @@ class RoleAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    /** For who lost their phone, after seeing in person who they are. */
+    @PostMapping("/{accountId}/authenticator-removal")
+    ResponseEntity<Void> removeAuthenticator(Principal principal, @PathVariable UUID accountId,
+                                             @Valid @RequestBody CodeRequest request) {
+        removeAuthenticator.remove(principal.getName(), accountId, request.code());
+        return ResponseEntity.noContent().build();
+    }
+
     private static Instant endOf(LocalDate lastDay) {
         return lastDay == null ? null : lastDay.plusDays(1).atStartOfDay(CHURCH_ZONE).toInstant();
     }
@@ -159,6 +171,13 @@ class RoleAdminController {
             @NotBlank(message = "Escribe el motivo.")
             @Size(max = StatusChange.REASON_MAX, message = "Usa máximo {max} caracteres.")
             String reason,
+            @NotBlank(message = "Escribe el código de la persona.")
+            @Size(max = 20, message = "Usa máximo {max} caracteres.")
+            String code) {
+    }
+
+    /** @param code of the person, to be sure of who it is */
+    record CodeRequest(
             @NotBlank(message = "Escribe el código de la persona.")
             @Size(max = 20, message = "Usa máximo {max} caracteres.")
             String code) {

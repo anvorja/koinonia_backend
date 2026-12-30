@@ -113,6 +113,21 @@ class KeycloakCredentialsTest {
     }
 
     @Test
+    void theAppOfALostPhoneIsRemovedAndThatPhoneIsOut() {
+        server.expect(requestTo(USERS + "/s1/credentials")).andRespond(withSuccess(
+                "[{\"id\":\"c1\",\"type\":\"password\"},{\"id\":\"c2\",\"type\":\"otp\"}]",
+                MediaType.APPLICATION_JSON));
+        server.expect(requestTo(USERS + "/s1/credentials/c2")).andExpect(method(HttpMethod.DELETE))
+                .andRespond(withNoContent());
+        server.expect(requestTo(USERS + "/s1/logout")).andExpect(method(HttpMethod.POST))
+                .andRespond(withNoContent());
+        server.expect(requestTo(USERS + "/s2/credentials")).andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+        assertThat(credentials.removeAuthenticator("s1")).isTrue();
+        assertThat(credentials.removeAuthenticator("s2")).isFalse();
+        server.verify();
+    }
+
+    @Test
     void whoDidNotConfirmInTimeIsFoundAndDeleted() {
         server.expect(requestTo(USERS + "?emailVerified=false&first=0&max=100")).andRespond(withSuccess("""
                 [{"id":"old","email":"a@ejemplo.test","createdTimestamp":1000},

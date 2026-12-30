@@ -14,6 +14,7 @@ final class FakeProvider implements CredentialProvider {
     final Map<String, Instant> unconfirmed = new HashMap<>();
     final List<String> expired = new ArrayList<>();
     final List<String> deleted = new ArrayList<>();
+    final List<String> protectedOnes = new ArrayList<>();
     boolean chosen;
     boolean down;
 
@@ -59,5 +60,10 @@ final class FakeProvider implements CredentialProvider {
         }
         deleted.add(subject);
         unconfirmed.remove(subject);
+    }
+
+    @Override
+    public boolean removeAuthenticator(String subject) {
+        return protectedOnes.remove(subject);
     }
 }

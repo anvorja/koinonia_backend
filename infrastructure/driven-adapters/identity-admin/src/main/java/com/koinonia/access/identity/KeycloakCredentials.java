@@ -97,13 +97,31 @@ class KeycloakCredentials implements CredentialProvider {
         asking(() -> {
             final String user = client.adminUri() + "/users/{id}";
             if (http.get().uri(user, subject).headers(this::authorize).retrieve().body(User.class).isUnused()) {
-                http.get().uri(user + "/credentials", subject).headers(this::authorize).retrieve().body(CREDENTIALS)
-                        .stream().filter(credential -> "password".equals(credential.type()))
-                        .forEach(credential -> http.delete().uri(user + "/credentials/{credential}", subject,
-                                credential.id()).headers(this::authorize).retrieve().toBodilessEntity());
+                deleteCredentials(subject, "password");
             }
             return subject;
         });
+    }
+
+    @Override
+    public boolean removeAuthenticator(String subject) {
+        return asking(() -> {
+            if (deleteCredentials(subject, "otp") == 0) {
+                return false;
+            }
+            http.post().uri(client.adminUri() + "/users/{id}/logout", subject).headers(this::authorize)
+                    .retrieve().toBodilessEntity();
+            return true;
+        });
+    }
+
+    private int deleteCredentials(String subject, String type) {
+        final String path = client.adminUri() + "/users/{id}/credentials";
+        final List<Credential> found = http.get().uri(path, subject).headers(this::authorize).retrieve()
+                .body(CREDENTIALS).stream().filter(credential -> type.equals(credential.type())).toList();
+        found.forEach(credential -> http.delete().uri(path + "/{credential}", subject, credential.id())
+                .headers(this::authorize).retrieve().toBodilessEntity());
+        return found.size();
     }
 
     @Override
