@@ -1,6 +1,8 @@
 package com.koinonia.nearby.usecase;
 
 import com.koinonia.access.Supervision;
+import com.koinonia.nearby.HomePlaces;
+import com.koinonia.nearby.ShownHomes;
 import com.koinonia.nearby.model.HomePoint;
 import com.koinonia.nearby.model.Place;
 import com.koinonia.nearby.model.gateways.HomePointRepository;
@@ -15,7 +17,7 @@ import java.util.stream.Stream;
  * What the community sees of each other, for who runs the platform. They have no home here: they get the same points
  * as anyone, only of who chose to appear, and never where someone lives.
  */
-public class WatchNeighboursUseCase {
+public class WatchNeighboursUseCase implements ShownHomes {
     static final int MAX_HOMES = 1000;
 
     private final Supervision supervision;
@@ -35,6 +37,12 @@ public class WatchNeighboursUseCase {
         supervision.check(subject);
         final List<HomePoint> all = homes.findAll(MAX_HOMES + 1);
         return new Watch(all.stream().limit(MAX_HOMES).flatMap(this::shown).toList(), all.size() > MAX_HOMES);
+    }
+
+    @Override
+    public List<HomePlaces.Point> points() {
+        return homes.findAll(Integer.MAX_VALUE).stream().flatMap(this::shown).map(Shown::point)
+                .map(each -> new HomePlaces.Point(each.latitude(), each.longitude())).toList();
     }
 
     private Stream<Shown> shown(HomePoint home) {

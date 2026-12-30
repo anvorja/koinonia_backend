@@ -84,6 +84,11 @@ public enum Role {
         return seesWholeCity() || this == TERRITORIAL_COORDINATOR;
     }
 
+    /** May see how many people of the community live in each part of the city. Never who they are. */
+    public boolean seesDistribution() {
+        return this == SUPER_ADMIN || this == CHURCH_ADMIN;
+    }
+
     /** May say what any ministry needs, and let someone do delicate tasks, such as caring for children. */
     public boolean clearsVolunteers() {
         return this == SUPER_ADMIN || this == PASTOR;

@@ -11,6 +11,9 @@ public interface Sectors {
     /** The caller, only if they say which areas each sector has. Fails otherwise. */
     Identity organizer(String subject);
 
+    /** Fails unless the caller may see how many people live in each part of the city. */
+    void checkDistributionViewer(String subject);
+
     /** Name of every open sector. */
     Map<UUID, String> all();
 

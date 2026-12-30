@@ -3,6 +3,8 @@ package com.koinonia.territory.api;
 import com.koinonia.territory.model.Area;
 import com.koinonia.territory.model.CityMap;
 import com.koinonia.territory.model.Coverage;
+import com.koinonia.territory.model.Headcount;
+import com.koinonia.territory.usecase.CountByComunaUseCase;
 import com.koinonia.territory.usecase.DrawSectorsUseCase;
 import com.koinonia.territory.usecase.LocatePeopleUseCase;
 import com.koinonia.territory.usecase.SummarizeTerritoryUseCase;
@@ -26,12 +28,14 @@ class TerritoryController {
     private final LocatePeopleUseCase locatePeople;
     private final SummarizeTerritoryUseCase summarizeTerritory;
     private final DrawSectorsUseCase drawSectors;
+    private final CountByComunaUseCase countByComuna;
 
     TerritoryController(LocatePeopleUseCase locatePeople, SummarizeTerritoryUseCase summarizeTerritory,
-                        DrawSectorsUseCase drawSectors) {
+                        DrawSectorsUseCase drawSectors, CountByComunaUseCase countByComuna) {
         this.locatePeople = locatePeople;
         this.summarizeTerritory = summarizeTerritory;
         this.drawSectors = drawSectors;
+        this.countByComuna = countByComuna;
     }
 
     @GetMapping("/areas")
@@ -51,6 +55,11 @@ class TerritoryController {
         return SummaryResponse.of(summarizeTerritory.summary(principal.getName()));
     }
 
+    @GetMapping("/admin/community-by-comuna")
+    DistributionResponse distribution(Principal principal) {
+        return DistributionResponse.of(countByComuna.count(principal.getName()));
+    }
+
     @GetMapping("/admin/sectors")
     List<DrawSectorsUseCase.Sector> sectors(Principal principal) {
         return drawSectors.all(principal.getName());
@@ -60,6 +69,26 @@ class TerritoryController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void draw(Principal principal, @PathVariable UUID id, @RequestBody AreasBody body) {
         drawSectors.draw(principal.getName(), id, body.areas());
+    }
+
+    /**
+     * Each number of people is {@code null} when it is small, or when it would give a small one away.
+     *
+     * @param minimum with fewer people the number is hidden
+     */
+    record DistributionResponse(Instant at, String source, int minimum, Integer total, List<ComunaResponse> comunas,
+                                Integer outside) {
+        static DistributionResponse of(CountByComunaUseCase.Distribution found) {
+            return new DistributionResponse(found.at(), CityMap.SOURCE, Headcount.SHOWN_FROM, found.total().number(),
+                    found.comunas().stream().map(ComunaResponse::of).toList(), found.outside().number());
+        }
+    }
+
+    /** @param code {@code null} for the countryside */
+    record ComunaResponse(String code, Integer people, int groups, int free) {
+        static ComunaResponse of(CountByComunaUseCase.Comuna each) {
+            return new ComunaResponse(each.code(), each.people().number(), each.groups(), each.free());
+        }
     }
 
     record AreasBody(List<String> areas) {

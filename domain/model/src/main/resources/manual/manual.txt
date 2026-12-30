@@ -531,7 +531,7 @@ Si también eres parte de la iglesia, crea otra cuenta con tu correo personal y 
 2. En la que no deba estar, pulsa «Quitar de la comunidad» y escribe el motivo.
 Deja de verse en ese momento. Quien la escribió recibe un aviso con el motivo y puede corregirla; vuelve a revisión antes de publicarse. No ves las que son solo para los pastores, para un grupo o para quien las escribió.
 ## Ver quién vive cerca de quién
-Abre «Cerca de Ti». El mapa muestra a todos los que aceptaron aparecer, con su nombre y su barrio, y puedes buscar en la lista. Ves el mismo punto aproximado que ven los demás, nunca la casa ni la dirección. Para saber cuántas personas hay por barrio, abre «Cobertura por barrios».
+Abre «Cerca de Ti». El mapa muestra a todos los que aceptaron aparecer, con su nombre y su barrio, y puedes buscar en la lista. Ves el mismo punto aproximado que ven los demás, nunca la casa ni la dirección. Para saber cuántas personas hay en cada comuna, abre «Comunidad por comunas» en «Administración».
 ## Contar cuántas personas hay cerca de un punto
 1. En «Cerca de Ti», pulsa «Alrededor de un punto».
 2. Toca cualquier lugar del mapa. En la web también puedes moverlo y pulsar «Poner el punto en el centro».
@@ -726,9 +726,21 @@ Su cuenta debe estar verificada. Pídele a la secretaría o a un pastor que la v
 - Dar el rol de superadministrador, a otra persona o a ti. Nadie puede: se define en el servidor.
 - Dar o quitar los roles de administrador de la iglesia y administrador técnico. Eso lo hace el superadministrador.
 - Cambiar tus propios roles.
-- Ver fichas, denuncias o peticiones de oración, ni verificar personas. Por eso tu menú de «Administración» solo trae «Personas y roles», «Grupos, ministerios y sectores» y «Datos de la iglesia».
+- Ver fichas, denuncias o peticiones de oración, ni verificar personas. Por eso tu menú de «Administración» solo trae «Personas y roles», «Grupos, ministerios y sectores», «Comunidad por comunas» y «Datos de la iglesia».
 ## Quién te nombra
 Solo el superadministrador te da o te quita este rol.
+
+# Ver cuántas personas hay en cada comuna | CHURCH_ADMIN
+## Dónde se ve
+En «Administración», «Comunidad por comunas». Sirve para saber en qué partes de Cali vive la comunidad y si allí hay grupos.
+## A quién se cuenta
+Solo a las personas verificadas que aceptaron aparecer en «Cerca de Ti» y marcaron su casa. Las demás no están en estos números. No ves nombres, direcciones ni puntos en el mapa.
+## Qué ves en cada comuna
+- Cuántas personas viven allí. Primero salen las comunas con más personas.
+- Cuántos grupos en hogares reciben personas y cuántos cupos les quedan.
+Al final se cuenta a quienes viven fuera de Cali.
+## Por qué a veces dice «menos de 5»
+Con tan pocas personas, alguien podría adivinar quiénes son. Por eso tampoco se dice el total cuando con una resta se sabría.
 
 # Rol: administrador técnico | TECHNICAL_ADMIN
 ## Qué puedes hacer

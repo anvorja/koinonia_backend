@@ -153,6 +153,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /groups/{id}/resumption", PASTORS, VERSION),
             rule("PUT /groups/{id}/leader", PASTORS, "{\"code\":\"x\"}"),
             rule("GET /territorial-summary", EnumSet.of(SUPER_ADMIN, PASTOR, Role.TERRITORIAL_COORDINATOR), ""),
+            rule("GET /community-by-comuna", EnumSet.of(SUPER_ADMIN, Role.CHURCH_ADMIN), ""),
             rule("GET /sectors", PASTORS, ""),
             rule("PUT /sectors/{id}/areas", PASTORS, "{\"areas\":[]}"),
             rule("GET /clearances", PASTORS, ""),

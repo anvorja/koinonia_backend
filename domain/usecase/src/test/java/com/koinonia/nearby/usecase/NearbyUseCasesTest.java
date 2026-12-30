@@ -149,8 +149,11 @@ class NearbyUseCasesTest {
         church.withdraw(ana, Purpose.COMMUNITY_NEARBY);
         assertThat(watch.everyone("boss").people()).singleElement()
                 .satisfies(each -> assertThat(each.member().id()).isEqualTo(luis));
+        assertThat(watch.points()).singleElement().satisfies(each -> assertThat(each.latitude())
+                .isEqualTo(homes.all.get(luis).shown().latitude()));
         church.hidden.add(luis);
         assertThat(watch.everyone("boss").people()).isEmpty();
+        assertThat(watch.points()).isEmpty();
         assertThat(watch.everyone("boss").more()).isFalse();
         assertThatThrownBy(() -> watch.everyone("ana")).isInstanceOf(NearbyException.class);
     }
