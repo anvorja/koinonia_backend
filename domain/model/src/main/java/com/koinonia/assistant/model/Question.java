@@ -18,7 +18,7 @@ public record Question(String text) {
     private static final Pattern DANGER = Pattern.compile("suicid|matarme|matarnos|quitarme la vida|no quiero vivir"
             + "|quiero morir|acabar con mi vida|hacerme dano|cortarme|me (pega|golpea|maltrata|viola|viol|amenaza|toca)"
             + "|nos (pega|golpea|maltrata|amenaza)|abus(an|aron|o|a) (de|sexual)|abuso sexual|violaron|violencia"
-            + "|sobredosis|infarto|no respira|desmay|convuls");
+            + "|me (obliga|obligan|obligo|forzo|fuerza) a (tener|hacer)|sobredosis|infarto|no respira|desmay|convuls");
 
     public Question {
         text = text == null ? "" : text.strip();

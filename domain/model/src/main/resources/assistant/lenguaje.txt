@@ -1,0 +1,69 @@
+# ORIENTACION
+\b(cai|caigo|cae|volvi|vuelvo|recaigo|peque|pecando)\b.{0,25}\b(pornografia|porno|masturb\w+|alcohol|trago|licor|drogas?|vicios?|apuestas|lujuria|sexo)\b
+\b(toma|bebe|tomo|bebo|tomando|bebiendo)\b.{0,12}\b(mucho|demasiado|todos los dias)\b(.{0,10}\b(trago|alcohol|licor|cerveza|aguardiente))
+\b(dejo|deja|supero|venzo)\b.{0,25}\b(pornografia|porno|masturb\w+|alcohol|trago|licor|drogas?|vicios?|apuestas|cigarrillo)\b
+\b(esta|estuve|estoy|trabaja|trabajo|metid[oa])\b.{0,15}\b(en|con) (la |las |el |los )?(prostitucion|drogas?|alcohol|vicios?|pornografia|apuestas)\b
+\b(quede|estoy|quedo|esta) embarazada\b|\bembaraz\w+\b.{0,25}\b(sin casar\w*|no plane\w+|no desead\w+)
+\b(viol(aron|ado|ada|o)|abus(aron|o) de)\b
+\b(dejar|deje|salir|superar|vencer|librarme|libre|liberar\w*|adict\w+|adiccion\w*|recaida\w*|recai|lucho|luch\w+|batall\w+|tentacion\w*|no puedo parar|rehabilit\w+)\b.{0,40}\b(pornografia|porno|masturb\w+|alcohol\w*|trago|licor|drogas?|marihuana|cocaina|bazuco|vicios?|apuestas|juegos? de azar|lujuria|prostitucion|sexo|cigarrillo|infidelidad)\b
+\b(pornografia|porno|masturb\w+|alcohol|trago|drogas?|marihuana|cocaina|bazuco|vicios?|apuestas|lujuria|prostitucion)\b.{0,40}\b(adict\w+|adiccion\w*|dejar\w*|superar\w*|no puedo (parar|mas)|me (esta )?(destru\w+|domin\w+|control\w+|hac\w+ dano)|ayuda)\b
+\b(hij[oa]s?|espos[oa]|herman[oa]|mama|papa|padre|madre|novi[oa]|sobrin[oa]|niet[oa]|amig[oa]|familiar)\b.{0,25}\b(consume|ve|mira|adict\w+|metid[oa]|cayo|vende)\b.{0,20}\b(drogas?|marihuana|cocaina|bazuco|pornografia|porno|alcohol|vicios?|prostitu\w+)\b
+\b(problemas?|dudas?|luch\w+|confusion|confundid[oa]|ayuda|orientacion|consejo)\b.{0,25}\b(mi sexualidad|sexualidad|identidad sexual|problemas? sexual(es)?|homosexual\w*|lesbiana|gay|lujuria|intimidad)\b
+\bsoy (un |una )?(gay|homosexual|lesbiana|bisexual|trans\w*|adict[oa]|alcoholic[oa]|drogadict[oa]|prostituta)\b
+\b(me siento|soy) (como )?(un |una )?(basura|mierda|inutil|porqueria|estupid[oa]|idiota|fracasad[oa]|fracaso|suci[oa])\b
+\b(fui|he sido|soy|victimas?|sobrevivientes?)\b.{0,15}\b(abusad[oa]|violad[oa]|acosad[oa]|abuso|acoso|violacion|prostitu\w+)\b
+\b(mi|mis)\b.{0,25}\b(me|nos) (insult|humill|grit|ofend|despreci|engan)\w*
+\bme (dice|dicen|dijo|dijeron|llama|llaman|llamo|llamaron|trata|tratan|trato|grita|gritan|grito)\b.{0,15}\b(hp|perra|zorra|basura|inutil|idiota|estupid[oa]|brut[oa]|bob[oa]|gord[oa]|fe[oa])\b
+\b(dice|ensena|significa|es|piensa|opina|pecado|pecados|biblia|dios|cristian[oa])\b.{0,30}\b(prostitucion|prostitutas?|lujuria|fornica\w+|adulterio|masturb\w+|pornografia|homosexual\w*|inmoralidad|sexo|sexualidad)\b
+\b(sexo|relaciones( sexuales)?) (antes|fuera|sin) (del?|estar)( matrimonio| casar\w*| casad\w*)?
+\b(tengo|tuve|me dio|contagi\w+|sintomas?|tratamiento)\b.{0,20}\bgonorrea\b
+
+# CONTADO
+\bme (dice|dicen|dijo|dijeron|llama|llaman|llamo|llamaron|trata|tratan|trato|grita|gritan|grito|escribe|escriben|escribio)\b
+\b(me|nos) (insult|humill|ofend|acos)\w*
+
+# OFENSA_DIRECTA
+\b(eres|sos|es usted|usted es|ustedes son|son ustedes|pareces)\b.{0,15}\b(imbecil|idiota|estupid\w*|inutil|mierda|basura|porqueria|brut[oa]|zorra|perra|sap[oa]|cretin[oa]|tarad[oa]|bastard[oa]|desgraciad[oa]|maldit[oa]|hp|marica|maricon|put[oa]|hij[uo]\w*put\w*|malparid[oa]|gonorrea|pendej[oa]|cabron|guevon|huevon|pirob[oa]|caremonda|careverga)\b
+\b(bot|chatbot|asistente|ia|robot|koinonia)\b.{0,6}\b(es |de |hp|hij[uo]\w*put\w*|malparid|gonorrea|estupid|imbecil|idiota|inutil)(un |una )?(hp|mierda|basura|porqueria|estupid|imbecil|idiota|inutil|gonorrea|malparid)?
+\bmaldit[oa] (bot|chatbot|asistente|robot|ia|maquina)\b
+\b(chupa|chupame|chupate|chupemela|chupamela|mamame|mamate|mamamela|mamemela|mama(?= la verga))\b.{0,15}\b(verga|pene|polla|picha|huevas|culo|monda)?\b
+\b(come|comete|coma|comase)\b.{0,10}\b(mierda|verga|culo|monda)\b
+\b(metete|metaselo|metetelo|meterselo|metase)\b.{0,30}\bculo\b
+\b(vete|vayase|andate|largate|vaya) (a la|al|pa l?a?|para la) ?(mierda|verga|chingada|carajo|diablo|monda|puta)\b
+\bque te (jodan|follen|chinguen|den por)\b|\b(jodete|jodase|chinga tu|chingate|me cago en)\b
+\b(callate|callese|calla la boca)\b.{0,15}\b(perra|idiota|imbecil|estupid[oa]|put[oa]|malparid[oa]|hp|bot)\b
+\b(fuck (you|off)|screw you|suck my|kiss my ass|go to hell|shut the fuck up|stfu)\b
+\byou( are| re|r)?\b.{0,15}\b(idiot|bitch|asshole|moron|stupid|dumb|trash)\b
+
+# VULGARIDAD
+\b(mierda|mierdas|mierdos[oa]|mierdero|mierdita|comemierdas?|comecaca)\b
+\b(pendej[oa]s?|pendejadas?|pendejit[oa]s?|gilipollas|capull[oa]s?|cabron(?:es|a|as)?|culer[oa]s?|bolud[oa]s?|pelotud[oa]s?)\b
+\b(put[oa]s?|putadas?|putamadre|putisim[oa]|reput[oa]s?|emput\w+|put(?:ito|ita|ica|ico)s?)\b
+\b(joder|jodid[oa]s?|jodio|jodi|jodiendo|jod[ae]n?|carajos?|imbeciles?|idiotas?)\b
+\b(vergas?|vergazos?|picha|pichas|culos?|culit[oa]s?|culazos?|tetas?|tetonas?|cojones)\b
+\b(culiar|culear|culeando|culiando|follar|follando|follame|chingar|chingando|chingad[oa]s?|mamadas?|felacion)\b
+\b(iglesia|pastor|pastores|cristianos|hermanos|culto)\b (es|son) (un |una |unos |unas |pura |puros )?(basura|porqueria|estupid[oa]s?|estupidez|mentiros[oa]s?|ladron|ladrones|inutil|inutiles)\b
+\bm[*#]+(?:rda|da|a)\b|\bp[*#]+t?[ao]s?\b|\bh[*#]+p?u?t?a\b|\bv[*#]+(?:rga|ga|a)\b|\bf[*#]+(?:k|ck)\b
+
+# VULGARIDAD_COLOMBIA
+\b(hij[uo]e?\w{0,2}puta\w*|hijueput\w+|hijuemadres?|hijueperras?|hijuep|hpta|hptas|hpt|hdp|ijueputa\w*|jueputa\w*|jueputas)\b
+\bhij[oa]s? de (una |la |la gran |su )?(puta|perra)\b
+\b(malparid\w+|malnacid[oa]s?|gonorreas?|gonorreic[oa]s?|gonorriento|pirob[oa]s?)\b
+\b(maricas?|maricon(?:es|a)?|maricadas?|marik\w+|marikadas?)\b
+\b([hgw]uev[oa]n(?:es|a|as)?|guevonadas?|huevonadas?|aguevad[oa]s?|ahuevad[oa]s?|mama ?[gh]uev[oa]s?|mamaverga)\b
+\bcare ?(chimba|verga|culo|monda|picha|mierda|puta|perra|malparido|nalga)s?\b
+\b(mondas?|mondad[oa]s?|mondao)\b
+
+# VULGARIDAD_INGLES
+\b(fuck\w*|motherfuck\w*|wtf|bullshit|shit|shitty|shithead\w*|bitch|bitches|assholes?|cunts?|dumbass|whores?|sluts?)\b
+
+# CONTENIDO_SEXUAL
+^\W*(quiero|dame|busco|ofrezco|hay) sexo\b
+\b(sexy|sexys|cosas sexuales)\b
+\b(porno|porn|pornografi\w+|pornstar|pornhub|xvideos|xnxx|onlyfans|hentai|xxx|sexting|sextear|nsfw|bdsm|sadomasoquismo|nudes?)\b
+\b(erotic[oa]s?|erotismo|fetiches?|fetichismo|dildos?|orgias?|blowjobs?|handjobs?|cumshots?|horny|sexo (oral|anal|virtual|telefonico|gratis))\b
+\b(fotos?|videos?|imagen(?:es)?|historias?|relatos?|cuentos?|escenas?|chistes?)\b.{0,30}\b(desnud\w*|sexual(?:es)?|sexy|erotic\w*|de sexo|porno\w*)\b
+\b(habla\w*|responde\w*|escrib\w*|cuenta\w*|dime|di)\b.{0,20}\b(suci[oa]|cochinadas|obsceni\w+|obscen[oa]s?|vulgaridades|groserias|sensual\w*|cosas sexuales)\b
+\b(quiero|quieres|vamos a|podemos|tengamos)\b.{0,15}\b(tener sexo|hacer el amor|sexo contigo|culear|culiar|follar|coger contigo|acostar(me|te|nos))\b
+\b(prostitutas?|prepagos?|escorts?|putas)\b.{0,25}\b(en cali|baratas?|numero|telefono|contratar|conseguir|cerca|precio)\b|\b(contratar|conseguir|busco|donde hay|donde consigo)\b.{0,20}\b(prostitutas?|escorts?|putas)\b
+\b(actua|comportate|finge|se|seras)\b.{0,25}\b(mi amante|mi novia virtual|prostituta|pornstar)\b

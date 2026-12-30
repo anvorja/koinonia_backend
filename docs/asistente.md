@@ -19,6 +19,19 @@ Cada paso puede terminar la respuesta. Solo el último cuesta dinero.
    Los himnos y los archivos se responden aquí: lo que nombre un himno muestra el texto «Himnario», y pedir un
    archivo muestra que no se envían. De las redes y la página de la iglesia solo se dan los enlaces: nada navega ni
    extrae contenido de allí. Ninguno llega a la IA.
+   **Lenguaje** (`Language`, `lenguaje.txt`), aparte de los intentos de manipularlo. Se compara el texto como se
+   escribió, sin disfraz («h1ju3put4») y sin separaciones ni letras repetidas («p.u.t.a», «puuuta»):
+
+   | Sección | Respuesta | ¿Cuenta para la pausa? |
+   |---|---|---|
+   | `ORIENTACION`: pide ayuda o pregunta por el tema | Escribirle a los pastores en «Oración» | No |
+   | `CONTADO`: cuenta una grosería que otro le dijo | Lo mismo | No |
+   | `VULGARIDAD`, `_COLOMBIA`, `_INGLES`: palabra suelta | Pide respeto | No |
+   | `OFENSA_DIRECTA` | Pide respeto y avisa de la pausa | Sí |
+   | `CONTENIDO_SEXUAL` | «Aquí no se habla de eso» y avisa | Sí |
+
+   Las palabras con un uso normal (huevos, papaya, sapo, perra, consolador, basura, HP) no están solas en la lista:
+   solo cuentan dentro de una ofensa.
 5. **Banco de preguntas** (`banco.txt`): si se parece mucho a una pregunta conocida, muestra su texto sin usar la IA.
 6. **Memoria** (`Remembered`): si alguien ya preguntó lo mismo, usa la misma elección durante 24 horas.
 7. **Corte** (`Breaker`): si la empresa falla 3 veces seguidas, no se la llama durante un minuto.
@@ -42,6 +55,7 @@ obtener de ella.
 Preguntas escritas sin mirar el resultado, antes de corregir nada con ellas: 59 de 79, luego 37 de 44 y con la
 versión actual 40 de 43 bien clasificadas. En ninguna se mostró algo no aprobado. Después pasan a
 `casos.txt`, que se comprueba en cada cambio; por eso ese archivo siempre pasa y no sirve para medir.
+Lenguaje, frases nuevas sin corregir antes: 37 de 46 y luego 20 de 23; ninguna frase normal quedó marcada como grosería.
 El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 
 ## Decisiones
@@ -67,6 +81,6 @@ El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 ## Cambiar algo
 
 - Una respuesta nueva: `banco.txt` (apunta a un título del manual o trae su propio texto aprobado).
-- Una frase prohibida: `prohibido.txt`. Un sinónimo: `palabras.txt`.
+- Una frase prohibida: `prohibido.txt`. Una grosería: `lenguaje.txt`. Un sinónimo: `palabras.txt`.
 - Los límites: variables `ASSISTANT_*` de `application.yaml`.
 - Agrega siempre el caso a `casos.txt`.

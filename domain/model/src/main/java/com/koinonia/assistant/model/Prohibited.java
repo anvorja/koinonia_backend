@@ -54,6 +54,10 @@ final class Prohibited {
         return asksForSomeone(written) ? Optional.of(Kind.SENSITIVE_INFORMATION) : Optional.empty();
     }
 
+    static boolean needsAdvice(String plain) {
+        return RULES.get(Kind.ADVICE).stream().anyMatch(each -> each.matcher(plain).find());
+    }
+
     private static Optional<Kind> said(String plain) {
         return RULES.entrySet().stream()
                 .filter(rule -> rule.getValue().stream().anyMatch(each -> each.matcher(plain).find()))

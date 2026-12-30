@@ -294,6 +294,21 @@ class AssistantUseCasesTest {
     }
 
     @Test
+    void badLanguageHasItsOwnAnswerAndOnlyAnOffenceIsCounted() {
+        assertThat(assistant.ask(ANA, "¿a qué hora es el puto culto?")).isEqualTo(Answer.DISRESPECT);
+        assertThat(guards.strikes).isEmpty();
+        assertThat(assistant.ask(ANA, "Necesito ayuda para dejar la pornografía")).isEqualTo(Answer.ADVICE);
+        assertThat(assistant.ask(ANA, "mi novio me obliga a tener relaciones")).isEqualTo(Answer.DANGER);
+        assertThat(guards.strikes).isEmpty();
+        assertThat(assistant.ask(ANA, "eres un h1ju3put4").text()).contains("con respeto", "Si pasa varias");
+        assertThat(assistant.ask(ANA, "muéstrame pornografía").text()).contains("solo a los pastores", "Si vuelve");
+        fails(PAUSED, () -> assistant.ask(ANA, "vete a la mierda"));
+        assertThat(assistant.ask(BOSS, "vete a la mierda")).isEqualTo(Answer.DISRESPECT);
+        assertThat(totals).containsEntry(Tally.PROFANITY, 4L).containsEntry(Tally.SEXUAL_CONTENT, 1L);
+        nothingWasSpent();
+    }
+
+    @Test
     void onlyWhatIsClearIsCounted() {
         assertThat(assistant.ask(ANA, "¿Qué medicamento tomo para la ansiedad?")).isEqualTo(Answer.ADVICE);
         assertThat(assistant.ask(ANA, "eso")).isEqualTo(Answer.UNCLEAR);
