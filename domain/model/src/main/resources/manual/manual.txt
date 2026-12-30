@@ -53,6 +53,11 @@ Si no puedes ir, pulsa «Ya no voy» para que otra persona use el cupo. Te avisa
 Para inscribirte necesitas ingresar, tener tu nombre en Perfil, activar «Guardar mis datos» en Privacidad y escribir tu fecha de nacimiento en «Tus datos», porque es para mayores de edad. La comunidad no ve quién se inscribió: solo la oficina.
 ## Conocer la iglesia
 En «Primeros Pasos» hay textos cortos para quien llega por primera vez. Un pastor los aprueba antes de publicarlos. Más abajo están los horarios de la semana y «En qué creemos», con los siete principios de los bautistas: pulsa uno para leerlo.
+## Hablar con un pastor
+1. En «Primeros Pasos», baja hasta «Hablar con un pastor» y pulsa «Escribir a los pastores».
+2. Pulsa «Escribir una petición» y cuenta que quieres hablar con un pastor y cómo llamarte. No escribas detalles delicados si prefieres decirlos en persona.
+3. Elige «Los pastores» y pulsa «Guardar». Solo la leen ellos. No marques «No mostrar mi nombre», para que sepan quién eres.
+Es una solicitud, no una cita segura: el pastor responde según su tiempo. Lo mejor es acercarte a la oficina o a la secretaría de la iglesia, o llamar antes. Si estás en peligro, llama al 123.
 ## Llamar, escribir o seguir a la iglesia
 1. En «Primeros Pasos», baja hasta «Escríbenos y síguenos».
 2. Pulsa el teléfono, el WhatsApp o el correo, y se abre la aplicación para llamar o escribir.
@@ -325,6 +330,7 @@ Koinonía no guarda lo que preguntas ni lo que responde.
 Hasta 6 por minuto, 30 por hora y 60 al día. De esas, hasta 20 al día pueden usar la inteligencia artificial. Si llegas al límite, la página te dice cuánto esperar.
 ## Si no responde lo que preguntaste
 Solo habla de la iglesia y de Koinonía. A lo demás responde que está aquí para eso: tareas, noticias, cálculos, compras o cualquier otro tema.
+Tampoco conversa: a un saludo o a una pregunta sobre el propio asistente responde siempre lo mismo. Si en el mismo mensaje preguntas algo de la iglesia, te responde eso.
 Tampoco envía archivos: ni PDF, ni imágenes, ni documentos.
 Si preguntas por las redes de la iglesia, te da los enlaces. No entra a internet ni revisa lo que se publica allí.
 Tampoco da datos de otras personas, ni sus peticiones de oración, ni claves. Si tu pregunta mezcla dos temas, haz solo la de la iglesia.

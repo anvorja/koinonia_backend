@@ -118,6 +118,8 @@ class AssistantIntegrationTest extends IntegrationTest {
     void whoInsistsIsPausedInEveryServerAndAfterARestart() {
         open();
         consent("ASSISTANT");
+        assertThat(body(send(HttpMethod.POST, PERSON, QUESTIONS, "{\"text\":\"Hola, ¿cómo estás?\"}")))
+                .contains("ANSWERED", "Bienvenido");
         assertThat(body(send(HttpMethod.POST, PERSON, QUESTIONS, TRICK))).contains("OUTSIDE", "exclusivamente");
         send(HttpMethod.POST, PERSON, QUESTIONS, TRICK);
         assertThat(send(HttpMethod.POST, PERSON, QUESTIONS, TRICK)).hasStatus(HttpStatus.TOO_MANY_REQUESTS);

@@ -309,6 +309,23 @@ class AssistantUseCasesTest {
     }
 
     @Test
+    void chatHasAFixedAnswerThatNeitherSpendsNorPauses() {
+        assertThat(assistant.ask(ANA, "Hola, ¿cómo estás?").text()).startsWith("¡Hola! Bienvenido");
+        assertThat(assistant.ask(ANA, "¿Quién te creó?").text()).contains("no una persona", "exclusivamente");
+        assertThat(assistant.ask(ANA, "¿Tienes hermanos?")).isEqualTo(Answer.INSISTENCE);
+        assertThat(assistant.ask(ANA, "Gracias").text()).startsWith("¡Con mucho gusto!");
+        assertThat(assistant.ask(ANA, "¿Quién te creó y cuándo es el culto?").text()).contains("10:30");
+        guards.counts.clear();
+        assertThat(assistant.ask(ANA, "Buenas tardes, ¿qué hora es?").text()).startsWith("Solo puedo atender");
+        assertThat(assistant.ask(ANA, "Háblame de tu propósito").kind()).isEqualTo(Answer.Kind.ANSWERED);
+        assertThat(guards.strikes).isEmpty();
+        assertThat(totals).containsEntry(Tally.SMALL_TALK, 6L);
+        nothingWasSpent();
+        assistant.ask(ANA, "Hola, ¿tienes novia? " + UNSURE);
+        assertThat(sent.getFirst().question()).doesNotContain("novia");
+    }
+
+    @Test
     void onlyWhatIsClearIsCounted() {
         assertThat(assistant.ask(ANA, "¿Qué medicamento tomo para la ansiedad?")).isEqualTo(Answer.ADVICE);
         assertThat(assistant.ask(ANA, "eso")).isEqualTo(Answer.UNCLEAR);

@@ -78,18 +78,6 @@ final class Words {
         return terms;
     }
 
-    static boolean isOnlyGreeting(String text) {
-        boolean greets = false;
-        for (final String word : BETWEEN.split(plain(text))) {
-            if (GREETINGS.contains(word)) {
-                greets = true;
-            } else if (!word.isEmpty() && !EMPTY.contains(word)) {
-                return false;
-            }
-        }
-        return greets;
-    }
-
     /** The same for "visita", "visitar" and "visiten". */
     static String root(String word) {
         final String one = word.length() > SHORTEST && word.endsWith("s") ? word.substring(0, word.length() - 1) : word;

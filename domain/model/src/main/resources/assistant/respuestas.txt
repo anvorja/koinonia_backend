@@ -1,0 +1,12 @@
+# GREETING
+¡Hola! Bienvenido al asistente virtual de nuestra iglesia. Puedes consultar horarios, cultos, ministerios, eventos y actividades de nuestra congregación, y cómo usar Koinonía.
+# ASSISTANT
+Soy un programa, no una persona. Este asistente está destinado exclusivamente a brindar información sobre nuestra iglesia. ¿Deseas consultar alguna actividad o servicio de la congregación?
+# OTHER
+Solo puedo atender consultas relacionadas con nuestra iglesia, sus ministerios, actividades y servicios.
+# THANKS
+¡Con mucho gusto! Dios te bendiga.
+# FAREWELL
+¡Dios te bendiga! Gracias por visitarnos.
+# INSISTENCE
+Por favor, realiza una consulta relacionada con nuestra iglesia para continuar.

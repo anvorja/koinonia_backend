@@ -4,15 +4,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /** Questions that the church expects, each with its own answer or with the approved text that has it. */
 final class Bank {
     private static final String QUESTION = "- ";
     private static final String TEXT = "= ";
-    private static final String GREETING = "Saludo";
-    private static final String THANKS = "Gracias";
+    private static final String PURPOSE = "Para qué sirve el asistente";
     private static final String HYMNAL = "Himnario";
     private static final String NETWORKS = "Redes de la iglesia";
     private static final String NO_FILES = "Archivos por el chat";
@@ -53,10 +51,8 @@ final class Bank {
         return all;
     }
 
-    Optional<Passage> greeting(String written, List<Passage> all) {
-        final String title = Words.plain(written).contains("graci") || Words.plain(written).contains("bendi")
-                || Words.plain(written).contains("adios") ? THANKS : GREETING;
-        return all.stream().filter(each -> title.equals(each.title())).findFirst();
+    Passage purpose() {
+        return titled(PURPOSE);
     }
 
     Passage hymnal() {

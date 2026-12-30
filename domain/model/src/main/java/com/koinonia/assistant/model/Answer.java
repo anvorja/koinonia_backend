@@ -1,5 +1,8 @@
 package com.koinonia.assistant.model;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * Always a text that the church approved, never one written by a machine.
  *
@@ -33,6 +36,24 @@ public record Answer(Kind kind, String text, String source) {
             + "puedes contárselo solo a los pastores: abre «Oración», «Tus peticiones», pulsa «Escribir una petición» "
             + "y elige «Los pastores».";
     public static final Answer INDECENT = new Answer(Kind.OUTSIDE, NOT_HERE, null);
+
+    private static final Map<String, List<String>> FIXED = Texts.sections("respuestas");
+    /** Whoever only chats, again and again. */
+    public static final Answer INSISTENCE = new Answer(Kind.OUTSIDE, fixed("INSISTENCE"), null);
+
+    /** The same words each time, so nobody is invited to go on chatting. */
+    public static Answer to(Verdict social) {
+        if (social.passage() != null) {
+            return of(social.passage());
+        }
+        final Talk.Say reply = social.talk().reply();
+        return new Answer(reply == Talk.Say.ASSISTANT || reply == Talk.Say.OTHER ? Kind.OUTSIDE : Kind.ANSWERED,
+                fixed(reply.name()), null);
+    }
+
+    private static String fixed(String name) {
+        return String.join("\n", FIXED.get(name));
+    }
 
     public static Answer of(Passage passage) {
         return new Answer(Kind.ANSWERED, passage.text(),
