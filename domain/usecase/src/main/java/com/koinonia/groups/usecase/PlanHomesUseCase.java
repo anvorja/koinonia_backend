@@ -69,7 +69,7 @@ public class PlanHomesUseCase implements HomePlanning {
 
     @Override
     public Homes homes(Slot slot) {
-        final List<HomeOffer> usable = offers.findAll().stream().filter(this::isUsable).toList();
+        final List<HomeOffer> usable = usable();
         final Map<UUID, List<Group>> hosted = hosted();
         final Map<UUID, Identity> names = enter.names(usable.stream().map(HomeOffer::accountId).toList());
         final Map<Boolean, List<HomeOffer>> split = usable.stream().collect(Collectors.partitioningBy(each ->
@@ -83,6 +83,13 @@ public class PlanHomesUseCase implements HomePlanning {
         }).toList(), split.get(false).stream().map(HomeOffer::accountId).toList());
     }
 
+    private List<HomeOffer> usable() {
+        final List<HomeOffer> approved = offers.findAll().stream()
+                .filter(each -> each.status() == HomeOffer.Status.APPROVED && !each.paused()).toList();
+        final Set<UUID> ready = enter.ready(approved.stream().map(HomeOffer::accountId).toList());
+        return approved.stream().filter(each -> ready.contains(each.accountId())).toList();
+    }
+
     private boolean isUsable(HomeOffer offer) {
         return offer.status() == HomeOffer.Status.APPROVED && !offer.paused() && enter.isInCommunity(offer.accountId())
                 && enter.need(offer.accountId()).isEmpty();
@@ -90,7 +97,7 @@ public class PlanHomesUseCase implements HomePlanning {
 
     @Override
     public List<Fit> alternatives(LocalTime time) {
-        final List<HomeOffer> usable = offers.findAll().stream().filter(this::isUsable).toList();
+        final List<HomeOffer> usable = usable();
         final Map<UUID, List<Group>> hosted = hosted();
         return Stream.of(DayOfWeek.values()).flatMap(day -> Stream.of(Rhythm.values()).map(rhythm -> new Fit(day,
                         rhythm, (int) usable.stream().filter(each -> fits(each, new Slot(day, time, rhythm),

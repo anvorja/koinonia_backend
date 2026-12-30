@@ -53,6 +53,15 @@ class JdbcOfficialRecordRepository implements OfficialRecordRepository {
     }
 
     @Override
+    public Map<UUID, OfficialRecord> findByAccounts(Collection<UUID> accountIds) {
+        final Map<UUID, OfficialRecord> found = new HashMap<>();
+        jdbc.sql(SELECT + "WHERE account_id = ANY (:accounts)")
+                .param("accounts", accountIds.toArray(UUID[]::new)).query((row, index) -> found.put(
+                        row.getObject("account_id", UUID.class), toRecord(row, index))).list();
+        return found;
+    }
+
+    @Override
     public Map<UUID, Membership> findMemberships(Collection<UUID> accountIds) {
         final Map<UUID, Membership> found = new HashMap<>();
         jdbc.sql("SELECT account_id, membership FROM people.official_record WHERE account_id = ANY (:accounts)")

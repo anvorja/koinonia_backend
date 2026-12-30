@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** The community looks for who can help. Each person is asked again, through their consents, every time. */
@@ -52,10 +53,13 @@ public class FindTalentsUseCase {
         UUID last = after;
         for (int batch = 0; batch < MAX_BATCHES; batch++) {
             final List<Talent> candidates = talents.search(search, last, BATCH);
+            final List<UUID> unknown = candidates.stream().map(Talent::accountId).distinct()
+                    .filter(each -> !seen.containsKey(each)).toList();
+            final Map<UUID, CommunityMember> visible = visibleTo(caller, unknown);
+            unknown.forEach(each -> seen.put(each, Optional.ofNullable(visible.get(each))));
             for (final Talent talent : candidates) {
                 last = talent.id();
-                final Optional<CommunityMember> owner =
-                        seen.computeIfAbsent(talent.accountId(), id -> visibleTo(caller, id));
+                final Optional<CommunityMember> owner = seen.get(talent.accountId());
                 if (owner.filter(member -> livesIn(member, search.neighborhood())).isPresent()) {
                     found.add(new Found(talent, owner.get()));
                     if (found.size() == PAGE) {
@@ -88,6 +92,13 @@ public class FindTalentsUseCase {
     Optional<CommunityMember> shown(UUID accountId) {
         return consents.given(accountId).contains(Purpose.COMMUNITY_TALENTS) ? profiles.visible(accountId)
                 : Optional.empty();
+    }
+
+    private Map<UUID, CommunityMember> visibleTo(UUID caller, List<UUID> others) {
+        final Map<UUID, Set<Purpose>> given = consents.givenBy(others);
+        final Set<UUID> apart = safeguards.apartFrom(caller, others);
+        return profiles.visibleAmong(others.stream().filter(each -> !each.equals(caller) && !apart.contains(each))
+                .filter(each -> given.get(each).contains(Purpose.COMMUNITY_TALENTS)).toList());
     }
 
     /** Nobody finds themselves here. */

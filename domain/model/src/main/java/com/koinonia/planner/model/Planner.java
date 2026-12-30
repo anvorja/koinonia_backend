@@ -24,9 +24,9 @@ public final class Planner {
     private static final int MANY = 60;
     private static final int PASSES = 12;
     /** Answers that are weighed from each start, fewer when each one takes longer. */
-    private static final int TRIES = 60_000;
+    private static final int TRIES = 24_000;
     private static final int TRIES_MOST = 1500;
-    private static final int TRIES_LEAST = 200;
+    private static final int TRIES_LEAST = 100;
     /** With so few homes, every combination is weighed. */
     private static final int FEW_HOMES = 9;
     private static final int CLOSEST = 5;

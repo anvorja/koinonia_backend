@@ -7,6 +7,7 @@ import com.koinonia.people.model.RecordFacts;
 import com.koinonia.people.model.RecordTotals;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,6 +18,13 @@ public interface OfficialRecordRepository {
 
     /** By account, only of those who have a record. */
     Map<UUID, Membership> findMemberships(Collection<UUID> accountIds);
+
+    /** By account, only of those who have one. */
+    default Map<UUID, OfficialRecord> findByAccounts(Collection<UUID> accountIds) {
+        final Map<UUID, OfficialRecord> found = new HashMap<>();
+        accountIds.forEach(each -> findByAccount(each).ifPresent(record -> found.put(each, record)));
+        return found;
+    }
 
     Optional<OfficialRecord> findById(UUID id);
 

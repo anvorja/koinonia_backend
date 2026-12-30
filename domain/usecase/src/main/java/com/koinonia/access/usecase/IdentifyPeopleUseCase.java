@@ -50,6 +50,12 @@ public class IdentifyPeopleUseCase implements People, Visitors, Community {
     }
 
     @Override
+    public Set<UUID> inCommunity(Collection<UUID> accountIds) {
+        return accounts.findAll(accountIds).stream().filter(Account::canUseCommunity)
+                .filter(each -> !superAdmins.includes(each.subject())).map(Account::id).collect(Collectors.toSet());
+    }
+
+    @Override
     public List<UUID> everyone() {
         final Set<UUID> technical = superAdmins.subjects().stream()
                 .flatMap(subject -> accounts.findBySubject(subject).stream()).map(Account::id)

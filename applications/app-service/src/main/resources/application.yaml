@@ -124,6 +124,9 @@ koinonia:
     group-link: ${CHURCH_GROUP_LINK:}
     # Carpeta de la web con las páginas del himnario. Solo la recibe quien ingresa.
     hymnal-folder: ${HYMNAL_FOLDER:}
+  privacy:
+    # Published policies never change, and each permission of each person looks at them.
+    policies-kept: ${POLICIES_KEPT:30s}
   assistant:
     # Without the key of a company its model cannot be chosen, and the rest works. In AWS the super administrator puts
     # them, in this path. The two below are only for development, without a path.

@@ -2,7 +2,9 @@ package com.koinonia.access;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Public API of the access module: who is asking, and who the others are. */
 public interface People {
@@ -16,4 +18,9 @@ public interface People {
 
     /** Active and verified, so they belong to the community. */
     boolean isInCommunity(UUID accountId);
+
+    /** Of these people, those who belong. */
+    default Set<UUID> inCommunity(Collection<UUID> accountIds) {
+        return accountIds.stream().filter(this::isInCommunity).collect(Collectors.toSet());
+    }
 }
