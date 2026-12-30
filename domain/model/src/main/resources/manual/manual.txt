@@ -1142,12 +1142,12 @@ Respeta siempre lo que la persona escribió. Si dice «Primero hablen con la per
 1. En la web, en «Administración», abre «Roles y grupos» y entra a «Planificar grupos». En la versión más reciente de la app, abre «Perfil», «Administración», «Planificar grupos».
 2. Elige qué quieres lograr: «Abrir un grupo nuevo», «Repartir a quienes esperan» o «Ver dónde faltan casas».
 3. Elige el día, la hora y cada cuánto se reunirían, y pulsa «Buscar».
-4. Lee las opciones. Cada casa dice cuántas personas podrían llegar, qué tan lejos les queda y por qué se sugiere. Las distancias son en línea recta.
+4. Lee las opciones. Cada casa dice cuántas personas podrían llegar, qué tan lejos les queda y por qué se sugiere. Las distancias son en línea recta. Si pocas casas sirven ese día, ves otros días con más casas: toca uno para probarlo.
 5. En la casa que elijas, pulsa «Preparar este grupo», escribe el nombre y el código de quien lo lideraría. Pregúntale antes si acepta.
 Primero le preguntamos a quien ofreció la casa. Si acepta, el grupo te llega a «Propuestas de grupos» para aprobarlo. Al aprobarlo, quienes esperan cerca reciben un aviso y deciden si piden ingreso.
 Solo ves cantidades: nunca quiénes esperan ni dónde viven. Si son menos de 5, tampoco ves el número.
 ## Buscar casas en un barrio
-En «Ver dónde faltan casas», pulsa «Invitar a ofrecer casas». La comunidad lee la invitación en «Grupos en hogares» durante 30 días. No se nombra a nadie, y quien no quiera no tiene que responder.
+En «Ver dónde faltan casas», pulsa «Invitar a ofrecer casas». Los adultos que no han ofrecido su casa reciben un aviso, una sola vez por barrio, y la invitación queda en «Grupos en hogares» durante 30 días. No se nombra a nadie, y quien no quiera no tiene que responder.
 ## Cambiar el líder
 1. En «Propuestas de grupos», baja hasta «Grupos de la iglesia».
 2. En el grupo, pulsa «Cambiar líder» y escribe el código de la persona. Está en su perfil.

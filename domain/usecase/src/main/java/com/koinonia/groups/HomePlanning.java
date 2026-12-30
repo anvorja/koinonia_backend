@@ -31,10 +31,19 @@ public interface HomePlanning {
     /** Tells them that there is one near, once in a while. @return how many were told */
     int tell(Collection<UUID> seekers, UUID groupId);
 
+    /** On which other days that hour works, first where there are more homes. */
+    List<Fit> alternatives(LocalTime time);
+
+    /** Of these people, the adults who offer no home. */
+    List<UUID> mayBeInvited(Collection<UUID> accounts);
+
     /** Whether who asks offers their home already. */
     boolean offers(String subject);
 
     record Slot(DayOfWeek day, LocalTime time, Rhythm rhythm) {
+    }
+
+    record Fit(DayOfWeek day, Rhythm rhythm, int homes) {
     }
 
     record Needs(boolean near, boolean stepFree) {

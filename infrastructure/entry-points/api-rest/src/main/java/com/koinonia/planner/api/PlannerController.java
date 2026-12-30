@@ -117,10 +117,11 @@ class PlannerController {
 
     /** Each number of people is {@code null} when it is small. */
     record PlanResponse(boolean decides, int minimum, Integer waiting, Integer unplaced, int offered, int fit,
-                        List<OptionResponse> options, List<PlanGroupsUseCase.Zone> zones, Integer scattered) {
+                        List<HomePlanning.Fit> others, List<OptionResponse> options,
+                        List<PlanGroupsUseCase.Zone> zones, Integer scattered) {
         static PlanResponse of(PlanGroupsUseCase.Result result) {
             return new PlanResponse(result.decides(), Headcount.SHOWN_FROM, result.waiting().number(),
-                    result.unplaced().number(), result.offered(), result.fit(),
+                    result.unplaced().number(), result.offered(), result.fit(), result.others(),
                     result.options().stream().map(OptionResponse::of).toList(), result.zones(),
                     result.scattered().number());
         }
