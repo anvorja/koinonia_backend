@@ -32,7 +32,8 @@ class PersonalDataIntegrationTest extends IntegrationTest {
 
     @BeforeEach
     void onlyTheSample() {
-        jdbc.sql("TRUNCATE privacy.consent_event, people.personal_data, people.data_request, people.record_access")
+        jdbc.sql("TRUNCATE privacy.consent_event, people.personal_data, people.data_request, people.record_access, "
+                + "notices.notice")
                 .update();
         jdbc.sql("DELETE FROM privacy.policy WHERE title = 'Nueva'").update();
         jdbc.sql("DELETE FROM people.official_record_change WHERE version > 1").update();
@@ -143,6 +144,8 @@ class PersonalDataIntegrationTest extends IntegrationTest {
         final String accepted = "{\"accepted\":true,\"answer\":\"Corregida con el acta\"}";
         assertThat(send(HttpMethod.POST, SECRETARY, answer, accepted)).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(send(HttpMethod.POST, SECRETARY, answer, accepted)).hasStatus(HttpStatus.CONFLICT);
+        assertThat(get(MEMBER, "/me/notices")).bodyJson().isLenientlyEqualTo("""
+                {"unread":2,"notices":[{"kind":"DATA_ANSWERED"},{"kind":"DATA_CHANGED"}]}""");
         assertThat(get(MEMBER, "/me/data")).bodyJson().isLenientlyEqualTo("""
                 {"official":{"baptizedOn":"2018-12-02"},
                  "requests":[{"status":"ACCEPTED","answer":"Corregida con el acta"}]}""");

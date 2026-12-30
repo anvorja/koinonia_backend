@@ -15,7 +15,7 @@ Inicio muestra lo más cercano y los avisos que esperan tu respuesta. Primeros P
 En un computador, el menú está a la izquierda y se hace angosto con «Contraer el menú», abajo. Para llegar rápido a cualquier parte, pulsa «Buscar una sección», arriba, o las teclas Ctrl y K, y escribe su nombre.
 «Perfil» se abre al tocar tu nombre, arriba a la derecha. Ahí mismo cambias la apariencia, abres este manual y cierras la sesión. En una pantalla pequeña, «Perfil» está abajo, en la barra.
 ## Tus avisos
-La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas, la respuesta a tu verificación, novedades de tus peticiones de oración y cambios en los encuentros en los que te inscribiste. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
+La campana de arriba muestra cuántos avisos no has leído: solicitudes de contacto y de familia, invitaciones a un hogar, visitas asignadas, la respuesta a tu verificación, los cambios en tus datos, novedades de tus peticiones de oración y cambios en los encuentros en los que te inscribiste. Nunca dicen de quién se trata: ábrelos para verlo. Se borran a los 90 días.
 En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos todos en ese celular, pulsa «Desactivar en este celular».
 Para elegir cuáles llegan, abre la campana y pulsa «Elegir qué avisos llegan al celular». Apaga los temas que no quieres recibir, por ejemplo Oración o Voluntariado. La campana los sigue mostrando todos. Tu elección vale para todos tus celulares, y puedes cambiarla también desde la web.
 Mientras tengas los avisos activos, algunos llegan siempre: los de tu cuenta, las denuncias urgentes, las visitas, el acompañamiento en casa y los cambios en un encuentro o un viaje al que vas.
@@ -82,7 +82,7 @@ En «Perfil», «Privacidad», cada permiso se activa por separado. Puedes usar 
 - Aparecer en Cerca de Ti: te encuentran quienes viven cerca.
 Tu teléfono, tu dirección exacta y tu fecha de nacimiento nunca se muestran a la comunidad.
 ## Cambiar o corregir tus datos
-En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». La respuesta aparece ahí mismo.
+En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». Cuando la oficina cambie tu ficha o te responda, te llega un aviso a la campana, y al celular si activaste los avisos. Tócalo para ver tus datos y la respuesta.
 ## Borrar tus datos
 Si desactivas «Guardar mis datos», se borran lo que escribiste, tus peticiones de oración, tus talentos, tus contactos, tus parentescos, tu lugar en el hogar, tu dirección, tu punto en el mapa y lo que donaste, pediste o prestaste, y se apagan los demás permisos. Un préstamo sin devolver se borra cuando se cierre. La ficha oficial de la iglesia no se borra así: pídelo en «Pedir un cambio». Ahí también puedes pedir que borren tu cuenta.
 
@@ -766,7 +766,7 @@ Abre solo las fichas que necesites: cada consulta queda registrada. No compartas
 
 # Responder a las personas | PASTOR, SECRETARY
 ## Solicitudes sobre datos
-En «Solicitudes sobre datos» están las correcciones y los borrados que piden las personas. Aceptar no cambia la ficha: haz primero el cambio y después responde. La persona lee lo que escribas.
+En «Solicitudes sobre datos» están las correcciones y los borrados que piden las personas. Aceptar no cambia la ficha: haz primero el cambio y después responde. La persona recibe un aviso con el cambio y otro con tu respuesta, y lee lo que escribas. También se le avisa si cambias su ficha sin que lo haya pedido.
 ## Profesiones por comprobar
 Pide ver el diploma o la tarjeta profesional. Escribe cuál es y quién lo expidió, sin el número. No guardes copia. Si no se pudo, escribe el motivo: la persona lo lee.
 ## Representantes de menores

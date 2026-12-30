@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
 import com.koinonia.people.model.Baptism;
 import com.koinonia.people.model.CommunityProfile.Visibility;
 import com.koinonia.people.model.DataRequest;
@@ -56,6 +58,7 @@ class PersonalDataUseCasesTest {
     private final InMemoryRecords records = new InMemoryRecords();
     private final InMemoryDeclarations declarations = new InMemoryDeclarations();
     private final Requests requests = new Requests();
+    private final SentNotices notices = new SentNotices();
     private final UnitOfWork direct = new Direct();
     private final CheckConsentsUseCase consents = new CheckConsentsUseCase(events, () -> policies);
     private final DecidePrivacyUseCase privacy = new DecidePrivacyUseCase(people, events, consents,
@@ -66,7 +69,8 @@ class PersonalDataUseCasesTest {
     private final ManageOwnDataUseCase own = new ManageOwnDataUseCase(people, consents, written, records, requests,
             profiles, direct, clock);
     private final KeepRecordsUseCase office =
-            new KeepRecordsUseCase(people, consents, written, records, declarations, requests, direct, clock);
+            new KeepRecordsUseCase(people, consents, written, records, declarations, requests, notices, direct,
+                    clock);
     private final KeepMinorsUseCase minors = new KeepMinorsUseCase(consents, written, records, clock);
     private final UUID ana = people.add("ana").id();
     private final UUID secretary = people.add("secretary").id();
@@ -202,6 +206,26 @@ class PersonalDataUseCasesTest {
         office.save("secretary", ana, facts(LocalDate.of(2012, 1, 1)), 0, "Registro civil");
         assertRejected("UNDERAGE", () -> own.save("ana", null, null, null, ADULT, null));
         assertThat(written.byAccount).isEmpty();
+    }
+
+    @Test
+    void thePersonIsToldWhenTheirRecordChangesAndWhenTheyAreAnswered() {
+        final SentNotices.Sent changed = new SentNotices.Sent(NoticeKind.DATA_CHANGED, ana);
+        office.save("secretary", ana, facts(ADULT), 0, "Acta de bautismo");
+        assertThat(notices.all()).containsExactly(changed);
+        office.save("secretary", ana, facts(ADULT), 1, "Lo mismo otra vez");
+        assertRejected("RECORD_CHANGED", () -> office.save("secretary", ana, facts(ADULT.plusDays(1)), 1, "Tarde"));
+        assertThat(notices.all()).hasSize(1);
+        final UUID nobody = office.create("secretary", facts(ADULT.plusDays(9)), "Sin cuenta", true);
+        office.saveRecord("secretary", nobody, facts(ADULT.plusDays(8)), 1, "Corrección");
+        assertThat(notices.all()).hasSize(1);
+        final DataRequest request = own.ask("ana", DataRequest.Kind.CORRECTION, "Mi fecha está mal");
+        office.resolve("secretary", request.id(), false, "El acta dice otra cosa");
+        assertThat(notices.all()).containsExactly(changed, new SentNotices.Sent(NoticeKind.DATA_ANSWERED, ana));
+        requests.answeredMeanwhile = true;
+        final DataRequest late = own.ask("ana", DataRequest.Kind.CORRECTION, "Mi nombre");
+        assertRejected("REQUEST_ALREADY_RESOLVED", () -> office.resolve("secretary", late.id(), true, "Aceptada"));
+        assertThat(notices.all()).hasSize(2);
     }
 
     @Test
