@@ -534,8 +534,8 @@ Deja de verse en ese momento. Quien la escribió recibe un aviso con el motivo y
 Abre «Cerca de Ti». El mapa muestra a todos los que aceptaron aparecer, con su nombre y su barrio, y puedes buscar en la lista. Ves el mismo punto aproximado que ven los demás, nunca la casa ni la dirección. Para saber cuántas personas hay por barrio, abre «Cobertura por barrios».
 ## Contar cuántas personas hay cerca de un punto
 1. En «Cerca de Ti», pulsa «Alrededor de un punto».
-2. Toca cualquier lugar del mapa. También puedes moverlo y pulsar «Poner el punto en el centro».
-3. Elige la distancia, entre 100 metros y 5 kilómetros. Ves cuántas personas hay y la lista, de la más cercana a la más lejana.
+2. Toca cualquier lugar del mapa. En la web también puedes moverlo y pulsar «Poner el punto en el centro».
+3. Elige la distancia, entre 100 metros y 5 kilómetros. Encima del mapa ves cuántas personas hay, y debajo la lista, de la más cercana a la más lejana.
 4. Para mirar otra zona, toca otro lugar. El punto no se guarda y no es tu ubicación.
 Como cada persona se ve en un punto aproximado, a 100 metros la cuenta puede variar un poco.
 ## Decidir quién sabe cuál es tu cuenta
