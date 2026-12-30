@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -67,6 +68,12 @@ class AssistantAdminController {
         keys.remove(principal.getName(), body.model());
     }
 
+    @GetMapping("/balance")
+    ResponseEntity<BalanceResponse> balance(Principal principal, @RequestParam(required = false) AssistantModel model) {
+        return AssistantController.secret(
+                new BalanceResponse(manage.balance(principal.getName(), model).orElse(null)));
+    }
+
     @GetMapping("/requests")
     ResponseEntity<List<RequestResponse>> requests(Principal principal) {
         final AskPersonUseCase.Desk desk = person.desk(principal.getName());
@@ -93,6 +100,10 @@ class AssistantAdminController {
         public String toString() {
             return "KeyBody[" + model + "]";
         }
+    }
+
+    /** @param balance as the company writes it; {@code null} when it never says it */
+    record BalanceResponse(String balance) {
     }
 
     record RemovalBody(AssistantModel model) {

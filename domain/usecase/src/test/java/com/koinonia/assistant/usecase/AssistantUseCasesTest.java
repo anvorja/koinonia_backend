@@ -79,6 +79,7 @@ class AssistantUseCasesTest {
     private String policy = "Política\n\nAsistente\nLas preguntas van a una empresa.";
     private boolean community = true;
     private LanguageModel.Check check = LanguageModel.Check.KNOWN;
+    private Optional<String> balance = Optional.of("4.20 USD");
     private int questions;
     private AskAssistantUseCase assistant;
     private ManageAssistantUseCase manage;
@@ -125,7 +126,7 @@ class AssistantUseCasesTest {
             case "check" -> check;
             case "use" -> keys.add((AssistantModel) given[0]);
             case "forget" -> keys.remove(given[0]);
-            case "balance" -> given[0] == AssistantModel.DEEPSEEK_FLASH ? Optional.of("4.20 USD") : Optional.empty();
+            case "balance" -> given[0] == AssistantModel.DEEPSEEK_FLASH ? balance : Optional.empty();
             default -> {
                 assertThat(spent).as("reserved before asking").hasSizeGreaterThan(sent.size());
                 sent.add((Prompt) given[1]);
@@ -202,6 +203,20 @@ class AssistantUseCasesTest {
         keys.clear();
         assertThat(assistant.need(BOSS)).isEqualTo(AskAssistantUseCase.Need.CLOSED);
         assertThat(sent).isEmpty();
+    }
+
+    @Test
+    void theBalanceIsAskedForAnyCompanyWithAKey() {
+        keys.clear();
+        final AssistantModel other = AssistantModel.DEEPSEEK_FLASH;
+        fails("NOT_FOUND", () -> manage.balance(ANA, other));
+        fails(INVALID, () -> manage.balance(BOSS, null));
+        fails(NOT_READY, () -> manage.balance(BOSS, other));
+        keys.addAll(List.of(AssistantModel.values()));
+        assertThat(manage.balance(BOSS, other)).contains("4.20 USD");
+        assertThat(manage.balance(BOSS, AssistantModel.CLAUDE_HAIKU)).isEmpty();
+        balance = Optional.empty();
+        fails(UNAVAILABLE, () -> manage.balance(BOSS, other));
     }
 
     @Test

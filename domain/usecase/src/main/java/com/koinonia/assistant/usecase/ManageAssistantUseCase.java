@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Who answers, how much it may cost and how much it has cost. Only for the super administrator. */
@@ -65,6 +66,22 @@ public class ManageAssistantUseCase {
     private Option option(AssistantModel model, KeyChange change) {
         final boolean ready = models.isReady(model);
         return new Option(model, ready, models.balance(model).orElse(null), ready ? change : null);
+    }
+
+    /** Asked at this moment, for any company with a key, also when another one answers. Empty when it never says it. */
+    public Optional<String> balance(String subject, AssistantModel model) {
+        supervision.check(subject);
+        if (model == null) {
+            throw AssistantException.invalid("Elige una empresa.");
+        }
+        if (!models.isReady(model)) {
+            throw AssistantException.notReady("Falta la clave de " + model.company() + ".");
+        }
+        final Optional<String> balance = models.balance(model);
+        if (balance.isEmpty() && model.tellsBalance()) {
+            throw AssistantException.unavailable(model.company() + " no respondió. Intenta de nuevo en unos minutos.");
+        }
+        return balance;
     }
 
     public void change(String subject, boolean open, AssistantModel model, int dollars, int version) {
