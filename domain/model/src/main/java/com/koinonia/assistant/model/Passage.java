@@ -22,6 +22,11 @@ public record Passage(String id, String title, String source, String text, List<
         return kind + ": " + place + " / " + title;
     }
 
+    /** Of the same chapter. */
+    boolean hasSamePlace(Passage other) {
+        return id.startsWith(other.id.substring(0, other.id.indexOf(" / ")) + " / ");
+    }
+
     Passage with(List<String> more) {
         return new Passage(id, title, source, text, more);
     }

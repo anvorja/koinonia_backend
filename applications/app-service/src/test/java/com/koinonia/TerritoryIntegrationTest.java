@@ -41,6 +41,8 @@ class TerritoryIntegrationTest extends IntegrationTest {
                 "{\"birthDate\":\"1990-05-14\",\"neighborhood\":\"san antonio\"}")).hasStatusOk();
         assertThat(get(MEMBER, INTEREST)).bodyText().isEqualTo("{\"since\":null,\"near\":false,\"stepFree\":false}");
         assertThat(send(HttpMethod.PUT, MEMBER, INTEREST, "")).hasStatusOk().bodyText().contains("20");
+        // The application of before sends an empty object.
+        assertThat(send(HttpMethod.PUT, MEMBER, INTEREST, "{}")).hasStatusOk();
         assertThat(send(HttpMethod.PUT, MEMBER, INTEREST, "{\"near\":true,\"stepFree\":true}")).bodyText()
                 .contains("\"near\":true", "\"stepFree\":true");
         assertThat(get(MEMBER, "/me/area")).bodyText().contains("AREA", "San Antonio");

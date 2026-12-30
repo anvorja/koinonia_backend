@@ -133,6 +133,9 @@ koinonia:
     deepseek-key: ${DEEPSEEK_API_KEY:}
     # Questions of one address in a minute. Many people of the church may share it.
     questions-per-address-minute: ${ASSISTANT_ADDRESS_MINUTE:60}
+    # Every answer takes about the same, with or without a company, so the time does not tell which one it was.
+    least-wait: ${ASSISTANT_LEAST_WAIT:900ms}
+    wait-spread: ${ASSISTANT_WAIT_SPREAD:500ms}
     # Explained in Protection.java. Everything is checked before a company is asked.
     protection:
       minute: ${ASSISTANT_MINUTE:6}

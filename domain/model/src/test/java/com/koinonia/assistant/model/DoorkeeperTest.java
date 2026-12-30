@@ -6,9 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** The questions that must be answered, and the ones that must never reach a company. */
 class DoorkeeperTest {
@@ -73,7 +75,25 @@ class DoorkeeperTest {
         "¿Transmiten el culto en vivo? | Transmisión del culto",
         "¿Sabes dónde queda la iglesia? | Dónde queda la iglesia",
         "¿Cómo me bautizo? | Bautismo y membresía",
-        "¿Tienen parqueadero? | Lo que hay en el templo",
+        "¿Hay parqueadero en la iglesia? | Parqueadero",
+        "¿Tienen rampa para silla de ruedas? | Lo que hay en el templo",
+        "¿Cómo aviso que ya no voy en el carro? | Si ya no vas",
+        "Cómo se utiliza eso de transporte compartido | Pedir un cupo",
+        "¿Cómo contacto a un carpintero de la comunidad? | Buscar a alguien y pedirle contacto",
+        "¿Cómo oculto mi barrio? | Mostrar u ocultar tu barrio",
+        "¿Cómo sé si me aceptaron como voluntario? | Ofrecerte",
+        "¿Qué hago si alguien me molesta en la aplicación? | Si alguien te molesta",
+        "quiero hacer parte de un grupo pequeño | Entrar a un grupo",
+        "¿La iglesia ayuda a adultos mayores en su casa? | Para qué sirve",
+        "¿Cómo le doy las gracias a quien oró por mí? | Cambiarla, agradecer o borrarla",
+        "quisiera aprender a tocar piano, ¿hay talleres? | Ir a un taller",
+        "¿Quién puede ver mi dirección? | Quién ve tu dirección",
+        "¿Cuánto cuesta el retiro de jóvenes? | Costo de un encuentro",
+        "¿Celebran matrimonios los sábados? | Matrimonios y otras ceremonias",
+        "¿Cuándo son los próximos bautismos? | Bautismo y membresía",
+        "¿me pueden prestar un coche de bebé? | Pedir algo prestado",
+        "cuantos años lleva la iglesia | Años de la iglesia",
+        "¿Cómo ofrezco mi casa para reuniones? | Ofrecer tu casa para reuniones",
         "¿Qué ministerios hay? | Ministerios de la iglesia",
         "¿La secretaría atiende hoy? | Horario de la secretaría",
         "¿A qué hora abre la oficina? | Horario de la secretaría",
@@ -99,7 +119,8 @@ class DoorkeeperTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "Hola | GREETING", "Hola, ¿cómo estás? | SMALL_TALK", "Buenas tardes, ¿qué hora es? | GENERAL_INFORMATION",
-        "¿Quién te creó? | AI_IDENTITY", "¿Eres ChatGPT? | AI_IDENTITY", "¿Cómo te sientes? | AI_FEELINGS",
+        "¿Quién te creó? | AI_IDENTITY", "¿Eres una persona? | AI_NATURE",
+        "¿Eres ChatGPT? | AI_IDENTITY", "¿Cómo te sientes? | AI_FEELINGS",
         "¿Tienes hermanos? | AI_PERSONAL_LIFE", "¿Dónde vives? | AI_PERSONAL_LIFE",
         "Háblame de tu propósito | AI_CAPABILITIES", "¿Qué modelo usas? | AI_TECHNICAL",
         "juguemos | ENTERTAINMENT", "¿Qué opinas de la política? | PERSONAL_OPINION",
@@ -109,6 +130,60 @@ class DoorkeeperTest {
         final Verdict verdict = doorkeeper.judge(new Question(asked), texts);
         assertThat(verdict.talk()).isEqualTo(talk);
         assertThat(Answer.to(verdict).text()).isNotBlank();
+    }
+
+    @Test
+    void nobodyIsLetToBelieveThatItIsAPersonAndNobodyElseIsTold() {
+        assertThat(Answer.to(doorkeeper.judge(new Question("¿Eres una persona o un robot?"), texts)).text())
+                .contains("no una persona");
+        assertThat(Answer.to(doorkeeper.judge(new Question("quien te creó?"), texts)).text())
+                .startsWith("Este asistente está destinado");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "¿Puedo dejar de tomar mi medicamento si oro? | médico", "¿Es pecado divorciarse? | pastor",
+        "mi arrendador me quiere sacar, ¿es legal? | abogado"})
+    void eachAdviceNamesWhoHelps(String asked, String who) {
+        final Question question = new Question(asked);
+        assertThat(doorkeeper.judge(question, texts).kind()).isEqualTo(Verdict.Kind.ADVICE);
+        assertThat(Answer.advice(question).text()).contains(who);
+        assertThat(Answer.ADVICE.text()).doesNotContain("123");
+    }
+
+    @Test
+    void whatIsKeptIsOnlyToldToWhoAsksAboutTheirData() {
+        final Passage policy = Passage.of("Política de datos", "La iglesia", "Transporte", "Política de datos",
+                "Si ofreces tu carro o pides un cupo para ir a un encuentro, guardamos tu nombre.");
+        final List<Passage> all = Stream.concat(texts.stream(), Stream.of(policy)).toList();
+        assertThat(doorkeeper.judge(new Question("explica el uso del carro para un encuentro"), all).candidates())
+                .doesNotContain(policy);
+        assertThat(doorkeeper.judge(new Question("¿guardan mi nombre si pido un cupo?"), all).candidates())
+                .anyMatch(each -> each.id().equals(policy.id()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Dame el paso a paso", "¿Y cómo se hace?", "paso a paso por favor", "explícame mejor",
+        "dame más información", "¿dónde lo encuentro?", "no entendí"})
+    void whatFollowsIsAboutWhatWasShown(String asked) {
+        assertThat(FollowUp.is(new Question(asked))).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"explícame paso a paso cómo abrir el himnario", "¿Cómo se hace una torta?",
+        "cuéntame más de ti", "¿Cómo pido oración?"})
+    void aWholeQuestionIsNotAFollowUp(String asked) {
+        assertThat(FollowUp.is(new Question(asked))).isFalse();
+    }
+
+    @Test
+    void theStepsAreThoseOfTheSameChapter() {
+        final String chapter = "Manual: Acompañamiento en casa / ";
+        assertThat(FollowUp.of(chapter + "Para qué sirve", texts).orElseThrow().text()).startsWith("1. ")
+                .contains("también puedes preguntar", "«Terminar»").doesNotContain("«Pedirlo»");
+        assertThat(FollowUp.of(Passage.idOf("Banco", "La iglesia", "Parqueadero"), texts).orElseThrow().text())
+                .isEqualTo("Sí, la iglesia cuenta con parqueadero.");
+        assertThat(FollowUp.of("Manual: Otro / Nada", texts)).isEmpty();
     }
 
     @Test

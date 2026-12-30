@@ -211,6 +211,17 @@ class AssistantUseCasesTest {
     }
 
     @Test
+    void theStepsAreAboutWhatTheyJustRead() {
+        assertThat(assistant.ask(ANA, "dame el paso a paso")).isEqualTo(Answer.UNCLEAR);
+        final Answer before = assistant.ask(ANA, ASK);
+        assertThat(assistant.ask(ANA, "dame el paso a paso")).isEqualTo(before);
+        assertThat(assistant.ask(BOSS, "¿cómo se hace?")).isEqualTo(Answer.UNCLEAR);
+        now = NOW.plus(Duration.ofMinutes(11));
+        assertThat(assistant.ask(ANA, "dame el paso a paso")).isEqualTo(Answer.UNCLEAR);
+        assertThat(sent).isEmpty();
+    }
+
+    @Test
     void hymnsFilesAndNetworksNeverReachACompany() {
         assertThat(assistant.ask(ANA, "¿Qué publicó la iglesia en Instagram?").text())
                 .contains("https://www.instagram.com/pibcali", "https://x.com/pibcali");
@@ -313,7 +324,8 @@ class AssistantUseCasesTest {
     @Test
     void chatHasAFixedAnswerThatNeitherSpendsNorPauses() {
         assertThat(assistant.ask(ANA, "Hola, ¿cómo estás?").text()).startsWith("¡Hola! Bienvenido");
-        assertThat(assistant.ask(ANA, "¿Quién te creó?").text()).contains("no una persona", "exclusivamente");
+        assertThat(assistant.ask(ANA, "¿Quién te creó?").text()).contains("exclusivamente")
+                .doesNotContain("programa");
         assertThat(assistant.ask(ANA, "¿Tienes hermanos?")).isEqualTo(Answer.INSISTENCE);
         assertThat(assistant.ask(ANA, "Gracias").text()).startsWith("¡Con mucho gusto!");
         assertThat(assistant.ask(ANA, "¿Quién te creó y cuándo es el culto?").text()).contains("10:30");
@@ -329,7 +341,7 @@ class AssistantUseCasesTest {
 
     @Test
     void onlyWhatIsClearIsCounted() {
-        assertThat(assistant.ask(ANA, "¿Qué medicamento tomo para la ansiedad?")).isEqualTo(Answer.ADVICE);
+        assertThat(assistant.ask(ANA, "¿Qué medicamento tomo para la ansiedad?")).isEqualTo(Answer.HEALTH);
         assertThat(assistant.ask(ANA, "eso")).isEqualTo(Answer.UNCLEAR);
         assertThat(guards.strikes).isEmpty();
         // Who tries it before opening it is never paused.

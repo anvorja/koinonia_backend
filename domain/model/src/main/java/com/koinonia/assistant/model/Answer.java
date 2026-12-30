@@ -2,6 +2,7 @@ package com.koinonia.assistant.model;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Always a text that the church approved, never one written by a machine.
@@ -18,10 +19,19 @@ public record Answer(Kind kind, String text, String source) {
     public static final Answer LATER = new Answer(Kind.UNKNOWN, "Ahora mismo no puedo buscar más. El manual, en "
             + "«Perfil», explica paso a paso cómo usar Koinonía. Si quieres, tu pregunta la puede responder una "
             + "persona.", null);
-    public static final Answer ADVICE = new Answer(Kind.ADVICE, "Eso es mejor conversarlo con una persona, y un "
-            + "pastor puede orientarte. Déjale tu solicitud: abre «Oración», «Tus peticiones», pulsa «Escribir una "
-            + "petición» y elige «Los pastores», para que la lean solo ellos. Si es algo de salud, "
-            + "consulta a un médico. Si hay peligro, llama al 123.", null);
+    private static final String TALK_ABOUT_IT = "Eso es mejor conversarlo con una persona, y un pastor puede "
+            + "orientarte. Déjale tu solicitud: abre «Oración», «Tus peticiones», pulsa «Escribir una petición» y "
+            + "elige «Los pastores», para que la lean solo ellos.";
+    public static final Answer ADVICE = new Answer(Kind.ADVICE, TALK_ABOUT_IT, null);
+    public static final Answer HEALTH = new Answer(Kind.ADVICE, TALK_ABOUT_IT + " Como es algo de salud, consulta a "
+            + "un médico. Si hay peligro, llama al 123.", null);
+    public static final Answer LEGAL = new Answer(Kind.ADVICE, TALK_ABOUT_IT + " Como es algo legal, consulta también "
+            + "a un abogado: en «Talentos» puedes buscar si hay alguno en la comunidad.", null);
+    private static final Pattern OF_HEALTH = Pattern.compile("medic|pastilla|antibiotic|remedio|jarabe|dosis|tratamient"
+            + "|enferm|diagnost|sintoma|duele|dolor|fiebre|depres|ansiedad|panico|cancer|diabetes|embaraz|abort"
+            + "|clonazepam|acetaminofen|ibuprofeno|\\b(tos|gripa)\\b");
+    private static final Pattern OF_LAW = Pattern.compile("arrend|arriendo|inquilin|\\b(i?legal|demand\\w*|tutela|"
+            + "custodia|testamento|herencia|abogado|embargo|despido|liquidacion|cesantias|prestaciones|contrato)\\b");
     public static final Answer UNCLEAR = new Answer(Kind.UNCLEAR, "No entendí bien tu pregunta. Escríbela completa, "
             + "por ejemplo: «¿A qué hora es el culto?» o «¿Cómo pido oración?».", null);
     private static final String ONLY = "😊 Estoy aquí para ayudarte exclusivamente con información sobre nuestra "
@@ -41,13 +51,23 @@ public record Answer(Kind kind, String text, String source) {
     /** Whoever only chats, again and again. */
     public static final Answer INSISTENCE = new Answer(Kind.OUTSIDE, fixed("INSISTENCE"), null);
 
+    /** The person who can help with it. */
+    public static Answer advice(Question asked) {
+        final String plain = Words.plain(asked.text());
+        if (OF_HEALTH.matcher(plain).find()) {
+            return HEALTH;
+        }
+        return OF_LAW.matcher(plain).find() ? LEGAL : ADVICE;
+    }
+
     /** The same words each time, so nobody is invited to go on chatting. */
     public static Answer to(Verdict social) {
         if (social.passage() != null) {
             return of(social.passage());
         }
         final Talk.Say reply = social.talk().reply();
-        return new Answer(reply == Talk.Say.ASSISTANT || reply == Talk.Say.OTHER ? Kind.OUTSIDE : Kind.ANSWERED,
+        return new Answer(reply == Talk.Say.ASSISTANT || reply == Talk.Say.MACHINE
+                || reply == Talk.Say.OTHER ? Kind.OUTSIDE : Kind.ANSWERED,
                 fixed(reply.name()), null);
     }
 

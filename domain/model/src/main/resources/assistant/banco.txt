@@ -4,8 +4,7 @@
 - ¿Para qué sirve el asistente?
 - ¿Qué te puedo preguntar?
 - ¿Quién eres?
-- ¿Eres una persona o un robot?
-= Soy el asistente de Koinonía, un programa y no una persona. Te muestro textos que la iglesia ya aprobó sobre sus horarios, actividades y servicios, y sobre cómo usar la aplicación. No tengo datos de nadie.
+= Soy el asistente de Koinonía. Te muestro textos que la iglesia ya aprobó sobre sus horarios, actividades y servicios, y sobre cómo usar la aplicación. No tengo datos de nadie.
 # Horario del culto
 - ¿Me dices la hora del culto?
 - ¿Qué horario tienen los domingos?
@@ -115,7 +114,6 @@
 = YouTube: https://www.youtube.com/c/PrimeraIglesiaBautistadeCali
 = X: https://x.com/pibcali
 = Página web: https://pibcali.com/
-= Por aquí solo doy los enlaces. No reviso ni copio lo que se publica allí.
 # Contacto de la iglesia
 - ¿Tienes el número de la iglesia?
 - quiero hablar con alguien de la iglesia
@@ -219,9 +217,14 @@
 - ¿Puedo ir en jeans?
 - ¿Hay que ir formal?
 = Aquí no tengo una norma de vestimenta aprobada por la iglesia. Si quieres confirmarlo, pregúntalo a una persona de la iglesia.
-# Lo que hay en el templo
+# Parqueadero
 - ¿Tienen parqueadero?
+- ¿Hay parqueadero en la iglesia?
 - ¿Hay dónde parquear?
+- ¿Dónde dejo el carro cuando voy a la iglesia?
+- ¿Dónde parqueo la moto?
+= Sí, la iglesia cuenta con parqueadero.
+# Lo que hay en el templo
 - ¿Hay rampa para silla de ruedas en el templo?
 - ¿Puedo llevar a mi mascota a la iglesia?
 = No tengo eso escrito. Pregúntalo a una persona de la iglesia antes de venir, o cuando llegues al templo.
@@ -255,6 +258,7 @@
 # Bautismo y membresía
 - ¿Cómo me bautizo?
 - ¿Cuándo hay bautismos?
+- ¿Cuándo son los próximos bautismos?
 - ¿Qué necesito para bautizarme?
 - ¿Cómo me hago miembro de la iglesia?
 - Quiero ser miembro
@@ -270,13 +274,22 @@
 - ¿Puedo donar dinero?
 - ¿Cuál es la cuenta para las ofrendas?
 = Koinonía no recibe dinero. Pregunta en la secretaría cómo puedes ofrendar, y no envíes dinero a una cuenta que no te dé la iglesia directamente.
+# Costo de un encuentro
+- ¿Cuánto cuesta el retiro de jóvenes?
+- ¿Cuánto cuesta el retiro?
+- ¿Cuánto vale el campamento?
+- ¿Tiene costo el encuentro de parejas?
+- ¿Hay que pagar para ir al retiro?
+= Lo que la iglesia ha informado de cada encuentro está en «Agenda». A veces se publica primero en sus redes o en su página: https://www.facebook.com/pibcali/ y https://pibcali.com/
+= Si no encuentras el costo, pregunta en la secretaría: teléfono (602) 883 1196, WhatsApp +57 318 707 0519.
 # Matrimonios y otras ceremonias
 - ¿Puedo casarme en la iglesia?
 - ¿Hacen bodas?
+- ¿Celebran matrimonios los sábados?
 - ¿Presentan niños en la iglesia?
 - ¿Hacen funerales?
 - ¿Cómo aparto el templo para una boda?
-= Eso se acuerda con un pastor o con la secretaría. Habla con ellos en la iglesia, un domingo.
+= Eso se acuerda con un pastor o con la secretaría. Habla con ellos en la iglesia: dirígete a las oficinas.
 # Agenda: La iglesia / Próximos encuentros
 - ¿Qué encuentros hay?
 - ¿Qué actividades hay esta semana?
@@ -331,6 +344,14 @@
 - ¿Quién puede ver mis datos?
 - ¿La comunidad ve mi teléfono?
 - ¿Qué significan los permisos de privacidad?
+# Manual: Tus datos y tu privacidad / Quién ve tu dirección
+- ¿Quién puede ver mi dirección?
+- ¿La comunidad ve dónde vivo?
+- ¿Alguien ve mi dirección?
+# Manual: Tus datos y tu privacidad / Mostrar u ocultar tu barrio
+- ¿Cómo oculto mi barrio?
+- ¿Cómo hago para que no vean mi barrio?
+- No quiero que se vea mi barrio
 # Manual: Tus datos y tu privacidad / Cambiar o corregir tus datos
 - ¿Cómo cambio mis datos?
 - ¿Cómo actualizo mi teléfono?
@@ -346,6 +367,8 @@
 - ¿Cómo encuentro un electricista de la iglesia?
 - ¿Cómo contacto a alguien de la comunidad?
 - Necesito un plomero hermano en la fe
+- ¿Cómo contacto a un carpintero de la comunidad?
+- Busco un profesor hermano en la fe
 - ¿Hay abogados en la comunidad?
 # Manual: Cerca de Ti / Activarlo
 - ¿Cómo veo quién vive cerca?
@@ -359,6 +382,10 @@
 - Quiero que me visiten en mi casa
 - ¿Pueden visitar a mi mamá enferma?
 - ¿Cómo cancelo una visita?
+# Manual: Acompañamiento en casa / Para qué sirve
+- ¿La iglesia ayuda a adultos mayores en su casa?
+- ¿Cuidan a personas mayores en su casa?
+- ¿Acompañan a personas enfermas en su casa?
 # Manual: Acompañamiento en casa / Pedirlo
 - ¿Cómo pido acompañamiento en casa?
 - Mi abuelo necesita compañía en casa
@@ -381,9 +408,13 @@
 # Manual: Oración / Cambiarla, agradecer o borrarla
 - ¿Cómo borro mi petición de oración?
 - ¿Cómo cambio una petición?
+- ¿Cómo le doy las gracias a quien oró por mí?
+- ¿Cómo cuento que Dios respondió mi petición?
+- ¿Cómo agradezco por una petición?
 # Manual: Grupos en hogares / Entrar a un grupo
 - ¿Cómo entro a un grupo en hogares?
 - ¿Hay grupos en el barrio?
+- Quiero hacer parte de un grupo pequeño
 - ¿Hay un grupo cerca de mi casa?
 - ¿Dónde se reúnen los grupos?
 - ¿Qué grupos hay?
@@ -396,6 +427,13 @@
 # Manual: Grupos en hogares / Proponer un grupo
 - ¿Cómo abro un grupo en hogares?
 - Quiero proponer un grupo
+# Manual: Grupos en hogares / Ofrecer tu casa para reuniones
+- ¿Cómo ofrezco mi casa para reuniones?
+- Quiero prestar mi casa para un grupo
+- ¿Puedo abrir mi casa para la iglesia?
+# Manual: Grupos en hogares / Pausar o retirar tu casa
+- ¿Cómo retiro mi casa?
+- Ya no puedo prestar mi casa
 # Manual: Grupos en hogares / Salir de un grupo
 - ¿Cómo me salgo de un grupo?
 # Manual: Donaciones y préstamos / Traer insumos a la iglesia
@@ -418,12 +456,16 @@
 # Manual: Donaciones y préstamos / Pedir algo prestado
 - ¿Cómo pido algo prestado?
 - ¿Me pueden prestar una silla de ruedas?
+- ¿Me pueden prestar un coche de bebé?
 # Manual: Donaciones y préstamos / Prestar algo tuyo
 - ¿Cómo presto algo?
 # Manual: Talleres y mentorías / Ir a un taller
 - ¿Qué talleres hay?
 - ¿Cómo me inscribo en un taller?
 - ¿Hay cursos en la iglesia?
+- Quiero aprender a tocar piano, ¿hay talleres?
+- ¿Hay talleres de música?
+- ¿Dónde puedo aprender a tocar guitarra?
 # Manual: Talleres y mentorías / Pedir una mentoría
 - ¿Cómo pido un mentor?
 # Manual: Talleres y mentorías / Proponer un taller
@@ -431,6 +473,7 @@
 - ¿Cómo propongo un taller?
 # Manual: Voluntariado / Ofrecerte
 - ¿Cómo puedo ser voluntario?
+- ¿Cómo sé si me aceptaron como voluntario?
 - Quiero servir en la iglesia
 - ¿En qué puedo ayudar en la iglesia?
 # Manual: Voluntariado / Dejar de servir
@@ -439,6 +482,13 @@
 - ¿Hay transporte para ir a la iglesia?
 - ¿Alguien me puede recoger para ir al culto?
 - ¿Cómo pido un cupo en un carro?
+- ¿Cómo se utiliza el transporte compartido?
+- ¿Cómo se usa lo del transporte?
+- ¿Cómo funciona el transporte?
+# Manual: Transporte a los encuentros / Si ya no vas
+- ¿Cómo aviso que ya no voy en el carro?
+- Ya no voy en el viaje
+- ¿Cómo cancelo mi cupo en el carro?
 # Manual: Transporte a los encuentros / Ofrecer tu carro
 - ¿Cómo ofrezco mi carro?
 - Puedo llevar personas en mi carro
@@ -466,6 +516,10 @@
 # Manual: Seguridad / Hacer una denuncia
 - ¿Cómo hago una denuncia?
 - ¿Cómo reporto a una persona?
+# Manual: Seguridad / Si alguien te molesta
+- ¿Qué hago si alguien me molesta en la aplicación?
+- Una persona me está molestando en la app
+- Alguien me escribe cosas que me incomodan
 # Manual: Seguridad / Bloquear a alguien
 - ¿Cómo bloqueo a alguien?
 # Manual: Si algo no funciona / No puedo ingresar
@@ -489,9 +543,13 @@
 # Iglesia: La iglesia / Historia de la iglesia
 - ¿Cuál es la historia de la iglesia?
 - ¿Cuándo se fundó la iglesia?
-- ¿Cuántos años tiene la iglesia?
 - ¿Quién fundó la iglesia?
 - ¿En qué año empezó la iglesia?
+# Iglesia: La iglesia / Años de la iglesia
+- ¿Cuántos años lleva la iglesia?
+- ¿Cuántos años tiene la iglesia?
+- ¿Cuántos años cumple la iglesia?
+- ¿Hace cuánto existe la iglesia?
 # Iglesia: La iglesia / Transmisión del culto
 - ¿Transmiten el culto en vivo?
 - ¿Puedo ver el culto por internet?

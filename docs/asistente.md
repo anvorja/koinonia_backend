@@ -109,3 +109,15 @@ El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 - Una frase prohibida: `prohibido.txt`. Una grosería: `lenguaje.txt`. Un sinónimo: `palabras.txt`.
 - Los límites: variables `ASSISTANT_*` de `application.yaml`.
 - Agrega siempre el caso a `casos.txt`.
+
+## Lo que cambió con la revisión del 30 de diciembre de 2026
+- **Sigue el hilo sin IA.** «Dame el paso a paso» habla del último texto que leyó la persona. Se guarda solo el nombre
+  de ese texto, 10 minutos y en la memoria del servidor; nunca la pregunta (`FollowUp`, `LastShown`).
+- **La política de datos solo se ofrece a quien pregunta por sus datos.** Antes, «¿cómo se usa el transporte?» mostraba
+  la política en lugar de los pasos del manual.
+- **Las preguntas revisadas entran al banco, y su respuesta es la sección del manual**, no una copia: si el manual
+  cambia, la respuesta cambia sola.
+- **Los años de la iglesia se cuentan cada vez** con el año que la oficina escribió en la historia.
+- **Todas las respuestas tardan parecido** (`EvenWait`), para que el navegador no muestre cuándo se usó la IA. La
+  respuesta de peligro no espera. Con muchas mediciones todavía se podría sospechar por el tiempo.
+- **«¿Eres una persona?» se responde con la verdad**; en las demás preguntas sobre el asistente ya no se dice.
