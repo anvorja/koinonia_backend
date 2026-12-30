@@ -36,6 +36,7 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "DELETE FROM visits.visit",
         "DELETE FROM prayer.prayer_event",
         "DELETE FROM groups.group_event",
+        "DELETE FROM groups.home_offer_event",
         "DELETE FROM volunteers.volunteer_event",
         "DELETE FROM newcomers.welcome_event",
         "DELETE FROM trips.trip_event",

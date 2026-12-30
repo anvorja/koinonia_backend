@@ -80,6 +80,23 @@ public final class GroupException extends DomainException {
                 "Puedes tener hasta " + Group.MAX_PROPOSALS + " propuestas a la vez. Retira alguna primero.");
     }
 
+    public static GroupException offerNotFound() {
+        return new GroupException("NOT_FOUND", ErrorKind.NOT_FOUND, "No encontramos esa casa. Actualiza la página.");
+    }
+
+    public static GroupException offerChanged() {
+        return new GroupException("OFFER_CHANGED", ErrorKind.CONFLICT,
+                "Esta oferta cambió mientras la mirabas. Actualiza la página.");
+    }
+
+    public static GroupException ownHome() {
+        return new GroupException("OWN_HOME", ErrorKind.FORBIDDEN, "Es tu casa: la debe revisar otro pastor.");
+    }
+
+    public static GroupException onlyPastors() {
+        return new GroupException("PASTORS_ONLY", ErrorKind.FORBIDDEN, "Cada casa la aprueba un pastor.");
+    }
+
     public static GroupException askLater() {
         return new GroupException("ASK_LATER", ErrorKind.CONFLICT,
                 "Por ahora no puedes pedir ingreso a este grupo. Mira si hay otro cerca.");

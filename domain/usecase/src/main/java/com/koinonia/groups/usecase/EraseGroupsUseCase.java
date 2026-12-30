@@ -5,6 +5,7 @@ import com.koinonia.groups.GroupMates;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.Membership;
 import com.koinonia.groups.model.gateways.GroupRepository;
+import com.koinonia.groups.model.gateways.HomeOfferRepository;
 import com.koinonia.groups.model.gateways.InterestRepository;
 import com.koinonia.groups.model.gateways.MeetingRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
@@ -25,16 +26,19 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
     private final MembershipRepository members;
     private final MeetingRepository meetings;
     private final InterestRepository interests;
+    private final HomeOfferRepository homes;
     private final GroupMates mates;
     private final GroupLeaders leaders;
     private final Clock clock;
 
     public EraseGroupsUseCase(GroupRepository groups, MembershipRepository members, MeetingRepository meetings,
-                              InterestRepository interests, GroupMates mates, GroupLeaders leaders, Clock clock) {
+                              InterestRepository interests, HomeOfferRepository homes, GroupMates mates,
+                              GroupLeaders leaders, Clock clock) {
         this.groups = groups;
         this.members = members;
         this.meetings = meetings;
         this.interests = interests;
+        this.homes = homes;
         this.mates = mates;
         this.leaders = leaders;
         this.clock = clock;
@@ -61,6 +65,7 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
         }
         members.deleteAll(accountId);
         interests.delete(List.of(accountId));
+        homes.deleteByAccount(accountId);
     }
 
     /** Those that the church closed or rejected a while ago, the answers that nobody waits for and past meetings. */
@@ -75,6 +80,7 @@ public class EraseGroupsUseCase implements PersonalDataHolder {
         return closed.size() + groups.deleteRejectedBefore(now.minus(KEPT))
                 + members.deleteDeclinedBefore(now.minus(Membership.WAIT))
                 + interests.deleteBefore(now.minus(INTEREST_KEPT))
+                + homes.deleteEndedBefore(OrganizeMeetingsUseCase.today(clock).minusDays(KEPT.toDays()))
                 + meetings.deleteBefore(OrganizeMeetingsUseCase.today(clock));
     }
 }

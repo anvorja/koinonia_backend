@@ -1,5 +1,6 @@
 package com.koinonia.groups.persistence;
 
+import com.koinonia.groups.model.Wish;
 import com.koinonia.groups.model.gateways.InterestRepository;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -21,9 +22,10 @@ class JdbcInterestRepository implements InterestRepository {
     }
 
     @Override
-    public Optional<Instant> find(UUID accountId) {
-        return jdbc.sql("SELECT asked_at FROM groups.interest WHERE account_id = :account").param("account", accountId)
-                .query(OffsetDateTime.class).optional().map(OffsetDateTime::toInstant);
+    public Optional<Wish> find(UUID accountId) {
+        return jdbc.sql("SELECT * FROM groups.interest WHERE account_id = :account").param("account", accountId)
+                .query((row, index) -> new Wish(row.getObject("asked_at", OffsetDateTime.class).toInstant(),
+                        row.getBoolean("near"), row.getBoolean("step_free"))).optional();
     }
 
     @Override
@@ -35,6 +37,12 @@ class JdbcInterestRepository implements InterestRepository {
     public void save(UUID accountId, Instant when) {
         jdbc.sql("INSERT INTO groups.interest (account_id, asked_at) VALUES (:account, :at) ON CONFLICT DO NOTHING")
                 .param("account", accountId).param("at", when.atOffset(ZoneOffset.UTC)).update();
+    }
+
+    @Override
+    public void need(UUID accountId, boolean near, boolean stepFree) {
+        jdbc.sql("UPDATE groups.interest SET near = :near, step_free = :stepFree WHERE account_id = :account")
+                .param("near", near).param("stepFree", stepFree).param("account", accountId).update();
     }
 
     @Override
