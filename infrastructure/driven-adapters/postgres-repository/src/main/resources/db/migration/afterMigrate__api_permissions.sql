@@ -22,7 +22,7 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, assistant, care, emergency, event
 GRANT SELECT ON privacy.policy TO koinonia_api;
 
 -- History and evidence: they are written once.
-GRANT SELECT, INSERT ON access.status_change, access.verification_change, people.official_record_change,
+GRANT SELECT, INSERT ON access.authenticator_removal, access.status_change, access.verification_change, people.official_record_change,
     people.record_access, people.record_export, people.record_export_person, people.import_result, privacy.consent_event, events.event_change,
     safety.report_event, safety.report_access, family.minor_event, visits.visit_event,
     talents.talent_review, prayer.prayer_event, groups.group_event, groups.home_offer_event, volunteers.volunteer_event,

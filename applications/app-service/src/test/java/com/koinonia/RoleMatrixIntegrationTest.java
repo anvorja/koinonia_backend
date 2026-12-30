@@ -65,6 +65,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("DELETE /accounts/{accountId}/suspension", SUSPENDERS, ""),
             rule("PUT /accounts/{accountId}/closure", CLOSERS, "{\"reason\":\"Prueba\",\"code\":\"x\"}"),
             rule("DELETE /accounts/{accountId}/closure", CLOSERS, ""),
+            rule("POST /accounts/{accountId}/authenticator-removal", CLOSERS, "{\"code\":\"x\"}"),
             rule("GET /accounts/{accountId}/record", OFFICE, ""),
             rule("PUT /accounts/{accountId}/record", OFFICE, RECORD),
             rule("GET /invitations", OFFICE, ""),

@@ -12,6 +12,7 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ChallengeNameType;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.MessageActionType;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.UserNotFoundException;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.UserStatusType;
@@ -101,6 +102,20 @@ class CognitoCredentials implements CredentialProvider {
             } catch (UserNotFoundException gone) {
                 return null;
             }
+        });
+    }
+
+    @Override
+    public boolean removeAuthenticator(String subject) {
+        return asking(() -> {
+            if (!cognito.adminGetUser(request -> request.userPoolId(pool).username(subject)).userMFASettingList()
+                    .contains(ChallengeNameType.SOFTWARE_TOKEN_MFA.toString())) {
+                return false;
+            }
+            cognito.adminSetUserMFAPreference(request -> request.userPoolId(pool).username(subject)
+                    .softwareTokenMfaSettings(app -> app.enabled(false).preferredMfa(false)));
+            cognito.adminUserGlobalSignOut(request -> request.userPoolId(pool).username(subject));
+            return true;
         });
     }
 

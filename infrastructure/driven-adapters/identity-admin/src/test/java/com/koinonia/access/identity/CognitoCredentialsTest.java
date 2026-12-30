@@ -97,6 +97,17 @@ class CognitoCredentialsTest {
     }
 
     @Test
+    void theAppOfALostPhoneIsRemovedAndThatPhoneIsOut() {
+        answers.put("AdminGetUser", "{\"Username\":\"s1\"}");
+        assertThat(credentials.removeAuthenticator("s1")).isFalse();
+        assertThat(received).hasSize(1);
+        answers.put("AdminGetUser", "{\"Username\":\"s1\",\"UserMFASettingList\":[\"SOFTWARE_TOKEN_MFA\"]}");
+        assertThat(credentials.removeAuthenticator("s1")).isTrue();
+        assertThat(received.get(2)).startsWith("AdminSetUserMFAPreference").contains("\"Enabled\":false");
+        assertThat(received.getLast()).startsWith("AdminUserGlobalSignOut").contains("s1");
+    }
+
+    @Test
     void whoDidNotConfirmInTimeIsFoundAndDeleted() {
         answers.put("ListUsers", "{\"Users\":[{\"Username\":\"old\",\"UserCreateDate\":1},"
                 + "{\"Username\":\"recent\",\"UserCreateDate\":9}]}");

@@ -58,6 +58,11 @@ public final class RoleChangeException extends DomainException {
                 "Elige hasta qué día: de hoy en adelante y máximo un año.");
     }
 
+    public static RoleChangeException noAuthenticator() {
+        return new RoleChangeException("NO_AUTHENTICATOR", ErrorKind.CONFLICT,
+                "Esta persona no tiene una app de autenticación. Puede ingresar solo con su contraseña.");
+    }
+
     public static RoleChangeException wrongCode() {
         return new RoleChangeException("WRONG_CODE", ErrorKind.INVALID,
                 "Ese no es el código de esta persona. Cópialo de su cuenta.");

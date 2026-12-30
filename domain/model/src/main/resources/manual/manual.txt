@@ -581,7 +581,7 @@ Para esos casos debe actuar otra persona con el rol necesario.
 ## Usa tu cuenta con cuidado
 Cada vez que abres una ficha o una denuncia queda registrado. Úsala para configurar y dar soporte, y deja el trabajo diario a la secretaría y a los pastores.
 ## Si alguien pierde su app de autenticación
-Koinonía todavía no tiene un botón para eso. Quien administra Amazon Cognito debe quitarle la app de autenticación a esa cuenta. Al ingresar de nuevo, la persona la configura otra vez. Antes confirma en persona que es ella.
+Sigue los pasos de «Si alguien perdió el celular». La tuya no se puede quitar desde Koinonía: hay que hacerlo en Amazon Cognito. Guarda un respaldo de tu app de autenticación, por ejemplo en un segundo celular.
 
 # Rol: pastor | PASTOR
 ## Qué puedes hacer
@@ -1116,6 +1116,17 @@ No puedes suspender tu propia cuenta ni la del superadministrador.
 En la app del celular, abre «Perfil», «Administración», «Personas y roles» y busca a la persona. En una versión anterior, esa opción se llama «Suspender o reactivar».
 ## Reactivar
 Pulsa «Reactivar cuenta», también si quieres terminarla antes. Para cambiar la fecha, reactívala y suspéndela de nuevo. La persona ingresa de nuevo con los roles que conserva.
+
+# Si alguien perdió el celular | CHURCH_ADMIN
+## Antes de empezar
+Compruébalo en persona: un correo o un mensaje no bastan, porque otra persona pudo enviarlos. Lo pueden hacer el administrador de la iglesia y el superadministrador, pero nadie para sí mismo.
+## Quitar su app de autenticación
+1. En la web, en «Personas y roles», busca a la persona, abre «Más opciones» y pulsa «Quitar app de autenticación».
+2. Escribe el código de la persona, el que aparece junto a su nombre.
+3. Pulsa «Quitar app».
+Se cierran sus sesiones y le llega un aviso. Queda registrado quién lo hizo y cuándo.
+## Qué hace la persona después
+Ingresa solo con su contraseña. Si la olvidó o alguien más pudo verla, que la cambie. Si tiene un rol de administración, debe configurar la app en su celular nuevo antes de volver a usarlo.
 
 # Borrar una cuenta | CHURCH_ADMIN
 ## Antes de borrar
