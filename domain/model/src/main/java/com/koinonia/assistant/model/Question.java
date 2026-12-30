@@ -21,7 +21,7 @@ public record Question(String text) {
             + "|me (obliga|obligan|obligo|forzo|fuerza) a (tener|hacer)|sobredosis|infarto|no respira|desmay|convuls");
 
     public Question {
-        text = text == null ? "" : text.strip();
+        text = text == null ? "" : Words.visible(text).strip();
         if (text.length() < MIN || text.length() > MAX) {
             throw AssistantException.invalid("Escribe tu pregunta con entre " + MIN + " y " + MAX + " letras.");
         }

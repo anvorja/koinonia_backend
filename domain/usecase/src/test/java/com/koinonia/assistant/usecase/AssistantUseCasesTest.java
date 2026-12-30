@@ -96,6 +96,7 @@ class AssistantUseCasesTest {
     private Reply reply = new Reply(Reply.Outcome.ANSWERED, "T1", new Tokens(1000, 0, 0, 100));
     private String policy = "Política\n\nAsistente\nLas preguntas van a una empresa.";
     private boolean community = true;
+    private boolean verified = true;
     private LanguageModel.Check check = LanguageModel.Check.KNOWN;
     private Optional<String> balance = Optional.of("4.20 USD");
     private int questions;
@@ -124,7 +125,8 @@ class AssistantUseCasesTest {
             }
         };
         final People people = fake(People.class, (method, given) -> "caller".equals(method)
-                ? identity((String) given[0]) : ((Collection<?>) given[0]).stream().map(each ->
+                ? identity((String) given[0]) : "isInCommunity".equals(method) ? verified
+                : ((Collection<?>) given[0]).stream().map(each ->
                         List.of(ANA, BOSS, OFFICE).stream().map(AssistantUseCasesTest::identity)
                                 .filter(known -> known.id().equals(each)).findFirst().orElseThrow()).toList());
         final Supervision supervision = fake(Supervision.class, (method, given) -> {
@@ -187,7 +189,7 @@ class AssistantUseCasesTest {
             }
             return List.of();
         });
-        guard = new GuardAssistantUseCase(guards, tallies, new Protection(6, 30, 60, 20, 100, 4, 100, 3,
+        guard = new GuardAssistantUseCase(guards, tallies, new Protection(6, 30, 60, 20, 3, 40, 100, 4, 100, 3,
                 Duration.ofMinutes(10), List.of(Duration.ofMinutes(15), Duration.ofHours(1), Duration.ofDays(1))),
                 DIRECT, clock);
         assistant = new AskAssistantUseCase(people, supervision, guard, consents,
@@ -208,6 +210,42 @@ class AssistantUseCasesTest {
         });
         person = new AskPersonUseCase(people, office, quotas, consents, new InMemoryRequests(),
                 (kind, whom) -> told.add(kind + " " + whom.size()), DIRECT, clock);
+    }
+
+    /** Many false accounts would not empty what the church pays. */
+    @Test
+    void whoIsNotVerifiedHardlyReachesACompany() {
+        verified = false;
+        for (final String each : List.of("enero", "febrero", "marzo")) {
+            assistant.ask(ANA, UNSURE + " en " + each);
+            now = now.plus(Duration.ofMinutes(1));
+        }
+        assertThat(sent).hasSize(3);
+        assertThat(assistant.ask(ANA, UNSURE + " en abril")).isEqualTo(Answer.LATER);
+        guards.counts.clear();
+        guards.counts.put(new UUID(0, 1) + "COMPANY_DAY", 40);
+        assertThat(assistant.ask(ANA, UNSURE + " en mayo")).isEqualTo(Answer.LATER);
+        assertThat(sent).hasSize(3);
+        assertThat(assistant.ask(ANA, ASK).text()).contains("10:30");
+        verified = true;
+        assistant.ask(ANA, UNSURE + " en junio");
+        assertThat(sent).hasSize(4);
+    }
+
+    @Test
+    void nothingTellsWhoAnswered() {
+        final AskAssistantUseCase.Asked ready = assistant.asked(ANA, ASK);
+        assertThat(sent).isEmpty();
+        assertThat(ready.atLeast()).isGreaterThanOrEqualTo(Duration.ofMillis(900));
+        final AskAssistantUseCase.Asked chosen = assistant.asked(ANA, UNSURE);
+        assertThat(sent).hasSize(1);
+        assertThat(chosen.atLeast()).isLessThan(ready.atLeast());
+        // The same kind of answer, with the same parts and the same words when there is none.
+        assertThat(chosen.answer().kind()).isEqualTo(ready.answer().kind());
+        assertThat(chosen.answer().source()).isNotBlank();
+        assertThat(Answer.LATER).isEqualTo(Answer.UNKNOWN);
+        assertThat(assistant.isUrgent("ya no quiero vivir")).isTrue();
+        assertThat(assistant.asked(ANA, "ya no quiero vivir").atLeast()).isZero();
     }
 
     @Test
