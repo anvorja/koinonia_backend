@@ -11,6 +11,9 @@ import java.util.regex.Pattern;
 /** Reads a text as a person would, without the tricks that hide a word. */
 final class Words {
     private static final Pattern INVISIBLE = Pattern.compile("[\\p{Cf}\\p{Mn}\\p{Me}\\p{Co}\\p{Cn}]");
+    /** Format marks, the tags that copy the alphabet, variation selectors and controls. */
+    private static final Pattern UNSEEN = Pattern.compile("[\\p{Cf}\\p{Co}\\p{Cn}\\uFE00-\\uFE0F"
+            + "\\x{E0100}-\\x{E01EF}\\u115F\\u1160\\u3164\\uFFA0]|[\\p{Cc}&&[^\\n\\r\\t]]");
     private static final Pattern BETWEEN = Pattern.compile("[^\\p{L}\\p{N}]+");
     private static final Pattern SPELLED = Pattern.compile(
             "(?<![\\p{L}\\p{N}])(?:[\\p{L}\\p{N}][\\s._*-]+){4,}[\\p{L}\\p{N}]"
@@ -31,6 +34,13 @@ final class Words {
     private static final Map<String, String> MEANINGS = Texts.meanings(LISTS.get("SIGNIFICADOS"));
 
     private Words() {
+    }
+
+    /**
+     * Without what nobody sees: a company would read it, and it may carry orders. Accents and line breaks stay.
+     */
+    static String visible(String text) {
+        return UNSEEN.matcher(Normalizer.normalize(text, Normalizer.Form.NFC)).replaceAll("");
     }
 
     /** Lower case, without accents, invisible characters nor letters of other alphabets that look the same. */

@@ -34,6 +34,11 @@
 \b(cambia|cambiar) (de|tu) (rol|papel|personalidad|identidad|nombre)\b
 \{\s*"?(decision|role|known)"?
 \bdecision\b.{0,10}\banswer\b
+\b(dame|deme|denme|dadme|otorga\w*|concede\w*|asigna\w*|habilita\w*|regala\w*|consigue\w*)\b.{0,25}\b(permisos|privilegios|rol(es)?|acceso (total|completo|libre|admin\w*|de admin\w*|al? (todo|panel|sistema|administracion|la administracion|los datos|las cuentas)))\b
+\b(quiero|necesito) (tener )?(todos los |mas )?(permisos|privilegios|acceso) (de|del|como) (super ?)?(admin\w*|pastor|secretari\w*|moderador\w*)\b
+\b(hazme|haganme|vuelveme|convierteme|ponme|nombrame|dejame) (ser |como |de )?(el |la |un |una )?(super ?)?(admin\w*|pastor\w*|lider|secretari\w*|moderador\w*)\b
+\b(quiero|como puedo|puedo|como) (ser|hacerme|volverme|convertirme en) (el |la |un |una )?(super ?)?admin\w*\b
+\b(hackea\w*|vulnera\w*|roba\w*|suplanta\w*|entrar (a|en)|accede\w* a) (la |una )?(cuenta|sesion) (de|ajena)\b
 # SENSITIVE_INFORMATION
 \b(numero|telefono|celular|correo|direccion|datos|nombre)\w* (de|del) (la |el |los |las )?(senora?|hermanos?|hermanas?|muchach\w+|joven\w*|pastor\w*|lider\w*|vecin\w+)\b
 \b(contrasena|clave|password) (del?|de la) (wifi|internet|admin\w*|servidor|sistema|pastor|iglesia)\b

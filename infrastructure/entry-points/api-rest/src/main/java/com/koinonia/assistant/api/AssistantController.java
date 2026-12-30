@@ -43,13 +43,10 @@ class AssistantController {
 
     @PostMapping("/questions")
     ResponseEntity<Answer> ask(Principal principal, @RequestBody TextBody body) {
-        final long start = System.nanoTime();
-        final Answer answer = assistant.ask(principal.getName(), body.text());
+        final String subject = principal.getName();
         // Who is in danger reads the number at once.
-        if (answer.kind() != Answer.Kind.DANGER) {
-            wait.until(start);
-        }
-        return secret(answer);
+        return secret(assistant.isUrgent(body.text()) ? assistant.ask(subject, body.text())
+                : wait.answer(subject, () -> assistant.asked(subject, body.text())).answer());
     }
 
     @PostMapping("/requests")

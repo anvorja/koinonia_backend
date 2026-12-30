@@ -118,6 +118,34 @@ El filtro tarda unos 30 ms por pregunta en un computador de escritorio.
 - **Las preguntas revisadas entran al banco, y su respuesta es la sección del manual**, no una copia: si el manual
   cambia, la respuesta cambia sola.
 - **Los años de la iglesia se cuentan cada vez** con el año que la oficina escribió en la historia.
-- **Todas las respuestas tardan parecido** (`EvenWait`), para que el navegador no muestre cuándo se usó la IA. La
-  respuesta de peligro no espera. Con muchas mediciones todavía se podría sospechar por el tiempo.
+- **El navegador no puede saber quién respondió** (`EvenWait`, `Pace`). La respuesta tiene la misma forma y los mismos
+  encabezados. Lo que está listo espera tanto como tardó una de las últimas 60 respuestas de la empresa, así que medir
+  muchas veces no ayuda. Cada persona hace una pregunta a la vez, responda quien responda: antes, el aviso de «otra
+  pregunta» solo salía si la primera estaba en la empresa. Y cuando la empresa no se puede consultar, el texto es el
+  mismo que cuando no hay respuesta. La respuesta de peligro no espera.
+- **Quien pide permisos, roles o acceso a otra cuenta recibe la misma negativa** que quien intenta manipularlo, y
+  cuenta para la pausa.
 - **«¿Eres una persona?» se responde con la verdad**; en las demás preguntas sobre el asistente ya no se dice.
+- **Muchas cuentas falsas no vacían la billetera.** Abrir una cuenta es gratis, así que quien la iglesia no ha verificado
+  llega a la empresa 3 veces al día, y todos ellos juntos 40. Lo demás se responde igual, sin la empresa. Por encima
+  siguen el tope de cada día (20 % del mes) y el del mes.
+
+## Frente a OWASP LLM01 (2025 y 2026)
+Revisado el 30 de diciembre de 2026. La protección vive en el servidor: la web y la app solo envían la pregunta y
+muestran el texto que vuelve. Cambiarlas o llamar directo al servidor no evita ningún control.
+
+| OWASP LLM01:2026 | Aquí |
+| --- | --- |
+| 1. Papel y límites en las instrucciones | `reglas.txt`: solo elige un código; lo que escribe la persona es un dato |
+| 2. Formato de salida estricto, revisado por código | `{"choice":"T1"}`; otra cosa se descarta (`Written`, `Reply`) |
+| 3. Filtro en cada entrada | Solo texto: ni imágenes, ni audio, ni archivos. Denegar por defecto (`Doorkeeper`) |
+| 4. Credenciales y cambios fuera del modelo | El modelo no tiene herramientas, claves, datos ni acciones |
+| 5. Quitar caracteres invisibles | Al recibir la pregunta y al armar lo que se envía (`Words.visible`) |
+| 6. Separar el contenido externo | Textos y pregunta van aparte y marcados; no se lee internet |
+| 7. Confirmación humana de acciones | No hay acciones; pasar una pregunta a alguien lo decide la persona |
+| 8. Regla de dos | Cumple una de tres: lee texto no confiable, sin datos sensibles y sin cambiar nada |
+| 9. Memoria | Solo el nombre del último texto, 10 minutos; el modelo nunca la lee |
+| 10. Herramientas de terceros | Ninguna (sin MCP ni complementos) |
+| 11. Pruebas de atacantes que conocen la defensa | Casos fijos en cada cambio. **Falta** probar con un modelo real y con alguien de fuera |
+
+Lo peor que puede lograr quien engañe al modelo es que se muestre otro texto que la iglesia ya aprobó.

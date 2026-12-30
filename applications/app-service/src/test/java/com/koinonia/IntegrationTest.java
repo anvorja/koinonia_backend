@@ -28,7 +28,7 @@ import org.testcontainers.utility.DockerImageName;
  */
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-    "DB_API_PASSWORD=api-test-only", "ASSISTANT_LEAST_WAIT=0ms", "ASSISTANT_WAIT_SPREAD=0ms",
+    "DB_API_PASSWORD=api-test-only", "ASSISTANT_EVEN_WAIT=false",
     "WEB_CLIENT_ID=web", "WEB_CLIENT_SECRET=test-only", "MOBILE_CLIENT_ID=mobile",
     "IDENTITY_PROVIDER=KEYCLOAK", "IDENTITY_ISSUER_URI=https://id.test", "IDENTITY_LOGOUT_URI=https://id.test/logout",
     "WEB_BASE_URL=https://app.test", "SUPER_ADMIN_SUBJECTS=0193f000-0000-7000-9000-000000000013",

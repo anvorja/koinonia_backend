@@ -24,6 +24,7 @@ public class GuardAssistantUseCase {
     private static final Duration SOON = Duration.ofSeconds(5);
     private static final Duration COUNTED = Duration.ofDays(2);
     private static final UUID EVERYONE = new UUID(0, 0);
+    private static final UUID STRANGERS = new UUID(0, 1);
 
     private final GuardRepository guard;
     private final TallyRepository tallies;
@@ -80,8 +81,12 @@ public class GuardAssistantUseCase {
         }
     }
 
-    boolean mayAskCompany(UUID account) {
-        return guard.add(account, Period.COMPANY_DAY, clock.instant()).made() <= limits.companyDay();
+    /** @param verified the church knows who they are; the others share very little, however many they are */
+    boolean mayAskCompany(UUID account, boolean verified) {
+        final Instant now = clock.instant();
+        final int made = guard.add(account, Period.COMPANY_DAY, now).made();
+        return verified ? made <= limits.companyDay() : made <= limits.strangerDay()
+                && guard.add(STRANGERS, Period.COMPANY_DAY, now).made() <= limits.strangersDay();
     }
 
     /** Inside the transaction that locks the settings. */
