@@ -1,10 +1,14 @@
 package com.koinonia.planner.usecase;
 
+import com.koinonia.access.Community;
 import com.koinonia.access.Pastors;
 import com.koinonia.groups.HomePlanning;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.planner.model.HomeCall;
 import com.koinonia.planner.model.PlannerException;
 import com.koinonia.planner.model.gateways.HomeCallRepository;
+import com.koinonia.shared.UnitOfWork;
 import com.koinonia.territory.CityPlaces;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -20,14 +24,20 @@ public class CallForHomesUseCase {
     private final HomePlanning planning;
     private final CityPlaces places;
     private final HomeCallRepository calls;
+    private final Community community;
+    private final Notices notices;
+    private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public CallForHomesUseCase(Pastors pastors, HomePlanning planning, CityPlaces places, HomeCallRepository calls,
-                               Clock clock) {
+                               Community community, Notices notices, UnitOfWork unitOfWork, Clock clock) {
         this.pastors = pastors;
         this.planning = planning;
         this.places = places;
         this.calls = calls;
+        this.community = community;
+        this.notices = notices;
+        this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
 
@@ -43,8 +53,18 @@ public class CallForHomesUseCase {
 
     public void call(String subject, String area) {
         final Pastors.Pastor pastor = decide(subject);
-        calls.save(HomeCall.of(places.named(area).orElseThrow(() ->
-                PlannerException.invalid("Elige un barrio de la lista.")), pastor.id(), clock.instant(), today()));
+        final HomeCall call = HomeCall.of(places.named(area).orElseThrow(() ->
+                PlannerException.invalid("Elige un barrio de la lista.")), pastor.id(), clock.instant(), today());
+        unitOfWork.run(() -> {
+            // While one is open it is only prolonged: nobody hears twice about the same neighbourhood.
+            final boolean open = calls.findOpen(today()).stream().anyMatch(each -> each.area().equals(call.area()));
+            calls.save(call);
+            if (!open) {
+                notices.send(NoticeKind.HOME_CALL, planning.mayBeInvited(community.everyone()).stream()
+                        .filter(each -> !each.equals(pastor.id())).toList());
+            }
+            return call;
+        });
     }
 
     public void close(String subject, UUID id) {

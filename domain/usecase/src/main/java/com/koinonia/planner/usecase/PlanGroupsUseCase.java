@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,6 +38,7 @@ import java.util.stream.Stream;
  */
 public class PlanGroupsUseCase {
     private static final int OPTIONS = 3;
+    private static final int ENOUGH = 3;
     /** A group of people is not a zone when the closest ones are farther than this from each other. */
     private static final double GAP = 1500;
     private static final int ROUND = 100;
@@ -106,6 +108,7 @@ public class PlanGroupsUseCase {
 
     /** What there is today for that day and hour. It is gone with the answer. */
     private final class Scene {
+        private final HomePlanning.Slot slot;
         private final PlannerSettings limits;
         private final HomePlanning.Homes homes;
         private final Map<UUID, HomePlanning.Home> offered;
@@ -117,6 +120,7 @@ public class PlanGroupsUseCase {
         private final int unplaced;
 
         private Scene(HomePlanning.Slot slot, PlannerSettings limits) {
+            this.slot = slot;
             this.limits = limits;
             this.homes = planning.homes(slot);
             this.offered = homes.fit().stream()
@@ -193,7 +197,17 @@ public class PlanGroupsUseCase {
             final int inZones = zones.stream().mapToInt(Zone::people).sum();
             final int located = parties.stream().mapToInt(each -> each.people().size()).sum();
             return new Result(decides, Headcount.total(List.of(located, unplaced)), Headcount.of(unplaced),
-                    homes.offered(), homes.fit().size(), options, zones, Headcount.of(left - inZones));
+                    homes.offered(), homes.fit().size(),
+                    // Only when that day falls short: another one may work better.
+                    homes.fit().size() < ENOUGH ? other() : List.of(), options, zones,
+                    Headcount.of(left - inZones));
+        }
+
+        private List<HomePlanning.Fit> other() {
+            return planning.alternatives(slot.time()).stream().filter(each -> each.homes() > homes.fit().size())
+                    // One for each day, so there is something to choose.
+                    .collect(Collectors.toMap(HomePlanning.Fit::day, Function.identity(), (more, less) -> more,
+                            LinkedHashMap::new)).values().stream().limit(OPTIONS).toList();
         }
 
         private Option option(Plan plan, String title) {
@@ -278,10 +292,11 @@ public class PlanGroupsUseCase {
      * @param unplaced  those whose neighbourhood is not known, so they are in no option
      * @param offered   approved homes that are not paused
      * @param fit       those that may be used on that day
+     * @param others    days when more homes would work, at the same hour
      * @param scattered people left out who live far from each other
      */
     public record Result(boolean decides, Headcount waiting, Headcount unplaced, int offered, int fit,
-                         List<Option> options, List<Zone> zones, Headcount scattered) {
+                         List<HomePlanning.Fit> others, List<Option> options, List<Zone> zones, Headcount scattered) {
     }
 
     /** @param average in meters */

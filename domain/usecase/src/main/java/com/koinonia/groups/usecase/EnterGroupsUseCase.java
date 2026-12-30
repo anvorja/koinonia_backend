@@ -65,6 +65,11 @@ public class EnterGroupsUseCase {
         return records.isAdult(accountId) ? Optional.empty() : Optional.of(Need.ADULT);
     }
 
+    /** With the birth date that is known. Unknown is no. */
+    boolean isAdult(UUID accountId) {
+        return records.isAdult(accountId);
+    }
+
     void count(String subject) {
         quotas.askGroup(subject);
     }

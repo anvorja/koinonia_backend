@@ -333,6 +333,10 @@ class GroupsIntegrationTest extends IntegrationTest {
 
         assertThat(post(PASTOR, "/admin/home-calls", "{\"area\":\"san antonio\"}")).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(post(PASTOR, "/admin/home-calls", "{\"area\":\"San Antonio\"}")).hasStatus(HttpStatus.NO_CONTENT);
+        // Once for each neighbourhood, and never to who already offers a home.
+        assertThat(jdbc.sql("SELECT account_id FROM notices.notice WHERE kind = 'HOME_CALL'").query(UUID.class)
+                .list()).contains(UUID.fromString(MEMBER_ACCOUNT)).doesNotHaveDuplicates()
+                .doesNotContain(UUID.fromString(CARER_ACCOUNT));
         assertThat(get(MEMBER, "/community/home-calls")).bodyText().isEqualTo("[\"San Antonio\"]");
         assertThat(get(CARER, "/community/home-calls")).bodyText().isEqualTo("[]");
         assertThat(get(VISITOR, "/community/home-calls")).hasStatus(HttpStatus.FORBIDDEN);

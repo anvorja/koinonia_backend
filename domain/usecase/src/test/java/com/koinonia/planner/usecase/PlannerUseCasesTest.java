@@ -11,6 +11,8 @@ import com.koinonia.access.Supervision;
 import com.koinonia.groups.HomePlanning;
 import com.koinonia.groups.Rhythm;
 import com.koinonia.nearby.HomePlaces;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.SentNotices;
 import com.koinonia.planner.model.HomeCall;
 import com.koinonia.planner.model.PlannerException;
 import com.koinonia.planner.model.PlannerSettings;
@@ -18,6 +20,7 @@ import com.koinonia.planner.model.gateways.HomeCallRepository;
 import com.koinonia.planner.model.gateways.PlannerSettingsRepository;
 import com.koinonia.planner.usecase.PlanGroupsUseCase.Goal;
 import com.koinonia.planner.usecase.PlanGroupsUseCase.Result;
+import com.koinonia.shared.UnitOfWork;
 import com.koinonia.territory.CityPlaces;
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -32,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -43,11 +47,19 @@ class PlannerUseCasesTest {
     private static final HomePlanning.Slot SLOT = new HomePlanning.Slot(DayOfWeek.FRIDAY, LocalTime.of(19, 0),
             Rhythm.EVERY_WEEK);
 
+    private static final UnitOfWork DIRECT = new UnitOfWork() {
+        @Override
+        public <T> T run(Supplier<T> work) {
+            return work.get();
+        }
+    };
+
     private final Planning planning = new Planning();
     private final City city = new City();
     private final Map<UUID, UUID> households = new HashMap<>();
     private final Settings settings = new Settings();
     private final Calls calls = new Calls();
+    private final SentNotices notices = new SentNotices();
     private final Pastors pastors = Mockito.mock(Pastors.class);
     private final Supervision supervision = Mockito.mock(Supervision.class);
     private final People people = Mockito.mock(People.class);
@@ -55,7 +67,8 @@ class PlannerUseCasesTest {
     private final FindSeekersUseCase near = new FindSeekersUseCase(planning, city, settings);
     private final PlanGroupsUseCase plan = new PlanGroupsUseCase(pastors, planning, city, accounts -> households,
             settings, near);
-    private final CallForHomesUseCase call = new CallForHomesUseCase(pastors, planning, city, calls, clock);
+    private final CallForHomesUseCase call = new CallForHomesUseCase(pastors, planning, city, calls,
+            () -> List.copyOf(city.at.keySet()), notices, DIRECT, clock);
     private final AdjustPlannerUseCase adjust = new AdjustPlannerUseCase(supervision, people, settings, clock);
 
     PlannerUseCasesTest() {
@@ -126,6 +139,7 @@ class PlannerUseCasesTest {
         assertThat(result.scattered().number()).isNull();
         assertThat(result.offered()).isEqualTo(2);
         assertThat(result.fit()).isOne();
+        assertThat(result.others()).containsExactly(new HomePlanning.Fit(DayOfWeek.TUESDAY, Rhythm.ONCE_A_MONTH, 4));
     }
 
     @Test
@@ -170,7 +184,11 @@ class PlannerUseCasesTest {
 
     @Test
     void theChurchAsksEveryoneAndNobodyInParticular() {
+        waiting(2, 0, false, false);
         call.call(PASTOR, "Barrio");
+        call.call(PASTOR, "Barrio");
+        // Once, although it was published again.
+        assertThat(notices.all()).hasSize(2).allMatch(each -> each.kind() == NoticeKind.HOME_CALL);
         assertThat(call.read("ana")).containsExactly("Barrio");
         planning.offers = true;
         assertThat(call.read("ana")).isEmpty();
@@ -242,6 +260,17 @@ class PlannerUseCasesTest {
         }
 
         @Override
+        public List<Fit> alternatives(LocalTime time) {
+            return List.of(new Fit(DayOfWeek.TUESDAY, Rhythm.ONCE_A_MONTH, 4),
+                    new Fit(DayOfWeek.TUESDAY, Rhythm.LAST_WEEK, 3), new Fit(DayOfWeek.MONDAY, Rhythm.EVERY_WEEK, 1));
+        }
+
+        @Override
+        public List<UUID> mayBeInvited(Collection<UUID> accounts) {
+            return List.copyOf(accounts);
+        }
+
+        @Override
         public boolean offers(String subject) {
             return offers;
         }
@@ -297,6 +326,7 @@ class PlannerUseCasesTest {
 
         @Override
         public void save(HomeCall call) {
+            all.removeIf(each -> each.area().equals(call.area()));
             all.add(call);
         }
 

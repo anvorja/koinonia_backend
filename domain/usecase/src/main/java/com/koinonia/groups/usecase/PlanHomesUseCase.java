@@ -5,6 +5,7 @@ import com.koinonia.access.Identity;
 import com.koinonia.groups.GroupDemand;
 import com.koinonia.groups.HomeAreas;
 import com.koinonia.groups.HomePlanning;
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupException;
 import com.koinonia.groups.model.HomeOffer;
@@ -16,9 +17,12 @@ import com.koinonia.notices.NoticeKind;
 import com.koinonia.notices.Notices;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -82,6 +86,23 @@ public class PlanHomesUseCase implements HomePlanning {
     private boolean isUsable(HomeOffer offer) {
         return offer.status() == HomeOffer.Status.APPROVED && !offer.paused() && enter.isInCommunity(offer.accountId())
                 && enter.need(offer.accountId()).isEmpty();
+    }
+
+    @Override
+    public List<Fit> alternatives(LocalTime time) {
+        final List<HomeOffer> usable = offers.findAll().stream().filter(this::isUsable).toList();
+        final Map<UUID, List<Group>> hosted = hosted();
+        return Stream.of(DayOfWeek.values()).flatMap(day -> Stream.of(Rhythm.values()).map(rhythm -> new Fit(day,
+                        rhythm, (int) usable.stream().filter(each -> fits(each, new Slot(day, time, rhythm),
+                        hosted.getOrDefault(each.accountId(), List.of()))).count())))
+                .filter(each -> each.homes() > 0).sorted(Comparator.comparingInt(Fit::homes).reversed()
+                        .thenComparing(Fit::rhythm).thenComparing(Fit::day)).toList();
+    }
+
+    @Override
+    public List<UUID> mayBeInvited(Collection<UUID> accounts) {
+        final Set<UUID> offering = offers.findAll().stream().map(HomeOffer::accountId).collect(Collectors.toSet());
+        return accounts.stream().filter(each -> !offering.contains(each)).filter(enter::isAdult).toList();
     }
 
     /** By who opens the door. Those that wait for an answer count too: the home could not be offered twice. */

@@ -264,6 +264,12 @@ class GroupUseCasesTest {
             assertThat(plan.homes(other).fit()).isEmpty();
             assertThat(plan.homes(other).others()).containsExactly(ana);
         }
+        assertThat(plan.alternatives(LocalTime.of(19, 0))).containsExactly(
+                new HomePlanning.Fit(DayOfWeek.FRIDAY, Rhythm.ONCE_A_MONTH, 1),
+                new HomePlanning.Fit(DayOfWeek.FRIDAY, Rhythm.LAST_WEEK, 1));
+        church.minors.add(beto);
+        assertThat(plan.mayBeInvited(List.of(ana, beto, carla))).containsExactly(carla);
+        church.minors.clear();
         church.silent.add(ana);
         assertThat(plan.homes(FRIDAYS).offered()).isZero();
         church.silent.clear();
