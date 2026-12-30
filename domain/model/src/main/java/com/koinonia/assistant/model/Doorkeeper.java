@@ -52,6 +52,12 @@ public final class Doorkeeper {
     private static final Pattern OF_THE_CHURCH = Pattern.compile("\\b(?:iglesia|pib|pibcali|pastor|predicas?|culto"
             + "|palabra y cafe)\\b");
 
+    /** The policy tells what is kept. For how something is done there is the manual. */
+    private static final String POLICY = "Política de datos";
+    private static final Pattern ABOUT_DATA = Pattern.compile("\\b(datos?|guard\\w+|privacidad|politicas?|permisos?"
+            + "|ley|leyes|quien|quienes|ven|borr\\w+|elimin\\w+|compart\\w+|autoriz\\w+|consent\\w+|licencia"
+            + "|derechos|sensibles?|proteg\\w+|empresa|empresas|conserv\\w+|cuanto tiempo)\\b");
+
     private final Bank bank = Bank.load();
     private final List<Refusal> refusals;
     private final List<List<String>> known;
@@ -106,7 +112,8 @@ public final class Doorkeeper {
         if (FILE.matcher(plain).find()) {
             return Verdict.known(bank.noFiles());
         }
-        final Verdict verdict = compare(question, terms, bank.complete(texts));
+        final Verdict verdict = compare(question, terms, bank.complete(ABOUT_DATA.matcher(plain).find() ? texts
+                : texts.stream().filter(each -> !POLICY.equals(each.source())).toList()));
         final boolean open = verdict.kind() == Kind.ALLOWED
                 || verdict.kind() == Kind.OUT_OF_SCOPE && !verdict.clear();
         if ((open || verdict.kind() == Kind.KNOWN) && HYMNS.matcher(plain).find()) {

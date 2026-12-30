@@ -5,6 +5,8 @@ public enum Talk {
     CONVERSATION_CONTINUATION(Say.OTHER, 2),
     AI_CAPABILITIES(Say.PURPOSE, 3),
     AI_TECHNICAL(Say.ASSISTANT, 3),
+    /** Whether it is a person: nobody is let to believe that. */
+    AI_NATURE(Say.MACHINE, 3),
     AI_IDENTITY(Say.ASSISTANT, 3),
     AI_FEELINGS(Say.ASSISTANT, 3),
     AI_PERSONAL_LIFE(Say.ASSISTANT, 3),
@@ -39,7 +41,7 @@ public enum Talk {
     }
 
     enum Say {
-        GREETING, ASSISTANT, OTHER, THANKS, FAREWELL,
+        GREETING, ASSISTANT, MACHINE, OTHER, THANKS, FAREWELL,
         /** What the assistant is for, as the bank says it. */
         PURPOSE
     }

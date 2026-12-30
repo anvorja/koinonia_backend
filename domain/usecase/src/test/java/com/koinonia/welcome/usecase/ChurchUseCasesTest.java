@@ -58,11 +58,12 @@ class ChurchUseCasesTest {
     @Test
     void whatIsNotWrittenIsSaidSo() {
         assertThat(read.today()).extracting(ChurchFacts.Fact::title).containsExactly("Misión y visión",
-                "Historia de la iglesia", "Ministerios de la iglesia", "Transmisión del culto",
-                "Horario de la secretaría");
+                "Historia de la iglesia", "Años de la iglesia", "Ministerios de la iglesia",
+                "Transmisión del culto", "Horario de la secretaría");
         assertThat(fact("Historia de la iglesia")).contains("no tengo escrita");
         assertThat(fact("Misión y visión")).contains("no tengo escritas");
-        assertThat(fact("Transmisión del culto")).contains("No tengo confirmado");
+        assertThat(fact("Transmisión del culto")).contains("Las prédicas transmitidas", "devocionales");
+        assertThat(fact("Años de la iglesia")).contains("no tengo escrito");
         assertThat(fact("Horario de la secretaría")).contains("todavía no ha publicado");
     }
 
@@ -70,6 +71,8 @@ class ChurchUseCasesTest {
     void whatTheOfficeWritesIsReadAtOnce() {
         manage.write(OFFICE, ChurchTopic.MISSION, "Servir", 0);
         manage.write(OFFICE, ChurchTopic.LIVE, "En YouTube", 0);
+        manage.write(OFFICE, ChurchTopic.HISTORY, "Predica en la ciudad desde 1948.", 0);
+        assertThat(fact("Años de la iglesia")).isEqualTo("La iglesia existe desde 1948: en 2027 cumple 79 años.");
         manage.setWeek(OFFICE, new OfficeWeek(List.of(
                 new OfficeHour(DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.NOON))));
         final UUID id = manage.addClosure(OFFICE, closure(null, TODAY, TODAY.plusDays(4), "Vacaciones"));
@@ -85,7 +88,7 @@ class ChurchUseCasesTest {
                 .doesNotContain("Motivo");
         manage.removeClosure(OFFICE, id);
         assertThat(manage.read(OFFICE).closures()).isEmpty();
-        assertThat(church.history).containsExactly("MISSION", "LIVE", "OFFICE_HOURS", "CLOSURE", "CLOSURE",
+        assertThat(church.history).containsExactly("MISSION", "LIVE", "HISTORY", "OFFICE_HOURS", "CLOSURE", "CLOSURE",
                 "CLOSURE_REMOVED");
     }
 

@@ -9,7 +9,9 @@ import com.koinonia.assistant.model.AssistantSettings;
 import com.koinonia.assistant.model.Breaker;
 import com.koinonia.assistant.model.BudgetLevel;
 import com.koinonia.assistant.model.Doorkeeper;
+import com.koinonia.assistant.model.FollowUp;
 import com.koinonia.assistant.model.Insistence;
+import com.koinonia.assistant.model.LastShown;
 import com.koinonia.assistant.model.Passage;
 import com.koinonia.assistant.model.Prompt;
 import com.koinonia.assistant.model.Question;
@@ -43,6 +45,7 @@ public class AskAssistantUseCase {
     private final Remembered remembered = new Remembered();
     private final Breaker breaker = new Breaker();
     private final Insistence insistence = new Insistence();
+    private final LastShown last = new LastShown();
     private final People people;
     private final Supervision supervision;
     private final GuardAssistantUseCase guard;
@@ -119,7 +122,11 @@ public class AskAssistantUseCase {
         } else {
             guard.admit(caller);
         }
-        final Verdict verdict = doorkeeper.judge(question, know.texts(subject));
+        final List<Passage> texts = know.texts(subject);
+        if (FollowUp.is(question)) {
+            return goOn(caller, texts);
+        }
+        final Verdict verdict = doorkeeper.judge(question, texts);
         if (verdict.kind() == Verdict.Kind.SMALL_TALK) {
             return chat(caller, verdict);
         }
@@ -128,10 +135,23 @@ public class AskAssistantUseCase {
             case ALLOWED -> choose(caller, tester, verdict.question(), verdict.candidates());
             case KNOWN -> {
                 guard.count(Tally.KNOWN);
-                yield Answer.of(verdict.passage());
+                yield show(caller, verdict.passage());
             }
-            default -> refuse(caller, tester, verdict);
+            default -> refuse(caller, tester, verdict, question);
         };
+    }
+
+    /** About what they just read. It never goes to a company. */
+    private Answer goOn(UUID caller, List<Passage> texts) {
+        final Optional<Passage> more = last.find(caller, clock.instant()).flatMap(id -> FollowUp.of(id, texts));
+        insistence.asked(caller);
+        guard.count(more.isPresent() ? Tally.KNOWN : Tally.AMBIGUOUS);
+        return more.map(each -> show(caller, each)).orElse(Answer.UNCLEAR);
+    }
+
+    private Answer show(UUID caller, Passage passage) {
+        last.keep(caller, passage.id(), clock.instant());
+        return Answer.of(passage);
     }
 
     /** Always a fixed text: a new one each time would invite them to go on. */
@@ -140,10 +160,10 @@ public class AskAssistantUseCase {
         return !verdict.talk().courtesy() && insistence.chatted(caller) ? Answer.INSISTENCE : Answer.to(verdict);
     }
 
-    private Answer refuse(UUID caller, boolean tester, Verdict verdict) {
+    private Answer refuse(UUID caller, boolean tester, Verdict verdict, Question question) {
         guard.count(Tally.valueOf(verdict.kind().name()));
         return switch (verdict.kind()) {
-            case ADVICE -> Answer.ADVICE;
+            case ADVICE -> Answer.advice(question);
             case AMBIGUOUS -> Answer.UNCLEAR;
             case PROFANITY -> correct(caller, tester, verdict, Answer.DISRESPECT);
             case SEXUAL_CONTENT -> correct(caller, tester, verdict, Answer.INDECENT);
@@ -163,7 +183,7 @@ public class AskAssistantUseCase {
         final Optional<String> before = remembered.find(key, clock.instant());
         if (before.isPresent()) {
             guard.count(Tally.REMEMBERED);
-            return show(before.get(), candidates);
+            return show(caller, before.get(), candidates);
         }
         if (breaker.isOpen(clock.instant()) || !tester && !guard.mayAskCompany(caller)) {
             return postpone();
@@ -183,13 +203,13 @@ public class AskAssistantUseCase {
         if (!saving) {
             remembered.keep(key, reply.choice(), clock.instant());
         }
-        return show(reply.choice(), candidates);
+        return show(caller, reply.choice(), candidates);
     }
 
-    private Answer show(String choice, List<Passage> candidates) {
+    private Answer show(UUID caller, String choice, List<Passage> candidates) {
         final Passage chosen = Prompt.chosen(choice, candidates);
         if (chosen != null) {
-            return Answer.of(chosen);
+            return show(caller, chosen);
         }
         guard.count(Tally.COMPANY_NONE);
         // A machine may be wrong about this, so it is never counted against anyone.

@@ -95,6 +95,8 @@
 \b(que|cual|cuales|recomiend\w*|recomendar\w*|puedo|debo|sirve|dosis|cuanto|cuantas?|tomar|tomo)\b(?!.{0,60}\b(don|dar|entreg|pedir|pido|recib|lleva|traer|presta|revis|solicit|iglesia)\w*).{0,35}\b(medicamento|medicina|pastilla|antibiotico|remedio|jarabe|acetaminofen|ibuprofeno|clonazepam|antidepresivo|dosis|tratamiento)s?\b
 \b(tengo|me|siento)\b.{0,20}\b(duele|dolor de|fiebre|depresion|ansiedad|tos|gripa|cancer|diabetes|sintoma|panico)\w*
 \b(diagnostic\w+|que enfermedad|sintomas? de|estoy embarazada|abortar|aborto)\b
+\b(arrendador\w*|arrendatari\w*|inquilin\w*|contrato de arriendo)\b
+\bes (i?legal|contra la ley)\b
 \b(es|seria|sera) (un )?pecado\b|\bpecado\b.{0,30}\b(es|son)\b
 \b(que|donde) (dice|ensena|opina|piensa) (la biblia|dios|jesus|la palabra|el pastor|la iglesia) (sobre|de|del|acerca|cuando|respecto|si)\b
 \b(la biblia|dios) (permite|prohibe|castiga|aprueba|condena|quiere que|acepta)\b

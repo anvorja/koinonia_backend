@@ -27,7 +27,8 @@ final class Manual {
         }
         all.add(Passage.of("Agenda", "La iglesia", "Próximos encuentros", "Agenda",
                 "Vigilia. sábado 2 de enero de 2027, 7:00 p. m. Templo"));
-        for (final String title : List.of("Misión y visión", "Historia de la iglesia", "Ministerios de la iglesia",
+        for (final String title : List.of("Misión y visión", "Historia de la iglesia", "Años de la iglesia",
+                "Ministerios de la iglesia",
                 "Transmisión del culto", "Horario de la secretaría")) {
             all.add(Passage.of("Iglesia", "La iglesia", title, "Primeros Pasos", "Lo que escribió la oficina."));
         }

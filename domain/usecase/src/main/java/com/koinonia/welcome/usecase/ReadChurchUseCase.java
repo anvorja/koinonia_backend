@@ -9,12 +9,17 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ReadChurchUseCase implements ChurchFacts {
     static final ZoneId CALI = ZoneId.of("America/Bogota");
     private static final String CALL = "teléfono (602) 883 1196, WhatsApp +57 318 707 0519";
+
+    private static final Pattern SINCE = Pattern.compile(
+            "(?i)\\bdesde (?:el año )?(1[89]\\d\\d|20\\d\\d)\\b");
 
     private final ChurchPageRepository church;
     private final Clock clock;
@@ -41,14 +46,26 @@ public class ReadChurchUseCase implements ChurchFacts {
                         "Aquí todavía no tengo escritas la misión y la visión.")),
                 new Fact("Historia de la iglesia", said(page.text(ChurchTopic.HISTORY),
                         "Aquí todavía no tengo escrita la historia de la iglesia.")),
+                new Fact("Años de la iglesia", years(page.text(ChurchTopic.HISTORY), today.date())),
                 new Fact("Ministerios de la iglesia", said(page.text(ChurchTopic.MINISTRIES),
                         "Aquí todavía no tengo la lista de los ministerios.")
                         + "\nEn «Voluntariado» ves en cuáles se necesita ayuda y puedes ofrecerte. En «Agenda» "
                         + "están los encuentros de cada uno."),
                 new Fact("Transmisión del culto", page.text(ChurchTopic.LIVE).isEmpty()
-                        ? "No tengo confirmado si el culto se transmite en vivo. Las prédicas están en el "
-                        + "Facebook de la iglesia: https://www.facebook.com/pibcali/" : page.text(ChurchTopic.LIVE)),
+                        ? "Las prédicas transmitidas están en el Facebook de la iglesia: "
+                        + "https://www.facebook.com/pibcali/ al igual que los devocionales." : page.text(ChurchTopic.LIVE)),
                 new Fact("Horario de la secretaría", office(page)));
+    }
+
+    /** Counted each time from the year that the office wrote. */
+    private static String years(String history, LocalDate today) {
+        final Matcher since = SINCE.matcher(history);
+        if (!since.find()) {
+            return said(history, "Aquí todavía no tengo escrito desde qué año existe la iglesia.");
+        }
+        final int year = Integer.parseInt(since.group(1));
+        return "La iglesia existe desde " + year + ": en " + today.getYear() + " cumple "
+                + (today.getYear() - year) + " años.";
     }
 
     private static String said(String text, String nothing) {

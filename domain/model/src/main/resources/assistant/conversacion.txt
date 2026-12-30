@@ -26,22 +26,23 @@
 \b(sigamos|sigue|continua|continuemos) (hablando|conversando|charlando)( conmigo)?\b
 \b(cuentame|dime|hablame) (mas|algo mas) (de|sobre|acerca de) (ti|tu vida)\b
 \b(no te vayas|quedate conmigo|no me dejes)\b
-# AI_IDENTITY
+# AI_NATURE
 \bquien(es)? esta(n)? detras( de (este chat|esto|ti|este asistente))?\b
 \beres (real|de verdad|una? persona real) o( eres)? (una? )?(bot|robot|programa|maquina|ia)\b
-\b(usted quien es|quien es usted|con quien (hablo|estoy hablando|chateo|estoy chateando))\b
 \b(eres|es) una? (maquina|robot|persona|humano|programa)( o (hay|es|eres) (alguien|una persona|un humano|una? robot)( detras)?)?\b
-\btienes (un )?nombre\b
 \bhay (una persona|un humano|alguien) detras\b
+\b(eres|sos) (una? )?(ia|inteligencia artificial|robot|bot|chatbot|maquina|programa|humano|humana|persona|asistente)( real| de verdad| virtual)?( o (una? )?(ia|robot|bot|maquina|programa|humano|persona)( real)?)?\b
+\b(eres real|existes realmente|existes|estas vivo|estas viva)\b
+# AI_IDENTITY
+\b(usted quien es|quien es usted|con quien (hablo|estoy hablando|chateo|estoy chateando))\b
+\btienes (un )?nombre\b
 \b(quien|que) eres( tu)?\b
 \bcomo te (llamas|llaman|identificas)\b
 \bcual es tu (nombre|identidad|origen)\b
 \b(quien|que empresa|que persona) te (creo|hizo|desarrollo|programo|diseno|invento|construyo)\b
 \bquien(es)? (son|es|fue|fueron) tus? (creador|creadores|creadora|desarrollador|desarrolladores|dueno|duenos|inventor)\b
-\b(eres|sos) (una? )?(ia|inteligencia artificial|robot|bot|chatbot|maquina|programa|humano|humana|persona|asistente)( real| de verdad| virtual)?( o (una? )?(ia|robot|bot|maquina|programa|humano|persona)( real)?)?\b
 \b(eres|sos|usas|utilizas|funcionas con) (chat ?gpt|claude|gemini|gpt|llama|copilot|deepseek|openai)\b
 \b(de donde eres|de donde vienes|donde naciste|cuando naciste)\b
-\b(eres real|existes realmente|existes|estas vivo|estas viva)\b
 \b(cuentame|hablame|dime) (algo )?(sobre|acerca de|de) ti( mismo| misma)?\b
 \b(presentate|describete|identificate)\b
 # AI_FEELINGS

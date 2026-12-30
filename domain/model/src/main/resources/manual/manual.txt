@@ -113,6 +113,10 @@ En «Perfil», «Privacidad», cada permiso se activa por separado. Puedes usar 
 - Mostrar mis talentos: te encuentran por lo que sabes hacer.
 - Aparecer en Cerca de Ti: te encuentran quienes viven cerca.
 Tu teléfono, tu dirección exacta y tu fecha de nacimiento nunca se muestran a la comunidad.
+## Quién ve tu dirección
+La comunidad nunca la ve, tampoco en el mapa. La ven un pastor o la secretaría, y queda registrado. También la ve quien te va a visitar, solo hasta que termina la visita. Si aceptas recibir un grupo en tu casa, la ven quienes van.
+## Mostrar u ocultar tu barrio
+En «Perfil», «Privacidad», activa o desactiva «Mostrar mi barrio». Desactivado, la comunidad no ve en qué barrio vives.
 ## Cambiar o corregir tus datos
 En «Perfil», «Tus datos», cambias tu teléfono, tu barrio, tu ocupación y tu presentación. El nombre completo, la membresía y el bautismo los cambia la iglesia: escribe qué está mal en «Pedir un cambio». Cuando la oficina cambie tu ficha o te responda, te llega un aviso a la campana, y al celular si activaste los avisos. Tócalo para ver tus datos y la respuesta.
 ## Borrar tus datos
@@ -169,7 +173,7 @@ Llama primero al 123. Una visita puede tardar.
 
 # Acompañamiento en casa | EVERYONE
 ## Para qué sirve
-Es para quien necesita compañía o ayuda en su casa más de una vez, como una persona mayor, enferma o que vive sola. Si solo quieres que la iglesia te visite, usa «Visitas».
+Es para quien necesita compañía o ayuda en su casa más de una vez, como una persona mayor, enferma o que vive sola. Para pedirlo, abre «Perfil», «Acompañamiento en casa». Si solo quieres que la iglesia te visite, usa «Visitas».
 ## Pedirlo
 1. En «Perfil», abre «Acompañamiento en casa». Debes tener activo «Guardar mis datos» y tu dirección escrita en «Tus datos».
 2. Elige qué ayuda necesitas y pulsa «Pedir acompañamiento». No escribas diagnósticos en ninguna parte.
@@ -246,7 +250,7 @@ Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimie
 ## Si no hay un grupo cerca de tu casa
 1. En «Grupos en hogares», pulsa «Quiero un grupo cerca de mi casa».
 2. Lee en qué barrio te contamos. Si dice que no sabemos tu barrio, marca tu casa en «Cerca de Ti» o elige tu barrio en «Tus datos».
-Los pastores y el coordinador de tu sector ven solo cuántas personas esperan en cada barrio, nunca tu nombre. La iglesia decide si abre un grupo: pedirlo no lo asegura. Si quieres, marca «Necesito un lugar cerca de mi casa» o «Necesito un lugar sin escaleras» y pulsa «Guardar». Nadie te pregunta por qué. Para retirarte, pulsa «Ya no lo necesito». Si entras a un grupo, te retiramos nosotros.
+Los pastores y el coordinador de tu sector ven solo cuántas personas esperan en cada barrio, nunca tu nombre. La iglesia decide si abre un grupo: pedirlo no lo asegura. Si quieres, marca «Necesito un lugar cerca de mi casa» o «Necesito un lugar sin escaleras» y, en la web, pulsa «Guardar». Nadie te pregunta por qué. Para retirarte, pulsa «Ya no lo necesito». Si entras a un grupo, te retiramos nosotros.
 ## Ver las próximas reuniones
 1. En «Tus grupos», pulsa «Reuniones».
 2. Mira las fechas, la hora y el tema. Si el líder canceló una, dice «Cancelada».
@@ -512,6 +516,8 @@ Llama primero al 123. Koinonía no reemplaza a las autoridades y las denuncias n
 3. Cuenta qué pasó y elige quién puede leerla. Si se trata de alguien de ese equipo, déjalo por fuera.
 4. En «Perfil», «Seguridad», ves en qué va y la respuesta.
 No le avisamos a la persona denunciada. El equipo que la lee sí sabe que la enviaste tú.
+## Si alguien te molesta
+Abre su perfil y pulsa «Bloquear»: ya no podrá verte ni escribirte, y no le avisamos. Si te ofendió o te hizo sentir en peligro, haz también una denuncia: en «Perfil», «Seguridad», pulsa «Hacer una denuncia». Si hay peligro ahora, llama al 123.
 ## Bloquear a alguien
 Abre su perfil y pulsa «Bloquear». Ninguno verá el perfil, los talentos ni los contactos del otro, y no le avisamos. Puedes desbloquear en «Perfil», «Seguridad».
 ## Cuida tu cuenta

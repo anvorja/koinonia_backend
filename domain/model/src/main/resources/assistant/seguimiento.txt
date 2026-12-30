@@ -1,0 +1,9 @@
+# SIGUE
+^(y )?((dame|me das|quiero|necesito|explicame|muestrame|dime|cual es|cuales son|como es) )?((el|los|un) )?(paso a paso|pasos|instrucciones)( (de eso|para eso|para hacerlo|por favor|a seguir))?$
+^(y )?(eso |esto )?como (se hace|hago|lo hago|le hago|hago eso|hago para eso|se usa|lo uso|se utiliza|funciona|es eso|seria)( (eso|esto))?$
+^(y )?(me )?(explicas?|explicame|explicamelo|explicar)( (mejor|mas|eso|bien|un poco|con detalle))*$
+^(y )?((dame|quiero|necesito|tienes|me das) )?mas (informacion|info|detalles|sobre eso)( (de eso|sobre eso))?$
+^(y )?(cuentame|dime|sigue|continua)( (mas|algo mas))?( (de|sobre) eso)?$
+^(y )?donde (lo |la )?(encuentro|veo|esta|hago|abro|pido|queda)( (eso|esto))?$
+^(y )?(que mas|despues que|luego que) (hago|debo hacer|tengo que hacer|necesito|sigue)$
+^(no (te )?entendi|no me quedo claro)( (bien|nada|eso))?$

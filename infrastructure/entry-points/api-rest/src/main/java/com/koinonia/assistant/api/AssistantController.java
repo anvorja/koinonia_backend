@@ -26,10 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 class AssistantController {
     private final AskAssistantUseCase assistant;
     private final AskPersonUseCase person;
+    private final EvenWait wait;
 
-    AssistantController(AskAssistantUseCase assistant, AskPersonUseCase person) {
+    AssistantController(AskAssistantUseCase assistant, AskPersonUseCase person, EvenWait wait) {
         this.assistant = assistant;
         this.person = person;
+        this.wait = wait;
     }
 
     @GetMapping
@@ -41,7 +43,13 @@ class AssistantController {
 
     @PostMapping("/questions")
     ResponseEntity<Answer> ask(Principal principal, @RequestBody TextBody body) {
-        return secret(assistant.ask(principal.getName(), body.text()));
+        final long start = System.nanoTime();
+        final Answer answer = assistant.ask(principal.getName(), body.text());
+        // Who is in danger reads the number at once.
+        if (answer.kind() != Answer.Kind.DANGER) {
+            wait.until(start);
+        }
+        return secret(answer);
     }
 
     @PostMapping("/requests")
