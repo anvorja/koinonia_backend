@@ -1,6 +1,7 @@
 package com.koinonia.groups.api;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.usecase.ReviewGroupsUseCase;
 import com.koinonia.groups.usecase.SuperviseGroupsUseCase;
@@ -105,7 +106,8 @@ class GroupAdminController {
     record WaitingResponse(UUID id, String name, String about, String zone, DayOfWeek day,
                            @JsonFormat(pattern = "HH:mm") LocalTime time, int capacity, String proposer, String host,
                            boolean hostAgreed, String place, boolean own,
-                           List<ReviewGroupsUseCase.Neighbor> neighbors, Instant createdAt, int version) {
+                           List<ReviewGroupsUseCase.Neighbor> neighbors, Instant createdAt, int version,
+                           Rhythm rhythm) {
         static WaitingResponse of(ReviewGroupsUseCase.Waiting waiting) {
             final Group group = waiting.group();
             final Group.Details details = group.details();
@@ -113,7 +115,7 @@ class GroupAdminController {
                     details.time(), details.capacity(),
                     waiting.proposer() == null ? null : waiting.proposer().displayName(),
                     waiting.host() == null ? null : waiting.host().displayName(), group.hostAgreed(), group.place(),
-                    waiting.own(), waiting.neighbors(), group.createdAt(), group.version());
+                    waiting.own(), waiting.neighbors(), group.createdAt(), group.version(), details.rhythm());
         }
     }
 }

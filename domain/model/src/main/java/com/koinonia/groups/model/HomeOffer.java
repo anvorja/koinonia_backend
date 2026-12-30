@@ -1,10 +1,12 @@
 package com.koinonia.groups.model;
 
+import com.koinonia.groups.Rhythm;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -19,6 +21,8 @@ public record HomeOffer(UUID id, UUID accountId, Terms terms, Status status, boo
                         Instant createdAt, Instant changedAt, int version) {
     private static final int CAPACITY_MIN = 2;
     private static final int CAPACITY_MAX = 50;
+    /** Minutes that a meeting takes. */
+    private static final int MEETING = 90;
     private static final int NOTE_MIN = 5;
     private static final int NOTE_MAX = 300;
 
@@ -94,13 +98,6 @@ public record HomeOffer(UUID id, UUID accountId, Terms terms, Status status, boo
         ASK_FIRST
     }
 
-    public enum Frequency {
-        EVERY_WEEK,
-        TWICE_A_MONTH,
-        ONCE_A_MONTH,
-        LAST_WEEK
-    }
-
     /** How people get in. */
     public enum Access {
         NO_STAIRS,
@@ -115,7 +112,7 @@ public record HomeOffer(UUID id, UUID accountId, Terms terms, Status status, boo
      * @param firstDay only with {@link Availability#DATES}, like {@code lastDay}
      */
     public record Terms(Availability availability, int capacity, Set<DayOfWeek> days, LocalTime from,
-                        LocalTime until, Frequency frequency, boolean restWeek, boolean children, boolean parking,
+                        LocalTime until, Rhythm frequency, boolean restWeek, boolean children, boolean parking,
                         Access access, LocalDate firstDay, LocalDate lastDay) {
         Terms checked(LocalDate today) {
             if (availability == null || frequency == null || access == null) {
@@ -138,6 +135,20 @@ public record HomeOffer(UUID id, UUID accountId, Terms terms, Status status, boo
             }
             return new Terms(availability, capacity, EnumSet.copyOf(days), from, until, frequency,
                     restWeek, children, parking, access, dated ? firstDay : null, dated ? lastDay : null);
+        }
+
+        /**
+         * Whether a group that goes on may meet here. Whoever only offers some dates does not host one.
+         *
+         * @param already how often the groups that meet here do it
+         * @param busy    days of the week when somebody already comes
+         */
+        public boolean fits(DayOfWeek day, LocalTime time, Rhythm rhythm, List<Rhythm> already,
+                            Set<DayOfWeek> busy) {
+            return availability != Availability.DATES && days.contains(day) && !busy.contains(day)
+                    && !time.isBefore(from) && !time.isAfter(until.minusMinutes(MEETING))
+                    && until.toSecondOfDay() - from.toSecondOfDay() >= MEETING * 60
+                    && frequency.allows(rhythm, restWeek, already);
         }
 
         /** What a pastor looks at. */

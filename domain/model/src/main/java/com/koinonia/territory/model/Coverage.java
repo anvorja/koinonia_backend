@@ -1,5 +1,7 @@
 package com.koinonia.territory.model;
 
+import com.koinonia.shared.Headcount;
+
 /**
  * What an area has and what it lacks. It is a sign to look there, never a decision: people open the groups.
  *

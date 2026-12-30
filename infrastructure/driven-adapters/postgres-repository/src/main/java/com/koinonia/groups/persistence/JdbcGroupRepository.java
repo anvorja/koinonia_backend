@@ -1,5 +1,6 @@
 package com.koinonia.groups.persistence;
 
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupEvent;
 import com.koinonia.groups.model.GroupStatus;
@@ -70,10 +71,11 @@ class JdbcGroupRepository implements GroupRepository {
     @Override
     public void add(Group group) {
         write("""
-                INSERT INTO groups.church_group (id, proposed_by, name, about, zone, day, starts_at, capacity, host_id,
+                INSERT INTO groups.church_group (id, proposed_by, name, about, zone, day, starts_at, capacity,
+                                                 rhythm, host_id,
                                                  host_agreed, place, status, note, paused_why, chat, created_at,
                                                  changed_at, version)
-                VALUES (:id, :proposedBy, :name, :about, :zone, :day, :time, :capacity, :host, :agreed, :place,
+                VALUES (:id, :proposedBy, :name, :about, :zone, :day, :time, :capacity, :rhythm, :host, :agreed, :place,
                         :status, :note, :paused, :chat, :created, :changed, :version)
                 """, group);
     }
@@ -82,7 +84,8 @@ class JdbcGroupRepository implements GroupRepository {
     public boolean update(Group group) {
         return write("""
                 UPDATE groups.church_group SET proposed_by = :proposedBy, name = :name, about = :about, zone = :zone,
-                    day = :day, starts_at = :time, capacity = :capacity, host_id = :host, host_agreed = :agreed,
+                    day = :day, starts_at = :time, capacity = :capacity, rhythm = :rhythm,
+                    host_id = :host, host_agreed = :agreed,
                     place = :place, status = :status, note = :note, paused_why = :paused, chat = :chat,
                     created_at = :created, changed_at = :changed, version = :version
                 WHERE id = :id AND version = :version - 1
@@ -94,7 +97,8 @@ class JdbcGroupRepository implements GroupRepository {
         return jdbc.sql(sql).param("id", group.id()).param("proposedBy", group.proposedBy(), Types.OTHER)
                 .param("name", details.name()).param("about", details.about()).param("zone", details.zone())
                 .param("day", details.day().name()).param("time", details.time())
-                .param("capacity", details.capacity()).param("host", group.hostId(), Types.OTHER)
+                .param("capacity", details.capacity()).param("rhythm", details.rhythm().name())
+                .param("host", group.hostId(), Types.OTHER)
                 .param("agreed", group.hostAgreed()).param("place", group.place(), Types.VARCHAR)
                 .param("status", group.status().name()).param("note", group.note(), Types.VARCHAR)
                 .param("paused", group.pausedWhy(), Types.VARCHAR).param("chat", group.chat(), Types.VARCHAR)
@@ -128,7 +132,7 @@ class JdbcGroupRepository implements GroupRepository {
         return new Group(row.getObject("id", UUID.class), row.getObject("proposed_by", UUID.class),
                 new Group.Details(row.getString("name"), row.getString("about"), row.getString("zone"),
                         DayOfWeek.valueOf(row.getString("day")), row.getObject("starts_at", LocalTime.class),
-                        row.getInt("capacity")),
+                        row.getInt("capacity"), Rhythm.valueOf(row.getString("rhythm"))),
                 row.getObject("host_id", UUID.class), row.getBoolean("host_agreed"), row.getString("place"),
                 GroupStatus.valueOf(row.getString("status")), row.getString("note"),
                 row.getString("paused_why"), row.getString("chat"),

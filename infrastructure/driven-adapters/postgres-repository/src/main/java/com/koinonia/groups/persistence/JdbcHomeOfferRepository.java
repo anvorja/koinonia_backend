@@ -1,5 +1,6 @@
 package com.koinonia.groups.persistence;
 
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.HomeOffer;
 import com.koinonia.groups.model.HomeOfferEvent;
 import com.koinonia.groups.model.gateways.HomeOfferRepository;
@@ -113,7 +114,7 @@ class JdbcHomeOfferRepository implements HomeOfferRepository {
                 HomeOffer.Availability.valueOf(row.getString("availability")), row.getInt("capacity"),
                 Arrays.stream(days).map(DayOfWeek::valueOf).collect(Collectors.toSet()),
                 row.getObject("starts_at", LocalTime.class), row.getObject("ends_at", LocalTime.class),
-                HomeOffer.Frequency.valueOf(row.getString("frequency")), row.getBoolean("rest_week"),
+                Rhythm.valueOf(row.getString("frequency")), row.getBoolean("rest_week"),
                 row.getBoolean("children"), row.getBoolean("parking"),
                 HomeOffer.Access.valueOf(row.getString("way_in")), row.getObject("first_day", LocalDate.class),
                 row.getObject("last_day", LocalDate.class));

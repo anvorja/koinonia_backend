@@ -10,7 +10,10 @@ import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,6 +28,17 @@ class JdbcHomeRepository implements HomeRepository {
 
     JdbcHomeRepository(JdbcClient jdbc) {
         this.jdbc = jdbc;
+    }
+
+    @Override
+    public Map<UUID, UUID> findHomes(Collection<UUID> accountIds) {
+        final Map<UUID, UUID> found = new HashMap<>();
+        if (!accountIds.isEmpty()) {
+            jdbc.sql("SELECT account_id, home_id FROM family.home_member WHERE active AND account_id IN (:accounts)")
+                    .param("accounts", accountIds).query((row, index) -> found.put(
+                            row.getObject("account_id", UUID.class), row.getObject("home_id", UUID.class))).list();
+        }
+        return found;
     }
 
     @Override

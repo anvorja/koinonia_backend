@@ -33,20 +33,24 @@ public record Meeting(UUID groupId, LocalDate day, LocalTime time, String topic,
         }
         final Group.Details usual = group.details();
         return new Meeting(group.id(), day, usual.time().equals(change.time()) ? null : change.time(), topic,
-                day.getDayOfWeek() != usual.day(), change.cancelled());
+                !isUsual(usual, day), change.cancelled());
     }
 
     /** The next weekly ones and those that the leader added, in order. */
     public static List<Meeting> upcoming(Group group, List<Meeting> stored, LocalDate today) {
         final Group.Details usual = group.details();
         final List<Meeting> valid = stored.stream().filter(each -> !each.day().isBefore(today))
-                .filter(each -> each.extra() || each.day().getDayOfWeek() == usual.day()).toList();
-        final int wait = Math.floorMod(usual.day().getValue() - today.getDayOfWeek().getValue(), 7);
-        final Stream<Meeting> weekly = IntStream.range(0, WEEKS_SHOWN)
-                .mapToObj(week -> new Meeting(group.id(), today.plusDays(wait + 7L * week), null, null, false, false));
+                .filter(each -> each.extra() || isUsual(usual, each.day())).toList();
+        final Stream<Meeting> weekly = IntStream.rangeClosed(0, DAYS_AHEAD).mapToObj(today::plusDays)
+                .filter(day -> isUsual(usual, day)).limit(WEEKS_SHOWN)
+                .map(day -> new Meeting(group.id(), day, null, null, false, false));
         return Stream.concat(valid.stream(), weekly)
                 .collect(Collectors.toMap(Meeting::day, Function.identity(), (changed, plain) -> changed)).values()
                 .stream().sorted(Comparator.comparing(Meeting::day)).toList();
+    }
+
+    private static boolean isUsual(Group.Details usual, LocalDate day) {
+        return day.getDayOfWeek() == usual.day() && usual.rhythm().meets(day);
     }
 
     public LocalTime timeOr(LocalTime usual) {

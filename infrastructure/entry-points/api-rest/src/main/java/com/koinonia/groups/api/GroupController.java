@@ -2,6 +2,7 @@ package com.koinonia.groups.api;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.koinonia.access.Identity;
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupStatus;
 import com.koinonia.groups.model.Meeting;
@@ -210,9 +211,9 @@ class GroupController {
     }
 
     record ProposalBody(String name, String about, String zone, DayOfWeek day, LocalTime time, int capacity,
-                        String hostCode, String place, int version) {
+                        String hostCode, String place, int version, Rhythm rhythm) {
         Group.Details details() {
-            return new Group.Details(name, about, zone, day, time, capacity);
+            return new Group.Details(name, about, zone, day, time, capacity, rhythm);
         }
     }
 
@@ -224,12 +225,12 @@ class GroupController {
 
     record CardResponse(UUID id, String name, String about, String zone, DayOfWeek day,
                         @JsonFormat(pattern = "HH:mm") LocalTime time, int spots, List<String> leaders,
-                        Membership.Status status, boolean leading) {
+                        Membership.Status status, boolean leading, Rhythm rhythm) {
         static CardResponse of(JoinGroupsUseCase.Card card) {
             final Group.Details details = card.group().details();
             return new CardResponse(card.group().id(), card.name(), details.about(), details.zone(), details.day(),
                     details.time(), card.spots(), card.leaders().stream().map(Identity::displayName).toList(),
-                    card.status(), card.leading());
+                    card.status(), card.leading(), details.rhythm());
         }
     }
 
@@ -239,7 +240,7 @@ class GroupController {
                        List<String> leaders, String host, boolean hostAgreed, String place, GroupStatus state,
                        boolean paused, String pausedWhy, String note, Membership.Status status,
                        boolean leading, boolean hosting, boolean proposed, int waiting, String chat,
-                       int version) {
+                       int version, Rhythm rhythm) {
         static OwnResponse of(JoinGroupsUseCase.Own own) {
             final Group group = own.group();
             final Group.Details details = group.details();
@@ -249,7 +250,7 @@ class GroupController {
                     own.host() == null ? null : own.host().displayName(), group.hostAgreed(), own.place(),
                     group.status(), group.isPaused(), own.leading() ? group.pausedWhy() : null,
                     own.proposed() ? group.note() : null, own.status(), own.leading(), own.hosting(),
-                    own.proposed(), own.waiting(), own.chat(), group.version());
+                    own.proposed(), own.waiting(), own.chat(), group.version(), details.rhythm());
         }
     }
 

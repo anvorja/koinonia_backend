@@ -1,4 +1,4 @@
-package com.koinonia.territory.model;
+package com.koinonia.shared;
 
 import java.util.Collection;
 

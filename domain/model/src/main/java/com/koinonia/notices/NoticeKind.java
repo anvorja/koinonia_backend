@@ -25,6 +25,7 @@ public enum NoticeKind {
     GROUP_HOST_ASKED("Un grupo en tu casa", "Te preguntan si quieres recibir un grupo en tu casa. Decide."),
     GROUP_JOIN_ASKED("Solicitud de ingreso", "Una persona quiere entrar a tu grupo. Decide."),
     GROUP_CHANGED("Novedad en un grupo", "Hay una novedad en un grupo tuyo o al que pediste entrar."),
+    GROUP_NEAR("Un grupo cerca de ti", "Hay un grupo que te puede quedar cerca. Míralo y decide."),
     HOME_OFFER_WAITING("Una casa por revisar", "Una persona ofrece su casa para reuniones. Revísala."),
     HOME_OFFER_ANSWERED("Respuesta sobre tu casa", "Un pastor revisó la casa que ofreciste. Ábrelo para leerlo."),
     EVENT_CHANGED("Cambio en un encuentro", "Cambió o se canceló un encuentro en el que te inscribiste."),
@@ -91,7 +92,8 @@ public enum NoticeKind {
             case CONTACT_ASKED, CONTACT_ANSWERED -> NoticeTopic.CONTACTS;
             case FAMILY_ASKED, HOME_INVITED -> NoticeTopic.FAMILY;
             case PRAYER_ANSWERED, PRAYER_REMINDER -> NoticeTopic.PRAYER;
-            case GROUP_HOST_ASKED, GROUP_JOIN_ASKED, GROUP_CHANGED, HOME_OFFER_ANSWERED -> NoticeTopic.GROUPS;
+            case GROUP_HOST_ASKED, GROUP_JOIN_ASKED, GROUP_CHANGED, GROUP_NEAR,
+                 HOME_OFFER_ANSWERED -> NoticeTopic.GROUPS;
             case SERVICE_OFFERED, SERVICE_LEFT, SERVICE_CHANGED -> NoticeTopic.SERVICE;
             case WELCOME_FOLLOW_UP, WELCOME_WITHDRAWN, WELCOME_CHANGED -> NoticeTopic.WELCOME;
             case TRIP_ASKED, TRIP_LEFT -> NoticeTopic.TRIPS;

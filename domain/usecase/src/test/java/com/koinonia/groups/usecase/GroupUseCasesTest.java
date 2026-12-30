@@ -12,6 +12,8 @@ import com.koinonia.access.Protector;
 import com.koinonia.access.Quotas;
 import com.koinonia.groups.GroupDemand;
 import com.koinonia.groups.HomeAreas;
+import com.koinonia.groups.HomePlanning;
+import com.koinonia.groups.Rhythm;
 import com.koinonia.groups.model.Attendance;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupEvent;
@@ -79,28 +81,32 @@ class GroupUseCasesTest {
     private final SentNotices notices = new SentNotices();
     private final Moment clock = new Moment(Instant.parse("2026-12-27T15:00:00Z"));
     private final EnterGroupsUseCase enter = new EnterGroupsUseCase(church, church, church, church, church, church);
-    private final ProposeGroupsUseCase propose = new ProposeGroupsUseCase(enter, church, groups, members, notices,
-            DIRECT, clock);
-    private final HostGroupsUseCase host = new HostGroupsUseCase(enter, church, groups, notices, DIRECT, clock);
-    private final ReviewGroupsUseCase review = new ReviewGroupsUseCase(enter, church, groups, members, notices,
-            DIRECT, clock);
-    private final JoinGroupsUseCase join = new JoinGroupsUseCase(enter, church, groups, members, notices, DIRECT,
-            clock);
     private final Interests interests = new Interests();
     private final Homes homes = new Homes();
-    private final LeadMembersUseCase lead = new LeadMembersUseCase(enter, church, groups, members, interests,
-            notices, DIRECT, clock);
     private final MeetMatesUseCase mates = new MeetMatesUseCase(church, groups, members);
-    private final EraseGroupsUseCase erase = new EraseGroupsUseCase(groups, members, meetings, interests, homes,
-            mates, church, clock);
     private final WantGroupUseCase want = new WantGroupUseCase(enter, mates, church, groups, members, interests,
             DIRECT, clock);
+    private final HomeAreas areas = accounts -> accounts.stream()
+            .collect(Collectors.toMap(each -> each, each -> "San Antonio"));
+    private final PlanHomesUseCase plan = new PlanHomesUseCase(enter, church, want, areas, groups, members, homes,
+            interests, notices, DIRECT, clock);
+    /** Everyone who waits lives near. */
+    private final TellSeekersUseCase tell = new TellSeekersUseCase((host, stepFree) -> want.interested(), plan);
+    private final ProposeGroupsUseCase propose = new ProposeGroupsUseCase(enter, church, groups, members, plan,
+            notices, DIRECT, clock);
+    private final HostGroupsUseCase host = new HostGroupsUseCase(enter, church, groups, notices, DIRECT, clock);
+    private final ReviewGroupsUseCase review = new ReviewGroupsUseCase(enter, church, groups, members, tell,
+            notices, DIRECT, clock);
+    private final JoinGroupsUseCase join = new JoinGroupsUseCase(enter, church, groups, members, notices, DIRECT,
+            clock);
+    private final LeadMembersUseCase lead = new LeadMembersUseCase(enter, church, groups, members, interests,
+            notices, DIRECT, clock);
+    private final EraseGroupsUseCase erase = new EraseGroupsUseCase(groups, members, meetings, interests, homes,
+            mates, church, clock);
     private final OrganizeMeetingsUseCase organize = new OrganizeMeetingsUseCase(enter, church, mates, groups,
             members, meetings, notices, DIRECT, clock);
     private final SuperviseGroupsUseCase supervise = new SuperviseGroupsUseCase(enter, church, groups, members,
             notices, DIRECT, clock);
-    private final HomeAreas areas = accounts -> accounts.stream()
-            .collect(Collectors.toMap(each -> each, each -> "San Antonio"));
     private final OfferHomeUseCase offer = new OfferHomeUseCase(enter, church, areas, homes, notices, DIRECT, clock);
     private final ReviewHomesUseCase reviewHomes = new ReviewHomesUseCase(enter, church, areas, homes, notices,
             DIRECT, clock);
@@ -235,8 +241,93 @@ class GroupUseCasesTest {
 
     private static HomeOffer.Terms home(int capacity) {
         return new HomeOffer.Terms(HomeOffer.Availability.ALWAYS, capacity, Set.of(DayOfWeek.FRIDAY),
-                LocalTime.of(18, 0), LocalTime.of(21, 0), HomeOffer.Frequency.ONCE_A_MONTH, true, true, false,
+                LocalTime.of(18, 0), LocalTime.of(21, 0), Rhythm.ONCE_A_MONTH, true, true, false,
                 HomeOffer.Access.STAIRS, null, null);
+    }
+
+    private static final HomePlanning.Slot FRIDAYS = new HomePlanning.Slot(DayOfWeek.FRIDAY, LocalTime.of(19, 0),
+            Rhythm.ONCE_A_MONTH);
+
+    @Test
+    void whoeverPlansOnlyFindsHomesThatWereOfferedAndFit() {
+        offer.offer("ana", home(10), true, null);
+        assertThat(plan.homes(FRIDAYS).fit()).isEmpty();
+        assertThat(plan.homes(FRIDAYS).offered()).isZero();
+        approved(ana);
+        final HomePlanning.Home found = plan.homes(FRIDAYS).fit().getFirst();
+        assertThat(found.host()).isEqualTo("ana");
+        assertThat(found.capacity()).isEqualTo(8);
+        assertThat(found.stepFree()).isFalse();
+        for (final HomePlanning.Slot other : List.of(slot(DayOfWeek.MONDAY, 19, Rhythm.ONCE_A_MONTH),
+                slot(DayOfWeek.FRIDAY, 17, Rhythm.ONCE_A_MONTH), slot(DayOfWeek.FRIDAY, 20, Rhythm.ONCE_A_MONTH),
+                slot(DayOfWeek.FRIDAY, 19, Rhythm.EVERY_WEEK), slot(DayOfWeek.FRIDAY, 19, Rhythm.TWICE_A_MONTH))) {
+            assertThat(plan.homes(other).fit()).isEmpty();
+            assertThat(plan.homes(other).others()).containsExactly(ana);
+        }
+        church.silent.add(ana);
+        assertThat(plan.homes(FRIDAYS).offered()).isZero();
+        church.silent.clear();
+        offer.pause("ana", true, 2);
+        assertThat(plan.homes(FRIDAYS).offered()).isZero();
+    }
+
+    @Test
+    void aPlannedGroupAsksTheHostAndKeepsTheirLimits() {
+        offer.offer("ana", home(10), true, null);
+        approved(ana);
+        final UUID id = homes.findByAccount(ana).orElseThrow().id();
+        want.ask("carla", null);
+        refused("PERSON_NOT_FOUND", () -> plan.prepare(id, FRIDAYS, "Grupo nuevo", "nadie", 12));
+        church.apart.add(Set.of(ana, beto));
+        refused("PERSON_NOT_FOUND", () -> plan.prepare(id, FRIDAYS, "Grupo nuevo", "beto", 12));
+        church.apart.clear();
+        plan.prepare(id, FRIDAYS, "Grupo nuevo", "beto", 12);
+        assertThat(told(NoticeKind.GROUP_HOST_ASKED)).containsExactly(ana);
+        final Group made = groups.findProposed().getFirst();
+        assertThat(made.place()).isNull();
+        assertThat(made.details().zone()).isEqualTo("San Antonio");
+        assertThat(made.details().capacity()).isEqualTo(8);
+        // Once a month is all they offered.
+        refused("OFFER_CHANGED", () -> plan.prepare(id, FRIDAYS, "Otro grupo", "carla", 12));
+        refused("NOT_FOUND", () -> plan.prepare(UUID.randomUUID(), FRIDAYS, "Otro grupo", "carla", 12));
+        host.agree("ana", made.id(), PLACE);
+        assertThat(told(NoticeKind.GROUP_NEAR)).isEmpty();
+        review.approve("pastor", made.id(), 2);
+        assertThat(told(NoticeKind.GROUP_NEAR)).containsExactly(carla);
+        assertThat(plan.going()).singleElement().extracting(HomePlanning.Going::free).isEqualTo(8);
+        assertThat(plan.tell(List.of(carla), made.id())).isZero();
+        // The leader does not move it to a day that the home did not offer, nor makes it weekly.
+        final Group.Details before = made.details();
+        refused("INVALID_GROUP", () -> propose.edit("beto", made.id(), new Group.Details(before.name(),
+                before.about(), before.zone(), DayOfWeek.MONDAY, before.time(), 8), 3));
+        refused("INVALID_GROUP", () -> propose.edit("beto", made.id(), new Group.Details(before.name(),
+                before.about(), before.zone(), before.day(), before.time(), 8, Rhythm.EVERY_WEEK), 3));
+        propose.edit("beto", made.id(), new Group.Details(before.name(), "Leemos y oramos juntos", before.zone(),
+                before.day(), LocalTime.of(18, 30), 8), 3);
+        assertThat(groups.find(made.id()).orElseThrow().details().rhythm()).isEqualTo(Rhythm.ONCE_A_MONTH);
+    }
+
+    @Test
+    void whoWaitsIsNotToldTwiceNorAboutSomeoneTheyBlocked() {
+        want.ask("carla", new WantGroupUseCase.Needs(true, false));
+        assertThat(plan.seekers()).containsEntry(carla, new HomePlanning.Needs(true, false));
+        final UUID id = propose.propose("ana", details("Norte", 2), OWN_HOME).id();
+        church.apart.add(Set.of(ana, carla));
+        review.approve("pastor", id, 1);
+        assertThat(told(NoticeKind.GROUP_NEAR)).isEmpty();
+        church.apart.clear();
+        assertThat(plan.tell(List.of(carla, beto), id)).isOne();
+        assertThat(plan.tell(List.of(carla), id)).isZero();
+        assertThat(plan.offers("ana")).isFalse();
+    }
+
+    private void approved(UUID account) {
+        final HomeOffer waiting = homes.findByAccount(account).orElseThrow();
+        reviewHomes.approve("pastor", waiting.id(), waiting.version());
+    }
+
+    private static HomePlanning.Slot slot(DayOfWeek day, int hour, Rhythm rhythm) {
+        return new HomePlanning.Slot(day, LocalTime.of(hour, 0), rhythm);
     }
 
     @Test
@@ -1110,6 +1201,7 @@ class GroupUseCasesTest {
 
     private static final class Interests implements InterestRepository {
         private final Map<UUID, Wish> all = new HashMap<>();
+        private final Map<UUID, Instant> toldAt = new HashMap<>();
 
         @Override
         public Optional<Wish> find(UUID accountId) {
@@ -1129,6 +1221,21 @@ class GroupUseCasesTest {
         @Override
         public void need(UUID accountId, boolean near, boolean stepFree) {
             all.computeIfPresent(accountId, (id, wish) -> new Wish(wish.since(), near, stepFree));
+        }
+
+        @Override
+        public Map<UUID, Wish> findAll(Collection<UUID> accountIds) {
+            return all.entrySet().stream().filter(each -> accountIds.contains(each.getKey()))
+                    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        }
+
+        @Override
+        public Set<UUID> takeUntold(Collection<UUID> accountIds, Instant before, Instant now) {
+            final Set<UUID> untold = accountIds.stream().filter(all::containsKey)
+                    .filter(each -> !toldAt.containsKey(each) || toldAt.get(each).isBefore(before))
+                    .collect(Collectors.toSet());
+            untold.forEach(each -> toldAt.put(each, now));
+            return untold;
         }
 
         @Override

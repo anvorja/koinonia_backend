@@ -553,6 +553,8 @@ Abre «Cerca de Ti». El mapa muestra a todos los que aceptaron aparecer, con su
 3. Elige la distancia, entre 100 metros y 5 kilómetros. Encima del mapa ves cuántas personas hay, y debajo la lista, de la más cercana a la más lejana.
 4. Para mirar otra zona, toca otro lugar. El punto no se guarda y no es tu ubicación.
 Como cada persona se ve en un punto aproximado, a 100 metros la cuenta puede variar un poco.
+## Ajustar el planificador de grupos
+En la web, en «Administración», «Planificar grupos», abre «Ajustes». Cambias la distancia máxima, el tamaño de los grupos y cuánto descansan las casas. Ves las sugerencias, pero solo un pastor prepara un grupo.
 ## Decidir quién sabe cuál es tu cuenta
 Por seguridad, tu nombre y tu rol están ocultos. Al comienzo solo los ve el administrador de la iglesia.
 1. En la web, en «Administración», abre «Personas y roles».
@@ -1136,6 +1138,16 @@ El grupo aparece en la comunidad sin la dirección, y quien lo propuso queda com
 2. Mira quién la ofrece, su barrio, cuántas personas caben, los días y cómo se entra. No ves la dirección.
 3. Pulsa «Aprobar», o «No aprobar» y escribe el motivo, que lee quien la ofrece. También puedes quitar una aprobación.
 Respeta siempre lo que la persona escribió. Si dice «Primero hablen con la persona», llámala antes de proponerle una reunión. La tuya la revisa otro pastor.
+## Planificar grupos nuevos
+1. En la web, en «Administración», abre «Roles y grupos» y entra a «Planificar grupos». En la versión más reciente de la app, abre «Perfil», «Administración», «Planificar grupos».
+2. Elige qué quieres lograr: «Abrir un grupo nuevo», «Repartir a quienes esperan» o «Ver dónde faltan casas».
+3. Elige el día, la hora y cada cuánto se reunirían, y pulsa «Buscar».
+4. Lee las opciones. Cada casa dice cuántas personas podrían llegar, qué tan lejos les queda y por qué se sugiere. Las distancias son en línea recta.
+5. En la casa que elijas, pulsa «Preparar este grupo», escribe el nombre y el código de quien lo lideraría. Pregúntale antes si acepta.
+Primero le preguntamos a quien ofreció la casa. Si acepta, el grupo te llega a «Propuestas de grupos» para aprobarlo. Al aprobarlo, quienes esperan cerca reciben un aviso y deciden si piden ingreso.
+Solo ves cantidades: nunca quiénes esperan ni dónde viven. Si son menos de 5, tampoco ves el número.
+## Buscar casas en un barrio
+En «Ver dónde faltan casas», pulsa «Invitar a ofrecer casas». La comunidad lee la invitación en «Grupos en hogares» durante 30 días. No se nombra a nadie, y quien no quiera no tiene que responder.
 ## Cambiar el líder
 1. En «Propuestas de grupos», baja hasta «Grupos de la iglesia».
 2. En el grupo, pulsa «Cambiar líder» y escribe el código de la persona. Está en su perfil.

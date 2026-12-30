@@ -23,16 +23,19 @@ public class ProposeGroupsUseCase {
     private final GroupLeaders leaders;
     private final GroupRepository groups;
     private final MembershipRepository members;
+    private final PlanHomesUseCase homes;
     private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ProposeGroupsUseCase(EnterGroupsUseCase enter, GroupLeaders leaders, GroupRepository groups,
-                                MembershipRepository members, Notices notices, UnitOfWork unitOfWork, Clock clock) {
+                                MembershipRepository members, PlanHomesUseCase homes, Notices notices,
+                                UnitOfWork unitOfWork, Clock clock) {
         this.enter = enter;
         this.leaders = leaders;
         this.groups = groups;
         this.members = members;
+        this.homes = homes;
         this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
@@ -60,6 +63,11 @@ public class ProposeGroupsUseCase {
         enter.count(subject);
         change(caller, id, version, new UUID[] {caller}, current -> {
             final Group edited = current.edit(details, clock.instant());
+            if (!edited.sameSchedule(current) && current.hostId() != null && !current.isHostedBy(caller)
+                    && !homes.allow(edited)) {
+                throw GroupException.invalid("Quien presta la casa no la ofreció para ese día, esa hora o tantas "
+                        + "veces al mes. Habla antes con esa persona.");
+            }
             if (edited.isOfficial()
                     && edited.details().capacity() < members.count(List.of(id)).getOrDefault(id, 0)) {
                 throw GroupException.invalid("Cupos: ya entraron más personas que ese número.");

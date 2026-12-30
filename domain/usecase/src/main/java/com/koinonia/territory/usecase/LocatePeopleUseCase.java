@@ -4,9 +4,11 @@ import com.koinonia.access.People;
 import com.koinonia.groups.HomeAreas;
 import com.koinonia.nearby.HomePlaces;
 import com.koinonia.people.Neighborhoods;
+import com.koinonia.territory.CityPlaces;
 import com.koinonia.territory.model.Area;
 import com.koinonia.territory.model.CityMap;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,7 +17,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** In which area each person lives: where they marked their home, or else the neighbourhood that they wrote. */
-public class LocatePeopleUseCase implements HomeAreas {
+public class LocatePeopleUseCase implements HomeAreas, CityPlaces {
     private final CityMap map = CityMap.load();
     private final People people;
     private final HomePlaces homes;
@@ -42,6 +44,24 @@ public class LocatePeopleUseCase implements HomeAreas {
     public Map<UUID, String> named(Collection<UUID> accounts) {
         return locate(accounts).entrySet().stream().filter(each -> each.getValue().area() != null)
                 .collect(Collectors.toMap(Map.Entry::getKey, each -> each.getValue().area().label()));
+    }
+
+    @Override
+    public Map<UUID, HomePlaces.Point> of(Collection<UUID> accounts) {
+        final Map<UUID, HomePlaces.Point> found = new HashMap<>(homes.of(accounts));
+        neighborhoods.of(accounts).forEach((account, written) -> map.named(written).map(map::middle)
+                .ifPresent(at -> found.putIfAbsent(account, new HomePlaces.Point(at[0], at[1]))));
+        return found;
+    }
+
+    @Override
+    public Optional<String> nameAt(double latitude, double longitude) {
+        return map.at(latitude, longitude).map(Area::label);
+    }
+
+    @Override
+    public Optional<String> named(String written) {
+        return map.named(written).map(Area::label);
     }
 
     CityMap map() {

@@ -1,9 +1,9 @@
 package com.koinonia.territory.api;
 
+import com.koinonia.shared.Headcount;
 import com.koinonia.territory.model.Area;
 import com.koinonia.territory.model.CityMap;
 import com.koinonia.territory.model.Coverage;
-import com.koinonia.territory.model.Headcount;
 import com.koinonia.territory.usecase.CountByComunaUseCase;
 import com.koinonia.territory.usecase.DrawSectorsUseCase;
 import com.koinonia.territory.usecase.LocatePeopleUseCase;

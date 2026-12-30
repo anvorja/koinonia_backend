@@ -2,9 +2,9 @@ package com.koinonia.territory.usecase;
 
 import com.koinonia.access.Sectors;
 import com.koinonia.groups.GroupDemand;
+import com.koinonia.shared.Headcount;
 import com.koinonia.territory.model.Area;
 import com.koinonia.territory.model.Coverage;
-import com.koinonia.territory.model.Headcount;
 import com.koinonia.territory.model.gateways.CoverageSettings;
 import com.koinonia.territory.model.gateways.SectorAreaRepository;
 import java.time.Clock;
