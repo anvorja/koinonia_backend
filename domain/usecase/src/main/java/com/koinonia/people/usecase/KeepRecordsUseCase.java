@@ -2,6 +2,8 @@ package com.koinonia.people.usecase;
 
 import com.koinonia.access.Identity;
 import com.koinonia.access.People;
+import com.koinonia.notices.NoticeKind;
+import com.koinonia.notices.Notices;
 import com.koinonia.people.model.DataRequest;
 import com.koinonia.people.model.Declaration;
 import com.koinonia.people.model.Names;
@@ -38,18 +40,20 @@ public class KeepRecordsUseCase {
     private final OfficialRecordRepository records;
     private final DeclarationRepository declarations;
     private final DataRequestRepository requests;
+    private final Notices notices;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public KeepRecordsUseCase(People people, Consents consents, PersonalDataRepository personalData,
                               OfficialRecordRepository records, DeclarationRepository declarations,
-                              DataRequestRepository requests, UnitOfWork unitOfWork, Clock clock) {
+                              DataRequestRepository requests, Notices notices, UnitOfWork unitOfWork, Clock clock) {
         this.people = people;
         this.consents = consents;
         this.personalData = personalData;
         this.records = records;
         this.declarations = declarations;
         this.requests = requests;
+        this.notices = notices;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
@@ -121,6 +125,10 @@ public class KeepRecordsUseCase {
         if (current.version() != version || !records.save(change, version)) {
             throw PeopleException.recordChanged();
         }
+        // Saving the same again is no news, and who does not use the application has no bell.
+        if (current.accountId() != null && !change.result().facts().equals(current.facts())) {
+            notices.send(NoticeKind.DATA_CHANGED, List.of(current.accountId()));
+        }
         return change.result();
     }
 
@@ -149,9 +157,13 @@ public class KeepRecordsUseCase {
         final Identity keeper = people.recordKeeper(subject);
         final DataRequest request = requests.findById(requestId).orElseThrow(PeopleException::notFound);
         requireOther(keeper, request.accountId());
-        if (!requests.resolve(request.resolve(accepted, answer, clock.instant()), keeper.id())) {
-            throw PeopleException.alreadyResolved();
-        }
+        unitOfWork.run(() -> {
+            if (!requests.resolve(request.resolve(accepted, answer, clock.instant()), keeper.id())) {
+                throw PeopleException.alreadyResolved();
+            }
+            notices.send(NoticeKind.DATA_ANSWERED, List.of(request.accountId()));
+            return null;
+        });
     }
 
     private Identity person(UUID accountId) {
