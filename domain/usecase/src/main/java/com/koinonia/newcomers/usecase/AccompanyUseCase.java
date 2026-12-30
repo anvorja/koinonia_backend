@@ -60,7 +60,7 @@ public class AccompanyUseCase {
                         each.accountId() == null ? each.guestName() : names.get(each.accountId()),
                         each.isWaiting() ? null : names.get(each.companionId()),
                         each.isWith(caller.person().id()))).toList(),
-                caller.coordinates() ? welcomers.team() : List.of());
+                caller.coordinates() ? welcomers.companions() : List.of());
     }
 
     /** For a visitor without the application. */
@@ -91,7 +91,7 @@ public class AccompanyUseCase {
         if (!caller.coordinates() && !(chosen.equals(self) && current.isWaiting())) {
             throw NewcomerException.cannotAccompany();
         }
-        if (isApart(chosen, current) || welcomers.team().stream().noneMatch(each -> each.id().equals(chosen))) {
+        if (isApart(chosen, current) || welcomers.companions().stream().noneMatch(each -> each.id().equals(chosen))) {
             throw NewcomerException.cannotAccompany();
         }
         save(current.giveTo(chosen, clock.instant()), WelcomeEvent.Kind.ASSIGNED, self,

@@ -18,6 +18,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -35,8 +36,11 @@ class RoleUseCasesTest {
     private final ResolveAccountUseCase resolveAccount = new ResolveAccountUseCase(accounts);
     private final ResolveRolesUseCase resolveRoles =
             new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock);
+    private final InMemoryAudience audience = new InMemoryAudience();
+    private final HideSuperAdminsUseCase hide = new HideSuperAdminsUseCase(accounts, resolveAccount, resolveRoles,
+            audience, new Immediate(), clock);
     private final FindAccountsUseCase find = new FindAccountsUseCase(accounts, roles, () -> Set.of("boss"),
-            new LimitAttemptsUseCase(new InMemoryAttempts(), action -> new AttemptLimit(2, Duration.ofMinutes(1)),
+            hide, new LimitAttemptsUseCase(new InMemoryAttempts(), action -> new AttemptLimit(2, Duration.ofMinutes(1)),
                     clock), clock);
     private final ChangeRolesUseCase change = new ChangeRolesUseCase(accounts, roles, scopes, resolveAccount,
             resolveRoles, new Immediate(), clock);
@@ -68,6 +72,39 @@ class RoleUseCasesTest {
 
         change.revoke("pastor", member.id(), given.id());
         assertThat(rolesOf(member).effective()).isEmpty();
+    }
+
+    @Test
+    void onlyThoseChosenKnowWhoTheSuperAdministratorIs() {
+        final Account boss = store("boss", VerificationStatus.VERIFIED);
+        give(boss, Role.TECHNICAL_ADMIN);
+        final Account admin = store("admin", VerificationStatus.VERIFIED);
+        give(admin, Role.CHURCH_ADMIN);
+        final ViewRoleHoldersUseCase holders =
+                new ViewRoleHoldersUseCase(accounts, roles, () -> Set.of("boss"), hide, clock);
+
+        assertThat(knows(admin, boss)).isTrue();
+        assertThat(knows(boss, boss)).isTrue();
+        assertThat(knows(pastor, boss)).isFalse();
+        assertThat(holders.rolesOf("pastor", List.of(boss.id(), secretary.id()))).containsOnlyKeys(secretary.id());
+        assertThat(holders.rolesOf("admin", List.of(boss.id()))).containsOnlyKeys(boss.id());
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> hide.view("admin"));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> hide.change("admin", Set.of(), Set.of()));
+        assertRejected("ROLE_CHANGE_NOT_ALLOWED", () -> hide.change("boss", Set.of(Role.GROUP_LEADER), Set.of()));
+
+        // Someone without any role is told nothing, so choosing them means nothing.
+        hide.change("boss", Set.of(), Set.of(pastor.id(), member.id()));
+        assertThat(knows(admin, boss)).isFalse();
+        assertThat(knows(pastor, boss)).isTrue();
+        assertThat(audience.current.people()).containsExactly(pastor.id());
+        assertThat(hide.view("boss").people()).filteredOn(HideSuperAdminsUseCase.Candidate::chosen)
+                .extracting(each -> each.account().id()).containsExactly(pastor.id());
+        assertThat(hide.view("boss").people()).extracting(each -> each.account().id())
+                .containsExactlyInAnyOrder(pastor.id(), secretary.id(), admin.id());
+    }
+
+    private boolean knows(Account viewer, Account boss) {
+        return find.find(rolesOf(viewer), "").stream().anyMatch(each -> each.account().id().equals(boss.id()));
     }
 
     @Test

@@ -65,8 +65,8 @@ class RecordAdminController {
     FoundResponse search(Principal principal, @RequestParam(defaultValue = "") String name,
                          @RequestParam(defaultValue = "0") int page) {
         final KeepRecordsUseCase.Found found = keepRecords.search(principal.getName(), name, page);
-        final Map<UUID, List<String>> held = roles.rolesOf(found.page().stream().map(OfficialRecord::accountId)
-                .filter(Objects::nonNull).toList());
+        final Map<UUID, List<String>> held = roles.rolesOf(principal.getName(), found.page().stream()
+                .map(OfficialRecord::accountId).filter(Objects::nonNull).toList());
         return new FoundResponse(found.total(), KeepRecordsUseCase.PAGE, found.page().stream()
                 .map(record -> RecordItem.of(record, held)).toList());
     }

@@ -207,6 +207,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /needs/{id}/handover", NEEDS_OFFICE, VERSION),
             rule("POST /needs/{id}/rejection", NEEDS_OFFICE, VERSION),
             rule("POST /loan-problems/{id}/review", EnumSet.of(PASTOR), "{\"outcome\":\"x\"}"),
+            rule("GET /super-admin-audience", EnumSet.of(SUPER_ADMIN), ""),
+            rule("PUT /super-admin-audience", EnumSet.of(SUPER_ADMIN), "{\"roles\":[\"CHURCH_ADMIN\"],\"people\":[]}"),
             rule("GET /services", MINISTRIES, ""),
             rule("POST /services", MINISTRIES, "{\"title\":\" \"}"),
             rule("PUT /services/{id}", MINISTRIES, "{\"title\":\" \",\"version\":1}"),

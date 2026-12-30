@@ -42,6 +42,13 @@ public class GatherWelcomersUseCase implements Welcomers {
                 .map(person -> identity(person.account())).toList();
     }
 
+    @Override
+    public List<Identity> companions() {
+        return accounts.findWithRoles(clock.instant(), MAX_PEOPLE).stream().map(resolveRoles::of)
+                .filter(person -> !person.superAdmin() && person.welcomesPeople())
+                .map(person -> identity(person.account())).toList();
+    }
+
     private static Identity identity(Account account) {
         return new Identity(account.id(), account.displayName(), account.code());
     }

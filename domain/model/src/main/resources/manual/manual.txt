@@ -19,6 +19,8 @@ La campana de arriba muestra cuántos avisos no has leído: solicitudes de conta
 En la app del celular puedes activar los avisos desde la campana: así llegan aunque la app esté cerrada. Para apagarlos todos en ese celular, pulsa «Desactivar en este celular».
 Para elegir cuáles llegan, abre la campana y pulsa «Elegir qué avisos llegan al celular». Apaga los temas que no quieres recibir, por ejemplo Oración o Voluntariado. La campana los sigue mostrando todos. Tu elección vale para todos tus celulares, y puedes cambiarla también desde la web.
 Mientras tengas los avisos activos, algunos llegan siempre: los de tu cuenta, las denuncias urgentes, las visitas, el acompañamiento en casa y los cambios en un encuentro o un viaje al que vas.
+## Tu relación con la iglesia
+En «Perfil» dice si eres miembro, congregante o nuevo congregante. Lo confirma la secretaría o un pastor, no la aplicación. Si dice «Por confirmar», la iglesia todavía no ha hecho tu ficha. Si está mal, abre «Tus datos» y pide que la corrijan. Los demás solo ven que eres miembro si lo permites en «Privacidad».
 ## Tu nombre y la apariencia
 En «Perfil» escribes el nombre con el que quieres que te vean y pulsas «Guardar nombre». En la app del celular, toca primero el lápiz; si lo tocaste por error, pulsa «Volver» y tu nombre queda igual. En «Apariencia» eliges claro, oscuro o el tema del dispositivo. La apariencia se guarda solo en ese dispositivo.
 
@@ -530,6 +532,18 @@ Si también eres parte de la iglesia, crea otra cuenta con tu correo personal y 
 Deja de verse en ese momento. Quien la escribió recibe un aviso con el motivo y puede corregirla; vuelve a revisión antes de publicarse. No ves las que son solo para los pastores, para un grupo o para quien las escribió.
 ## Ver quién vive cerca de quién
 Abre «Cerca de Ti». El mapa muestra a todos los que aceptaron aparecer, con su nombre y su barrio, y puedes buscar en la lista. Ves el mismo punto aproximado que ven los demás, nunca la casa ni la dirección. Para saber cuántas personas hay por barrio, abre «Cobertura por barrios».
+## Contar cuántas personas hay cerca de un punto
+1. En «Cerca de Ti», pulsa «Alrededor de un punto».
+2. Toca cualquier lugar del mapa. También puedes moverlo y pulsar «Poner el punto en el centro».
+3. Elige la distancia, entre 100 metros y 5 kilómetros. Ves cuántas personas hay y la lista, de la más cercana a la más lejana.
+4. Para mirar otra zona, toca otro lugar. El punto no se guarda y no es tu ubicación.
+Como cada persona se ve en un punto aproximado, a 100 metros la cuenta puede variar un poco.
+## Decidir quién sabe cuál es tu cuenta
+Por seguridad, tu nombre y tu rol están ocultos. Al comienzo solo los ve el administrador de la iglesia.
+1. En la web, en «Administración», abre «Personas y roles».
+2. En «Quién sabe que eres el superadministrador», marca los roles o las personas que pueden verlo.
+3. Pulsa «Guardar».
+Los demás no te encuentran aunque busquen tu nombre o tu código. Deja al menos a alguien que sepa a quién acudir.
 ## Quién te controla
 Tu rol no se da ni se quita desde la aplicación: se define en el servidor. Nadie puede suspenderte ni cambiarte roles desde aquí. En una instalación nueva, tú nombras al primer pastor.
 ## Lo que tampoco puedes hacer
@@ -1035,7 +1049,7 @@ En la lista puedes subir un texto para que se lea antes. Con «Dejar de publicar
 
 # Dar y quitar roles | PASTOR, SECRETARY, CHURCH_ADMIN, TECHNICAL_ADMIN
 ## Ver quién tiene roles
-Al abrir «Personas y roles» ves a todas las personas con algún rol y cuál tienen. Quien no tiene ninguno aparece cuando lo buscas por nombre o código.
+Al abrir «Personas y roles» ves a todas las personas con algún rol y cuál tienen. Quien no tiene ninguno aparece cuando lo buscas por nombre o código. Si verificas personas, también ves su relación con la iglesia: miembro, congregante, nuevo congregante, inactivo o por confirmar. Por seguridad, la cuenta del superadministrador no aparece, a menos que haya decidido mostrártela.
 Pastores y secretaría también ven el rol de cada persona en la lista de «Fichas», y cuántas hay de cada uno en «Cifras».
 ## Dar un rol desde la ficha
 Es el camino más corto para un pastor o la secretaría:

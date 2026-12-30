@@ -7,8 +7,11 @@ import java.util.UUID;
 
 /** Public API of the access module for those who keep the records: who serves in what, never what it allows. */
 public interface RoleHolders {
-    /** Names of the roles given to each account, without repeating. An account without any is not in the map. */
-    Map<UUID, List<String>> rolesOf(Collection<UUID> accountIds);
+    /**
+     * Names of the roles given to each account, without repeating. An account without any is not in the map, and
+     * neither is the one of a super administrator when {@code viewer} may not know it.
+     */
+    Map<UUID, List<String>> rolesOf(String viewer, Collection<UUID> accountIds);
 
     Count count();
 
