@@ -1,6 +1,7 @@
 package com.koinonia.access.identity;
 
 import com.koinonia.access.model.gateways.CredentialProvider;
+import com.koinonia.access.model.gateways.ProviderSessions;
 import com.koinonia.access.model.gateways.SecondFactorDevices;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -59,6 +60,20 @@ class CredentialsConfig {
     @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "KEYCLOAK")
     SecondFactorDevices keycloakDevices() {
         return new ProviderDevices();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "COGNITO")
+    ProviderSessions cognitoSessions(CognitoIdentityProviderClient client) {
+        return accessToken -> CognitoCredentials.asking(() ->
+                client.globalSignOut(request -> request.accessToken(accessToken)));
+    }
+
+    /** The page of Keycloak that changes the password offers to close the others. */
+    @Bean
+    @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "KEYCLOAK")
+    ProviderSessions keycloakSessions() {
+        return accessToken -> { };
     }
 
     /** The issuer has both: {@code https://cognito-idp.<region>.amazonaws.com/<pool>}. */

@@ -8,11 +8,14 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * Asks the provider for the second factor when the web app opens the sign in address with {@code ?mfa}.
  * Cognito always asks for it when the person has one, and fails without saying why when a level is requested for
  * someone who has none. So there it is enough to sign in again.
+ *
+ * <p>With {@code ?password} it opens the page of the provider that changes the password. Coming back is signing in.
  */
 class SecondFactorRequestResolver implements OAuth2AuthorizationRequestResolver {
     private final OAuth2AuthorizationRequestResolver standard;
@@ -47,7 +50,15 @@ class SecondFactorRequestResolver implements OAuth2AuthorizationRequestResolver 
             extra.put(provider == Provider.COGNITO ? "prompt" : "acr_values",
                     provider == Provider.COGNITO ? "login" : SecondFactor.KEYCLOAK_LEVEL);
         }
-        return OAuth2AuthorizationRequest.from(authorization)
-                .additionalParameters(parameters -> parameters.putAll(extra)).build();
+        final OAuth2AuthorizationRequest.Builder changed = OAuth2AuthorizationRequest.from(authorization);
+        if (request.getParameterMap().containsKey("password")) {
+            if (provider == Provider.COGNITO) {
+                changed.authorizationUri(UriComponentsBuilder.fromUriString(authorization.getAuthorizationUri())
+                        .replacePath("/forgotPassword").toUriString());
+            } else {
+                extra.put("kc_action", "UPDATE_PASSWORD");
+            }
+        }
+        return changed.additionalParameters(parameters -> parameters.putAll(extra)).build();
     }
 }

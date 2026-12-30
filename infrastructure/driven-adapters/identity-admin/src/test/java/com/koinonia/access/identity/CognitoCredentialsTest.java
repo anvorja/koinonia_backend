@@ -32,6 +32,7 @@ class CognitoCredentialsTest {
     private HttpServer server;
     private CognitoCredentials credentials;
     private CognitoDevices devices;
+    private CognitoIdentityProviderClient client;
 
     @BeforeEach
     void pool() throws IOException {
@@ -46,7 +47,7 @@ class CognitoCredentialsTest {
             exchange.close();
         });
         server.start();
-        final var client = CognitoIdentityProviderClient.builder().region(Region.US_EAST_1)
+        client = CognitoIdentityProviderClient.builder().region(Region.US_EAST_1)
                 .endpointOverride(URI.create("http://localhost:" + server.getAddress().getPort()))
                 .credentialsProvider(AnonymousCredentialsProvider.create())
                 .httpClient(UrlConnectionHttpClient.create()).build();
@@ -87,6 +88,12 @@ class CognitoCredentialsTest {
         assertThat(credentials.findUnused("ana@ejemplo.test")).isEmpty();
         answers.put("AdminGetUser", "{\"__type\":\"UserNotFoundException\"}");
         assertThat(credentials.findUnused("ana@ejemplo.test")).isEmpty();
+    }
+
+    @Test
+    void everyPhoneIsSignedOutWithTheTokenOfItsOwner() {
+        new CredentialsConfig().cognitoSessions(client).closeAll("token");
+        assertThat(received.getLast()).startsWith("GlobalSignOut").contains("\"AccessToken\":\"token\"");
     }
 
     @Test
