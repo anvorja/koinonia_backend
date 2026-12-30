@@ -544,6 +544,10 @@ docker volume rm koinonia_identity
 
 No cambies `DB_PASSWORD` con la base ya creada: PostgreSQL conserva la clave con la que se creó.
 
+## Asistente
+
+Cómo se protege, qué garantiza y qué no: [docs/asistente.md](docs/asistente.md).
+
 ## Pruebas
 
 ```bash

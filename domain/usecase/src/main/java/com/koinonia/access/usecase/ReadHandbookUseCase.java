@@ -3,7 +3,6 @@ package com.koinonia.access.usecase;
 import com.koinonia.access.Handbook;
 import com.koinonia.access.model.ManualChapter;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class ReadHandbookUseCase implements Handbook {
     private final ReadManualUseCase manual;
@@ -25,6 +24,6 @@ public class ReadHandbookUseCase implements Handbook {
 
     private static Chapter chapter(ManualChapter chapter) {
         return new Chapter(chapter.title(), chapter.topics().stream()
-                .map(topic -> topic.title() + "\n" + topic.text()).collect(Collectors.joining("\n\n")));
+                .map(topic -> new Topic(topic.title(), topic.text())).toList());
     }
 }

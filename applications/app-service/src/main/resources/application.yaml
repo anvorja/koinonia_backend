@@ -126,6 +126,20 @@ koinonia:
     keys-region: ${ASSISTANT_KEYS_REGION:}
     anthropic-key: ${ANTHROPIC_API_KEY:}
     deepseek-key: ${DEEPSEEK_API_KEY:}
+    # Questions of one address in a minute. Many people of the church may share it.
+    questions-per-address-minute: ${ASSISTANT_ADDRESS_MINUTE:60}
+    # Explained in Protection.java. Everything is checked before a company is asked.
+    protection:
+      minute: ${ASSISTANT_MINUTE:6}
+      hour: ${ASSISTANT_HOUR:30}
+      day: ${ASSISTANT_DAY:60}
+      company-day: ${ASSISTANT_COMPANY_DAY:20}
+      church-minute: ${ASSISTANT_CHURCH_MINUTE:120}
+      church-together: ${ASSISTANT_CHURCH_TOGETHER:4}
+      day-percent: ${ASSISTANT_DAY_PERCENT:20}
+      strikes: ${ASSISTANT_STRIKES:3}
+      strikes-within: ${ASSISTANT_STRIKES_WITHIN:10m}
+      pauses: ${ASSISTANT_PAUSES:15m,1h,24h}
   identity:
     provider: ${IDENTITY_PROVIDER}
     issuer-uri: ${IDENTITY_ISSUER_URI}

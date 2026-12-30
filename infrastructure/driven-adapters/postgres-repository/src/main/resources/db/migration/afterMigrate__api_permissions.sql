@@ -53,5 +53,7 @@ GRANT SELECT, INSERT ON market.ad_event TO koinonia_api;
 -- The assistant.
 GRANT SELECT, UPDATE ON assistant.settings TO koinonia_api;
 GRANT SELECT, INSERT ON assistant.settings_change, assistant.key_change TO koinonia_api;
-GRANT SELECT, INSERT, UPDATE ON assistant.spend TO koinonia_api;
+GRANT SELECT, INSERT, UPDATE ON assistant.spend, assistant.tally TO koinonia_api;
+GRANT SELECT, INSERT, DELETE ON assistant.pause, assistant.turn TO koinonia_api;
+GRANT SELECT, INSERT, UPDATE, DELETE ON assistant.strike, assistant.quota TO koinonia_api;
 GRANT SELECT, INSERT, UPDATE, DELETE ON assistant.request TO koinonia_api;

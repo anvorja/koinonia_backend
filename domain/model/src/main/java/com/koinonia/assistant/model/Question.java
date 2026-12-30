@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 /** What someone asks. Before it leaves the church it loses what could tell who they are. */
 public record Question(String text) {
     public static final int MAX = 500;
-    private static final int MIN = 5;
+    private static final int MIN = 2;
     private static final String REMOVED = "[dato quitado]";
     private static final List<Pattern> PRIVATE = patterns(
             "[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+",
@@ -39,9 +39,18 @@ public record Question(String text) {
 
     /** Without mails, addresses nor long numbers. A name cannot be told apart, so the page asks not to write it. */
     public String forCompany() {
+        return without(REMOVED);
+    }
+
+    /** Only what it is about: the data of someone says nothing about that. */
+    String subject() {
+        return without(" ");
+    }
+
+    private String without(String instead) {
         String clean = text;
         for (final Pattern each : PRIVATE) {
-            clean = each.matcher(clean).replaceAll(REMOVED);
+            clean = each.matcher(clean).replaceAll(instead);
         }
         return clean;
     }

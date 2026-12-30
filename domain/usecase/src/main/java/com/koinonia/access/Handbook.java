@@ -7,6 +7,9 @@ public interface Handbook {
     /** The chapters for the roles of the caller, and no other. */
     List<Chapter> read(String subject);
 
-    record Chapter(String title, String text) {
+    record Chapter(String title, List<Topic> topics) {
+    }
+
+    record Topic(String title, String text) {
     }
 }

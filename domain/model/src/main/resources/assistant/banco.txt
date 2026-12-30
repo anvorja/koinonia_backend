@@ -1,0 +1,345 @@
+# Saludo
+= ¡Hola! Puedo ayudarte con los horarios, la ubicación, los encuentros y ministerios de la iglesia, y con el uso de Koinonía. ¿Qué quieres saber?
+# Gracias
+= Con gusto. ¡Bendiciones! Si tienes otra pregunta sobre la iglesia o sobre Koinonía, aquí estoy.
+# Para qué sirve el asistente
+- ¿Qué puedes hacer?
+- ¿En qué me puedes ayudar?
+- ¿Para qué sirve el asistente?
+- ¿Qué te puedo preguntar?
+- ¿Quién eres?
+- ¿Eres una persona o un robot?
+= Soy el asistente de Koinonía, un programa y no una persona. Te muestro textos que la iglesia ya aprobó sobre sus horarios, actividades y servicios, y sobre cómo usar la aplicación. No tengo datos de nadie.
+# Horario del culto
+- ¿A qué hora es el culto?
+- ¿A qué hora es el culto del domingo?
+- ¿Cuál es el horario de los cultos?
+- ¿Qué días hay culto?
+- ¿Cuándo es el servicio?
+- horarios de la iglesia
+- ¿A qué hora abren la iglesia?
+- ¿A qué hora empieza la reunión del domingo?
+- ¿A qué hora termina el culto?
+- ¿Cuánto dura el culto?
+- What time is the service on Sunday?
+= El culto es los domingos de 10 de la mañana a 12 del día. Antes, de 9 a 10, hay escuela dominical. No tienes que inscribirte.
+= Si hay un cambio o un encuentro especial, aparece en «Agenda».
+# Escuela dominical
+- ¿A qué hora es la escuela dominical?
+- ¿Qué es la escuela dominical?
+- ¿Hay clases los domingos?
+- ¿Hay estudio bíblico los domingos?
+= La escuela dominical es los domingos de 9 a 10 de la mañana, antes del culto. Hay clases por edades.
+# Dónde queda la iglesia
+- ¿Dónde queda la iglesia?
+- ¿Cuál es la dirección de la iglesia?
+- ¿Dónde están ubicados?
+- ¿Cómo llego a la iglesia?
+- ¿En qué parte de Cali están?
+- ¿Tienen otras sedes?
+- ¿Cuántas sedes tiene la iglesia?
+- Where is the church?
+= Estamos en la Carrera 4 # 16-71, en Cali.
+= En la aplicación del celular, abre «Agenda», baja hasta «Dónde estamos» y pulsa «Cómo llegar»: se abre Google Maps con la ruta.
+# Qué iglesia es
+- ¿Qué iglesia es esta?
+- ¿Cómo se llama la iglesia?
+- ¿Qué es la PIB?
+- ¿Ustedes son bautistas?
+- ¿Qué tipo de iglesia es?
+- ¿Tienen página web?
+- ¿Cuál es la página de la iglesia?
+- cuéntame de la iglesia
+- ¿Cuál es la historia de la iglesia?
+= Somos la Primera Iglesia Bautista de Cali (PIB). Nuestra página es pibcali.com: ahí puedes conocer más de la iglesia.
+# Niños y bebés en el culto
+- ¿Puedo llevar a mis hijos al culto?
+- ¿Hay algo para los niños?
+- ¿Tienen sala cuna?
+- ¿Dónde dejo a mi bebé durante el culto?
+- ¿Hay clases para niños?
+- ¿Quién cuida a los niños en la iglesia?
+= Sí, ven con tus niños. Los domingos hay clases por edades y una sala cuna para los bebés, con hermanas encargadas de recibirlos.
+# Código de vestimenta
+- ¿Cuál es el código de vestimenta para asistir al culto?
+- ¿Cómo debo ir vestido?
+- ¿Qué ropa me pongo para ir a la iglesia?
+- ¿Puedo ir en jeans?
+- ¿Hay que ir formal?
+= Aquí no tengo una norma de vestimenta aprobada por la iglesia. Si quieres confirmarlo, pregúntalo a una persona de la iglesia.
+# Lo que hay en el templo
+- ¿Tienen parqueadero?
+- ¿Hay dónde parquear?
+- ¿Hay rampa para silla de ruedas en el templo?
+- ¿Puedo llevar a mi mascota a la iglesia?
+= No tengo eso escrito. Pregúntalo a una persona de la iglesia antes de venir, o cuando llegues al templo.
+# Primera visita
+- Es mi primera vez, ¿qué debo hacer?
+- ¿Puedo ir si no soy miembro?
+- ¿Puede ir cualquier persona al culto?
+- ¿Puedo ir si no soy cristiano?
+- ¿Aceptan personas de otra religión?
+- Quiero conocer a Dios, ¿por dónde empiezo?
+- Quiero aprender de la Biblia
+- ¿Tengo que inscribirme para ir al culto?
+- ¿Cuánto cuesta entrar?
+- ¿Es gratis ir a la iglesia?
+- Soy nuevo, ¿cómo empiezo?
+- Quiero visitar la iglesia
+- ¿Puedo ir con mi familia?
+= Puedes venir al culto del domingo a las 10 de la mañana sin inscribirte, también con tus niños.
+= Si quieres que alguien te acompañe, en Inicio baja hasta «Te acompañamos» y ábrelo. En «Primeros Pasos» hay textos cortos para quien llega por primera vez.
+# Ministerios
+- ¿Qué ministerios hay?
+- ¿Cómo puedo participar en el ministerio de jóvenes?
+- ¿Hay grupo de jóvenes?
+- ¿Cómo entro al ministerio de alabanza?
+- ¿Cómo me uno a un ministerio?
+- ¿Hay ministerio de mujeres?
+- ¿Hay actividades para jóvenes?
+- ¿Hay ministerio de niños?
+- quiero cantar en la iglesia
+- ¿Qué servicios ofrece la iglesia?
+= En «Voluntariado» ves en qué ministerios se necesita ayuda y puedes ofrecerte. En «Agenda» están los encuentros de cada ministerio, también los de jóvenes cuando los hay.
+= Si no encuentras el que buscas, pregunta en la secretaría o al final del culto.
+# Hablar con un pastor o la secretaría
+- ¿Cómo hablo con un pastor?
+- Necesito orientación pastoral
+- Quiero una cita con el pastor
+- ¿Cómo contacto a la iglesia?
+- ¿Cuál es el teléfono de la iglesia?
+- ¿Tienen WhatsApp de la iglesia?
+- ¿Cómo me comunico con la secretaría?
+- ¿Cuál es el correo de la iglesia?
+- ¿A qué hora atiende la secretaría?
+- Necesito consejería
+= Para algo que solo lean los pastores, abre «Oración», «Tus peticiones», pulsa «Escribir una petición» y elige «Los pastores». Si prefieres que vayan a tu casa, en «Perfil», «Visitas», pulsa «Quiero que me visiten».
+= También puedes hablar con un pastor o con la secretaría en la iglesia, los domingos. Los datos de contacto de la iglesia están en pibcali.com. Si estás en peligro, llama al 123.
+# Bautismo y membresía
+- ¿Cómo me bautizo?
+- ¿Cuándo hay bautismos?
+- ¿Qué necesito para bautizarme?
+- ¿Cómo me hago miembro de la iglesia?
+- Quiero ser miembro
+= Habla con un pastor o con la secretaría: ellos te explican los pasos. En «Primeros Pasos» puede haber un texto sobre esto, y las fechas aparecen en «Agenda» cuando están definidas.
+# Código de inscripción a un encuentro
+- ¿Cómo obtengo mi código de inscripción al retiro?
+- ¿Dónde está el código de mi inscripción?
+- ¿Me llega un código cuando me inscribo?
+= Las inscripciones en Koinonía no usan código. En «Agenda», busca el encuentro y pulsa «Inscribirme». Cuando diga «Ya te inscribiste», ya tienes tu cupo.
+# Diezmos y ofrendas
+- ¿Cómo doy mi diezmo?
+- ¿Dónde puedo ofrendar?
+- ¿Puedo donar dinero?
+- ¿Cuál es la cuenta para las ofrendas?
+= Koinonía no recibe dinero. Pregunta en la secretaría cómo puedes ofrendar, y no envíes dinero a una cuenta que no te dé la iglesia directamente.
+# Matrimonios y otras ceremonias
+- ¿Puedo casarme en la iglesia?
+- ¿Hacen bodas?
+- ¿Presentan niños en la iglesia?
+- ¿Hacen funerales?
+- ¿Cómo aparto el templo para una boda?
+= Eso se acuerda con un pastor o con la secretaría. Habla con ellos en la iglesia, un domingo.
+# Agenda: La iglesia / Próximos encuentros
+- ¿Qué encuentros hay?
+- ¿Qué actividades hay esta semana?
+- ¿Cuáles son los próximos eventos?
+- ¿Qué hay este fin de semana en la iglesia?
+- ¿Cuándo es la próxima vigilia?
+- ¿Cuándo es el retiro?
+- ¿Hay algo programado para enero?
+- agenda de la iglesia
+# Manual: Agenda y Primeros Pasos / Inscribirte en un encuentro
+- ¿Cómo me inscribo en un encuentro?
+- ¿Cómo me inscribo al retiro?
+- Quiero anotarme en una actividad
+- ¿Cómo cancelo mi inscripción?
+- No puedo ir al encuentro, ¿qué hago?
+# Manual: Si eres nuevo en la iglesia / Pedir que te acompañen
+- ¿Cómo pido que me acompañen?
+- Quiero que alguien me acompañe en la iglesia
+- ¿Quién me puede guiar si soy nuevo?
+# Manual: Empezar / Para qué sirve Koinonía
+- ¿Qué es Koinonía?
+- ¿Para qué sirve Koinonía?
+- ¿Para qué es esta aplicación?
+# Manual: Empezar / Crear tu cuenta
+- ¿Cómo creo una cuenta?
+- ¿Cómo me registro en la aplicación?
+- No me llega el código al correo
+# Manual: Empezar / Ingresar con una clave temporal
+- ¿Cómo ingreso con la clave temporal?
+- Mi clave temporal se venció
+# Manual: Empezar / Tus avisos
+- ¿Cómo apago los avisos?
+- ¿Cómo activo las notificaciones?
+- No me llegan los avisos al celular
+# Manual: Empezar / Tu nombre y la apariencia
+- ¿Cómo cambio mi nombre?
+- ¿Cómo pongo el tema oscuro?
+# Manual: Verificar tu cuenta / Sin invitación
+- ¿Cómo verifico mi cuenta?
+- ¿Cómo pido la verificación?
+- ¿Cuánto se demora la verificación?
+# Manual: Verificar tu cuenta / Por qué hace falta
+- ¿Por qué debo verificar mi cuenta?
+- ¿Para qué sirve verificarse?
+# Manual: Verificar tu cuenta / Con una invitación
+- Tengo un código de invitación
+- ¿Cómo uso una invitación?
+# Manual: Verificar tu cuenta / Si tienes menos de 18 años
+- ¿Un menor de edad puede tener cuenta?
+- Tengo 15 años, ¿puedo registrarme?
+# Manual: Tus datos y tu privacidad / Qué permite cada opción
+- ¿Quién puede ver mis datos?
+- ¿La comunidad ve mi teléfono?
+- ¿Qué significan los permisos de privacidad?
+# Manual: Tus datos y tu privacidad / Cambiar o corregir tus datos
+- ¿Cómo cambio mis datos?
+- ¿Cómo actualizo mi teléfono?
+- Mi fecha de nacimiento está mal
+# Manual: Tus datos y tu privacidad / Borrar tus datos
+- ¿Cómo borro mis datos?
+- Quiero eliminar mi cuenta
+- ¿Cómo elimino mi información?
+# Manual: Talentos y contactos / Mostrar lo que sabes hacer
+- ¿Cómo publico mis talentos?
+- ¿Cómo muestro mi profesión?
+# Manual: Talentos y contactos / Buscar a alguien y pedirle contacto
+- ¿Cómo encuentro un electricista de la iglesia?
+- ¿Cómo contacto a alguien de la comunidad?
+- Necesito un plomero hermano en la fe
+- ¿Hay abogados en la comunidad?
+# Manual: Cerca de Ti / Activarlo
+- ¿Cómo veo quién vive cerca?
+- ¿Cómo activo Cerca de Ti?
+- ¿Cómo aparezco en el mapa?
+# Manual: Cerca de Ti / El punto no es tu casa
+- ¿Los demás ven mi casa en el mapa?
+- ¿Por qué el punto no está en mi casa?
+# Manual: Tu dirección y las visitas / Pedir una visita
+- ¿Cómo pido una visita?
+- Quiero que me visiten en mi casa
+- ¿Pueden visitar a mi mamá enferma?
+- ¿Cómo cancelo una visita?
+# Manual: Acompañamiento en casa / Pedirlo
+- ¿Cómo pido acompañamiento en casa?
+- Mi abuelo necesita compañía en casa
+# Manual: Emergencias / Decir cómo estás
+- ¿Cómo aviso que estoy bien en una emergencia?
+- ¿Cómo pido ayuda en una emergencia?
+# Manual: Oración / Escribir una petición
+- Quiero solicitar una oración
+- ¿Cómo pido oración?
+- ¿Cómo escribo una petición de oración?
+- Necesito que oren por mí
+- Oren por mi familia
+- Quiero que oren por mi salud
+# Manual: Oración / Cuál opción elegir
+- ¿Quién puede leer mi petición?
+- ¿Mi petición la ven todos?
+# Manual: Oración / Sin tu nombre
+- ¿Puedo pedir oración sin mi nombre?
+- ¿Puedo hacer una petición anónima?
+# Manual: Oración / Cambiarla, agradecer o borrarla
+- ¿Cómo borro mi petición de oración?
+- ¿Cómo cambio una petición?
+# Manual: Grupos en hogares / Entrar a un grupo
+- ¿Cómo entro a un grupo en hogares?
+- ¿Hay grupos en el barrio?
+- ¿Hay un grupo cerca de mi casa?
+- ¿Dónde se reúnen los grupos?
+- ¿Qué grupos hay?
+- ¿Tienen células?
+# Manual: Grupos en hogares / Para qué sirve
+- ¿Qué es un grupo en hogares?
+# Manual: Grupos en hogares / Si no hay un grupo cerca de tu casa
+- No hay grupo en mi barrio
+- Quiero que abran un grupo en mi barrio
+# Manual: Grupos en hogares / Proponer un grupo
+- ¿Cómo abro un grupo en hogares?
+- Quiero proponer un grupo
+# Manual: Grupos en hogares / Salir de un grupo
+- ¿Cómo me salgo de un grupo?
+# Manual: Donaciones y préstamos / Traer insumos a la iglesia
+- ¿Cómo dono ropa?
+- ¿Dónde llevo una donación?
+- ¿Cómo dono alimentos?
+- Tengo pañales para donar
+# Manual: Donaciones y préstamos / Saber qué se necesita hoy
+- ¿Qué donaciones necesitan?
+- ¿Qué se necesita hoy en la iglesia?
+# Manual: Donaciones y préstamos / Pedir algo que necesitas
+- ¿Cómo pido un mercado?
+- Necesito ayuda con comida
+- ¿La iglesia da mercados?
+- Necesito ropa para mi bebé
+# Manual: Donaciones y préstamos / Donar o pedir medicinas
+- ¿Puedo donar medicinas?
+- ¿Cómo pido una medicina a la iglesia?
+- ¿La iglesia entrega medicamentos?
+# Manual: Donaciones y préstamos / Pedir algo prestado
+- ¿Cómo pido algo prestado?
+- ¿Me pueden prestar una silla de ruedas?
+# Manual: Donaciones y préstamos / Prestar algo tuyo
+- ¿Cómo presto algo?
+# Manual: Talleres y mentorías / Ir a un taller
+- ¿Qué talleres hay?
+- ¿Cómo me inscribo en un taller?
+- ¿Hay cursos en la iglesia?
+# Manual: Talleres y mentorías / Pedir una mentoría
+- ¿Cómo pido un mentor?
+# Manual: Talleres y mentorías / Proponer un taller
+- Quiero dictar un taller
+- ¿Cómo propongo un taller?
+# Manual: Voluntariado / Ofrecerte
+- ¿Cómo puedo ser voluntario?
+- Quiero servir en la iglesia
+- ¿En qué puedo ayudar en la iglesia?
+# Manual: Voluntariado / Dejar de servir
+- Ya no puedo servir, ¿cómo aviso?
+# Manual: Transporte a los encuentros / Pedir un cupo
+- ¿Hay transporte para ir a la iglesia?
+- ¿Alguien me puede recoger para ir al culto?
+- ¿Cómo pido un cupo en un carro?
+# Manual: Transporte a los encuentros / Ofrecer tu carro
+- ¿Cómo ofrezco mi carro?
+- Puedo llevar personas en mi carro
+# Manual: Grupos de WhatsApp / Dónde aparece
+- ¿Cómo entro al grupo de WhatsApp?
+- ¿Dónde está el enlace de WhatsApp?
+# Manual: Familia y hogar / Agregar a un familiar
+- ¿Cómo agrego a mi esposa?
+- ¿Cómo agrego a un familiar?
+# Manual: Familia y hogar / Tu hogar
+- ¿Cómo saco a alguien de mi hogar?
+- ¿Cómo invito a alguien a mi hogar?
+- ¿Cómo creo mi hogar?
+# Manual: Familia y hogar / Representar a un menor
+- ¿Cómo registro a mi hijo?
+# Manual: Emprendimientos y empleos / Publicar un emprendimiento
+- ¿Cómo publico mi negocio?
+- ¿Puedo vender en la aplicación?
+# Manual: Emprendimientos y empleos / Publicar un empleo
+- ¿Cómo publico una vacante?
+# Manual: Emprendimientos y empleos / Postularte a un empleo
+- ¿Hay empleos?
+- Estoy buscando trabajo
+- ¿Cómo me postulo a un empleo?
+# Manual: Seguridad / Hacer una denuncia
+- ¿Cómo hago una denuncia?
+- ¿Cómo reporto a una persona?
+# Manual: Seguridad / Bloquear a alguien
+- ¿Cómo bloqueo a alguien?
+# Manual: Si algo no funciona / No puedo ingresar
+- No puedo ingresar
+- Olvidé mi contraseña
+- ¿Cómo cambio mi clave?
+- ¿Cómo recupero mi cuenta?
+# Manual: Si algo no funciona / Dice que debo esperar
+- Me dice que debo esperar
+# Manual: Asistente / Que te responda una persona
+- Quiero que me responda una persona
+- ¿Puedo hablar con una persona?
+# Manual: Asistente / Dejar de usarlo
+- ¿Cómo desactivo el asistente?

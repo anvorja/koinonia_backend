@@ -290,13 +290,22 @@ No ves las medicinas. Los nombres que leas allí no los cuentes a nadie.
 
 # Asistente | EVERYONE
 ## Para qué sirve
-Responde preguntas sobre cómo usar Koinonía y sobre la iglesia: horarios, encuentros, trámites y tus datos. Solo usa lo que la iglesia aprobó: este manual, Primeros Pasos, la agenda y la política de datos. Si no lo sabe, te lo dice. Puede equivocarse: ante la duda, pregunta a una persona.
+Responde preguntas sobre cómo usar Koinonía y sobre la iglesia: horarios, encuentros, trámites y tus datos. Solo muestra textos que la iglesia aprobó: este manual, Primeros Pasos, la agenda y la política de datos. Nunca escribe respuestas propias. Primero busca aquí mismo; si no lo tiene claro, un programa de inteligencia artificial elige cuál de esos textos responde tu pregunta. Puede elegir mal: ante la duda, pregunta a una persona.
 Lo abre el superadministrador. Mientras no esté abierto, la página lo dice.
 ## Preguntar
 1. En el menú, abre «Asistente». En la app está en Inicio, abajo.
 2. La primera vez, lee a qué empresa va tu pregunta y pulsa «Activar el asistente».
 3. Escribe tu pregunta y pulsa «Preguntar». Cada pregunta va sola: no recuerda la anterior.
-Tienes 20 preguntas al día. Koinonía no guarda lo que preguntas ni lo que responde.
+Pregunta una sola cosa a la vez, con una frase completa. Por ejemplo: «¿Cómo ofrezco mi carro?».
+Koinonía no guarda lo que preguntas ni lo que responde.
+## Cuántas preguntas puedes hacer
+Hasta 6 por minuto, 30 por hora y 60 al día. De esas, hasta 20 al día pueden usar la inteligencia artificial. Si llegas al límite, la página te dice cuánto esperar.
+## Si no responde lo que preguntaste
+Solo habla de la iglesia y de Koinonía. A lo demás responde que está aquí para eso: tareas, noticias, cálculos, compras o cualquier otro tema.
+Tampoco da datos de otras personas, ni sus peticiones de oración, ni claves. Si tu pregunta mezcla dos temas, haz solo la de la iglesia.
+## Si se pone en pausa
+Si haces varias preguntas claramente no permitidas en pocos minutos, se pausa: 15 minutos la primera vez, 1 hora la segunda y 24 horas desde la tercera en una semana. Antes te avisa. La página dice desde qué hora puedes volver a preguntar. Lo demás de Koinonía funciona igual, y la página te muestra el 123 por si tú u otra persona está en peligro.
+Guardamos durante 7 días que hubo una pausa y cuándo, pero no lo que escribiste.
 ## Lo que no debes escribir
 No escribas nombres, direcciones, teléfonos ni asuntos privados. Koinonía quita los correos, los números largos y las direcciones que reconoce, pero no reconoce los nombres. El asistente no ve tu ficha, tus peticiones de oración ni los datos de nadie.
 ## Lo que no hace
@@ -323,7 +332,7 @@ Solo se hace en la web. La clave se crea en la página de Anthropic o de DeepSee
 2. Pega la clave y pulsa «Guardar clave».
 Koinonía le pregunta a la empresa si la clave sirve, sin gastar saldo, y la guarda cifrada. No se vuelve a mostrar: solo ves sus últimas 4 letras y la fecha. Con «Cambiar clave» pones otra. Con «Quitar clave» ese modelo deja de responder hasta que pongas una. Si alguien más vio la clave, bórrala también en la página de la empresa.
 ## Probarlo antes de abrirlo
-Elige el modelo. Con la clave de su empresa puesta, puedes preguntar tú en «Asistente» aunque esté cerrado para los demás. Pruébalo con preguntas difíciles antes de abrirlo.
+Elige el modelo. Con la clave de su empresa puesta, puedes preguntar tú en «Asistente» aunque esté cerrado para los demás. Pruébalo con preguntas difíciles antes de abrirlo. A ti no te pone en pausa, para que puedas probar.
 ## Elegir quién responde
 1. Elige «Claude Haiku 5.5», de Anthropic, o «DeepSeek Flash», de DeepSeek, sin su modo de razonamiento.
 2. Escribe el tope del mes en dólares.
@@ -334,7 +343,11 @@ Enciende «Abierto a la comunidad» y pulsa «Guardar cambios». Solo se puede c
 ## Ver el saldo
 En «Claves», pulsa «Ver saldo» junto a la empresa. Funciona con cada clave puesta, aunque hoy responda otro modelo. DeepSeek dice cuánto queda. Anthropic no lo informa por este medio: se mira en su página.
 ## Ver el gasto
-La misma página muestra lo gastado este mes, el tope, lo que usó cada modelo y el detalle por día. Se calcula con lo que cada empresa informa y sus precios publicados: la factura de la empresa es la que vale. Si se llega al tope, deja de responder hasta el mes siguiente. El detalle no dice quién preguntó ni qué.
+La misma página muestra lo gastado este mes, el tope, lo que usó cada modelo y el detalle por día. Se calcula con lo que cada empresa informa y sus precios publicados: la factura de la empresa es la que vale. El detalle no dice quién preguntó ni qué.
+Desde el 70 % del tope, la página te avisa. Desde el 85 %, cada pregunta gasta menos. Al llegar al 100 %, la inteligencia artificial deja de usarse hasta el mes siguiente, pero se sigue respondiendo lo que no la necesita. En un solo día no se gasta más de la quinta parte del mes.
+## Ver cómo se cuida
+En la web, «Cómo se cuida» muestra los últimos 30 días: cuántas preguntas hubo, cuántas se respondieron sin gastar, cuántas se enviaron a la inteligencia artificial, cuántas se rechazaron antes, los intentos de manipularlo, las pausas y los fallos de la empresa. Son solo cantidades: no dice quién fue ni qué escribió.
+Si los intentos de manipularlo suben mucho, puedes cerrarlo un tiempo apagando «Abierto a la comunidad».
 
 # Talleres y mentorías | EVERYONE
 ## Para qué sirve

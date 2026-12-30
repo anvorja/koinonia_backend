@@ -6,13 +6,12 @@ import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.UnauthorizedException;
-import com.anthropic.models.messages.CacheControlEphemeral;
 import com.anthropic.models.messages.JsonOutputFormat;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.OutputConfig;
 import com.anthropic.models.messages.StopReason;
-import com.anthropic.models.messages.TextBlockParam;
+import com.anthropic.models.messages.ThinkingConfigDisabled;
 import com.anthropic.models.messages.Usage;
 import com.koinonia.assistant.model.Prompt;
 import com.koinonia.assistant.model.Reply;
@@ -27,31 +26,32 @@ import org.slf4j.LoggerFactory;
 /** Anthropic. The log never has what someone asked. */
 class Claude implements Company {
     private static final Logger LOG = LoggerFactory.getLogger(Claude.class);
-    private static final JsonOutputFormat SHAPE = JsonOutputFormat.builder().schema(JsonOutputFormat.Schema.builder()
-            .putAdditionalProperty("type", JsonValue.from("object"))
-            .putAdditionalProperty("properties", JsonValue.from(Map.of("known", Map.of("type", "boolean"),
-                    "answer", Map.of("type", "string"), "source", Map.of("type", "string"))))
-            .putAdditionalProperty("required", JsonValue.from(List.of("known", "answer", "source")))
-            .putAdditionalProperty("additionalProperties", JsonValue.from(false)).build()).build();
-
     private final AnthropicClient client;
 
     Claude(AnthropicClient client) {
         this.client = client;
     }
 
+    /** The company itself cannot write anything but a choice. The server checks it again. */
+    private static JsonOutputFormat shape(Prompt prompt) {
+        return JsonOutputFormat.builder().schema(JsonOutputFormat.Schema.builder()
+                .putAdditionalProperty("type", JsonValue.from("object"))
+                .putAdditionalProperty("properties", JsonValue.from(Map.of("choice",
+                        Map.of("type", "string", "enum", prompt.choices()))))
+                .putAdditionalProperty("required", JsonValue.from(List.of("choice")))
+                .putAdditionalProperty("additionalProperties", JsonValue.from(false)).build()).build();
+    }
+
     @Override
     public Reply ask(String model, Prompt prompt) {
         final MessageCreateParams params = MessageCreateParams.builder().model(model)
                 .maxTokens(LanguageModel.ANSWER_TOKENS)
-                .systemOfTextBlockParams(List.of(
-                        TextBlockParam.builder().text(prompt.stable())
-                                .cacheControl(CacheControlEphemeral.builder().build()).build(),
-                        TextBlockParam.builder().text(prompt.current()).build()))
-                .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).format(SHAPE).build())
+                .system(prompt.rules() + "\n\n" + prompt.texts())
+                .thinking(ThinkingConfigDisabled.builder().build())
+                .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).format(shape(prompt)).build())
                 .addUserMessage(prompt.question()).build();
         try {
-            return read(client.messages().create(params));
+            return read(prompt, client.messages().create(params));
         } catch (AnthropicServiceException refused) {
             LOG.warn("Anthropic refused a question: {}", refused.statusCode());
             return Reply.without(Reply.Outcome.REFUSED);
@@ -74,7 +74,7 @@ class Claude implements Company {
         }
     }
 
-    private static Reply read(Message message) {
+    private static Reply read(Prompt prompt, Message message) {
         final Usage usage = message.usage();
         final Tokens tokens = new Tokens(usage.inputTokens(), usage.cacheReadInputTokens().orElse(0L),
                 usage.cacheCreationInputTokens().orElse(0L), usage.outputTokens());
@@ -84,6 +84,6 @@ class Claude implements Company {
             return new Reply(Reply.Outcome.USELESS, null, tokens);
         }
         return Written.read(message.content().stream().flatMap(block -> block.text().stream())
-                .map(block -> block.text()).collect(Collectors.joining()), tokens);
+                .map(block -> block.text()).collect(Collectors.joining()), prompt, tokens);
     }
 }
