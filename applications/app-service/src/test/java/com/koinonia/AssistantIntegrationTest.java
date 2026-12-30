@@ -82,7 +82,8 @@ class AssistantIntegrationTest extends IntegrationTest {
         jdbc.sql("TRUNCATE assistant.spend, assistant.request, assistant.pause, assistant.strike, "
                 + "assistant.quota, assistant.turn, assistant.tally, assistant.settings_change, assistant.key_change, "
                 + "notices.notice, privacy.consent_event, access.attempt").update();
-        jdbc.sql("UPDATE assistant.settings SET open = false, model = 'CLAUDE_HAIKU', dollars = 10, version = 1")
+        jdbc.sql("UPDATE assistant.settings SET open = false, model = 'CLAUDE_HAIKU', dollars = 10, testing = true, "
+                + "version = 1")
                 .update();
         when(models.isReady(any())).thenReturn(true);
         when(models.balance(any())).thenReturn(Optional.empty());
@@ -204,6 +205,13 @@ class AssistantIntegrationTest extends IntegrationTest {
         if (!JsonPath.<Boolean>read(panel, "$.policyReady")) {
             assertThat(send(HttpMethod.PUT, SUPER, PANEL, settings(true, 1))).hasStatus(HttpStatus.CONFLICT);
         }
+        done(HttpMethod.PUT, SUPER, PANEL, settings(false, 1)
+                .replace("\"version\"", "\"testing\":false,\"version\""));
+        assertThat(body(send(HttpMethod.GET, SUPER, PANEL, ""))).contains("\"testing\":false");
+        assertThat(jdbc.sql("SELECT testing FROM assistant.settings_change").query(Boolean.class).list())
+                .containsExactly(false);
+        jdbc.sql("UPDATE assistant.settings SET version = 1").update();
+        jdbc.sql("TRUNCATE assistant.settings_change").update();
         done(HttpMethod.PUT, SUPER, PANEL, settings(false, 1));
         assertThat(send(HttpMethod.PUT, SUPER, PANEL, settings(false, 1))).hasStatus(HttpStatus.CONFLICT);
         send(HttpMethod.POST, SUPER, QUESTIONS, ASK.replace("comparto", "comparto hoy"));

@@ -92,7 +92,12 @@ public class AskAssistantUseCase {
     /** {@code null} when the assistant is not paused for this person. */
     public Instant pausedUntil(String subject) {
         final UUID caller = people.caller(subject).id();
-        return supervision.isSupervisor(subject) ? null : guard.pausedUntil(caller);
+        return isTester(subject) ? null : guard.pausedUntil(caller);
+    }
+
+    /** Only while they turned it on: the rest of the time they are treated as anyone. */
+    private boolean isTester(String subject) {
+        return supervision.isSupervisor(subject) && settings.find().testing();
     }
 
     public Answer ask(String subject, String text) {
@@ -106,7 +111,7 @@ public class AskAssistantUseCase {
         if (need != null) {
             throw AssistantException.notReady(need.message);
         }
-        final boolean tester = supervision.isSupervisor(subject);
+        final boolean tester = isTester(subject);
         if (tester) {
             guard.admitTester();
         } else {

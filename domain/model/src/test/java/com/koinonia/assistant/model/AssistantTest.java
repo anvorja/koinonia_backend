@@ -16,7 +16,7 @@ class AssistantTest {
     private static final Instant TUESDAY_NOON = Instant.parse("2026-12-29T12:00:00Z");
     private static final Tokens MILLION_READ = new Tokens(1_000_000, 0, 0, 0);
     private static final AssistantSettings SETTINGS =
-            new AssistantSettings(false, AssistantModel.CLAUDE_HAIKU, 10, 1);
+            new AssistantSettings(false, AssistantModel.CLAUDE_HAIKU, 10, false, 1);
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -85,12 +85,12 @@ class AssistantTest {
         assertThat(SETTINGS.allows(2_000_000_000L, 1_900_000_000L, 100_000_000L, 20)).isTrue();
         assertThat(SETTINGS.allows(2_000_000_000L, 1_900_000_000L, 100_000_001L, 20)).isFalse();
         assertThat(SETTINGS.level(6_900_000_000L)).isEqualTo(BudgetLevel.NORMAL);
-        assertThat(SETTINGS.change(true, AssistantModel.DEEPSEEK_FLASH, 5, 1))
-                .isEqualTo(new AssistantSettings(true, AssistantModel.DEEPSEEK_FLASH, 5, 2));
-        assertThatThrownBy(() -> SETTINGS.change(true, AssistantModel.CLAUDE_HAIKU, 5, 2))
+        assertThat(SETTINGS.change(true, AssistantModel.DEEPSEEK_FLASH, 5, true, 1))
+                .isEqualTo(new AssistantSettings(true, AssistantModel.DEEPSEEK_FLASH, 5, true, 2));
+        assertThatThrownBy(() -> SETTINGS.change(true, AssistantModel.CLAUDE_HAIKU, 5, null, 2))
                 .isInstanceOf(AssistantException.class);
         for (final int wrong : new int[]{0, 101}) {
-            assertThatThrownBy(() -> SETTINGS.change(true, AssistantModel.CLAUDE_HAIKU, wrong, 1))
+            assertThatThrownBy(() -> SETTINGS.change(true, AssistantModel.CLAUDE_HAIKU, wrong, null, 1))
                     .isInstanceOf(AssistantException.class);
         }
     }

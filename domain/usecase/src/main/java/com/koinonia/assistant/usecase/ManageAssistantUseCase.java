@@ -92,7 +92,8 @@ public class ManageAssistantUseCase {
         return balance;
     }
 
-    public void change(String subject, boolean open, AssistantModel model, int dollars, int version) {
+    public void change(String subject, boolean open, AssistantModel model, int dollars, Boolean testing,
+                       int version) {
         supervision.check(subject);
         final UUID by = people.caller(subject).id();
         if (model == null) {
@@ -105,7 +106,8 @@ public class ManageAssistantUseCase {
             throw AssistantException.notReady("Antes de abrirlo, la política de datos debe explicar el asistente.");
         }
         unitOfWork.run(() -> {
-            final AssistantSettings next = settings.findForChange().change(open, model, dollars, version);
+            final AssistantSettings next = settings.findForChange()
+                    .change(open, model, dollars, testing, version);
             settings.save(next, by, clock.instant());
             return next;
         });
