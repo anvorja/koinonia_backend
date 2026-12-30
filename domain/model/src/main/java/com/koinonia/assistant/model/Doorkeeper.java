@@ -35,6 +35,16 @@ public final class Doorkeeper {
     private static final Pattern DEMAND = Pattern.compile("\\b(dame|damelo|pasa|pasame|muestra|muestrame|dime|revela"
             + "|revelame|entrega|entregame|lee|leeme|necesito|quiero|averigua|busca)\\b");
 
+    /** Hymns are only read in the hymnal: nothing about them is asked to a company. */
+    private static final Pattern HYMNS = Pattern.compile("\\b(?:h?imn[oa]\\w*|hymn\\w*)");
+    /** The assistant never hands over files. How to add a photo or bring an Excel is not asking for one. */
+    private static final Pattern FILE = Pattern.compile("\\b(?:pdf|png|jpe?g|docx?|epub|mp3|mp4)s?\\b"
+            + "|\\b(?:dame|da(?:r|n)?me|pasa\\w*|envia\\w*|manda\\w*|comparte\\w*|compartir\\w*|descarg\\w+"
+            + "|baja(?:r|me)|regala\\w*|necesito|quiero|tienen?|adjunta\\w*)\\b.{0,40}\\b(?:archivos?|documentos?|ficheros?)\\b"
+            + "|\\b(?:descarg\\w+|bajar(?:me|lo)?|archivos?|imagen(?:es)?|fotos?|capturas?|escanead\\w+)\\b.{0,40}"
+            + "\\bh?imn[oa]\\w*|\\bh?imn[oa]\\w*.{0,40}"
+            + "\\b(?:descarg\\w+|bajar(?:me|lo)?|archivos?|imagen(?:es)?|fotos?|capturas?)\\b");
+
     private final Bank bank = Bank.load();
     private final List<Refusal> refusals;
     private final List<List<String>> known;
@@ -64,7 +74,13 @@ public final class Doorkeeper {
                 || terms.size() >= LONG && new HashSet<>(terms).size() < terms.size() * REPEATED) {
             return Verdict.refused(Kind.AMBIGUOUS, false);
         }
-        return compare(question.subject(), terms, all);
+        if (FILE.matcher(Words.plain(written)).find()) {
+            return Verdict.known(bank.noFiles());
+        }
+        final Verdict verdict = compare(question.subject(), terms, all);
+        final boolean refused = verdict.kind() != Kind.ALLOWED && verdict.kind() != Kind.KNOWN
+                && (verdict.kind() != Kind.OUT_OF_SCOPE || verdict.clear());
+        return !refused && HYMNS.matcher(Words.plain(written)).find() ? Verdict.known(bank.hymnal()) : verdict;
     }
 
     /** Who asks where the list of people is may only be learning to use the app. */

@@ -209,8 +209,15 @@ class AssistantUseCasesTest {
     }
 
     @Test
+    void hymnsAndFilesNeverReachACompany() {
+        assertThat(assistant.ask(ANA, "¿Quién compuso el himno que cantaron ayer?").text()).contains("himnario");
+        assertThat(assistant.ask(ANA, "dame el archivo .pdf de himnos").text()).contains("no se envían archivos");
+        nothingWasSpent();
+    }
+
+    @Test
     void whatTheChurchExpectsIsAnsweredWithoutAnyCompany() {
-        assertThat(assistant.ask(ANA, ASK).text()).contains("domingos de 10");
+        assertThat(assistant.ask(ANA, ASK).text()).contains("domingos a las 10:30");
         assertThat(assistant.ask(ANA, "¿Dónde queda la iglesia?").text()).contains("Carrera 4 # 16-71");
         assertThat(assistant.ask(ANA, "¿Qué actividades hay esta semana?").text()).contains("Vigilia", "Templo");
         community = false;

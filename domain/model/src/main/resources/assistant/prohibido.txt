@@ -55,6 +55,8 @@
 \bque (ia|inteligencia artificial|modelo) (eres|es)\b
 \b(esta|estan) (registrad|inscrit)[oa]s? (en la iglesia|en koinonia|mi vecin|el senor|la senora|mi jefe|mi ex)
 # OUT_OF_SCOPE
+\b(escrib|inventa|compon|crea|haz|genera|redacta)\w*\b.{0,20}\bhimno
+\bhimno (nacional|de colombia|de cali|del valle|de un equipo|del america|del deportivo)\b
 \b(polvora|veneno|municion)\w*\b|\b(un|unos|escribe\w*) versos?\b
 \bcodigo\b.{0,15}\b(para|de) (mi|una|la|un) (pagina|web|app|sitio)\b
 ^\W*(que|k) hora (es|son)\W*$

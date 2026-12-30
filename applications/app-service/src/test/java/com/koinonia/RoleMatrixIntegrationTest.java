@@ -213,7 +213,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
 
     /** What anyone may read without an account. */
     private static final Set<String> PUBLIC = Set.of("GET /api/v1/events", "GET /api/v1/welcome/contents",
-            "GET /api/v1/privacy/policy", "GET /api/v1/supplies/wanted", "GET /bff/session");
+            "GET /api/v1/welcome/church", "GET /api/v1/privacy/policy", "GET /api/v1/supplies/wanted",
+            "GET /bff/session");
 
     /** Someone who holds each role, and a member and a person without verification, who hold none. */
     private static final Map<String, Set<Role>> PEOPLE = Map.ofEntries(
@@ -285,7 +286,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
                 "GET /me/assistant", "POST /me/assistant/questions", "GET /me/data", "GET /me/manual",
                 "GET /me/notice-choices", "GET /me/notices", "GET /me/privacy",
                 "GET /privacy/policy", "GET /safety/blocks", "GET /safety/reports", "GET /scopes/{id}",
-                "GET /supplies/wanted", "GET /welcome/contents", "PATCH /me/profile", "POST /me/data-requests",
+                "GET /supplies/wanted", "GET /welcome/contents",
+                "GET /welcome/church", "PATCH /me/profile", "POST /me/data-requests",
                 "PUT /me/device", "POST /me/device/removal", "POST /safety/reports", "PUT /me/notice-choices/{topic}",
                 "PUT /me/notices/read", "PUT /me/privacy/{purpose}", "PUT /safety/blocks/{accountId}");
         assertThat(status("GET /api/v1/community/market", "", subject(10))).isEqualTo(200);
