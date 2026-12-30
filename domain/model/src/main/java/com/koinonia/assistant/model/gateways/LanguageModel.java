@@ -7,8 +7,8 @@ import java.util.Optional;
 
 /** The companies that answer. A question never fails: what goes wrong is in the reply. */
 public interface LanguageModel {
-    /** The most tokens of an answer. */
-    int ANSWER_TOKENS = 3000;
+    /** The most tokens of an answer, which is only a code. */
+    int ANSWER_TOKENS = 250;
 
     /** Whether the server has the key of that company. */
     boolean isReady(AssistantModel model);

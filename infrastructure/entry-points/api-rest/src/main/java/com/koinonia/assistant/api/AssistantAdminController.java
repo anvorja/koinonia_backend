@@ -2,8 +2,10 @@ package com.koinonia.assistant.api;
 
 import com.koinonia.access.Identity;
 import com.koinonia.assistant.model.AssistantModel;
+import com.koinonia.assistant.model.BudgetLevel;
 import com.koinonia.assistant.model.Request;
 import com.koinonia.assistant.model.gateways.SpendRepository;
+import com.koinonia.assistant.model.gateways.TallyRepository;
 import com.koinonia.assistant.usecase.AskPersonUseCase;
 import com.koinonia.assistant.usecase.ManageAssistantUseCase;
 import com.koinonia.assistant.usecase.ManageKeysUseCase;
@@ -45,9 +47,10 @@ class AssistantAdminController {
     ResponseEntity<PanelResponse> panel(Principal principal) {
         final ManageAssistantUseCase.Panel panel = manage.panel(principal.getName());
         return AssistantController.secret(new PanelResponse(panel.settings().open(), panel.settings().model(),
-                panel.settings().dollars(), panel.settings().version(), panel.policyReady(), dollars(panel.spent()),
+                panel.settings().dollars(), panel.settings().version(), panel.policyReady(),
+                dollars(panel.spent()), dollars(panel.today()), panel.level(),
                 panel.options().stream().map(OptionResponse::of).toList(),
-                panel.days().stream().map(DayResponse::of).toList()));
+                panel.days().stream().map(DayResponse::of).toList(), panel.totals()));
     }
 
     @PutMapping
@@ -112,9 +115,14 @@ class AssistantAdminController {
     record AnswerBody(String answer, int version) {
     }
 
-    /** @param spent in dollars, this month */
+    /**
+     * @param spent  in dollars, this month
+     * @param today  the part of it that is from today
+     * @param totals of each day, without anyone in them
+     */
     record PanelResponse(boolean open, AssistantModel model, int dollars, int version, boolean policyReady,
-                         BigDecimal spent, List<OptionResponse> options, List<DayResponse> days) {
+                         BigDecimal spent, BigDecimal today, BudgetLevel level, List<OptionResponse> options,
+                         List<DayResponse> days, List<TallyRepository.Total> totals) {
     }
 
     record OptionResponse(AssistantModel model, String company, String title, boolean ready, String balance,

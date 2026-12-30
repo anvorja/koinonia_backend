@@ -36,10 +36,10 @@ class DeepSeek implements Company {
         final Map<String, Object> body = Map.of("model", model, "max_tokens", LanguageModel.ANSWER_TOKENS,
                 "thinking", Map.of(TYPE, "disabled"), "response_format", Map.of(TYPE, "json_object"),
                 "messages", List.of(
-                        Map.of(ROLE, "system", CONTENT, prompt.stable() + "\n\n" + prompt.current()),
+                        Map.of(ROLE, "system", CONTENT, prompt.rules() + "\n\n" + prompt.texts()),
                         Map.of(ROLE, "user", CONTENT, prompt.question())));
         try {
-            return read(http.post().uri("/chat/completions").contentType(MediaType.APPLICATION_JSON).body(body)
+            return read(prompt, http.post().uri("/chat/completions").contentType(MediaType.APPLICATION_JSON).body(body)
                     .retrieve().body(Completion.class));
         } catch (RestClientResponseException refused) {
             LOG.warn("DeepSeek refused a question: {}", refused.getStatusCode());
@@ -50,7 +50,7 @@ class DeepSeek implements Company {
         }
     }
 
-    private static Reply read(Completion completion) {
+    private static Reply read(Prompt prompt, Completion completion) {
         if (completion == null || completion.usage() == null || completion.choices() == null
                 || completion.choices().isEmpty()) {
             return Reply.without(Reply.Outcome.SILENT);
@@ -62,7 +62,7 @@ class DeepSeek implements Company {
             LOG.info("DeepSeek stopped a question: {}", choice.finishReason());
             return new Reply(Reply.Outcome.USELESS, null, tokens);
         }
-        return Written.read(choice.message().content(), tokens);
+        return Written.read(choice.message().content(), prompt, tokens);
     }
 
     @Override

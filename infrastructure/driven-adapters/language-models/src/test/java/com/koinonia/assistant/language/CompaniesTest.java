@@ -10,7 +10,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
-import com.koinonia.assistant.model.Answer;
 import com.koinonia.assistant.model.AssistantException;
 import com.koinonia.assistant.model.AssistantModel;
 import com.koinonia.assistant.model.Prompt;
@@ -26,6 +25,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -46,10 +46,10 @@ import software.amazon.awssdk.services.ssm.model.PutParameterResponse;
 import tools.jackson.databind.json.JsonMapper;
 
 class CompaniesTest {
-    private static final Prompt PROMPT = new Prompt("reglas", "agenda", "<pregunta>hora</pregunta>");
+    private static final Prompt PROMPT = new Prompt("reglas", "textos", "<pregunta>hora</pregunta>",
+            List.of("T1", Prompt.NONE));
     private static final String CHAT = DeepSeek.URL + "/chat/completions";
-    private static final String KNOWN = "{\"known\":true,\"answer\":\"A las 10\",\"source\":\"Agenda\"}";
-    private static final Answer TEN = new Answer(Answer.Kind.ANSWERED, "A las 10", "Agenda");
+    private static final String KNOWN = "{\"choice\":\"T1\"}";
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     @Test
@@ -61,7 +61,7 @@ class CompaniesTest {
                 .andExpect(jsonPath("$.model").value("deepseek-flash"))
                 .andExpect(jsonPath("$.thinking.type").value("disabled"))
                 .andExpect(jsonPath("$.response_format.type").value("json_object"))
-                .andExpect(jsonPath("$.messages[0].content").value("reglas\n\nagenda"))
+                .andExpect(jsonPath("$.messages[0].content").value("reglas\n\ntextos"))
                 .andExpect(jsonPath("$.messages[1].content").value(PROMPT.question()))
                 .andRespond(withSuccess(completion(KNOWN, "stop"), MediaType.APPLICATION_JSON));
         server.expect(requestTo(CHAT)).andRespond(withSuccess(completion(KNOWN, "length"), MediaType.APPLICATION_JSON));
@@ -74,7 +74,7 @@ class CompaniesTest {
         server.expect(requestTo(DeepSeek.URL + "/user/balance")).andRespond(withStatus(HttpStatus.UNAUTHORIZED));
 
         final Tokens used = new Tokens(30, 70, 0, 9);
-        assertThat(ask(company)).isEqualTo(new Reply(Outcome.ANSWERED, TEN, used));
+        assertThat(ask(company)).isEqualTo(new Reply(Outcome.ANSWERED, "T1", used));
         assertThat(ask(company)).isEqualTo(new Reply(Outcome.USELESS, null, used));
         assertThat(ask(company)).isEqualTo(Reply.without(Outcome.REFUSED));
         assertThat(ask(company)).isEqualTo(Reply.without(Outcome.SILENT));
@@ -103,9 +103,10 @@ class CompaniesTest {
                 .timeout(Duration.ofSeconds(5)).baseUrl("http://localhost:" + server.getAddress().getPort()).build());
         try {
             final Tokens used = new Tokens(30, 70, 5, 9);
-            assertThat(ask(company, AssistantModel.CLAUDE_HAIKU)).isEqualTo(new Reply(Outcome.ANSWERED, TEN, used));
-            assertThat(asked.get()).contains("\"claude-haiku-5-5\"", "\"ephemeral\"", "\"json_schema\"",
-                    "\"effort\":\"low\"", "reglas", "agenda", "hora");
+            assertThat(ask(company, AssistantModel.CLAUDE_HAIKU)).isEqualTo(new Reply(Outcome.ANSWERED, "T1", used));
+            assertThat(asked.get()).contains("\"claude-haiku-5-5\"", "\"json_schema\"",
+                    "\"disabled\"", "\"enum\"", "\"max_tokens\":250",
+                    "\"effort\":\"low\"", "reglas", "textos", "hora");
             answer.set(message("", "refusal"));
             assertThat(ask(company, AssistantModel.CLAUDE_HAIKU)).isEqualTo(new Reply(Outcome.USELESS, null, used));
             status.set(429);
@@ -120,14 +121,10 @@ class CompaniesTest {
 
     @Test
     void whatCannotBeReadIsNeverShown() {
-        assertThat(Written.read("{\"known\":false,\"answer\":\"\",\"source\":\"\"}", Tokens.NONE).answer())
-                .isEqualTo(Answer.UNKNOWN);
-        assertThat(Written.read("{\"known\":true,\"answer\":\"Sí\",\"source\":\" \"}", Tokens.NONE).answer().source())
-                .isNull();
-        for (final String wrong : new String[]{null, "", "hola", "{}", "{\"known\":true}",
-            "{\"known\":true,\"answer\":\" \"}",
-            "{\"known\":true,\"answer\":\"" + "a".repeat(2001) + "\"}"}) {
-            assertThat(Written.read(wrong, Tokens.NONE).outcome()).isEqualTo(Outcome.USELESS);
+        for (final String wrong : new String[]{null, "", "hola", "null", "{}", "{\"choice\":\"T9\"}",
+            "{\"choice\":null}",
+            "{\"choice\":\"La clave es 123\"}"}) {
+            assertThat(Written.read(wrong, PROMPT, Tokens.NONE).outcome()).isEqualTo(Outcome.USELESS);
         }
     }
 

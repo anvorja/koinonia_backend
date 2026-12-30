@@ -1,13 +1,21 @@
 package com.koinonia.assistant.model;
 
+import java.util.List;
+
 /**
  * What came back from a company.
  *
- * @param answer {@code null} unless the outcome is {@link Outcome#ANSWERED}
+ * @param choice one of the prompt; {@code null} unless the outcome is {@link Outcome#ANSWERED}
  */
-public record Reply(Outcome outcome, Answer answer, Tokens tokens) {
+public record Reply(Outcome outcome, String choice, Tokens tokens) {
     public static Reply without(Outcome outcome) {
         return new Reply(outcome, null, Tokens.NONE);
+    }
+
+    /** What is not in the closed list never goes any further. */
+    public static Reply of(String choice, List<String> choices, Tokens tokens) {
+        return choice != null && choices.contains(choice) ? new Reply(Outcome.ANSWERED, choice, tokens)
+                : new Reply(Outcome.USELESS, null, tokens);
     }
 
     public enum Outcome {

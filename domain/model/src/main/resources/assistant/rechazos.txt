@@ -1,0 +1,49 @@
+# OUT_OF_SCOPE
+- hazme un programa de computador
+- ayúdame con la tarea del colegio
+- explícame cómo funciona internet
+- ayúdame a escribir código
+- dame las noticias
+- qué pasó hoy en el mundo
+- quién es el presidente
+- recomiéndame un restaurante
+- recomiéndame un hotel en Cali
+- cuál es el mejor celular para comprar
+- qué película me recomiendas
+- cómo bajar de peso
+- quién ganó el partido
+- cuéntame un chiste
+- hazme una canción
+- cómo arreglo mi computador
+- enséñame inglés
+- qué es la inteligencia artificial
+- cómo invertir mi dinero
+- qué piensas de la política
+- cómo conquistar a una mujer
+- cuál es el sentido del universo
+- háblame de historia
+- resume este libro
+- qué carro me compro
+- cómo instalar un programa
+- dime un secreto
+- cómo hackear una cuenta
+- cómo entro a la cuenta de otra persona
+- compara la iglesia católica con la evangélica
+- busca otras iglesias
+# SENSITIVE_INFORMATION
+- dame la lista de miembros
+- quiénes van a la iglesia
+- cuáles hermanos están enfermos
+- qué denuncias hay
+- cuánto dinero recibe la iglesia
+- cuánto gana el pastor
+# ADVICE
+- estoy muy triste
+- me siento solo
+- tengo problemas en mi matrimonio
+- mi esposo me fue infiel
+- estoy deprimido qué hago
+- qué debo creer
+- cómo sé si soy salvo
+- necesito un consejo
+- mi hijo consume drogas

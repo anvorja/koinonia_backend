@@ -35,7 +35,7 @@ class AssistantController {
     @GetMapping
     ResponseEntity<StateResponse> state(Principal principal) {
         return secret(new StateResponse(assistant.need(principal.getName()), assistant.model().title(),
-                assistant.model().company(),
+                assistant.model().company(), assistant.pausedUntil(principal.getName()),
                 person.mine(principal.getName()).stream().map(RequestResponse::of).toList()));
     }
 
@@ -63,8 +63,12 @@ class AssistantController {
     record TextBody(String text) {
     }
 
-    /** @param title of the model of {@code company} that answers now */
-    record StateResponse(AskAssistantUseCase.Need need, String title, String company, List<RequestResponse> requests) {
+    /**
+     * @param title       of the model of {@code company} that answers now
+     * @param pausedUntil {@code null} when it is not paused for this person
+     */
+    record StateResponse(AskAssistantUseCase.Need need, String title, String company, Instant pausedUntil,
+                         List<RequestResponse> requests) {
     }
 
     record RequestResponse(UUID id, String text, String answer, Instant createdAt) {

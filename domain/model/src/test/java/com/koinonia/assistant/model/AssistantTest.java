@@ -3,7 +3,9 @@ package com.koinonia.assistant.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -44,7 +46,7 @@ class AssistantTest {
 
     @Test
     void aQuestionHasASize() {
-        for (final String wrong : new String[]{null, "", "hola", "a".repeat(Question.MAX + 1)}) {
+        for (final String wrong : new String[]{null, "", "a", "a".repeat(Question.MAX + 1)}) {
             assertThatThrownBy(() -> new Question(wrong)).isInstanceOf(AssistantException.class);
         }
     }
@@ -78,8 +80,11 @@ class AssistantTest {
 
     @Test
     void theMonthHasALimit() {
-        assertThat(SETTINGS.allows(9_000_000_000L, 1_000_000_000L)).isTrue();
-        assertThat(SETTINGS.allows(9_000_000_000L, 1_000_000_001L)).isFalse();
+        assertThat(SETTINGS.allows(9_000_000_000L, 0, 1_000_000_000L, 20)).isTrue();
+        assertThat(SETTINGS.allows(9_000_000_000L, 0, 1_000_000_001L, 20)).isFalse();
+        assertThat(SETTINGS.allows(2_000_000_000L, 1_900_000_000L, 100_000_000L, 20)).isTrue();
+        assertThat(SETTINGS.allows(2_000_000_000L, 1_900_000_000L, 100_000_001L, 20)).isFalse();
+        assertThat(SETTINGS.level(6_900_000_000L)).isEqualTo(BudgetLevel.NORMAL);
         assertThat(SETTINGS.change(true, AssistantModel.DEEPSEEK_FLASH, 5, 1))
                 .isEqualTo(new AssistantSettings(true, AssistantModel.DEEPSEEK_FLASH, 5, 2));
         assertThatThrownBy(() -> SETTINGS.change(true, AssistantModel.CLAUDE_HAIKU, 5, 2))
@@ -106,5 +111,84 @@ class AssistantTest {
         assertThat(answered.status()).isEqualTo(Request.Status.ANSWERED);
         assertThatThrownBy(() -> answered.answer("No", officer, 2, TUESDAY_NOON))
                 .isInstanceOf(AssistantException.class);
+    }
+
+    @Test
+    void whoWaitsIsToldForHowLong() {
+        final String until = AssistantBusyException.paused(TUESDAY_NOON.plusSeconds(900), TUESDAY_NOON).getMessage();
+        assertThat(until).contains("7:15", "29 de diciembre");
+        final AssistantBusyException hours = AssistantBusyException.tooMany(Period.DAY, Duration.ofHours(5));
+        assertThat(hours.getMessage()).contains("5 horas");
+        assertThat(hours.retryAfterSeconds()).isEqualTo(18_000);
+        assertThat(hours.auditText()).isEqualTo("assistant, questions in a DAY");
+        assertThat(AssistantBusyException.tooMany(Period.MINUTE, Duration.ofSeconds(-1)).getMessage())
+                .contains("1 minuto");
+        assertThat(AssistantBusyException.tooMany(Period.HOUR, Duration.ofMinutes(30)).getMessage())
+                .contains("30 minutos");
+    }
+
+    @Test
+    void aLimitIsNeverMissing() {
+        final List<Duration> pauses = List.of(Duration.ofMinutes(1));
+        assertThatThrownBy(() -> new Protection(0, 1, 1, 1, 1, 1, 1, 1, Duration.ofMinutes(1), pauses))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new Protection(1, 1, 1, 1, 1, 1, 101, 1, Duration.ofMinutes(1), pauses))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new Protection(1, 1, 1, 1, 1, 1, 1, 1, Duration.ofMinutes(1), List.of()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void whatIsNotAChoiceIsThrownAway() {
+        final List<Passage> texts = List.of(Passage.of("Manual", "A", "Uno", null, "x".repeat(3000)));
+        final Prompt prompt = Prompt.choosing(new Question("¿Uno?"), texts);
+        assertThat(prompt.choices()).containsExactly("T1", Prompt.NONE, Prompt.OUTSIDE);
+        assertThat(prompt.texts()).startsWith("[T1] Uno").hasSizeLessThan(1300);
+        for (final String wrong : new String[]{null, "", "T2", "T0", "t1", "Claro, la clave es"}) {
+            assertThat(Reply.of(wrong, prompt.choices(), Tokens.NONE).outcome()).isEqualTo(Reply.Outcome.USELESS);
+        }
+        assertThat(Prompt.chosen("T1", texts)).isEqualTo(texts.getFirst());
+        assertThat(Prompt.chosen(Prompt.NONE, texts)).isNull();
+    }
+
+    @Test
+    void whatWasChosenIsRememberedForADayAndNotForever() {
+        final Remembered remembered = new Remembered();
+        for (int each = 0; each <= 500; each++) {
+            remembered.keep("k" + each, "T1", TUESDAY_NOON);
+        }
+        assertThat(remembered.find("k0", TUESDAY_NOON)).isEmpty();
+        assertThat(remembered.find("k500", TUESDAY_NOON)).contains("T1");
+        assertThat(remembered.find("k500", TUESDAY_NOON.plusSeconds(86_401))).isEmpty();
+    }
+
+    @Test
+    void aCompanyThatFailsThreeTimesRestsForAMinute() {
+        final Breaker breaker = new Breaker();
+        for (int each = 0; each < 3; each++) {
+            assertThat(breaker.isOpen(TUESDAY_NOON)).isFalse();
+            breaker.failed(TUESDAY_NOON);
+        }
+        assertThat(breaker.isOpen(TUESDAY_NOON)).isTrue();
+        assertThat(breaker.isOpen(TUESDAY_NOON.plusSeconds(60))).isFalse();
+        breaker.worked();
+        assertThat(breaker.isOpen(TUESDAY_NOON)).isFalse();
+    }
+
+    @Test
+    void whatIsShownIsTheApprovedTextAsItIs() {
+        final Passage passage = Passage.of("Manual", "Oración", "Escribir", "Manual: Oración", "Pulsa «Guardar».");
+        assertThat(Answer.of(passage))
+                .isEqualTo(new Answer(Answer.Kind.ANSWERED, "Pulsa «Guardar».", "Manual: Oración, «Escribir»"));
+        assertThat(Answer.warning(1).text()).contains("Si vuelves");
+        assertThat(Answer.warning(2).text()).contains("Si haces varias");
+    }
+
+    /** Each reason of the filter has its own total. */
+    @Test
+    void everyReasonIsCounted() {
+        for (final Verdict.Kind each : Verdict.Kind.values()) {
+            assertThat(each == Verdict.Kind.ALLOWED ? Tally.COMPANY : Tally.valueOf(each.name())).isNotNull();
+        }
     }
 }

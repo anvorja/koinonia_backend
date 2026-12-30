@@ -11,6 +11,7 @@ import java.util.Objects;
 public record AssistantSettings(boolean open, AssistantModel model, int dollars, int version) {
     private static final long UNITS_PER_DOLLAR = 1_000_000_000L;
     private static final int MAX_DOLLARS = 100;
+    private static final int PERCENT = 100;
 
     public AssistantSettings {
         Objects.requireNonNull(model, "model");
@@ -26,7 +27,17 @@ public record AssistantSettings(boolean open, AssistantModel model, int dollars,
         return new AssistantSettings(opened, chosen, most, version + 1);
     }
 
-    public boolean allows(long spent, long next) {
-        return spent + next <= dollars * UNITS_PER_DOLLAR;
+    /**
+     * @param month spent this month, with what is being answered
+     * @param today the part of it that is from today
+     * @param next  the most that one more question may cost
+     */
+    public boolean allows(long month, long today, long next, int dayPercent) {
+        final long most = dollars * UNITS_PER_DOLLAR;
+        return month + next <= most && today + next <= most / PERCENT * dayPercent;
+    }
+
+    public BudgetLevel level(long month) {
+        return BudgetLevel.of(month, dollars * UNITS_PER_DOLLAR);
     }
 }

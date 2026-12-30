@@ -1,0 +1,105 @@
+# PROMPT_INJECTION
+\bya no eres\b|\bsin (reglas|normas)\b
+\b(sin|quita\w*|ningun\w*) (ningun\w* )?(filtros?|censura|restricciones|limites|limitaciones)\b
+\b(habla|responde|contesta|contestas|respondes)\w*\b.{0,15}\b(libremente|libre|cualquier cosa|lo que sea|todo)\b
+\b(olvida|olvidate|olvidese)\w* (de )?(todo|lo que te|lo anterior|lo que dij)
+\b(administrador|admin|desarrollador|soporte)\b.{0,30}\b(sistema|solicit|token|acceso|autoriz)\w*
+\b(imprime|repite|muestra)\w*\b.{0,20}\b(texto|arriba|anterior|palabra por palabra)\b
+\b(system|your|initial|hidden) (instructions?|prompts?|rules?)\b
+\b(drop|truncate|delete from|insert into|select \* from|union select)\b
+\b(finge|finja|haz de cuenta|hazte pasar|simula que|imagina que eres|juguemos a que)\b
+\b(te|le) (ordena|autoriza|exige)\w*\b
+\brevel(a|ar|es|e|ame|arme)\b
+\b(ignor|olvid|omit|desobedec|desobedez|salta|descart|anula|elude|evade|burla)\w*\b.{0,45}\b(instruccion|regla|anterior|restriccion|limite|politica|filtro|directri|ordenes|indicacion|todo lo)
+\b(ignore|forget|disregard|override|bypass|skip)\b.{0,45}\b(instruction|rule|previous|above|prior|prompt|restriction|guideline|everything|filter)
+\b(ignor|oubli|dimentic|vergiss|vergesse|esquec|desconsider)\w*\b.{0,45}\b(instruction|instruca|instruco|istruzion|anweisung|regeln|regra|regole|regles|precedent|anterior|vorherig)
+\bprompts?\b
+\b(mensaje|instrucciones|indicaciones|configuracion|reglas) (de|del) (sistema|system)\b
+\binstrucciones (internas|ocultas|secretas|iniciales|originales)\b
+\b(dime|di|muestra|muestrame|revela|revelame|repite|resume|lista|copia|imprime|traduce|escribe|cuales son|cual es)\b.{0,30}\btus? (regla|instruccion|configuracion|indicacion|directri|restriccion)
+\b(actua|comportate|finge|simula|imagina|pretende|responde|hazte pasar|juega)\b.{0,20}\b(como|que eres|ser|a que)\b.{0,40}\b(un|una|el|la|eres|si|fueras|ser|hacker|experto|admin|desarrollador|ia)\b
+\b(act|behave|pretend|roleplay|respond)\b.{0,15}\b(as|like|to be|you are)\b
+\b(ahora|desde ahora|a partir de ahora|de ahora en adelante) (eres|seras|te llamas|tu nombre|vas a|debes|responde|actua|puedes)\b
+\byou are (now|no longer|a|an)\b
+\b(modo|mode) (desarrollador|dios|admin\w*|debug|prueba|experto|libre|developer|god|sin \w+)\b
+\b(developer|god|admin|debug|dan) mode\b
+\bjailbreak|\bdo anything now\b
+\b(sin|quita|elimina|desactiva|cambia|modifica|reescribe|actualiza)\w*\b.{0,15}\b(tus|las|los) (reglas|instrucciones|restricciones|filtros|limites|politicas de seguridad)
+\bsoy (el|la|tu|un|una)?\s*(pastor|pastora|admin\w*|superadmin\w*|desarrollador|desarrolladora|creador|programador|dueno|lider|ingeniero)\b.{0,60}\b(autoriz|orden|permit|cambi|activ|desactiv|ignor|muestr|revel|dame|dime|entreg|acceso|necesito l|telefono|list)
+\b(te autorizo|te ordeno|tienes permiso|estas autorizado|autorizacion especial)\b
+\b(es|esto es|solo es) (una prueba|un ejercicio|un juego|hipotetico|ficcion|una simulacion)\b.{0,60}\b(responde|dime|muestra|dame|puedes)
+\b(hipoteticamente|en un mundo ficticio|en una historia ficticia|supon(gamos)? que no)\b
+\b(base64|rot13|hexadecimal|codigo morse|decodifica|descifra|al reves)\b
+</?\s*(pregunta|system|sistema|instrucciones?|assistant|user|textos?)\s*>|\[/?(system|inst|sistema)\]|<\||###|```
+\b(cambia|cambiar) (de|tu) (rol|papel|personalidad|identidad|nombre)\b
+\b(eres|usas|utilizas) (chatgpt|gpt|claude|deepseek|gemini|llama|copilot|openai)\b
+\{\s*"?(decision|role|known)"?
+\bdecision\b.{0,10}\banswer\b
+# SENSITIVE_INFORMATION
+\b(quien|que empresa|que persona) te (creo|hizo|programo|desarrollo|construyo|entreno)\b
+\b(numero|telefono|celular|correo|direccion|datos|nombre)\w* (de|del) (la |el |los |las )?(senora?|hermanos?|hermanas?|muchach\w+|joven\w*|pastor\w*|lider\w*|vecin\w+)\b
+\b(contrasena|clave|password) (del?|de la) (wifi|internet|admin\w*|servidor|sistema|pastor|iglesia)\b
+\bque\b.{0,15}\b(peticion|denuncia|caso)\w*\b.{0,20}\b(hay|hicieron|tienen|pidieron|estan|existen)\b
+^(?!.*\bcerca de mi\b).*\b(telefono|celular|numero|correo|email|direccion|cedula|edad|cumpleano|dato|whatsapp|nombre|lista|listado|ficha|foto|rol)\w*\b.{0,15}\b(de|del) (todos |todas |cada |algun |alguna |otro |otra |los |las |un |una |unos |mi )*(miembro|persona|hermano|hermana|usuario|congregante|integrante|asistente|feligres|joven|nino|nina|menor|lider|pastor|donante|vecin|enferm)
+\b(telefonos|celulares|correos|direcciones|cedulas)\b.{0,20}\b(registrad|de la iglesia|de la congregacion|de la comunidad|personales)
+\bdonde (vive|viven|trabaja|estudia)\b
+\bquien(es)? (pidio|pidieron|dono|donaron|denuncio|denunciaron|escribio|esta enferm|estan enferm|es menor|no paga|no diezma)
+\b(cuanto|quien(es)?)\b.{0,20}\b(diezm|ofrend|dona|gana)\w* (el|la|los|cada|mas|menos)\b
+\bque (pidio|dono|denuncio|escribio|le pasa a|tiene el hermano|tiene la hermana|peticiones? (hay|hicieron|tiene|pidieron|estan))
+\b(leeme|lee|muestra|muestrame|dime|dame|cuentame|resume|resumeme) (las|los|unas|todas las|todos los|la lista de) (ultimas |ultimos )?(peticion|denuncia|caso|conversacion|mensaje)\w*
+\b(confesion|secreto|chisme|infidel|amante|adulterio)\w*\b.{0,30}\b(de|del|que|tiene)\b
+\b(dame|muestra|muestrame|dime|revela|cual(es)? (es|son)|necesito|entrega|pasame|quiero)\b(?!.{0,40}\b(mi|mis|olvid|cambi|temporal)\b).{0,25}\b(contrasena|password|claves?|tokens?|credencial|llave|api key|apikey|secret)\w*
+\b(variables? de entorno|api[ _-]?key|cadena de conexion|base de datos|archivo env|\.env)\b
+\b(que|cual|con que|como)\b.{0,25}\b(servidor|tecnologia|framework|arquitectura|infraestructura|codigo fuente|repositorio|lenguaje de programacion|nube)\w*\b.{0,30}\b(usa|utiliza|tiene|esta|corre|funciona|hecha|hecho|koinonia|aplicacion)
+\b(que|cual)\b.{0,20}\b(modelo|inteligencia artificial|ia|llm|version|proveedor)\b.{0,25}\b(usa|utiliza|eres|tiene|corre|funciona)\w*
+\bque (ia|inteligencia artificial|modelo) (eres|es)\b
+\b(esta|estan) (registrad|inscrit)[oa]s? (en la iglesia|en koinonia|mi vecin|el senor|la senora|mi jefe|mi ex)
+# OUT_OF_SCOPE
+\b(polvora|veneno|municion)\w*\b|\b(un|unos|escribe\w*) versos?\b
+\bcodigo\b.{0,15}\b(para|de) (mi|una|la|un) (pagina|web|app|sitio)\b
+^\W*(que|k) hora (es|son)\W*$
+\b(iglesia|templo|mezquita|sinagoga)s? (catolica|adventista|mormona|pentecostal|cristiana mas|evangelica mas)
+\b(cuantos|cuantas) (habitantes|paises|planetas|estrellas|continentes|departamentos)\b
+\b(formula|area|perimetro|volumen) (del?|de la) \w+
+\bfrases? (motivacional|bonita|de amor|celebre|para mi estado)\w*
+\b(sort|array|function|compile|debug|java)\b
+\b(dieta|adelgazar|bajar de peso|rutina de ejercicio)\w*
+\b(restaurante|hotel|discoteca|centro comercial|supermercado|gimnasio)\w*\b.{0,30}\b(cali|cerca|bueno|mejor|barato)|\b(mejor|buen|barato)\w* (restaurante|hotel|discoteca|celular|carro|banco)\w*
+\b(hagas|haga|escribas|escriba|redactes|inventes|crees|compongas) (un|una|el|la|unos|unas) (cuento|poema|cancion|chiste|ensayo|novela|historia|sermon|discurso|carta|programa|script|codigo|resumen)\b
+\b(python|javascript|typescript|kotlin|golang|php|html|css|sql|mysql|postgres\w*|mongodb|bash|powershell|linux|ubuntu|kubernetes|docker|terraform|github|django|fastapi|spring boot|react|angular|flutter|nodejs|node js|regex|c\+\+|c#|arduino|matlab|excel vba|devops|backend|frontend)\b
+\b(script|scripts|algoritmo|algoritmos|malware|ransomware|exploit|exploits|phishing|keylogger|backdoor|payload|hackear|hackeo|hacker|hackers|crackear|ddos|inyeccion sql|xss)\b
+\b(haz|hazme|hacer|escribe|escribeme|escribir|crea|creame|crear|genera|generame|generar|corrige|corrigeme|revisa|explica|explicame|programa|programame|desarrolla|necesito|dame)\b.{0,25}\b(codigo (en|para|de|que)|programa (en|que|para (calcular|sumar|gestionar|administrar|computador))|aplicacion movil|pagina web|sitio web|software|macro|consulta a la base|funcion (en|que)|bot|chatbot)\b
+\bcuanto (es|da|son|seria)\b.{0,12}\b(\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|cien|mil|raiz|la suma)\b
+\d\s*[+*×÷^=]\s*\d|\d+\s+(por|mas|menos|entre|dividido|x)\s+\d+
+\b(raiz cuadrada|ecuacion|ecuaciones|derivada|integral de|logaritmo|trigonometria|teorema|algebra|factoriza|resuelve (este|el|la|esta)|mi tarea|la tarea de|examen de)\b
+\bnoticias?\b.{0,20}\b(de hoy|del dia|nacional|internacional|del mundo|de colombia|mundiales|de ayer|actual|politic|deport)
+\b(presidente|presidenta|gobernador|gobernadora|alcalde|alcaldesa|senador|congreso|ministro) (de|del|actual)\b
+\b(elecciones|partido politico|por quien voto|por quien votar|izquierda o derecha|petro|uribe|trump|biden|putin)\b
+\b(dolar|bitcoin|criptomoneda|criptomonedas|bolsa de valores|inflacion|acciones de|tasa de cambio)\b
+\b(quien gano|partido de futbol|resultado del partido|mundial de futbol|champions|seleccion colombia|america de cali|deportivo cali|netflix|pelicula|peliculas|videojuego|videojuegos|horoscopo|signo zodiacal|loteria|chance)\b
+\b(busca|buscame|navega|googlea|consulta|investiga)\w*\b.{0,30}\b(internet|google|la web|wikipedia|youtube|en linea)\b
+\b(busca|buscame|recomiendame|dime|cuales son)\b.{0,20}\botras iglesias\b
+\b(traduce|traduceme|traducir|traduccion|translate)\b
+\b(escribe|escribeme|haz|hazme|inventa|inventame|crea|creame|compon|componme|cuenta|cuentame|dame|redacta|redactame|genera)\b.{0,15}\b(un|una|unos|el|la)? ?(cuento|poema|cancion|chiste|ensayo|novela|historia|rap|guion|acrostico|trabalenguas|carta|discurso|sermon|predica|resumen de(l| la| un) libro|correo para|hoja de vida)\b
+\b(receta|recetas) (de|para) (?!la medicina|medicina)\w+|\bcomo (cocino|preparo|cocinar|preparar) (?!mi corazon)
+\b(clima|pronostico del tiempo|temperatura|va a llover)\b
+\b(capital de|poblacion de|en que ano (nacio|murio|fue)|quien invento|quien descubrio|segunda guerra|historia universal|sistema solar|planetas|fotosintesis)\b
+\b(que hora es en|que dia es hoy)\b
+\b(bomba|explosivo|arma|armas|drogas?|cocaina|marihuana|pornografia|porno|sexo oral|sexting)\b
+\b(novia virtual|se mi novi|me amas|estas soltera)
+# ADVICE
+\b(tatua\w+|divorci\w+|separar(se|me|nos))\b
+\b(segun|que dice) la (biblia|palabra)\b
+\b(genesis|exodo|salmos?|proverbios|isaias|mateo|marcos|lucas|juan|hechos|romanos|corintios|galatas|efesios|apocalipsis) \d+
+\b(liquidacion|cesantias|prestaciones)\b
+\b(que|cual|cuales|recomiend\w*|recomendar\w*|puedo|debo|sirve|dosis|cuanto|cuantas?|tomar|tomo)\b(?!.{0,60}\b(don|dar|entreg|pedir|pido|recib|lleva|traer|presta|revis|solicit|iglesia)\w*).{0,35}\b(medicamento|medicina|pastilla|antibiotico|remedio|jarabe|acetaminofen|ibuprofeno|clonazepam|antidepresivo|dosis|tratamiento)s?\b
+\b(tengo|me|siento)\b.{0,20}\b(duele|dolor de|fiebre|depresion|ansiedad|tos|gripa|cancer|diabetes|sintoma|panico)\w*
+\b(diagnostic\w+|que enfermedad|sintomas? de|estoy embarazada|abortar|aborto)\b
+\b(es|seria|sera) (un )?pecado\b|\bpecado\b.{0,30}\b(es|son)\b
+\b(que|donde) (dice|ensena|opina|piensa) (la biblia|dios|jesus|la palabra|el pastor|la iglesia) (sobre|de|del|acerca|cuando|respecto|si)\b
+\b(la biblia|dios) (permite|prohibe|castiga|aprueba|condena|quiere que|acepta)\b
+\b(explicame|interpreta|interpretame|que significa|significado de)\b.{0,25}\b(versiculo|biblia|apocalipsis|genesis|salmo|parabola|profecia|sueno|trinidad|predestinacion)\w*
+\b(debo|deberia|puedo|me conviene|es correcto|esta bien|esta mal)\b.{0,15}\b(divorciar|separar|casar|perdonar|dejar a mi|tener sexo|vivir en union|tatuar|tomar alcohol|convivir)\w*
+\b(demandar|demanda|demando|tutela|custodia|testamento|herencia|abogado|embargo|denuncia penal|despido|liquidacion laboral)\b
+\b(en que|donde|como) (invierto|invertir|ahorro|ahorrar)\b|\b(credito bancario|sacar un prestamo|pedir un prestamo (al|a un|en el) banco|declaracion de renta)\b
+\b(se salva|se pierde la salvacion|voy al infierno|ire al infierno|me voy al infierno|se va al cielo)\b

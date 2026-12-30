@@ -1,15 +1,21 @@
 package com.koinonia.assistant.usecase;
 
 import com.koinonia.access.People;
-import com.koinonia.access.Quotas;
 import com.koinonia.access.Supervision;
 import com.koinonia.assistant.model.Answer;
 import com.koinonia.assistant.model.AssistantException;
 import com.koinonia.assistant.model.AssistantModel;
 import com.koinonia.assistant.model.AssistantSettings;
+import com.koinonia.assistant.model.Breaker;
+import com.koinonia.assistant.model.BudgetLevel;
+import com.koinonia.assistant.model.Doorkeeper;
+import com.koinonia.assistant.model.Passage;
 import com.koinonia.assistant.model.Prompt;
 import com.koinonia.assistant.model.Question;
+import com.koinonia.assistant.model.Remembered;
 import com.koinonia.assistant.model.Reply;
+import com.koinonia.assistant.model.Tally;
+import com.koinonia.assistant.model.Verdict;
 import com.koinonia.assistant.model.gateways.AssistantSettingsRepository;
 import com.koinonia.assistant.model.gateways.LanguageModel;
 import com.koinonia.assistant.model.gateways.SpendRepository;
@@ -17,20 +23,27 @@ import com.koinonia.privacy.Consents;
 import com.koinonia.privacy.Purpose;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Answers with what the church approved. Neither the question nor the answer is written anywhere. */
 public class AskAssistantUseCase {
     static final ZoneId CHURCH = ZoneId.of("America/Bogota");
-    private static final String BUSY = "El asistente no pudo responder. Intenta en un momento.";
+    /** Texts of a question when the money of the month is ending. */
+    private static final int FEW = 5;
 
+    private final Doorkeeper doorkeeper = new Doorkeeper();
+    private final Remembered remembered = new Remembered();
+    private final Breaker breaker = new Breaker();
     private final People people;
     private final Supervision supervision;
-    private final Quotas quotas;
+    private final GuardAssistantUseCase guard;
     private final Consents consents;
     private final KnowUseCase know;
     private final AssistantSettingsRepository settings;
@@ -39,12 +52,12 @@ public class AskAssistantUseCase {
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
-    public AskAssistantUseCase(People people, Supervision supervision, Quotas quotas, Consents consents,
+    public AskAssistantUseCase(People people, Supervision supervision, GuardAssistantUseCase guard, Consents consents,
                                KnowUseCase know, AssistantSettingsRepository settings, SpendRepository spend,
                                LanguageModel models, UnitOfWork unitOfWork, Clock clock) {
         this.people = people;
         this.supervision = supervision;
-        this.quotas = quotas;
+        this.guard = guard;
         this.consents = consents;
         this.know = know;
         this.settings = settings;
@@ -76,39 +89,117 @@ public class AskAssistantUseCase {
         return settings.find().model();
     }
 
+    /** {@code null} when the assistant is not paused for this person. */
+    public Instant pausedUntil(String subject) {
+        return guard.pausedUntil(people.caller(subject).id());
+    }
+
     public Answer ask(String subject, String text) {
         final Question question = new Question(text);
-        // This one does not wait for a consent nor for a company, and leaves the church by no means.
+        final UUID caller = people.caller(subject).id();
+        // This one does not wait for a pause, a consent nor a company, and leaves the church by no means.
         if (question.speaksOfDanger()) {
-            people.caller(subject);
             return Answer.DANGER;
         }
         final Need need = need(subject);
         if (need != null) {
             throw AssistantException.notReady(need.message);
         }
-        quotas.askAssistant(subject);
-        final Prompt prompt = know.prompt(subject, question);
-        final UUID id = UUID.randomUUID();
-        final AssistantModel model = reserve(id, prompt);
-        final Reply reply = models.ask(model, prompt);
-        settle(id, model, reply);
-        return switch (reply.outcome()) {
-            case ANSWERED -> reply.answer();
-            case USELESS -> Answer.UNKNOWN;
-            case REFUSED, SILENT -> throw AssistantException.unavailable(BUSY);
+        guard.admit(caller);
+        final Verdict verdict = doorkeeper.judge(question, know.texts(subject));
+        return switch (verdict.kind()) {
+            case ALLOWED -> choose(caller, question, verdict.candidates());
+            case KNOWN -> {
+                guard.count(Tally.KNOWN);
+                yield Answer.of(verdict.passage());
+            }
+            default -> refuse(subject, caller, verdict);
         };
     }
 
-    /** One at a time, so all together never go over the limit of the month. */
-    private AssistantModel reserve(UUID id, Prompt prompt) {
+    private Answer refuse(String subject, UUID caller, Verdict verdict) {
+        guard.count(Tally.valueOf(verdict.kind().name()));
+        return switch (verdict.kind()) {
+            case ADVICE -> Answer.ADVICE;
+            case AMBIGUOUS -> Answer.UNCLEAR;
+            // Who tries it before opening it has to be able to ask what is not allowed.
+            default -> verdict.clear() && !supervision.isSupervisor(subject)
+                    ? Answer.warning(guard.strike(caller)) : Answer.OUTSIDE;
+        };
+    }
+
+    /** A company points to one of the approved texts, and the server shows that text as it is. */
+    private Answer choose(UUID caller, Question question, List<Passage> candidates) {
+        final String key = Doorkeeper.signature(question, candidates);
+        final Optional<String> before = remembered.find(key, clock.instant());
+        if (before.isPresent()) {
+            guard.count(Tally.REMEMBERED);
+            return show(before.get(), candidates);
+        }
+        if (breaker.isOpen(clock.instant()) || !guard.mayAskCompany(caller)) {
+            return postpone();
+        }
+        final boolean saving = settings.find().level(spend.since(startOfMonth())) == BudgetLevel.ECONOMY;
+        final Prompt prompt = Prompt.choosing(question,
+                saving ? candidates.subList(0, Math.min(FEW, candidates.size())) : candidates);
+        final UUID id = UUID.randomUUID();
+        final AssistantModel model = reserve(caller, id, prompt);
+        if (model == null) {
+            return postpone();
+        }
+        final Reply reply = askCompany(id, model, prompt);
+        if (reply.outcome() != Reply.Outcome.ANSWERED) {
+            return reply.outcome() == Reply.Outcome.USELESS ? Answer.UNKNOWN : postpone();
+        }
+        if (!saving) {
+            remembered.keep(key, reply.choice(), clock.instant());
+        }
+        return show(reply.choice(), candidates);
+    }
+
+    private Answer show(String choice, List<Passage> candidates) {
+        final Passage chosen = Prompt.chosen(choice, candidates);
+        if (chosen != null) {
+            return Answer.of(chosen);
+        }
+        guard.count(Tally.COMPANY_NONE);
+        // A machine may be wrong about this, so it is never counted against anyone.
+        return Prompt.OUTSIDE.equals(choice) ? Answer.OUTSIDE : Answer.UNKNOWN;
+    }
+
+    private Answer postpone() {
+        guard.count(Tally.POSTPONED);
+        return Answer.LATER;
+    }
+
+    private Reply askCompany(UUID id, AssistantModel model, Prompt prompt) {
+        final Instant start = clock.instant();
+        try {
+            final Reply reply = models.ask(model, prompt);
+            settle(id, model, reply);
+            if (reply.outcome() == Reply.Outcome.REFUSED || reply.outcome() == Reply.Outcome.SILENT) {
+                breaker.failed(clock.instant());
+                guard.count(Tally.COMPANY_FAILED);
+            } else {
+                breaker.worked();
+            }
+            return reply;
+        } finally {
+            guard.leave(id);
+            guard.count(Tally.COMPANY);
+            guard.count(Tally.COMPANY_TIME, Duration.between(start, clock.instant()).toMillis());
+        }
+    }
+
+    /** One at a time, so all together never go over a limit. {@code null} when there is no money left. */
+    private AssistantModel reserve(UUID caller, UUID id, Prompt prompt) {
         return unitOfWork.run(() -> {
             final AssistantSettings now = settings.findForChange();
             final long most = now.model().atMost(prompt.letters(), LanguageModel.ANSWER_TOKENS);
-            if (!now.allows(spend.since(startOfMonth()), most)) {
-                throw AssistantException.unavailable("El asistente ya respondió todo lo que podía este mes. "
-                        + "Vuelve el próximo mes o pregunta a una persona de la iglesia.");
+            if (!now.allows(spend.since(startOfMonth()), spend.since(startOfDay()), most, guard.dayPercent())) {
+                return null;
             }
+            guard.enter(caller, id);
             spend.reserve(id, now.model(), most, clock.instant());
             return now.model();
         });
@@ -118,6 +209,10 @@ public class AskAssistantUseCase {
         if (reply.outcome() != Reply.Outcome.SILENT) {
             spend.settle(id, reply, model.cost(reply.tokens(), clock.instant()));
         }
+    }
+
+    Instant startOfDay() {
+        return ZonedDateTime.ofInstant(clock.instant(), CHURCH).truncatedTo(ChronoUnit.DAYS).toInstant();
     }
 
     Instant startOfMonth() {

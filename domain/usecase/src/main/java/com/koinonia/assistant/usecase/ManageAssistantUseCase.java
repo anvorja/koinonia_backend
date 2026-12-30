@@ -5,11 +5,13 @@ import com.koinonia.access.Supervision;
 import com.koinonia.assistant.model.AssistantException;
 import com.koinonia.assistant.model.AssistantModel;
 import com.koinonia.assistant.model.AssistantSettings;
+import com.koinonia.assistant.model.BudgetLevel;
 import com.koinonia.assistant.model.gateways.AssistantSettingsRepository;
 import com.koinonia.assistant.model.gateways.KeyChangeRepository;
 import com.koinonia.assistant.model.gateways.KeyChangeRepository.KeyChange;
 import com.koinonia.assistant.model.gateways.LanguageModel;
 import com.koinonia.assistant.model.gateways.SpendRepository;
+import com.koinonia.assistant.model.gateways.TallyRepository;
 import com.koinonia.privacy.PolicyText;
 import com.koinonia.privacy.Purpose;
 import com.koinonia.shared.UnitOfWork;
@@ -25,10 +27,12 @@ import java.util.UUID;
 /** Who answers, how much it may cost and how much it has cost. Only for the super administrator. */
 public class ManageAssistantUseCase {
     private static final Duration SHOWN = Duration.ofDays(180);
+    private static final int COUNTED_DAYS = 30;
 
     private final Supervision supervision;
     private final People people;
     private final AskAssistantUseCase asking;
+    private final GuardAssistantUseCase guard;
     private final AssistantSettingsRepository settings;
     private final SpendRepository spend;
     private final KeyChangeRepository keys;
@@ -38,12 +42,14 @@ public class ManageAssistantUseCase {
     private final Clock clock;
 
     public ManageAssistantUseCase(Supervision supervision, People people, AskAssistantUseCase asking,
-                                  AssistantSettingsRepository settings, SpendRepository spend,
+                                  GuardAssistantUseCase guard, AssistantSettingsRepository settings,
+                                  SpendRepository spend,
                                   KeyChangeRepository keys, LanguageModel models, PolicyText policy,
                                   UnitOfWork unitOfWork, Clock clock) {
         this.supervision = supervision;
         this.people = people;
         this.asking = asking;
+        this.guard = guard;
         this.settings = settings;
         this.spend = spend;
         this.keys = keys;
@@ -57,10 +63,12 @@ public class ManageAssistantUseCase {
         supervision.check(subject);
         final Instant now = clock.instant();
         final Map<AssistantModel, KeyChange> changes = keys.latest();
-        return new Panel(settings.find(), policyReady(), spend.since(asking.startOfMonth()),
+        final AssistantSettings chosen = settings.find();
+        final long month = spend.since(asking.startOfMonth());
+        return new Panel(chosen, policyReady(), month, spend.since(asking.startOfDay()), chosen.level(month),
                 Arrays.stream(AssistantModel.values())
                         .map(each -> option(each, changes.get(each))).toList(),
-                spend.daily(now.minus(SHOWN)));
+                spend.daily(now.minus(SHOWN)), guard.totals(COUNTED_DAYS));
     }
 
     private Option option(AssistantModel model, KeyChange change) {
@@ -114,8 +122,12 @@ public class ManageAssistantUseCase {
     public record Option(AssistantModel model, boolean ready, String balance, KeyChange key) {
     }
 
-    /** @param spent this month, with the questions that are being answered */
-    public record Panel(AssistantSettings settings, boolean policyReady, long spent, List<Option> options,
-                        List<SpendRepository.Day> days) {
+    /**
+     * @param spent  this month, with the questions that are being answered
+     * @param today  the part of it that is from today
+     * @param totals of the last days, without anyone in them
+     */
+    public record Panel(AssistantSettings settings, boolean policyReady, long spent, long today, BudgetLevel level,
+                        List<Option> options, List<SpendRepository.Day> days, List<TallyRepository.Total> totals) {
     }
 }
