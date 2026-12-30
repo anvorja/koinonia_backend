@@ -331,8 +331,10 @@ Elige el modelo. Con la clave de su empresa puesta, puedes preguntar tú en «As
 Si dice «Falta la clave», ponla primero en «Claves».
 ## Abrirlo a la comunidad
 Enciende «Abierto a la comunidad» y pulsa «Guardar cambios». Solo se puede cuando la política de datos ya explica el asistente. Para cerrarlo, apágalo: deja de responder enseguida.
+## Ver el saldo
+En «Claves», pulsa «Ver saldo» junto a la empresa. Funciona con cada clave puesta, aunque hoy responda otro modelo. DeepSeek dice cuánto queda. Anthropic no lo informa por este medio: se mira en su página.
 ## Ver el gasto
-La misma página muestra lo gastado este mes, el tope y el detalle por día. Se calcula con lo que cada empresa informa y sus precios publicados: la factura de la empresa es la que vale. De DeepSeek también se ve el saldo. Si se llega al tope, deja de responder hasta el mes siguiente. El detalle no dice quién preguntó ni qué.
+La misma página muestra lo gastado este mes, el tope, lo que usó cada modelo y el detalle por día. Se calcula con lo que cada empresa informa y sus precios publicados: la factura de la empresa es la que vale. Si se llega al tope, deja de responder hasta el mes siguiente. El detalle no dice quién preguntó ni qué.
 
 # Talleres y mentorías | EVERYONE
 ## Para qué sirve

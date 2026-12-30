@@ -16,6 +16,11 @@ public enum AssistantModel {
         long factor(Tokens tokens, Instant at) {
             return tokens.read() > LONG_PROMPT ? 5 : 1;
         }
+
+        @Override
+        public boolean tellsBalance() {
+            return false;
+        }
     },
     /** Without its reasoning, which costs more and takes longer. */
     DEEPSEEK_FLASH("DeepSeek", "DeepSeek Flash", "deepseek-flash", new Price(150, 3, 150, 600)) {
@@ -42,6 +47,11 @@ public enum AssistantModel {
         this.title = title;
         this.id = id;
         this.price = price;
+    }
+
+    /** Whether the company says what is left with the same key that pays the questions. */
+    public boolean tellsBalance() {
+        return true;
     }
 
     abstract long factor(Tokens tokens, Instant at);
