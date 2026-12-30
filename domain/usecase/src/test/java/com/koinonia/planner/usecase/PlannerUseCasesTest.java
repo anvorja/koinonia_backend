@@ -16,6 +16,7 @@ import com.koinonia.notices.SentNotices;
 import com.koinonia.planner.model.HomeCall;
 import com.koinonia.planner.model.PlannerException;
 import com.koinonia.planner.model.PlannerSettings;
+import com.koinonia.planner.model.Streets;
 import com.koinonia.planner.model.gateways.HomeCallRepository;
 import com.koinonia.planner.model.gateways.PlannerSettingsRepository;
 import com.koinonia.planner.usecase.PlanGroupsUseCase.Goal;
@@ -64,9 +65,9 @@ class PlannerUseCasesTest {
     private final Supervision supervision = Mockito.mock(Supervision.class);
     private final People people = Mockito.mock(People.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-12-30T15:00:00Z"), ZoneOffset.UTC);
-    private final FindSeekersUseCase near = new FindSeekersUseCase(planning, city, settings);
+    private final FindSeekersUseCase near = new FindSeekersUseCase(planning, city, settings, Streets.STRAIGHT);
     private final PlanGroupsUseCase plan = new PlanGroupsUseCase(pastors, planning, city, accounts -> households,
-            settings, near);
+            settings, near, Streets.STRAIGHT);
     private final CallForHomesUseCase call = new CallForHomesUseCase(pastors, planning, city, calls,
             () -> List.copyOf(city.at.keySet()), notices, DIRECT, clock);
     private final AdjustPlannerUseCase adjust = new AdjustPlannerUseCase(supervision, people, settings, clock);
@@ -97,10 +98,22 @@ class PlannerUseCasesTest {
         assertThat(best.area()).isEqualTo("Barrio");
         assertThat(best.average() % 100).isZero();
         assertThat(best.why()).anyMatch(each -> each.startsWith("Pueden llegar 7 personas"))
-                .anyMatch(each -> each.contains("descanse"));
+                .anyMatch(each -> each.contains("descanse"))
+                .contains("Todos podrían llegar a pie en 20 minutos o menos.");
         assertThat(second.why()).contains("No recibe otro grupo.", "Se entra sin escaleras o hay ascensor.");
         // Whoever reads it learns nothing about a person.
         assertThat(result.toString()).doesNotContain(planning.waiting.keySet().iterator().next().toString());
+    }
+
+    @Test
+    void whoLivesFarMayNeedARideAndSmallNumbersStayHidden() {
+        waiting(6, 2000, false, false);
+        home("Casa", 0, 14, true, 0);
+        assertThat(plan.plan(PASTOR, Goal.NEW_GROUP, SLOT).options().getFirst().homes().getFirst().why())
+                .contains("6 personas quedan a más de 20 minutos a pie: pregunta si necesitan transporte.");
+        waiting(2, 0, false, false);
+        assertThat(plan.plan(PASTOR, Goal.NEW_GROUP, SLOT).options().getFirst().homes().getFirst().why())
+                .contains("Hay personas que quedan a más de 20 minutos a pie: pregunta si necesitan transporte.");
     }
 
     @Test

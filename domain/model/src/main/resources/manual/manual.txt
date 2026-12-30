@@ -1142,7 +1142,7 @@ Respeta siempre lo que la persona escribió. Si dice «Primero hablen con la per
 1. En la web, en «Administración», abre «Roles y grupos» y entra a «Planificar grupos». En la versión más reciente de la app, abre «Perfil», «Administración», «Planificar grupos».
 2. Elige qué quieres lograr: «Abrir un grupo nuevo», «Repartir a quienes esperan» o «Ver dónde faltan casas».
 3. Elige el día, la hora y cada cuánto se reunirían, y pulsa «Buscar».
-4. Lee las opciones. Cada casa dice cuántas personas podrían llegar, qué tan lejos les queda y por qué se sugiere. Las distancias son en línea recta. Si pocas casas sirven ese día, ves otros días con más casas: toca uno para probarlo.
+4. Lee las opciones. Cada casa dice cuántas personas podrían llegar, qué tan lejos les queda y por qué se sugiere. Las distancias son por las calles, sin contar cuestas ni tráfico. También dice cuántos minutos son a pie y si conviene preguntar por transporte. Si pocas casas sirven ese día, ves otros días con más casas: toca uno para probarlo.
 5. En la casa que elijas, pulsa «Preparar este grupo», escribe el nombre y el código de quien lo lideraría. Pregúntale antes si acepta.
 Primero le preguntamos a quien ofreció la casa. Si acepta, el grupo te llega a «Propuestas de grupos» para aprobarlo. Al aprobarlo, quienes esperan cerca reciben un aviso y deciden si piden ingreso.
 Solo ves cantidades: nunca quiénes esperan ni dónde viven. Si son menos de 5, tampoco ves el número.
