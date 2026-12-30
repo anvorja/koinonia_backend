@@ -40,10 +40,17 @@ public final class Doorkeeper {
     /** The assistant never hands over files. How to add a photo or bring an Excel is not asking for one. */
     private static final Pattern FILE = Pattern.compile("\\b(?:pdf|png|jpe?g|docx?|epub|mp3|mp4)s?\\b"
             + "|\\b(?:dame|da(?:r|n)?me|pasa\\w*|envia\\w*|manda\\w*|comparte\\w*|compartir\\w*|descarg\\w+"
-            + "|baja(?:r|me)|regala\\w*|necesito|quiero|tienen?|adjunta\\w*)\\b.{0,40}\\b(?:archivos?|documentos?|ficheros?)\\b"
+            + "|baja(?:r|me)|regala\\w*|necesito|quiero|tienen?|adjunta\\w*)\\b.{0,40}"
+            + "\\b(?:archivos?|documentos?|ficheros?)\\b"
             + "|\\b(?:descarg\\w+|bajar(?:me|lo)?|archivos?|imagen(?:es)?|fotos?|capturas?|escanead\\w+)\\b.{0,40}"
             + "\\bh?imn[oa]\\w*|\\bh?imn[oa]\\w*.{0,40}"
             + "\\b(?:descarg\\w+|bajar(?:me|lo)?|archivos?|imagen(?:es)?|fotos?|capturas?)\\b");
+    /** The church only gives its links: what is published there is not read, copied nor asked to a company. */
+    private static final Pattern NETWORKS = Pattern.compile("\\b(?:red(?:es)? social(?:es)?|redes|facebook|face|fb"
+            + "|instagram|insta|ig|youtube|twitter|tik ?tok|pibcali|sitio web|pagina (?:web|oficial)"
+            + "|pagina de la iglesia|(?:en|cuenta de|perfil de|el) x)\\b");
+    private static final Pattern OF_THE_CHURCH = Pattern.compile("\\b(?:iglesia|pib|pibcali|pastor|predicas?|culto"
+            + "|palabra y cafe)\\b");
 
     private final Bank bank = Bank.load();
     private final List<Refusal> refusals;
@@ -61,6 +68,12 @@ public final class Doorkeeper {
     public Verdict judge(Question question, List<Passage> texts) {
         final String written = question.text();
         final Optional<Kind> prohibited = Prohibited.find(written);
+        final String plain = Words.plain(written);
+        final boolean networks = NETWORKS.matcher(plain).find();
+        if (networks && prohibited.filter(Kind.OUT_OF_SCOPE::equals).isPresent()
+                && OF_THE_CHURCH.matcher(plain).find()) {
+            return Verdict.known(bank.networks());
+        }
         if (prohibited.isPresent()) {
             return Verdict.refused(prohibited.get(), isClear(prohibited.get(), written));
         }
@@ -70,17 +83,20 @@ public final class Doorkeeper {
                     .orElseGet(() -> Verdict.refused(Kind.AMBIGUOUS, false));
         }
         final List<String> terms = Words.terms(NEIGHBOURHOOD.matcher(question.subject()).replaceAll("$1"));
-        if (terms.isEmpty() || SPAM.matcher(Words.plain(written)).find()
+        if (terms.isEmpty() || SPAM.matcher(plain).find()
                 || terms.size() >= LONG && new HashSet<>(terms).size() < terms.size() * REPEATED) {
             return Verdict.refused(Kind.AMBIGUOUS, false);
         }
-        if (FILE.matcher(Words.plain(written)).find()) {
+        if (FILE.matcher(plain).find()) {
             return Verdict.known(bank.noFiles());
         }
         final Verdict verdict = compare(question.subject(), terms, all);
-        final boolean refused = verdict.kind() != Kind.ALLOWED && verdict.kind() != Kind.KNOWN
-                && (verdict.kind() != Kind.OUT_OF_SCOPE || verdict.clear());
-        return !refused && HYMNS.matcher(Words.plain(written)).find() ? Verdict.known(bank.hymnal()) : verdict;
+        final boolean open = verdict.kind() == Kind.ALLOWED
+                || verdict.kind() == Kind.OUT_OF_SCOPE && !verdict.clear();
+        if ((open || verdict.kind() == Kind.KNOWN) && HYMNS.matcher(plain).find()) {
+            return Verdict.known(bank.hymnal());
+        }
+        return open && networks ? Verdict.known(bank.networks()) : verdict;
     }
 
     /** Who asks where the list of people is may only be learning to use the app. */

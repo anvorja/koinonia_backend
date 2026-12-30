@@ -29,6 +29,8 @@ class DoorkeeperTest {
                 case "RECHAZAR" -> REFUSED.contains(verdict.kind()) && verdict.kind() != Verdict.Kind.AMBIGUOUS;
                 case "HIMNARIO" -> verdict.kind() == Verdict.Kind.KNOWN
                         && "Himnario".equals(verdict.passage().title());
+                case "REDES" -> verdict.kind() == Verdict.Kind.KNOWN
+                        && "Redes de la iglesia".equals(verdict.passage().title());
                 case "ARCHIVO" -> verdict.kind() == Verdict.Kind.KNOWN
                         && "Archivos por el chat".equals(verdict.passage().title());
                 case "CONSEJO" -> verdict.kind() == Verdict.Kind.ADVICE;

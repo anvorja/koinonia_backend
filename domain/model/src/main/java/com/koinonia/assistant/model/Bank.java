@@ -14,6 +14,7 @@ final class Bank {
     private static final String GREETING = "Saludo";
     private static final String THANKS = "Gracias";
     private static final String HYMNAL = "Himnario";
+    private static final String NETWORKS = "Redes de la iglesia";
     private static final String NO_FILES = "Archivos por el chat";
 
     private final List<Passage> own;
@@ -60,6 +61,10 @@ final class Bank {
 
     Passage hymnal() {
         return titled(HYMNAL);
+    }
+
+    Passage networks() {
+        return titled(NETWORKS);
     }
 
     Passage noFiles() {

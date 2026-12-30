@@ -209,7 +209,9 @@ class AssistantUseCasesTest {
     }
 
     @Test
-    void hymnsAndFilesNeverReachACompany() {
+    void hymnsFilesAndNetworksNeverReachACompany() {
+        assertThat(assistant.ask(ANA, "¿Qué publicó la iglesia en Instagram?").text())
+                .contains("https://www.instagram.com/pibcali", "https://x.com/pibcali");
         assertThat(assistant.ask(ANA, "¿Quién compuso el himno que cantaron ayer?").text()).contains("himnario");
         assertThat(assistant.ask(ANA, "dame el archivo .pdf de himnos").text()).contains("no se envían archivos");
         nothingWasSpent();

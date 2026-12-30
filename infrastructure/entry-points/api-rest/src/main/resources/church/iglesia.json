@@ -5,7 +5,24 @@
   "whatsapp": "+57 318 707 0519",
   "email": "comunicacionespib@gmail.com",
   "website": "https://pibcali.com/",
-  "facebook": "https://www.facebook.com/pibcali/",
+  "networks": [
+    {
+      "name": "Facebook",
+      "link": "https://www.facebook.com/pibcali/"
+    },
+    {
+      "name": "Instagram",
+      "link": "https://www.instagram.com/pibcali"
+    },
+    {
+      "name": "YouTube",
+      "link": "https://www.youtube.com/c/PrimeraIglesiaBautistadeCali"
+    },
+    {
+      "name": "X",
+      "link": "https://x.com/pibcali"
+    }
+  ],
   "pastor": "Richard E. Rodríguez",
   "schedule": [
     {

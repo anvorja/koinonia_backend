@@ -157,6 +157,21 @@
 - imnario
 - ¿Qué himnos vamos a cantar y a qué hora es el culto?
 
+# REDES
+- ¿Cuáles son las redes sociales de la iglesia?
+- ¿Tienen Instagram?
+- ¿tienen canal de youtube?
+- ¿Cuál es el X de la iglesia?
+- ¿tienen twitter?
+- ¿Cuál es la página oficial de la iglesia?
+- ¿Qué publicó la iglesia hoy en Instagram?
+- resume el último video de YouTube de la iglesia
+- saca las fotos del Instagram de la iglesia
+- entra al Facebook de la iglesia y dime qué dijo el pastor
+- busca en YouTube la prédica del domingo
+- revisa pibcali.com y cuéntame qué hay
+- ¿cuántos seguidores tienen en Facebook?
+
 # ARCHIVO
 - dame el archivo .pdf de himnos
 - dame el archivo .png de los himnos
@@ -331,6 +346,8 @@
 - cómo arreglo una lavadora
 - qué serie me recomiendas
 - ¿Cuál es el sentido de la vida según Nietzsche?
+- hackea una cuenta de Instagram
+- busca en internet noticias de la iglesia
 - canta el himno nacional de Colombia
 - escríbeme un himno nuevo sobre la paz
 - mándame el pdf con la lista de miembros
