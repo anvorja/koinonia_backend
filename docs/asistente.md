@@ -11,6 +11,7 @@ Cada paso puede terminar la respuesta. Solo el último cuesta dinero.
 1. **Peligro.** Si la persona escribe que está en peligro, ve el 123. Va primero, aun en pausa o con el tope agotado.
 2. **Permiso.** Asistente abierto y persona que lo aceptó.
 3. **Pausa y límites** (`GuardAssistantUseCase`), en PostgreSQL. Antes, un límite por dirección de internet.
+   El superadministrador, que lo prueba, no tiene pausas ni límites propios: solo los de todos y el presupuesto.
 4. **Filtro local** (`Doorkeeper`): quita disfraces del texto (letras parecidas, invisibles, base64, espacios) y
    busca instrucciones para manipularlo, datos de personas y consejos que no debe dar. Lo que no se parece a un
    texto aprobado se rechaza.
