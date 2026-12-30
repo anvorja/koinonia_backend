@@ -122,6 +122,8 @@ koinonia:
   church:
     # Invitation to the WhatsApp group of the church. It never goes in the repository.
     group-link: ${CHURCH_GROUP_LINK:}
+    # Carpeta de la web con las páginas del himnario. Solo la recibe quien ingresa.
+    hymnal-folder: ${HYMNAL_FOLDER:}
   assistant:
     # Without the key of a company its model cannot be chosen, and the rest works. In AWS the super administrator puts
     # them, in this path. The two below are only for development, without a path.

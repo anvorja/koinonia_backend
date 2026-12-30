@@ -63,6 +63,20 @@ En «Primeros Pasos» hay textos cortos para quien llega por primera vez. Un pas
 3. Pide unirte. Un administrador del grupo aprueba las solicitudes.
 En ese grupo, las demás personas ven tu número de celular.
 
+# Himnario | EVERYONE
+## Para qué sirve
+El Himnario Bautista completo, para cantar en los cultos y en casa. Necesitas ingresar con tu cuenta, aunque todavía no esté verificada.
+## Buscar un himno
+1. En la app, abre «Inicio» y pulsa «Himnario». En la web, pulsa «Himnario» en el menú; desde el navegador del celular, está en «Inicio».
+2. Escribe el número o parte del título. No importan las tildes ni las mayúsculas.
+3. Pulsa el himno para abrirlo.
+## Leer y ampliar
+En la app, desliza a los lados para pasar de página y separa dos dedos para ampliar. En la web, usa «Anterior» y «Siguiente», o las flechas del teclado, y «Ampliar».
+## Leer sin internet
+En la app, abre «Himnario» y pulsa «Guardar en este celular». Ocupa unos 50 MB: hazlo con wifi. Las páginas que ya abriste también quedan guardadas.
+## Créditos y derechos
+Cada himno conserva los créditos de sus autores y sus avisos de derechos. La licencia es de la iglesia: no se puede copiar, vender ni publicar en otros sitios. Por eso no hay un botón para descargar el PDF.
+
 # Si eres nuevo en la iglesia | EVERYONE
 ## Pedir que te acompañen
 1. En Inicio, baja hasta «Te acompañamos» y ábrelo. También está en Primeros Pasos.

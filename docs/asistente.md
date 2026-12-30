@@ -16,7 +16,7 @@ Cada paso puede terminar la respuesta. Solo el último cuesta dinero.
 4. **Filtro local** (`Doorkeeper`): quita disfraces del texto (letras parecidas, invisibles, base64, espacios) y
    busca instrucciones para manipularlo, datos de personas y consejos que no debe dar. Lo que no se parece a un
    texto aprobado se rechaza.
-   Los himnos y los archivos se responden aquí: lo que nombre un himno muestra el texto «Himnario», y pedir un
+   Los himnos y los archivos se responden aquí: lo que nombre un himno muestra dónde está el himnario y el paso a paso, y pedir un
    archivo muestra que no se envían. De las redes y la página de la iglesia solo se dan los enlaces: nada navega ni
    extrae contenido de allí. Ninguno llega a la IA.
    **Lenguaje** (`Language`, `lenguaje.txt`), aparte de los intentos de manipularlo. Se compara el texto como se

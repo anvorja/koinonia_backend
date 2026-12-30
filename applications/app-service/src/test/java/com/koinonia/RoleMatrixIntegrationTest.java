@@ -283,7 +283,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
                 .filter(each -> status(each, "{}", subject(13)) != 403)
                 .map(each -> each.replace("/api/v1", "")).toList();
         assertThat(open).containsExactlyInAnyOrder("GET /areas", "GET /events", "GET /me",
-                "GET /me/assistant", "POST /me/assistant/questions", "GET /me/data", "GET /me/manual",
+                "GET /me/assistant", "POST /me/assistant/questions", "GET /me/data", "GET /me/hymnal", "GET /me/manual",
                 "GET /me/notice-choices", "GET /me/notices", "GET /me/privacy",
                 "GET /privacy/policy", "GET /safety/blocks", "GET /safety/reports", "GET /scopes/{id}",
                 "GET /supplies/wanted", "GET /welcome/contents",
