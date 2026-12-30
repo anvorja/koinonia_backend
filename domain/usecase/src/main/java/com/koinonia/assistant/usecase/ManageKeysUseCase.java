@@ -39,13 +39,16 @@ public class ManageKeysUseCase {
         if (!KEY.matcher(key).matches()) {
             throw AssistantException.invalid("Eso no parece una clave. Cópiala completa, sin espacios.");
         }
-        switch (models.check(model, key)) {
-            case REFUSED -> throw AssistantException.invalid(model.company()
+        final LanguageModel.Check check = models.check(model, key);
+        if (check == LanguageModel.Check.REFUSED) {
+            throw AssistantException.invalid(model.company()
                     + " no reconoce esa clave. Revisa que esté completa y activa.");
-            case SILENT -> throw AssistantException.unavailable(model.company()
-                    + " no respondió, así que no guardamos la clave. Intenta de nuevo en unos minutos.");
-            case KNOWN -> record(model, key.substring(key.length() - ENDING), by, () -> models.use(model, key));
         }
+        if (check != LanguageModel.Check.KNOWN) {
+            throw AssistantException.unavailable(model.company()
+                    + " no respondió, así que no guardamos la clave. Intenta de nuevo en unos minutos.");
+        }
+        record(model, key.substring(key.length() - ENDING), by, () -> models.use(model, key));
     }
 
     public void remove(String subject, AssistantModel model) {
