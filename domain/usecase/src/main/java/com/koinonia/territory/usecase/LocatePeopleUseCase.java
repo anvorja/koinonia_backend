@@ -1,6 +1,7 @@
 package com.koinonia.territory.usecase;
 
 import com.koinonia.access.People;
+import com.koinonia.groups.HomeAreas;
 import com.koinonia.nearby.HomePlaces;
 import com.koinonia.people.Neighborhoods;
 import com.koinonia.territory.model.Area;
@@ -14,7 +15,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** In which area each person lives: where they marked their home, or else the neighbourhood that they wrote. */
-public class LocatePeopleUseCase {
+public class LocatePeopleUseCase implements HomeAreas {
     private final CityMap map = CityMap.load();
     private final People people;
     private final HomePlaces homes;
@@ -35,6 +36,12 @@ public class LocatePeopleUseCase {
     public Spot own(String subject) {
         final UUID caller = people.caller(subject).id();
         return locate(List.of(caller)).get(caller);
+    }
+
+    @Override
+    public Map<UUID, String> named(Collection<UUID> accounts) {
+        return locate(accounts).entrySet().stream().filter(each -> each.getValue().area() != null)
+                .collect(Collectors.toMap(Map.Entry::getKey, each -> each.getValue().area().label()));
     }
 
     CityMap map() {

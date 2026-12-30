@@ -74,12 +74,15 @@ class GroupController {
 
     @GetMapping("/me/group-interest")
     InterestResponse interest(Principal principal) {
-        return new InterestResponse(wantGroup.since(principal.getName()).orElse(null));
+        return wantGroup.wish(principal.getName())
+                .map(wish -> new InterestResponse(wish.since(), wish.near(), wish.stepFree()))
+                .orElseGet(() -> new InterestResponse(null, false, false));
     }
 
+    /** @param needs older applications do not send it */
     @PutMapping("/me/group-interest")
-    InterestResponse want(Principal principal) {
-        wantGroup.ask(principal.getName());
+    InterestResponse want(Principal principal, @RequestBody(required = false) WantGroupUseCase.Needs needs) {
+        wantGroup.ask(principal.getName(), needs);
         return interest(principal);
     }
 
@@ -191,7 +194,7 @@ class GroupController {
     }
 
     /** @param since {@code null} when they do not wait for one */
-    record InterestResponse(Instant since) {
+    record InterestResponse(Instant since, boolean near, boolean stepFree) {
     }
 
     record AskBody(String message) {

@@ -42,7 +42,8 @@ class GroupsIntegrationTest extends IntegrationTest {
     @BeforeEach
     @AfterEach
     void onlyTheSample() {
-        jdbc.sql("TRUNCATE groups.church_group, groups.membership, groups.group_event, groups.meeting, "
+        jdbc.sql("TRUNCATE groups.home_offer, groups.home_offer_event, groups.church_group, "
+                + "groups.membership, groups.group_event, groups.meeting, "
                 + "groups.attendance, prayer.prayer, prayer.prayer_event, prayer.saved, safety.block, notices.notice, "
                 + "privacy.consent_event, people.personal_data").update();
         jdbc.sql("DELETE FROM access.role_assignment WHERE granted_by IS NOT NULL").update();
@@ -252,6 +253,46 @@ class GroupsIntegrationTest extends IntegrationTest {
         assertThat(answer(id, WELCOMER_ACCOUNT, true)).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(answer(id, CARER_ACCOUNT, true)).hasStatus(HttpStatus.NO_CONTENT);
         return id;
+    }
+
+    @Test
+    void aHomeIsOfferedWithoutItsAddressAndForgottenWithTheConsent() throws Exception {
+        final String offer = "/me/home-offer";
+        final String desk = "/admin/home-offers";
+        assertThat(get(VISITOR, offer)).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(request(HttpMethod.PUT, MEMBER, offer, home("null", true))).hasStatus(HttpStatus.CONFLICT);
+        ready(MEMBER);
+        assertThat(request(HttpMethod.PUT, MEMBER, "/me/data",
+                "{\"birthDate\":\"1990-05-14\",\"neighborhood\":\"san antonio\"}")).hasStatusOk();
+        assertThat(get(MEMBER, offer)).bodyText().contains("\"offer\":null", "San Antonio");
+        assertThat(request(HttpMethod.PUT, MEMBER, offer, home("null", false))).hasStatus(422);
+        assertThat(request(HttpMethod.PUT, MEMBER, offer, home("null", true))).hasStatusOk().bodyText()
+                .contains("[\"TUESDAY\",\"FRIDAY\"]", "\"from\":\"18:00\"", "WAITING");
+        assertThat(get(SECRETARY, desk)).hasStatus(HttpStatus.FORBIDDEN);
+        final MvcTestResult board = get(PASTOR, desk);
+        assertThat(board).bodyText().contains("Marcela", "San Antonio", "\"decides\":true")
+                .doesNotContain(MEMBER_ACCOUNT, "latitude");
+        final String id = JsonPath.read(board.getResponse().getContentAsString(), "$.offers[0].id");
+        assertThat(post(PASTOR, desk + "/" + id + "/approval", version(1))).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(post(MEMBER, offer + "/pause", version(2))).bodyText().contains("\"paused\":true", "APPROVED");
+        assertThat(post(MEMBER, offer + "/resumption", version(3))).bodyText().contains("\"paused\":false");
+        assertThat(post(PASTOR, desk + "/" + id + "/return", "{\"reason\":\"Hablemos primero\",\"version\":4}"))
+                .hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(get(MEMBER, offer)).bodyText().contains("RETURNED", "Hablemos primero");
+        assertThat(count("groups.home_offer_event")).isEqualTo(5);
+
+        assertThat(request(HttpMethod.DELETE, MEMBER, offer, "")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(count("groups.home_offer_event")).isZero();
+        assertThat(request(HttpMethod.PUT, MEMBER, offer, home("null", true))).hasStatusOk();
+        consent(MEMBER, false);
+        assertThat(count("groups.home_offer")).isZero();
+    }
+
+    private static String home(String version, boolean agree) {
+        return """
+                {"availability":"ALWAYS","capacity":12,"days":["FRIDAY","TUESDAY"],"from":"18:00","until":"21:00",
+                "frequency":"TWICE_A_MONTH","restWeek":true,"children":true,"parking":false,"access":"NO_STAIRS",
+                "othersAgree":%s,"version":%s}""".formatted(agree, version);
     }
 
     private void ready(String subject) {

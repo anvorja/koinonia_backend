@@ -5,12 +5,12 @@ import com.koinonia.groups.GroupDemand;
 import com.koinonia.groups.GroupMates;
 import com.koinonia.groups.model.Group;
 import com.koinonia.groups.model.GroupException;
+import com.koinonia.groups.model.Wish;
 import com.koinonia.groups.model.gateways.GroupRepository;
 import com.koinonia.groups.model.gateways.InterestRepository;
 import com.koinonia.groups.model.gateways.MembershipRepository;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,12 +42,13 @@ public class WantGroupUseCase implements GroupDemand {
         this.clock = clock;
     }
 
-    /** Since when they wait; empty when they do not. */
-    public Optional<Instant> since(String subject) {
+    /** Since when they wait and what they need; empty when they do not. */
+    public Optional<Wish> wish(String subject) {
         return interests.find(enter.requireCommunity(subject));
     }
 
-    public void ask(String subject) {
+    /** @param needs {@code null} to leave them as they were */
+    public void ask(String subject, Needs needs) {
         final UUID caller = enter.requireReady(subject);
         enter.count(subject);
         unitOfWork.run(() -> {
@@ -56,6 +57,9 @@ public class WantGroupUseCase implements GroupDemand {
                 throw GroupException.alreadyInOne();
             }
             interests.save(caller, clock.instant());
+            if (needs != null) {
+                interests.need(caller, needs.near(), needs.stepFree());
+            }
             return caller;
         });
     }
@@ -79,5 +83,8 @@ public class WantGroupUseCase implements GroupDemand {
         return interests.findAll().stream()
                 .filter(each -> enter.isInCommunity(each) && mates.groupsOf(each).isEmpty())
                 .collect(Collectors.toSet());
+    }
+
+    public record Needs(boolean near, boolean stepFree) {
     }
 }

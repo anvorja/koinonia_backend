@@ -246,7 +246,7 @@ Debes tener activo «Guardar mis datos» en «Privacidad» y tu fecha de nacimie
 ## Si no hay un grupo cerca de tu casa
 1. En «Grupos en hogares», pulsa «Quiero un grupo cerca de mi casa».
 2. Lee en qué barrio te contamos. Si dice que no sabemos tu barrio, marca tu casa en «Cerca de Ti» o elige tu barrio en «Tus datos».
-Los pastores y el coordinador de tu sector ven solo cuántas personas esperan en cada barrio, nunca tu nombre. La iglesia decide si abre un grupo: pedirlo no lo asegura. Para retirarte, pulsa «Ya no lo necesito». Si entras a un grupo, te retiramos nosotros.
+Los pastores y el coordinador de tu sector ven solo cuántas personas esperan en cada barrio, nunca tu nombre. La iglesia decide si abre un grupo: pedirlo no lo asegura. Si quieres, marca «Necesito un lugar cerca de mi casa» o «Necesito un lugar sin escaleras» y pulsa «Guardar». Nadie te pregunta por qué. Para retirarte, pulsa «Ya no lo necesito». Si entras a un grupo, te retiramos nosotros.
 ## Ver las próximas reuniones
 1. En «Tus grupos», pulsa «Reuniones».
 2. Mira las fechas, la hora y el tema. Si el líder canceló una, dice «Cancelada».
@@ -269,6 +269,15 @@ Nadie más ve el grupo hasta que un pastor lo apruebe. Cuando lo aprueba, tú qu
 ## Recibir un grupo en tu casa
 Si alguien propone tu casa, recibes un aviso. En «Tus grupos», escribe tu dirección y pulsa «Sí, recibirlo en mi casa». Si no quieres, pulsa «No puedo»: es tu decisión.
 Puedes pulsar «Dejar de recibirlo» cuando quieras. Tu dirección se borra en ese momento.
+## Ofrecer tu casa para reuniones
+Es voluntario: si no la ofreces, nadie te insiste.
+1. En «Grupos en hogares», pulsa «Ofrecer mi casa».
+2. Elige cuándo puedes: siempre, de vez en cuando, solo en ciertas fechas o «Primero hablen conmigo».
+3. Escribe cuántas personas caben, los días, las horas y cada cuánto. Marca si recibes niños y si hay parqueadero, y elige cómo se entra.
+4. Confirma que los demás adultos de tu casa están de acuerdo y pulsa «Ofrecer mi casa».
+Un pastor la revisa antes de usarla y recibes un aviso con la respuesta. No pedimos tu dirección: la escribes solo si aceptas recibir una reunión.
+## Pausar o retirar tu casa
+En «Grupos en hogares», «Ofrecer mi casa», pulsa «Pausar» si por un tiempo no puedes, o «Retirar mi casa» para borrar la oferta. No tienes que explicar por qué.
 
 # Donaciones y préstamos | EVERYONE
 ## Para qué sirve
@@ -1116,6 +1125,11 @@ La ficha oficial de la iglesia, las actas y las denuncias se conservan.
 Si falta que alguien confirme su casa, todavía no puedes aprobarla. La tuya la debe aprobar otra persona.
 ## Qué pasa al aprobar
 El grupo aparece en la comunidad sin la dirección, y quien lo propuso queda como líder.
+## Revisar las casas ofrecidas
+1. En la web, en «Administración», abre «Roles y grupos» y entra a «Casas ofrecidas». En la versión más reciente de la app, abre «Perfil», «Administración», «Casas ofrecidas», o toca el aviso.
+2. Mira quién la ofrece, su barrio, cuántas personas caben, los días y cómo se entra. No ves la dirección.
+3. Pulsa «Aprobar», o «No aprobar» y escribe el motivo, que lee quien la ofrece. También puedes quitar una aprobación.
+Respeta siempre lo que la persona escribió. Si dice «Primero hablen con la persona», llámala antes de proponerle una reunión. La tuya la revisa otro pastor.
 ## Cambiar el líder
 1. En «Propuestas de grupos», baja hasta «Grupos de la iglesia».
 2. En el grupo, pulsa «Cambiar líder» y escribe el código de la persona. Está en su perfil.
