@@ -34,7 +34,7 @@ public class AdsUseCase {
     }
 
     public Market list(String subject) {
-        final UUID caller = keep.community(subject);
+        final UUID caller = keep.reader(subject);
         final List<Ad> own = ads.findByOwner(caller);
         final List<Ad> others = ads.findShown(keep.today()).stream()
                 .filter(each -> !each.ownerId().equals(caller) && keep.mayMeet(caller, each.ownerId())).toList();

@@ -52,7 +52,7 @@ public class OfferServiceUseCase {
 
     /** Those that receive people today, and also those where the reader already has an answer pending or a place. */
     public Board board(String subject) {
-        final UUID caller = enter.requireCommunity(subject);
+        final UUID caller = enter.reader(subject);
         final LocalDate today = EnterServiceUseCase.today(clock);
         final Map<UUID, MinistryLeaders.Led> ministries = leaders.ministries();
         final Map<UUID, Candidacy> own = candidacies.findByAccount(caller).stream()

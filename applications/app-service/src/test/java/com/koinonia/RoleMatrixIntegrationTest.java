@@ -319,11 +319,26 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
                 "GET /me/notice-choices", "GET /me/notices", "GET /me/privacy",
                 "GET /privacy/policy", "GET /safety/blocks", "GET /safety/reports", "GET /scopes/{id}",
                 "GET /supplies/wanted", "GET /welcome/contents",
+                // They look at what the community sees, and do nothing there. A person who does not exist is a 404.
+                "GET /community/talents", "GET /community/people/{accountId}",
+                "GET /community/people/{accountId}/talents", "GET /community/groups", "GET /community/services",
+                "GET /community/learning", "GET /community/market", "GET /community/trips",
+                "GET /community/sharing", "GET /community/emergencies",
                 "GET /welcome/church", "PATCH /me/profile", "POST /me/data-requests",
                 "PUT /me/device", "POST /me/device/removal", "POST /safety/reports",
                 "POST /me/sessions/closure", "PUT /me/notice-choices/{topic}",
                 "PUT /me/notices/read", "PUT /me/privacy/{purpose}", "PUT /safety/blocks/{accountId}");
         assertThat(status("GET /api/v1/community/market", "", subject(10))).isEqualTo(200);
+    }
+
+    @Test
+    void whoRunsThePlatformLooksAtWhatTheCommunitySeesButOnlyWithTheSecondFactor() {
+        for (final String section : List.of("talents", "groups", "services", "learning", "market", "trips", "sharing",
+                "emergencies")) {
+            final String operation = "GET /api/v1/community/" + section;
+            assertThat(status(operation, "", subject(13))).as(section).isEqualTo(200);
+            assertThat(status(operation, "", PASSWORD_ONLY + subject(13))).as(section).isEqualTo(403);
+        }
     }
 
     @Test

@@ -568,6 +568,8 @@ Revisa en «Perfil» que tu cuenta esté verificada. Si tienes un rol de adminis
 Todo lo que permite Koinonía. Por eso este manual trae los capítulos de todos los roles. Puedes dar y quitar cualquier rol, menos el tuyo.
 ## Cuidas la comunidad sin participar
 Ves lo que ve la comunidad para cuidarla, pero no participas. No apareces en ninguna lista, y no se te pide dónde vives ni tu fecha de nacimiento. Tampoco puedes inscribirte, publicar ni pedir oración: el servidor no lo deja.
+Abres todas las secciones: Talentos, Oración, Grupos en hogares, Voluntariado, Talleres y mentorías, Emprendimientos y empleos, Transporte, Donaciones y préstamos, Cerca de Ti y Emergencias. Ves lo mismo que una persona de la comunidad, sin los botones para participar. No ves lo que la comunidad tampoco ve, como direcciones, teléfonos de un viaje, quién pidió una donación o quién pidió ayuda en una emergencia.
+Si algo hay que corregirlo, el botón de arriba te lleva a su sección de Administración. Donde no hay botón, pulsa «Denunciar» o avísales a los pastores o a la secretaría.
 Si también eres parte de la iglesia, crea otra cuenta con tu correo personal y pide que la verifiquen. Con esa participas como cualquier persona.
 ## Quitar una petición de oración
 1. Abre «Oración». Ahí están las peticiones que la comunidad lee ahora.

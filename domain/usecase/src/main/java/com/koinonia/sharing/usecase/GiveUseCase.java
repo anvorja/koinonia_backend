@@ -37,7 +37,7 @@ public class GiveUseCase {
 
     /** What anyone of the community may ask for. Medicines are never here. */
     public List<Gift> available(String subject) {
-        keep.community(subject);
+        keep.reader(subject);
         return gifts.findOpen().stream()
                 .filter(each -> each.status() == Gift.Status.AVAILABLE && !each.isMedicine()).toList();
     }

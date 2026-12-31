@@ -46,7 +46,7 @@ public class FindTalentsUseCase {
 
     /** @param after where the previous page ended; {@code null} for the first one */
     public Page search(String subject, TalentSearch search, UUID after) {
-        final UUID caller = requireCommunity(subject);
+        final UUID caller = reader(subject);
         quotas.searchTalents(subject);
         final Map<UUID, Optional<CommunityMember>> seen = new HashMap<>();
         final List<Found> found = new ArrayList<>();
@@ -76,9 +76,18 @@ public class FindTalentsUseCase {
 
     /** Empty also when the person does not show them. */
     public List<Talent> ofPerson(String subject, UUID accountId) {
-        final UUID caller = requireCommunity(subject);
+        final UUID caller = reader(subject);
         return caller.equals(accountId) || visibleTo(caller, accountId).isPresent()
                 ? shown(accountId).map(member -> talents.findByAccount(accountId)).orElse(List.of()) : List.of();
+    }
+
+    /** To look only: also who runs the platform. */
+    UUID reader(String subject) {
+        final UUID caller = people.caller(subject).id();
+        if (!people.mayLook(subject)) {
+            throw TalentException.onlyCommunity();
+        }
+        return caller;
     }
 
     UUID requireCommunity(String subject) {

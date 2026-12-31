@@ -48,10 +48,10 @@ public class ViewCommunityProfileUseCase implements CommunityProfiles {
         this.clock = clock;
     }
 
-    /** Only the community looks at the community. Every refusal gives the same answer. */
+    /** Only the community looks at the community, and who runs the platform. Every refusal gives the same answer. */
     public CommunityProfile find(String subject, UUID accountId) {
         final UUID caller = people.caller(subject).id();
-        if (!people.isInCommunity(caller) || safeguards.areApart(caller, accountId)) {
+        if (!people.mayLook(subject) || safeguards.areApart(caller, accountId)) {
             throw PeopleException.notFound();
         }
         return seen(accountId).orElseThrow(PeopleException::notFound);

@@ -62,7 +62,7 @@ public class ApplyUseCase {
     }
 
     public List<Sent> mine(String subject) {
-        final UUID caller = keep.community(subject);
+        final UUID caller = keep.reader(subject);
         return applications.findByAccount(caller).stream().flatMap(each -> ads.find(each.adId()).stream()
                 .map(ad -> new Sent(each, ad))).toList();
     }

@@ -32,7 +32,7 @@ public class LendUseCase {
     }
 
     public List<Shown> available(String subject) {
-        final UUID caller = keep.community(subject);
+        final UUID caller = keep.reader(subject);
         final List<Thing> things = loans.findOpen().stream().filter(Thing::isAvailable)
                 .filter(each -> keep.mayMeet(caller, each.ownerId())).toList();
         final Map<UUID, List<Loan>> taken = loans.findLoans(things.stream().map(Thing::id).toList()).stream()

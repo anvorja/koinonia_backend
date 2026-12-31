@@ -31,7 +31,7 @@ public class FollowEmergencyUseCase implements PersonalDataHolder {
     }
 
     public Current current(String subject) {
-        final UUID caller = keep.requireCommunity(subject);
+        final UUID caller = keep.reader(subject);
         final List<Emergency> open = emergencies.findAll().stream().filter(Emergency::isOpen).toList();
         final List<Bulletin> bulletins = emergencies.findBulletins(open.stream().map(Emergency::id).toList());
         return new Current(open.stream().map(each -> new Own(each,

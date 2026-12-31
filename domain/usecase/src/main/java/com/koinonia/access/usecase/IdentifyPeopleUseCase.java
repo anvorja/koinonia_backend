@@ -49,6 +49,13 @@ public class IdentifyPeopleUseCase implements People, Visitors, Community {
         return accounts.findById(accountId).map(resolveRoles::of).filter(AccountRoles::canUseCommunity).isPresent();
     }
 
+    /** Who runs the platform, only with their second factor. */
+    @Override
+    public boolean mayLook(String subject) {
+        final AccountRoles caller = resolveRoles.ofCaller(resolveAccount.resolve(subject));
+        return caller.canUseCommunity() || caller.supervises();
+    }
+
     @Override
     public Set<UUID> inCommunity(Collection<UUID> accountIds) {
         return accounts.findAll(accountIds).stream().filter(Account::canUseCommunity)

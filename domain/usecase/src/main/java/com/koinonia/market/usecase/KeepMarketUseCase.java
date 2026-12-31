@@ -61,6 +61,15 @@ public class KeepMarketUseCase {
         return people.caller(subject).id();
     }
 
+    /** To look only: also who runs the platform. */
+    UUID reader(String subject) {
+        final UUID caller = caller(subject);
+        if (!people.mayLook(subject)) {
+            throw MarketException.onlyCommunity();
+        }
+        return caller;
+    }
+
     UUID community(String subject) {
         final UUID caller = caller(subject);
         if (!people.isInCommunity(caller)) {
