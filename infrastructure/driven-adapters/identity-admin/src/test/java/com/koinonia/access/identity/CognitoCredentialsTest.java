@@ -91,9 +91,10 @@ class CognitoCredentialsTest {
     }
 
     @Test
-    void everyPhoneIsSignedOutWithTheTokenOfItsOwner() {
-        new CredentialsConfig().cognitoSessions(client).closeAll("token");
-        assertThat(received.getLast()).startsWith("GlobalSignOut").contains("\"AccessToken\":\"token\"");
+    void everyPhoneOfAPersonIsSignedOut() {
+        new CredentialsConfig().cognitoSessions(client, "https://cognito-idp.us-east-2.amazonaws.com/pool")
+                .closeAll("s1");
+        assertThat(received.getLast()).startsWith("AdminUserGlobalSignOut").contains("s1");
     }
 
     @Test

@@ -521,7 +521,7 @@ Se borran para siempre tu cuenta y lo que guardaste. La iglesia conserva solo lo
 
 # Seguridad | EVERYONE
 ## Cambiar tu contraseña
-1. En la web, en «Perfil», busca «Contraseña» y pulsa «Cambiar contraseña».
+1. En «Perfil», en la web o en la app, pulsa «Cambiar contraseña».
 2. Lee el aviso y pulsa «Cerrar todo y continuar». Se cierran todas tus sesiones; en el celular puede tardar unos 5 minutos.
 3. Escribe tu correo. Te llega un código para poner la contraseña nueva, de 12 caracteres o más.
 4. Ingresa con la contraseña nueva. Si usas una app de autenticación, también te pide su código de 6 números.

@@ -23,7 +23,7 @@ class TechnicalAccountGuard implements HandlerInterceptor, WebMvcConfigurer {
     private static final List<PathPattern> ALLOWED = patterns("/admin/**", "/scopes/**", "/areas", "/safety/**",
             "/privacy/**", "/welcome/**", "/me", "/me/profile", "/me/manual", "/me/notices/**", "/me/notice-choices/**",
             "/me/device/**", "/me/assistant", "/me/assistant/questions",
-            "/me/privacy/**", "/me/data-requests");
+            "/me/privacy/**", "/me/data-requests", "/me/sessions/closure");
     private static final List<PathPattern> READABLE = patterns("/events", "/supplies/wanted", "/me/data", "/me/hymnal");
 
     private final KeepTechnicalAccountsOutUseCase keepOut;

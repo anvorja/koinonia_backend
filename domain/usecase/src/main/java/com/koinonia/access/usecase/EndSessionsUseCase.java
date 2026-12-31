@@ -14,8 +14,8 @@ public class EndSessionsUseCase {
     }
 
     /** The provider goes first: if it does not answer, nothing changes and the person may try again. */
-    public void endAll(String subject, String accessToken) {
-        provider.closeAll(accessToken);
+    public void endAll(String subject) {
+        provider.closeAll(subject);
         browsers.closeAll(subject);
     }
 }

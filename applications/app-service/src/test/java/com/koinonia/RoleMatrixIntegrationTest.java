@@ -314,7 +314,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
                 "GET /privacy/policy", "GET /safety/blocks", "GET /safety/reports", "GET /scopes/{id}",
                 "GET /supplies/wanted", "GET /welcome/contents",
                 "GET /welcome/church", "PATCH /me/profile", "POST /me/data-requests",
-                "PUT /me/device", "POST /me/device/removal", "POST /safety/reports", "PUT /me/notice-choices/{topic}",
+                "PUT /me/device", "POST /me/device/removal", "POST /safety/reports",
+                "POST /me/sessions/closure", "PUT /me/notice-choices/{topic}",
                 "PUT /me/notices/read", "PUT /me/privacy/{purpose}", "PUT /safety/blocks/{accountId}");
         assertThat(status("GET /api/v1/community/market", "", subject(10))).isEqualTo(200);
     }

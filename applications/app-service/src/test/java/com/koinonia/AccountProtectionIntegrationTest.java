@@ -74,6 +74,15 @@ class AccountProtectionIntegrationTest extends IntegrationTest {
         assertThat(mvc.delete().uri("/api/v1/me/closure").with(bearer(CARE))).hasStatus(HttpStatus.CONFLICT);
     }
 
+    @Test
+    void theAppEndsEverySessionAlsoOfATechnicalAccount() {
+        for (final String who : new String[] {CARE, SUPER_ADMIN}) {
+            assertThat(mvc.post().uri("/api/v1/me/sessions/closure").with(bearer(who)))
+                    .hasStatus(HttpStatus.NO_CONTENT);
+        }
+        assertThat(mvc.post().uri("/api/v1/me/sessions/closure")).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
     private MvcTestResult closeOwn(String subject, String word) {
         return mvc.post().uri("/api/v1/me/closure").with(bearer(subject)).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"word\":\"" + word + "\"}").exchange();
