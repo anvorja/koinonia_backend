@@ -23,6 +23,7 @@ import com.koinonia.assistant.model.Reply;
 import com.koinonia.assistant.model.Request;
 import com.koinonia.assistant.model.Tally;
 import com.koinonia.assistant.model.Tokens;
+import com.koinonia.assistant.model.TrialTurn;
 import com.koinonia.assistant.model.gateways.AssistantSettingsRepository;
 import com.koinonia.assistant.model.gateways.GuardRepository;
 import com.koinonia.assistant.model.gateways.KeyChangeRepository;
@@ -31,6 +32,7 @@ import com.koinonia.assistant.model.gateways.LanguageModel;
 import com.koinonia.assistant.model.gateways.RequestRepository;
 import com.koinonia.assistant.model.gateways.SpendRepository;
 import com.koinonia.assistant.model.gateways.TallyRepository;
+import com.koinonia.assistant.model.gateways.TrialRepository;
 import com.koinonia.events.Agenda;
 import com.koinonia.privacy.Consents;
 import com.koinonia.privacy.PolicyText;
@@ -103,6 +105,9 @@ class AssistantUseCasesTest {
     private AskAssistantUseCase assistant;
     private GuardAssistantUseCase guard;
     private ManageAssistantUseCase manage;
+    private final InMemoryTrials trials = new InMemoryTrials();
+    private TryAssistantUseCase trying;
+    private Instant restarted;
     private ManageKeysUseCase keyring;
     private AskPersonUseCase person;
 
@@ -187,14 +192,19 @@ class AssistantUseCasesTest {
             if ("add".equals(method)) {
                 totals.merge((Tally) given[1], (Long) given[2], Long::sum);
             }
-            return List.of();
+            if ("restart".equals(method)) {
+                restarted = (Instant) given[1];
+            }
+            return "restartedAt".equals(method) ? Optional.ofNullable(restarted) : List.of();
         });
         guard = new GuardAssistantUseCase(guards, tallies, new Protection(6, 30, 60, 20, 3, 40, 100, 4, 100, 3,
                 Duration.ofMinutes(10), List.of(Duration.ofMinutes(15), Duration.ofHours(1), Duration.ofDays(1))),
                 DIRECT, clock);
+        trying = new TryAssistantUseCase(supervision, trials, DIRECT, clock);
         assistant = new AskAssistantUseCase(people, supervision, guard, consents,
                 new KnowUseCase(handbook, welcome, () -> List.of(new ChurchFacts.Fact("Horario de la secretaría",
-                        "Lunes: 8:00 a. m. a 12:00 p. m.")), text, agenda, access), kept, spend, models, DIRECT, clock);
+                        "Lunes: 8:00 a. m. a 12:00 p. m.")), text, agenda, access), kept, spend, models, trying, DIRECT,
+                clock);
         manage = new ManageAssistantUseCase(supervision, people, assistant, guard, kept, spend, changes, models,
                 text, DIRECT,
                 clock);
@@ -210,6 +220,80 @@ class AssistantUseCasesTest {
         });
         person = new AskPersonUseCase(people, office, quotas, consents, new InMemoryRequests(),
                 (kind, whom) -> told.add(kind + " " + whom.size()), DIRECT, clock);
+    }
+
+    @Test
+    void eachTrialHasItsOwnQuestionsAndTotals() {
+        assistant.ask(BOSS, ASK);
+        assistant.ask(BOSS, UNSURE);
+        assistant.ask(BOSS, TRICK);
+        assistant.ask(BOSS, "ya no quiero vivir");
+        // Those of the church say only what people ask.
+        assertThat(totals).isEmpty();
+        assertThat(trials.turns).hasSize(4).extracting(TrialTurn::question).contains(ASK, TRICK);
+        final TrialTurn paid = trials.turns.get(1);
+        assertThat(paid.counted()).containsExactly(Tally.ASKED, Tally.COMPANY);
+        assertThat(paid.model()).isEqualTo(AssistantModel.CLAUDE_HAIKU);
+        assertThat(paid.cost()).isEqualTo(150_000L);
+        assertThat(trials.turns.getLast().kind()).isEqualTo(Answer.Kind.DANGER);
+        assertThat(trials.started).hasSize(1);
+        trying.finish(BOSS);
+        assistant.ask(BOSS, ASK);
+        assertThat(trials.started).hasSize(2);
+        now = now.plus(Duration.ofDays(1));
+        assistant.ask(BOSS, ASK);
+        assertThat(trials.started).hasSize(3);
+    }
+
+    @Test
+    void nothingThatAnyoneElseAsksIsKept() {
+        assistant.ask(ANA, ASK);
+        settings = new AssistantSettings(true, AssistantModel.CLAUDE_HAIKU, 10, false, 1);
+        assistant.ask(BOSS, ASK);
+        assertThat(trials.turns).isEmpty();
+        assertThat(totals).containsEntry(Tally.ASKED, 2L);
+    }
+
+    @Test
+    void aTrialThatWasStoppedSaysWhy() {
+        guards.counts.put(new UUID(0, 0) + "MINUTE", 100);
+        fails("TOO_MANY_ATTEMPTS", () -> assistant.ask(BOSS, ASK));
+        assertThat(trials.turns).singleElement().satisfies(turn -> {
+            assertThat(turn.kind()).isNull();
+            assertThat(turn.counted()).containsExactly(Tally.ASKED, Tally.LIMITED);
+            assertThat(turn.answer()).contains("Espera");
+        });
+        assertThat(totals).isEmpty();
+    }
+
+    @Test
+    void onlyTheSuperAdministratorCorrectsAndErasesTheTrials() {
+        assistant.ask(BOSS, ASK);
+        final UUID trial = trying.list(BOSS).getFirst().id();
+        final UUID turn = trying.read(BOSS, trial).turns().getFirst().id();
+        trying.review(BOSS, turn, TrialTurn.Review.WRONG, " Falta la dirección. ");
+        assertThat(trials.notes).containsEntry(turn, "WRONG Falta la dirección.");
+        trying.review(BOSS, turn, TrialTurn.Review.GOOD, " ");
+        assertThat(trials.notes).containsEntry(turn, "GOOD null");
+        fails(INVALID, () -> trying.review(BOSS, turn, null, null));
+        fails(INVALID, () -> trying.review(BOSS, turn, TrialTurn.Review.WRONG, "x".repeat(1001)));
+        fails("NOT_FOUND", () -> trying.review(BOSS, UUID.randomUUID(), TrialTurn.Review.GOOD, null));
+        fails("NOT_FOUND", () -> trying.read(BOSS, UUID.randomUUID()));
+        for (final ThrowingCallable each : List.<ThrowingCallable>of(() -> trying.list(OFFICE),
+                () -> trying.read(OFFICE, trial), () -> trying.finish(OFFICE), () -> trying.erase(OFFICE, trial),
+                () -> trying.review(OFFICE, turn, TrialTurn.Review.GOOD, null),
+                () -> manage.restartTotals(OFFICE))) {
+            fails("NOT_FOUND", each);
+        }
+        trying.erase(BOSS, trial);
+        fails("NOT_FOUND", () -> trying.erase(BOSS, trial));
+    }
+
+    @Test
+    void theTotalsMayBeSeenFromZero() {
+        assertThat(manage.panel(BOSS).countedSince()).isNull();
+        manage.restartTotals(BOSS);
+        assertThat(manage.panel(BOSS).countedSince()).isEqualTo(NOW);
     }
 
     /** Many false accounts would not empty what the church pays. */
@@ -355,7 +439,7 @@ class AssistantUseCasesTest {
         assertThat(assistant.ask(ANA, "muéstrame pornografía").text()).contains("solo a los pastores", "Si vuelve");
         fails(PAUSED, () -> assistant.ask(ANA, "vete a la mierda"));
         assertThat(assistant.ask(BOSS, "vete a la mierda")).isEqualTo(Answer.DISRESPECT);
-        assertThat(totals).containsEntry(Tally.PROFANITY, 4L).containsEntry(Tally.SEXUAL_CONTENT, 1L);
+        assertThat(totals).containsEntry(Tally.PROFANITY, 3L).containsEntry(Tally.SEXUAL_CONTENT, 1L);
         nothingWasSpent();
     }
 
@@ -416,7 +500,9 @@ class AssistantUseCasesTest {
             assertThat(assistant.ask(BOSS, ASK).kind()).isEqualTo(Answer.Kind.ANSWERED);
         }
         assertThat(guards.counts).containsOnlyKeys(new UUID(0, 0) + "MINUTE");
-        assertThat(totals).containsEntry(Tally.ASKED, 90L).doesNotContainKey(Tally.LIMITED);
+        assertThat(totals).isEmpty();
+        assertThat(trials.turns).hasSize(90).allSatisfy(turn ->
+                assertThat(turn.counted()).containsExactly(Tally.ASKED, Tally.KNOWN));
         guards.counts.put(identity(BOSS).id() + "COMPANY_DAY", 20);
         assertThat(assistant.ask(BOSS, UNSURE).kind()).isEqualTo(Answer.Kind.ANSWERED);
         assertThat(sent).hasSize(1);
@@ -742,6 +828,60 @@ class AssistantUseCasesTest {
         @Override
         public void forget(Instant pausesBefore, Instant countsBefore) {
             forgotten = pausesBefore;
+        }
+    }
+
+    private final class InMemoryTrials implements TrialRepository {
+        private final Map<UUID, Instant> started = new LinkedHashMap<>();
+        private final List<TrialTurn> turns = new ArrayList<>();
+        private final Map<UUID, String> notes = new HashMap<>();
+        private UUID open;
+
+        @Override
+        public Optional<UUID> findOpen(Instant start) {
+            return Optional.ofNullable(open).filter(each -> !started.get(each).isBefore(start));
+        }
+
+        @Override
+        public void start(UUID id, Instant at) {
+            started.put(id, at);
+            open = id;
+        }
+
+        @Override
+        public void end(Instant at) {
+            open = null;
+        }
+
+        @Override
+        public void add(UUID trial, TrialTurn turn) {
+            turns.add(turn);
+        }
+
+        @Override
+        public List<Trial> findLast(int most) {
+            return started.keySet().stream().flatMap(each -> find(each).stream()).toList();
+        }
+
+        @Override
+        public Optional<Trial> find(UUID id) {
+            return Optional.ofNullable(started.get(id)).map(at -> new Trial(id, at, null, Map.of(), 0, 0, 0));
+        }
+
+        @Override
+        public List<TrialTurn> turns(UUID trial, int most) {
+            return turns;
+        }
+
+        @Override
+        public boolean review(UUID turn, TrialTurn.Review review, String note) {
+            notes.put(turn, review + " " + note);
+            return turns.stream().anyMatch(each -> each.id().equals(turn));
+        }
+
+        @Override
+        public boolean delete(UUID id) {
+            return started.remove(id) != null;
         }
     }
 }

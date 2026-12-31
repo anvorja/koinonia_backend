@@ -50,7 +50,7 @@ class AssistantAdminController {
                 panel.settings().dollars(), panel.settings().testing(), panel.settings().version(), panel.policyReady(),
                 dollars(panel.spent()), dollars(panel.today()), panel.level(),
                 panel.options().stream().map(OptionResponse::of).toList(),
-                panel.days().stream().map(DayResponse::of).toList(), panel.totals()));
+                panel.days().stream().map(DayResponse::of).toList(), panel.totals(), panel.countedSince()));
     }
 
     @PutMapping
@@ -91,7 +91,7 @@ class AssistantAdminController {
         person.answer(principal.getName(), id, body.answer(), body.version());
     }
 
-    private static BigDecimal dollars(long units) {
+    static BigDecimal dollars(long units) {
         return BigDecimal.valueOf(units, UNITS_PER_DOLLAR);
     }
 
@@ -121,11 +121,12 @@ class AssistantAdminController {
      * @param spent  in dollars, this month
      * @param today  the part of it that is from today
      * @param totals of each day, without anyone in them
+     * @param countedSince when they were last seen from zero; {@code null} if never
      */
     record PanelResponse(boolean open, AssistantModel model, int dollars, boolean testing, int version,
                          boolean policyReady, BigDecimal spent, BigDecimal today, BudgetLevel level,
                          List<OptionResponse> options, List<DayResponse> days,
-                         List<TallyRepository.Total> totals) {
+                         List<TallyRepository.Total> totals, Instant countedSince) {
     }
 
     record OptionResponse(AssistantModel model, String company, String title, boolean ready, String balance,

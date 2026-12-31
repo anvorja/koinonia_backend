@@ -55,19 +55,19 @@ public class GuardAssistantUseCase {
             throw AssistantBusyException.paused(until, now);
         }
         count(Tally.ASKED);
-        limit(account, Period.MINUTE, limits.minute());
-        limit(account, Period.HOUR, limits.hour());
-        limit(account, Period.DAY, limits.day());
-        admitAmongAll();
+        try {
+            limit(account, Period.MINUTE, limits.minute());
+            limit(account, Period.HOUR, limits.hour());
+            limit(account, Period.DAY, limits.day());
+            limit(EVERYONE, Period.MINUTE, limits.churchMinute());
+        } catch (AssistantBusyException tooMany) {
+            count(Tally.LIMITED);
+            throw tooMany;
+        }
     }
 
     /** Who tries the assistant before opening it has no limits of their own, but shares those of everyone. */
     void admitTester() {
-        count(Tally.ASKED);
-        admitAmongAll();
-    }
-
-    private void admitAmongAll() {
         limit(EVERYONE, Period.MINUTE, limits.churchMinute());
     }
 
@@ -75,7 +75,6 @@ public class GuardAssistantUseCase {
         final Instant now = clock.instant();
         final GuardRepository.Count count = guard.add(owner, period, now);
         if (count.made() > most) {
-            count(Tally.LIMITED);
             throw AssistantBusyException.tooMany(period,
                     Duration.between(now, count.startedAt().plus(period.length())));
         }
@@ -139,6 +138,16 @@ public class GuardAssistantUseCase {
 
     List<TallyRepository.Total> totals(int days) {
         return tallies.since(today().minusDays(days));
+    }
+
+    /** Only what is seen: the money and the limits of each person go on. */
+    void restart(UUID by) {
+        tallies.restart(by, clock.instant());
+    }
+
+    /** {@code null} when they were never seen from zero. */
+    Instant restartedAt() {
+        return tallies.restartedAt().orElse(null);
     }
 
     private LocalDate today() {

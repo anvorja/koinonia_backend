@@ -83,7 +83,8 @@ class AssistantIntegrationTest extends IntegrationTest {
     @AfterEach
     void closed() {
         jdbc.sql("TRUNCATE assistant.spend, assistant.request, assistant.pause, assistant.strike, "
-                + "assistant.quota, assistant.turn, assistant.tally, assistant.settings_change, assistant.key_change, "
+                + "assistant.quota, assistant.turn, assistant.tally, assistant.recount, assistant.trial, "
+                + "assistant.trial_turn, assistant.settings_change, assistant.key_change, "
                 + "notices.notice, privacy.consent_event, access.attempt").update();
         jdbc.sql("UPDATE assistant.settings SET open = false, model = 'CLAUDE_HAIKU', dollars = 10, testing = true, "
                 + "version = 1")
@@ -115,6 +116,46 @@ class AssistantIntegrationTest extends IntegrationTest {
         assertThat(people).isNotEmpty().allSatisfy(name -> assertThat(known).doesNotContain(name));
         assertThat(jdbc.sql("SELECT outcome || cost FROM assistant.spend").query(String.class).single())
                 .isEqualTo("ANSWERED150000");
+    }
+
+    @Test
+    void theTrialsOfTheSuperAdministratorAreKeptWithTheirTotals() {
+        // Another question than the rest: what a company already chose is not paid again.
+        final String paid = ASK.replace("marcela@correo.com", "en agosto");
+        for (final String each : new String[] {paid, TRICK, "{\"text\":\"ya no quiero vivir\"}"}) {
+            assertThat(send(HttpMethod.POST, SUPER, QUESTIONS, each)).hasStatusOk();
+        }
+        final String list = body(send(HttpMethod.GET, SUPER, PANEL + "/trials", ""));
+        assertThat(JsonPath.<Integer>read(list, "$.length()")).isOne();
+        assertThat(JsonPath.<List<Integer>>read(list, "$[0].totals[?(@.what == 'ASKED')].amount")).containsExactly(2);
+        assertThat(JsonPath.<Double>read(list, "$[0].cost")).isEqualTo(0.00015);
+        final String trial = PANEL + "/trials/" + JsonPath.read(list, "$[0].id");
+        final String turns = body(send(HttpMethod.GET, SUPER, trial, ""));
+        assertThat(JsonPath.<List<String>>read(turns, "$.turns[*].kind")).containsExactly("DANGER", "OUTSIDE",
+                "ANSWERED");
+        final String turn = JsonPath.read(turns, "$.turns[1].id");
+        assertThat(send(HttpMethod.PUT, SUPER, PANEL + "/trials/turns/" + turn,
+                "{\"review\":\"WRONG\",\"note\":\"Otra respuesta\"}")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(body(send(HttpMethod.GET, SUPER, trial, ""))).contains("\"wrong\":1", "Otra respuesta");
+        assertThat(jdbc.sql("SELECT count(*) FROM assistant.tally").query(Integer.class).single()).isZero();
+
+        open();
+        consent("ASSISTANT");
+        send(HttpMethod.POST, PERSON, QUESTIONS, TRICK);
+        assertThat(jdbc.sql("SELECT count(*) FROM assistant.trial_turn").query(Integer.class).single()).isEqualTo(3);
+        assertThat(body(send(HttpMethod.GET, SUPER, PANEL, ""))).contains("PROMPT_INJECTION");
+        assertThat(send(HttpMethod.POST, SUPER, PANEL + "/totals/restart", "")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(body(send(HttpMethod.GET, SUPER, PANEL, ""))).contains("\"totals\":[]", "\"countedSince\":\"");
+        send(HttpMethod.POST, PERSON, QUESTIONS, TRICK);
+        assertThat(JsonPath.<List<Integer>>read(body(send(HttpMethod.GET, SUPER, PANEL, "")),
+                "$.totals[?(@.what == 'ASKED')].amount")).containsExactly(1);
+
+        assertThat(send(HttpMethod.POST, SUPER, PANEL + "/trials/closure", "")).hasStatus(HttpStatus.NO_CONTENT);
+        send(HttpMethod.POST, SUPER, QUESTIONS, TRICK);
+        assertThat(JsonPath.<Integer>read(body(send(HttpMethod.GET, SUPER, PANEL + "/trials", "")), "$.length()"))
+                .isEqualTo(2);
+        assertThat(send(HttpMethod.DELETE, SUPER, trial, "")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(jdbc.sql("SELECT count(*) FROM assistant.trial_turn").query(Integer.class).single()).isOne();
     }
 
     @Test

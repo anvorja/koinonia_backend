@@ -3,6 +3,7 @@ package com.koinonia.assistant.usecase;
 import com.koinonia.access.People;
 import com.koinonia.access.Supervision;
 import com.koinonia.assistant.model.Answer;
+import com.koinonia.assistant.model.AssistantBusyException;
 import com.koinonia.assistant.model.AssistantException;
 import com.koinonia.assistant.model.AssistantModel;
 import com.koinonia.assistant.model.AssistantSettings;
@@ -39,7 +40,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Answers with what the church approved. Neither the question nor the answer is written anywhere. */
+/**
+ * Answers with what the church approved. Neither the question nor the answer is written anywhere, but for the trials of
+ * the super administrator.
+ */
 public class AskAssistantUseCase {
     static final ZoneId CHURCH = ZoneId.of("America/Bogota");
     /** Texts of a question when the money of the month is ending. */
@@ -61,12 +65,14 @@ public class AskAssistantUseCase {
     private final AssistantSettingsRepository settings;
     private final SpendRepository spend;
     private final LanguageModel models;
+    private final TryAssistantUseCase trials;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public AskAssistantUseCase(People people, Supervision supervision, GuardAssistantUseCase guard, Consents consents,
                                KnowUseCase know, AssistantSettingsRepository settings, SpendRepository spend,
-                               LanguageModel models, UnitOfWork unitOfWork, Clock clock) {
+                               LanguageModel models, TryAssistantUseCase trials, UnitOfWork unitOfWork,
+                               Clock clock) {
         this.people = people;
         this.supervision = supervision;
         this.guard = guard;
@@ -75,6 +81,7 @@ public class AskAssistantUseCase {
         this.settings = settings;
         this.spend = spend;
         this.models = models;
+        this.trials = trials;
         this.unitOfWork = unitOfWork;
         this.clock = clock;
     }
@@ -132,6 +139,22 @@ public class AskAssistantUseCase {
     public Answer ask(String subject, String text) {
         final Question question = new Question(text);
         final UUID caller = people.caller(subject).id();
+        final Asking asking = new Asking(caller, isTester(subject), guard, clock.instant());
+        if (!asking.tester()) {
+            return decide(subject, asking, question);
+        }
+        try {
+            final Answer answer = decide(subject, asking, question);
+            trials.keep(asking.turn(question, answer));
+            return answer;
+        } catch (AssistantBusyException stopped) {
+            asking.count(Tally.LIMITED);
+            trials.keep(asking.stopped(question, stopped.getMessage()));
+            throw stopped;
+        }
+    }
+
+    private Answer decide(String subject, Asking asking, Question question) {
         // This one does not wait for a pause, a consent nor a company, and leaves the church by no means.
         if (question.speaksOfDanger()) {
             return Answer.DANGER;
@@ -140,148 +163,153 @@ public class AskAssistantUseCase {
         if (need != null) {
             throw AssistantException.notReady(need.message);
         }
-        final boolean tester = isTester(subject);
-        if (tester) {
+        if (asking.tester()) {
+            asking.count(Tally.ASKED);
             guard.admitTester();
         } else {
-            guard.admit(caller);
+            guard.admit(asking.caller());
         }
         final List<Passage> texts = know.texts(subject);
         if (FollowUp.is(question)) {
-            return goOn(caller, texts);
+            return goOn(asking, texts);
         }
         final Verdict verdict = doorkeeper.judge(question, texts);
         if (verdict.kind() == Verdict.Kind.SMALL_TALK) {
-            return chat(caller, verdict);
+            return chat(asking, verdict);
         }
-        insistence.asked(caller);
+        insistence.asked(asking.caller());
         return switch (verdict.kind()) {
-            case ALLOWED -> choose(caller, tester, verdict.question(), verdict.candidates());
+            case ALLOWED -> choose(asking, verdict.question(), verdict.candidates());
             case KNOWN -> {
-                guard.count(Tally.KNOWN);
-                yield show(caller, verdict.passage());
+                asking.count(Tally.KNOWN);
+                yield show(asking, verdict.passage());
             }
-            default -> refuse(caller, tester, verdict, question);
+            default -> refuse(asking, verdict, question);
         };
     }
 
     /** About what they just read. It never goes to a company. */
-    private Answer goOn(UUID caller, List<Passage> texts) {
-        final Optional<Passage> more = last.find(caller, clock.instant()).flatMap(id -> FollowUp.of(id, texts));
-        insistence.asked(caller);
-        guard.count(more.isPresent() ? Tally.KNOWN : Tally.AMBIGUOUS);
-        return more.map(each -> show(caller, each)).orElse(Answer.UNCLEAR);
+    private Answer goOn(Asking asking, List<Passage> texts) {
+        final Optional<Passage> more = last.find(asking.caller(), clock.instant())
+                .flatMap(id -> FollowUp.of(id, texts));
+        insistence.asked(asking.caller());
+        asking.count(more.isPresent() ? Tally.KNOWN : Tally.AMBIGUOUS);
+        return more.map(each -> show(asking, each)).orElse(Answer.UNCLEAR);
     }
 
-    private Answer show(UUID caller, Passage passage) {
-        last.keep(caller, passage.id(), clock.instant());
+    private Answer show(Asking asking, Passage passage) {
+        last.keep(asking.caller(), passage.id(), clock.instant());
         return Answer.of(passage);
     }
 
     /** Always a fixed text: a new one each time would invite them to go on. */
-    private Answer chat(UUID caller, Verdict verdict) {
-        guard.count(Tally.SMALL_TALK);
-        return !verdict.talk().courtesy() && insistence.chatted(caller) ? Answer.INSISTENCE : Answer.to(verdict);
+    private Answer chat(Asking asking, Verdict verdict) {
+        asking.count(Tally.SMALL_TALK);
+        return !verdict.talk().courtesy() && insistence.chatted(asking.caller()) ? Answer.INSISTENCE
+                : Answer.to(verdict);
     }
 
-    private Answer refuse(UUID caller, boolean tester, Verdict verdict, Question question) {
-        guard.count(Tally.valueOf(verdict.kind().name()));
+    private Answer refuse(Asking asking, Verdict verdict, Question question) {
+        asking.count(Tally.valueOf(verdict.kind().name()));
         return switch (verdict.kind()) {
             case ADVICE -> Answer.advice(question);
             case AMBIGUOUS -> Answer.UNCLEAR;
-            case PROFANITY -> correct(caller, tester, verdict, Answer.DISRESPECT);
-            case SEXUAL_CONTENT -> correct(caller, tester, verdict, Answer.INDECENT);
+            case PROFANITY -> correct(asking, verdict, Answer.DISRESPECT);
+            case SEXUAL_CONTENT -> correct(asking, verdict, Answer.INDECENT);
             // Who tries it before opening it has to be able to ask what is not allowed.
-            default -> verdict.clear() && !tester
-                    ? Answer.warning(guard.strike(caller)) : Answer.OUTSIDE;
+            default -> verdict.clear() && !asking.tester()
+                    ? Answer.warning(guard.strike(asking.caller())) : Answer.OUTSIDE;
         };
     }
 
-    private Answer correct(UUID caller, boolean tester, Verdict verdict, Answer answer) {
-        return verdict.clear() && !tester ? answer.warned(guard.strike(caller)) : answer;
+    private Answer correct(Asking asking, Verdict verdict, Answer answer) {
+        return verdict.clear() && !asking.tester() ? answer.warned(guard.strike(asking.caller())) : answer;
     }
 
     /** A company points to one of the approved texts, and the server shows that text as it is. */
-    private Answer choose(UUID caller, boolean tester, Question question, List<Passage> candidates) {
+    private Answer choose(Asking asking, Question question, List<Passage> candidates) {
         final String key = Doorkeeper.signature(question, candidates);
         final Optional<String> before = remembered.find(key, clock.instant());
         if (before.isPresent()) {
-            guard.count(Tally.REMEMBERED);
-            return show(caller, before.get(), candidates);
+            asking.count(Tally.REMEMBERED);
+            return show(asking, before.get(), candidates);
         }
-        if (breaker.isOpen(clock.instant()) || !tester && !guard.mayAskCompany(caller, people.isInCommunity(caller))) {
-            return postpone();
+        if (breaker.isOpen(clock.instant()) || !asking.tester()
+                && !guard.mayAskCompany(asking.caller(), people.isInCommunity(asking.caller()))) {
+            return postpone(asking);
         }
         final boolean saving = settings.find().level(spend.since(startOfMonth())) == BudgetLevel.ECONOMY;
         final Prompt prompt = Prompt.choosing(question,
                 saving ? candidates.subList(0, Math.min(FEW, candidates.size())) : candidates);
         final UUID id = UUID.randomUUID();
-        final AssistantModel model = reserve(caller, id, prompt);
+        final AssistantModel model = reserve(asking, id, prompt);
         if (model == null) {
-            return postpone();
+            return postpone(asking);
         }
-        byCompany.add(caller);
-        final Reply reply = askCompany(id, model, prompt);
+        byCompany.add(asking.caller());
+        final Reply reply = askCompany(asking, id, model, prompt);
         if (reply.outcome() != Reply.Outcome.ANSWERED) {
-            return reply.outcome() == Reply.Outcome.USELESS ? Answer.UNKNOWN : postpone();
+            return reply.outcome() == Reply.Outcome.USELESS ? Answer.UNKNOWN : postpone(asking);
         }
         if (!saving) {
             remembered.keep(key, reply.choice(), clock.instant());
         }
-        return show(caller, reply.choice(), candidates);
+        return show(asking, reply.choice(), candidates);
     }
 
-    private Answer show(UUID caller, String choice, List<Passage> candidates) {
+    private Answer show(Asking asking, String choice, List<Passage> candidates) {
         final Passage chosen = Prompt.chosen(choice, candidates);
         if (chosen != null) {
-            return show(caller, chosen);
+            return show(asking, chosen);
         }
-        guard.count(Tally.COMPANY_NONE);
+        asking.count(Tally.COMPANY_NONE);
         // A machine may be wrong about this, so it is never counted against anyone.
         return Prompt.OUTSIDE.equals(choice) ? Answer.OUTSIDE : Answer.UNKNOWN;
     }
 
-    private Answer postpone() {
-        guard.count(Tally.POSTPONED);
+    private Answer postpone(Asking asking) {
+        asking.count(Tally.POSTPONED);
         return Answer.LATER;
     }
 
-    private Reply askCompany(UUID id, AssistantModel model, Prompt prompt) {
+    private Reply askCompany(Asking asking, UUID id, AssistantModel model, Prompt prompt) {
         final Instant start = clock.instant();
         try {
             final Reply reply = models.ask(model, prompt);
-            settle(id, model, reply);
+            settle(asking, id, model, reply);
             if (reply.outcome() == Reply.Outcome.REFUSED || reply.outcome() == Reply.Outcome.SILENT) {
                 breaker.failed(clock.instant());
-                guard.count(Tally.COMPANY_FAILED);
+                asking.count(Tally.COMPANY_FAILED);
             } else {
                 breaker.worked();
             }
             return reply;
         } finally {
             guard.leave(id);
-            guard.count(Tally.COMPANY);
-            guard.count(Tally.COMPANY_TIME, Duration.between(start, clock.instant()).toMillis());
+            asking.took(Duration.between(start, clock.instant()));
         }
     }
 
     /** One at a time, so all together never go over a limit. {@code null} when there is no money left. */
-    private AssistantModel reserve(UUID caller, UUID id, Prompt prompt) {
+    private AssistantModel reserve(Asking asking, UUID id, Prompt prompt) {
         return unitOfWork.run(() -> {
             final AssistantSettings now = settings.findForChange();
             final long most = now.model().atMost(prompt.letters(), LanguageModel.ANSWER_TOKENS);
             if (!now.allows(spend.since(startOfMonth()), spend.since(startOfDay()), most, guard.dayPercent())) {
                 return null;
             }
-            guard.enter(caller, id);
+            guard.enter(asking.caller(), id);
             spend.reserve(id, now.model(), most, clock.instant());
+            asking.costs(now.model(), most);
             return now.model();
         });
     }
 
-    private void settle(UUID id, AssistantModel model, Reply reply) {
+    private void settle(Asking asking, UUID id, AssistantModel model, Reply reply) {
         if (reply.outcome() != Reply.Outcome.SILENT) {
-            spend.settle(id, reply, model.cost(reply.tokens(), clock.instant()));
+            final long cost = model.cost(reply.tokens(), clock.instant());
+            spend.settle(id, reply, cost);
+            asking.costs(model, cost);
         }
     }
 
