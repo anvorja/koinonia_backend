@@ -97,6 +97,11 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro" -w /repo
           ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress koinonia-backend:ci
+      # Es de Alpine y vive en una imagen de Debian: si le falta una biblioteca, aquí se nota.
+      - name: La herramienta de los respaldos funciona dentro de la imagen
+        run: >
+          docker run --rm -e LD_LIBRARY_PATH=/opt/postgres/lib --entrypoint /opt/postgres/bin/pg_dump
+          koinonia-backend:ci --version
       # El .env se genera aquí con claves al azar, igual que en un equipo de desarrollo.
       - name: Prueba de humo (la imagen arranca contra PostGIS y Keycloak)
         run: |

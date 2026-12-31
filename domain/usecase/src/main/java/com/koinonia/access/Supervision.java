@@ -12,4 +12,7 @@ public interface Supervision {
 
     /** Their accounts. */
     List<UUID> supervisors();
+
+    /** The administrators of the church, who know who watches. */
+    List<UUID> churchAdmins();
 }

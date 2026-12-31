@@ -133,6 +133,11 @@ class NearbyUseCasesTest {
     void whoRunsThePlatformSeesOnlyThePointsOfWhoAppears() {
         final WatchNeighboursUseCase watch = new WatchNeighboursUseCase(new Supervision() {
             @Override
+            public List<UUID> churchAdmins() {
+                return List.of();
+            }
+
+            @Override
             public void check(String subject) {
                 if (!isSupervisor(subject)) {
                     throw NearbyException.notReady("No");

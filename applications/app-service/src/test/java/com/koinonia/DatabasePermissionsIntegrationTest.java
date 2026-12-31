@@ -23,6 +23,8 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "UPDATE access.status_change SET reason = 'x'",
         "DELETE FROM access.authenticator_removal",
         "DELETE FROM retention.erasure",
+        "DELETE FROM backups.event",
+        "UPDATE backups.event SET address = 'x'",
         "INSERT INTO retention.erasure (kind, amount, done_by) VALUES ('x', 1, gen_random_uuid())",
         "UPDATE retention.evidence SET place = 'access.account'",
         "SELECT * FROM retention.due_report",

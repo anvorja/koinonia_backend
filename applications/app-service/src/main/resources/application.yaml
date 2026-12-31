@@ -164,6 +164,12 @@ koinonia:
       admin-uri: ${IDENTITY_ADMIN_URI:}
       client-id: ${ACCOUNTS_CLIENT_ID:koinonia-accounts}
       client-secret: ${ACCOUNTS_CLIENT_SECRET:}
+  backups:
+    # As the image brings it. Outside of it there are no copies, unless there is a pg_dump.
+    command: ${BACKUP_COMMAND:/opt/postgres/bin/pg_dump}
+    host: ${BACKUP_HOST:}
+    certificate: ${BACKUP_CERTIFICATE:classpath:backups/respaldos.crt}
+    longest: ${BACKUP_LONGEST:25s}
   territory:
     # Interested people of one area that make a new group worth it.
     interested-needed: ${TERRITORY_INTERESTED_NEEDED:15}

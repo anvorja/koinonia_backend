@@ -84,6 +84,12 @@ public class ProtectPeopleUseCase implements Protection, Pastors, VerificationDe
     }
 
     @Override
+    public List<UUID> churchAdmins() {
+        return team().filter(person -> person.held().contains(Role.CHURCH_ADMIN)).map(person -> person.account().id())
+                .toList();
+    }
+
+    @Override
     public void ask(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.VERIFICATION_REQUEST);
     }

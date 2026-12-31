@@ -592,6 +592,16 @@ La iglesia guarda cada cosa un tiempo y nada se borra solo: tú lo confirmas. Mi
 3. Pulsa «Revisar y borrar», lee el aviso, escribe la cantidad y marca «Acepto que no se puede deshacer».
 4. Pulsa «Borrar para siempre».
 Antes de borrar denuncias, pregunta a los pastores si una autoridad pidió conservar alguna. Si es así, espera: se borran todas las que aparecen juntas. Queda registrado qué cantidad se borró y cuándo.
+## Descargar un respaldo
+Guarda fuera del sistema una copia de todos los datos. Se hace en la web, desde un computador: el celular se pierde más fácil. En «Administración», abre «Fichas y datos» y entra a «Respaldo».
+1. Pulsa «Escribir el código». Ingresa con tu contraseña y el código de 6 números de tu app de autenticación. Sirve durante 10 minutos.
+2. La primera vez, agrega tu equipo: escribe un nombre, marca que firmaste el compromiso de confidencialidad y pulsa «Agregar equipo». Confirma con la huella, el rostro o el PIN. Si el computador no tiene, elige tu celular y escanea el código QR. Koinonía no recibe tu huella ni tu rostro.
+3. Activa «Permitir la copia» y confirma otra vez con tu equipo.
+4. Pulsa «Continuar». Chrome y Edge preguntan en qué carpeta guardarla; otros navegadores la dejan en Descargas.
+Se puede descargar una copia cada 24 horas, y se avisa al administrador de la iglesia y a ti.
+Abajo, en «Registro», queda quién lo hizo, la fecha y la hora, con qué equipo confirmó, el navegador, el sistema operativo, la dirección IP, el nombre del archivo y su huella digital. También quedan los equipos agregados o quitados y los intentos que no se pudieron comprobar. Nadie puede cambiar ese registro desde la aplicación. La carpeta que eliges no queda, porque los navegadores no la dicen. Si te llega un aviso y no fuiste tú, cambia tu contraseña y avísale.
+El archivo sale cifrado y solo se abre con la clave de la iglesia, que no está en Koinonía. No lo envíes por correo ni por chat. Bórralo a los 7 días: la política promete que lo borrado también desaparece de las copias.
+Desde aquí no se restaura una copia, porque reemplazaría los datos de todos.
 ## Decidir quién sabe cuál es tu cuenta
 Por seguridad, tu nombre y tu rol están ocultos. Al comienzo solo los ve el administrador de la iglesia.
 1. En la web, en «Administración», abre «Personas y roles».
