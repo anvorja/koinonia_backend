@@ -63,6 +63,17 @@ public final class RoleChangeException extends DomainException {
                 "Esta persona no tiene una app de autenticación. Puede ingresar solo con su contraseña.");
     }
 
+    public static RoleChangeException wrongWord() {
+        return new RoleChangeException("WRONG_WORD", ErrorKind.INVALID,
+                "Escribe " + StatusChange.OWN_WORD + " para confirmar.");
+    }
+
+    public static RoleChangeException superAdminStays() {
+        return new RoleChangeException("SUPER_ADMIN_STAYS", ErrorKind.CONFLICT,
+                "La cuenta del superadministrador no se borra desde aquí: la iglesia quedaría sin quien cuide el "
+                        + "sistema.");
+    }
+
     public static RoleChangeException wrongCode() {
         return new RoleChangeException("WRONG_CODE", ErrorKind.INVALID,
                 "Ese no es el código de esta persona. Cópialo de su cuenta.");

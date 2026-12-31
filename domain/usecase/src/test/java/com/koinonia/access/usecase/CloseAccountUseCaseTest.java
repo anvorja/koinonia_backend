@@ -48,12 +48,9 @@ class CloseAccountUseCaseTest {
     private final ResolveAccountUseCase resolve = new ResolveAccountUseCase(accounts);
     private final CloseAccountUseCase close = new CloseAccountUseCase(accounts, roles, provider, resolve,
             new ResolveRolesUseCase(roles, () -> Set.of("boss"), () -> true, clock), List.of(erased::add),
-            new UnitOfWork() {
-                @Override
-                public <T> T run(Supplier<T> work) {
-                    return work.get();
-                }
-            }, clock);
+            unitOfWork(), clock);
+    private final CloseOwnAccountUseCase own = new CloseOwnAccountUseCase(accounts, roles, () -> Set.of("boss"),
+            resolve, unitOfWork(), clock);
     private Account rosa;
 
     @BeforeEach
@@ -109,12 +106,51 @@ class CloseAccountUseCaseTest {
     }
 
     @Test
+    void anyoneLeavesAloneAndMayComeBackInTime() {
+        rejects("WRONG_WORD", () -> own.close("rosa", "sí"));
+        rejects("WRONG_WORD", () -> own.close("rosa", null));
+        rejects("SUPER_ADMIN_STAYS", () -> own.close("boss", "BORRAR"));
+        rejects("STATUS_UNCHANGED", () -> own.recover("rosa"));
+        own.close("rosa", " borrar ");
+        rejects("ACCOUNT_CLOSED_BY_OWNER", () -> resolve.resolve("rosa"));
+        rejects("ACCOUNT_CLOSED_BY_OWNER", () -> own.close("rosa", "BORRAR"));
+        own.recover("rosa");
+        assertThat(resolve.resolve("rosa")).isEqualTo(rosa);
+        own.close("rosa", "BORRAR");
+        now = now.plus(Duration.ofDays(31));
+        rejects("STATUS_UNCHANGED", () -> own.recover("rosa"));
+        assertThat(close.eraseDue()).isOne();
+        assertThat(provider.deleted).containsExactly("rosa");
+        rejects("NOT_FOUND", () -> own.recover("rosa"));
+    }
+
+    @Test
+    void whatTheChurchClosedOnlyTheChurchOpens() {
+        close.close("admin", rosa.id(), "Lo pidió", rosa.code());
+        rejects("ACCOUNT_NOT_ACTIVE", () -> resolve.resolve("rosa"));
+        rejects("STATUS_UNCHANGED", () -> own.recover("rosa"));
+        close.reopen("admin", rosa.id());
+        own.close("rosa", "BORRAR");
+        close.reopen("admin", rosa.id());
+        assertThat(resolve.resolve("rosa").status()).isEqualTo(AccountStatus.ACTIVE);
+    }
+
+    @Test
     void aFailureOfTheProviderIsNotHidden() {
         close.close("admin", rosa.id(), "Lo pidió", rosa.code());
         now = now.plus(Duration.ofDays(30));
         now = now.plus(Duration.ofDays(1));
         provider.down = true;
         rejects("IDENTITY_UNAVAILABLE", close::eraseDue);
+    }
+
+    private static UnitOfWork unitOfWork() {
+        return new UnitOfWork() {
+            @Override
+            public <T> T run(Supplier<T> work) {
+                return work.get();
+            }
+        };
     }
 
     private Account store(String subject, Role role) {

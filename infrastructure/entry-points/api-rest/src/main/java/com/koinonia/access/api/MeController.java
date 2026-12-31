@@ -5,6 +5,7 @@ import com.koinonia.access.model.AccountRoles;
 import com.koinonia.access.model.Role;
 import com.koinonia.access.model.Scope;
 import com.koinonia.access.usecase.AcceptInvitationUseCase;
+import com.koinonia.access.usecase.CloseOwnAccountUseCase;
 import com.koinonia.access.usecase.FindScopesUseCase;
 import com.koinonia.access.usecase.RenameAccountUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
@@ -17,11 +18,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** The caller's own account. The principal name is always the subject of the identity provider. */
@@ -33,15 +37,17 @@ class MeController {
     private final ResolveRolesUseCase resolveRoles;
     private final AcceptInvitationUseCase acceptInvitation;
     private final FindScopesUseCase findScopes;
+    private final CloseOwnAccountUseCase closeOwnAccount;
 
     MeController(ResolveAccountUseCase resolveAccount, RenameAccountUseCase renameAccount,
                  ResolveRolesUseCase resolveRoles, AcceptInvitationUseCase acceptInvitation,
-                 FindScopesUseCase findScopes) {
+                 FindScopesUseCase findScopes, CloseOwnAccountUseCase closeOwnAccount) {
         this.resolveAccount = resolveAccount;
         this.renameAccount = renameAccount;
         this.resolveRoles = resolveRoles;
         this.acceptInvitation = acceptInvitation;
         this.findScopes = findScopes;
+        this.closeOwnAccount = closeOwnAccount;
     }
 
     @GetMapping
@@ -59,9 +65,25 @@ class MeController {
         return answer(acceptInvitation.accept(principal.getName(), request.code()));
     }
 
+    @PostMapping("/closure")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void close(Principal principal, @RequestBody ClosureRequest request) {
+        closeOwnAccount.close(principal.getName(), request.word());
+    }
+
+    @DeleteMapping("/closure")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void recover(Principal principal) {
+        closeOwnAccount.recover(principal.getName());
+    }
+
     private MeResponse answer(Account account) {
         final AccountRoles caller = resolveRoles.ofCaller(account);
         return MeResponse.of(caller, findScopes.of(caller.responsibilities()));
+    }
+
+    /** @param word that confirms it */
+    record ClosureRequest(String word) {
     }
 
     record AcceptInvitationRequest(

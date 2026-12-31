@@ -507,6 +507,18 @@ Al final de la página aparecen los parentescos que terminaron y los hogares de 
 3. Cuando la oficina lo confirme, verás su ficha y podrás agregarlo a tu hogar.
 Las otras personas del hogar ven solo su primer nombre. La representación termina el día en que cumple 18 años.
 
+# Borrar tu cuenta | EVERYONE
+## Antes de borrarla
+Si diriges un grupo, un ministerio o un taller, avisa antes a la iglesia para que otra persona siga. Si solo quieres dejar de aparecer, cambia tus permisos en «Privacidad».
+## Borrarla
+1. En «Perfil», baja hasta «Borrar mi cuenta» y púlsalo.
+2. Lee qué se borra, escribe BORRAR y pulsa «Borrar mi cuenta».
+Dejas de aparecer y de usar Koinonía en ese momento.
+## Si te arrepientes
+Tienes 30 días. Ingresa de nuevo y pulsa «Recuperar mi cuenta»: todo queda como estaba.
+## Qué pasa a los 30 días
+Se borran para siempre tu cuenta y lo que guardaste. La iglesia conserva solo lo que explica la política de datos, como tu ficha oficial y las denuncias. Con el mismo correo puedes registrarte otra vez, como alguien nuevo.
+
 # Seguridad | EVERYONE
 ## Cambiar tu contraseña
 1. En la web, en «Perfil», busca «Contraseña» y pulsa «Cambiar contraseña».
@@ -1137,7 +1149,7 @@ Ingresa solo con su contraseña. Si la olvidó o alguien más pudo verla, que la
 
 # Borrar una cuenta | CHURCH_ADMIN
 ## Antes de borrar
-Borrar es para siempre. Si solo quieres detener a alguien por un tiempo, usa «Suspender cuenta». Lo pueden hacer el administrador de la iglesia y el superadministrador. Nadie borra su propia cuenta ni la del superadministrador.
+Borrar es para siempre. Si solo quieres detener a alguien por un tiempo, usa «Suspender cuenta». Lo pueden hacer el administrador de la iglesia y el superadministrador. Aquí nadie borra su propia cuenta, sino en «Perfil». La del superadministrador no se borra.
 ## Borrar
 1. En «Personas y roles», busca a la persona, abre «Más opciones» y pulsa «Borrar cuenta».
 2. Escribe el motivo, sin detalles íntimos.
