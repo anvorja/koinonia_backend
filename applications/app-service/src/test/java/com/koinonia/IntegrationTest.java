@@ -4,6 +4,10 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import com.koinonia.access.model.gateways.CredentialProvider;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +44,8 @@ import org.testcontainers.utility.DockerImageName;
 abstract class IntegrationTest {
     /** Prefix of the tokens of someone who signed in without a second factor. */
     protected static final String PASSWORD_ONLY = "password-only.";
+    /** Prefix of the tokens of someone who has just written their code. */
+    protected static final String JUST_NOW = "just-now.";
 
     static final PostgreSQLContainer DATABASE = new PostgreSQLContainer(
             DockerImageName.parse("postgis/postgis:17-3.6").asCompatibleSubstituteFor("postgres"));
@@ -55,6 +61,9 @@ abstract class IntegrationTest {
         properties.add("DB_URL", DATABASE::getJdbcUrl);
         properties.add("DB_USERNAME", DATABASE::getUsername);
         properties.add("DB_PASSWORD", DATABASE::getPassword);
+        // The pg_dump of the container, which is of the same version.
+        properties.add("BACKUP_COMMAND", () -> docker() + ",exec,-i," + DATABASE.getContainerId() + ",pg_dump");
+        properties.add("BACKUP_HOST", () -> "localhost");
     }
 
     @Autowired
@@ -75,9 +84,16 @@ abstract class IntegrationTest {
                 throw new BadJwtException("bad");
             }
             final boolean password = subject.startsWith(PASSWORD_ONLY);
-            return Jwt.withTokenValue(subject).header("alg", "RS256").claim("acr", password ? "1" : "2")
-                    .subject(password ? subject.substring(PASSWORD_ONLY.length()) : subject).build();
+            final Jwt.Builder token = Jwt.withTokenValue(subject).header("alg", "RS256")
+                    .claim("acr", password ? "1" : "2")
+                    .subject(subject.replace(PASSWORD_ONLY, "").replace(JUST_NOW, ""));
+            return (subject.startsWith(JUST_NOW) ? token.claim("auth_time", Instant.now()) : token).build();
         });
+    }
+
+    private static String docker() {
+        return Stream.of(System.getenv("PATH").split(":")).map(folder -> Path.of(folder, "docker"))
+                .filter(Files::isExecutable).findFirst().map(Path::toString).orElse("/docker");
     }
 
     /** Accepting is only valid for the version that is published now. */

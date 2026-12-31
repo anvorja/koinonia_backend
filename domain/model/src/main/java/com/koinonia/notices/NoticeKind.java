@@ -13,6 +13,9 @@ public enum NoticeKind {
             "Quitaron tu app de autenticación. Si no lo pediste, avisa a la iglesia."),
     DATA_CHANGED("Tus datos cambiaron", "La iglesia actualizó tu ficha. Ábrela y revisa que esté bien."),
     DATA_ANSWERED("Respuesta sobre tus datos", "La oficina respondió lo que pediste. Ábrelo para leerlo."),
+    BACKUP_MADE("Se hizo un respaldo", "Se descargó una copia cifrada de todos los datos de Koinonía."),
+    BACKUP_DEVICE_ADDED("Equipo nuevo para respaldos",
+            "Se agregó un equipo para sacar copias de los datos. Si nadie lo esperaba, avisa."),
     ERASURE_WAITING("Datos por borrar",
             "Hay datos que ya cumplieron su plazo. Revísalos en la web y decide."),
     VERIFICATION_WAITING("Verificación por responder", "Una persona espera que la oficina la verifique."),
@@ -91,6 +94,7 @@ public enum NoticeKind {
     public Optional<NoticeTopic> topic() {
         return Optional.ofNullable(switch (this) {
             case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, AUTHENTICATOR_REMOVED, ERASURE_WAITING,
+                 BACKUP_MADE, BACKUP_DEVICE_ADDED,
                  DATA_CHANGED, DATA_ANSWERED, URGENT_REPORT,
                  VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED, CARE_VISIT, CARE_CHANGED, CARE_INCIDENT, EMERGENCY,
                  EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED, WORKSHOP_CHANGED,

@@ -1,0 +1,6 @@
+dependencies {
+    implementation project(':model')
+    implementation 'org.springframework.boot:spring-boot-starter-jackson'
+    // The JDK does not write encrypted messages (CMS). OpenSSL opens them.
+    implementation "org.bouncycastle:bcpkix-jdk18on:${bouncyCastleVersion}"
+}

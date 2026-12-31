@@ -15,8 +15,8 @@ ALTER ROLE koinonia_api SET idle_in_transaction_session_timeout = '60s';
 
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA public, access, assistant, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, planner, prayer, privacy, retention, safety, sharing, talents, territory, trips, visits, volunteers, welcome FROM koinonia_api;
-GRANT USAGE ON SCHEMA access, assistant, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, planner, prayer, privacy, retention, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, assistant, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, planner, prayer, privacy, retention, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
+GRANT USAGE ON SCHEMA access, assistant, backups, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, planner, prayer, privacy, retention, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA access, assistant, backups, care, emergency, events, family, groups, learning, market, nearby, newcomers, notices, people, planner, prayer, privacy, retention, safety, sharing, talents, territory, trips, visits, volunteers, welcome TO koinonia_api;
 
 -- Published by the church, outside the application.
 GRANT SELECT ON privacy.policy TO koinonia_api;
@@ -66,3 +66,7 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA retention FROM koinonia_api;
 GRANT EXECUTE ON FUNCTION retention.due(text), retention.erase(text, int, uuid) TO koinonia_api;
 GRANT SELECT ON retention.erasure TO koinonia_api;
 GRANT SELECT, INSERT, UPDATE ON retention.reminder TO koinonia_api;
+
+-- The evidence is written once.
+GRANT SELECT, INSERT, UPDATE, DELETE ON backups.device, backups.challenge, backups.permit TO koinonia_api;
+GRANT SELECT, INSERT ON backups.event TO koinonia_api;

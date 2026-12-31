@@ -13,6 +13,7 @@ class NoticeKindTest {
         assertThat(Arrays.stream(NoticeKind.values()).filter(each -> each.topic().isEmpty()))
                 .containsExactlyInAnyOrder(NoticeKind.ACCOUNT_VERIFIED, NoticeKind.ACCOUNT_ANSWERED,
                         NoticeKind.AUTHENTICATOR_REMOVED, NoticeKind.ERASURE_WAITING,
+                        NoticeKind.BACKUP_MADE, NoticeKind.BACKUP_DEVICE_ADDED,
                         NoticeKind.DATA_CHANGED, NoticeKind.DATA_ANSWERED,
                         NoticeKind.URGENT_REPORT, NoticeKind.VISIT_ASSIGNED, NoticeKind.EVENT_CHANGED,
                         NoticeKind.TRIP_CHANGED, NoticeKind.CARE_VISIT, NoticeKind.CARE_CHANGED,
