@@ -41,6 +41,16 @@ class MarketOfficeController {
         review.decide(principal.getName(), id, body.publish(), body.reason(), body.version());
     }
 
+    @PostMapping("/ads/{id}/removal")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void remove(Principal principal, @PathVariable UUID id, @RequestBody RemovalBody body) {
+        review.remove(principal.getName(), id, body.reason());
+    }
+
+    /** @param reason the owner reads it */
+    record RemovalBody(String reason) {
+    }
+
     /** @param reason only when it is not published */
     record DecisionBody(boolean publish, String reason, int version) {
     }

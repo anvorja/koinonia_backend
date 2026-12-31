@@ -7,6 +7,7 @@ import com.koinonia.access.Identity;
 import com.koinonia.access.NeedsOffice;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.access.Supervision;
 import com.koinonia.market.model.Ad;
 import com.koinonia.market.model.AdDetails;
 import com.koinonia.market.model.Application;
@@ -60,6 +61,7 @@ class MarketUseCasesTest {
     private static final String BETO = "beto";
     private static final String LUZ = "luz";
     private static final String OFFICE = "secre";
+    private static final String BOSS = "superadmin";
     private static final String NOT_FOUND = "NOT_FOUND";
     private static final String NOT_READY = "NOT_READY";
     private static final String CHANGED = "MARKET_CHANGED";
@@ -82,7 +84,7 @@ class MarketUseCasesTest {
 
     @BeforeEach
     void aCommunity() {
-        for (final String name : List.of("pastor", OFFICE, ANA, BETO, LUZ, "visita")) {
+        for (final String name : List.of("pastor", OFFICE, ANA, BETO, LUZ, "visita", BOSS)) {
             accounts.put(name, UUID.randomUUID());
         }
         community.addAll(accounts.values());
@@ -129,7 +131,13 @@ class MarketUseCasesTest {
         applying = new ApplyUseCase(keep, quotas, fake(CommunityProfiles.class, (method, given) ->
                 phones ? Optional.of("300 " + nameOf((UUID) given[0])) : Optional.empty()), stored,
                 stored.applications, DIRECT);
-        review = new ReviewMarketUseCase(keep, ads, stored, stored.applications, DIRECT);
+        final Supervision supervision = fake(Supervision.class, (method, given) -> {
+            if (!BOSS.equals(given[0])) {
+                throw MarketException.onlyCommunity();
+            }
+            return null;
+        });
+        review = new ReviewMarketUseCase(keep, supervision, ads, stored, stored.applications, DIRECT);
         forget = new ForgetMarketUseCase(keep, ads, stored, stored.applications, DIRECT);
     }
 
@@ -156,6 +164,21 @@ class MarketUseCasesTest {
         assertThat(stored.ads.get(waiting.id()).status()).isEqualTo(Ad.Status.REJECTED);
         fails(NOT_FOUND, () -> ads.edit(BETO, waiting.id(), BUSINESS, 4));
         fails(NOT_FOUND, () -> review.decide(OFFICE, UUID.randomUUID(), true, null, 1));
+    }
+
+    @Test
+    void whoRunsThePlatformOnlyTakesBackWhatIsPublished() {
+        final UUID job = published(ANA, OFFICE, JOB);
+        applying.apply(BETO, job, MESSAGE, false);
+        told.clear();
+        fails("COMMUNITY_ONLY", () -> review.remove(OFFICE, job, REASON));
+        fails("INVALID_MARKET", () -> review.remove(BOSS, job, " "));
+        review.remove(BOSS, job, REASON);
+        assertThat(told).containsExactly("JOB_CHANGED beto", "MARKET_ANSWERED ana");
+        assertThat(stored.ads.get(job).answer()).isEqualTo(REASON);
+        assertThat(ads.list(BETO).ads()).isEmpty();
+        fails(CHANGED, () -> review.remove(BOSS, job, REASON));
+        fails(NOT_FOUND, () -> review.remove(BOSS, UUID.randomUUID(), REASON));
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.koinonia.access.Identity;
 import com.koinonia.access.NeedsOffice;
 import com.koinonia.access.People;
 import com.koinonia.access.Quotas;
+import com.koinonia.access.Supervision;
 import com.koinonia.family.Ward;
 import com.koinonia.learning.model.Area;
 import com.koinonia.learning.model.LearningException;
@@ -57,6 +58,7 @@ class LearningUseCasesTest {
     private static final String REASON = "Falta el lugar";
     private static final String NOT_FOUND = "NOT_FOUND";
     private static final String NOT_READY = "NOT_READY";
+    private static final String BOSS = "superadmin";
     private static final String CHANGED = "LEARNING_CHANGED";
     private static final String MINORS = "NOT_FOR_MINORS";
 
@@ -82,7 +84,7 @@ class LearningUseCasesTest {
 
     @BeforeEach
     void aCommunity() {
-        for (final String name : List.of("pastor", "secre", "leo", "ana", "luz", "beto", "visita")) {
+        for (final String name : List.of("pastor", "secre", "leo", "ana", "luz", "beto", "visita", BOSS)) {
             accounts.put(name, UUID.randomUUID());
         }
         community.addAll(accounts.values());
@@ -132,7 +134,13 @@ class LearningUseCasesTest {
         start = new StartLearningUseCase(keep);
         workshops = new WorkshopsUseCase(keep, quotas, stored, DIRECT);
         mentors = new MentorsUseCase(keep, quotas, profiles, stored.people(), DIRECT);
-        review = new ReviewLearningUseCase(keep, workshops, mentors, stored, stored.people(), DIRECT);
+        final Supervision supervision = fake(Supervision.class, (method, given) -> {
+            if (!BOSS.equals(given[0])) {
+                throw LearningException.onlyCommunity();
+            }
+            return null;
+        });
+        review = new ReviewLearningUseCase(keep, supervision, workshops, mentors, stored, stored.people(), DIRECT);
         forget = new ForgetLearningUseCase(keep, workshops, mentors, stored, stored.people(), DIRECT);
     }
 
@@ -154,6 +162,26 @@ class LearningUseCasesTest {
         assertThat(workshops.list("ana")).singleElement().matches(each -> each.open() && each.free() == 2);
         fails("COMMUNITY_ONLY", () -> workshops.list("visita"));
         fails("COMMUNITY_ONLY", () -> review.board("ana"));
+    }
+
+    @Test
+    void whoRunsThePlatformOnlyTakesBackWhatIsPublished() {
+        final UUID id = open(3, false);
+        workshops.signUp("ana", id, null);
+        sent.clear();
+        fails("COMMUNITY_ONLY", () -> review.removeWorkshop("secre", id, REASON));
+        review.removeWorkshop(BOSS, id, REASON);
+        assertThat(sent).containsExactly("WORKSHOP_CHANGED ana", "LEARNING_ANSWERED leo");
+        fails(NOT_FOUND, () -> review.removeWorkshop(BOSS, id, REASON));
+
+        mentor("leo", 3, false);
+        final UUID running = ask("ana", null);
+        mentors.answer("leo", running, TERMS, true, 1);
+        fails("COMMUNITY_ONLY", () -> review.removeMentor("secre", id("leo"), REASON));
+        review.removeMentor(BOSS, id("leo"), REASON);
+        assertThat(mentors.list("ana")).isEmpty();
+        assertThat(stored.mentorings.get(running).isActive()).isTrue();
+        fails(NOT_FOUND, () -> review.removeMentor(BOSS, id("leo"), REASON));
     }
 
     @Test
