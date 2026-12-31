@@ -17,14 +17,11 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
 class JdbcBackupRepository implements BackupRepository {
-    private static final Logger AUDIT = LoggerFactory.getLogger("koinonia.audit");
     private static final String ACCOUNT = "account";
     private static final String PURPOSE = "purpose";
     private static final String UNTIL = "until";
@@ -128,10 +125,6 @@ class JdbcBackupRepository implements BackupRepository {
                 .param("name", file == null ? null : file.name(), Types.VARCHAR)
                 .param("size", file == null ? null : file.size(), Types.BIGINT)
                 .param("digest", file == null ? null : file.digest(), Types.VARCHAR).update();
-        // The second evidence, out of the reach of whoever changed the database.
-        AUDIT.info("Backups: {} by account {} from {}, {} on {}, digest {}", event.kind(), event.madeBy(),
-                event.origin().address(), event.origin().browser(), event.origin().system(),
-                file == null ? "-" : file.digest());
     }
 
     @Override

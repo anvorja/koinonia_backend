@@ -51,12 +51,13 @@ class KeepBackupsUseCaseTest {
     private final MadeCopy file = Mockito.mock(MadeCopy.class);
     private final Clock clock = Mockito.mock(Clock.class);
     private final Stored stored = new Stored();
+    private final List<BackupEvent> outside = new ArrayList<>();
     private final List<String> told = new ArrayList<>();
     private Instant now = Instant.parse("2027-01-04T12:00:00Z");
     private Instant code = now;
     private final KeepBackupsUseCase keep = new KeepBackupsUseCase(supervision, people,
             () -> Optional.ofNullable(code),
-            () -> new Origin("10.0.0.1", "Firefox/146.0"), stored, proofs, maker,
+            () -> new Origin("10.0.0.1", "Firefox/146.0"), stored, outside::add, proofs, maker,
             (kind, who) -> who.forEach(each -> told.add(kind + (each.equals(WHO) ? " boss" : " admin"))),
             new UnitOfWork() {
                 @Override
@@ -111,6 +112,7 @@ class KeepBackupsUseCaseTest {
             assertThat(state.events()).extracting(BackupEvent::kind).containsExactly(Kind.REFUSED, Kind.REFUSED,
                     Kind.DEVICE_ADDED, Kind.PERMITTED, Kind.COPY_MADE, Kind.COPY_DELIVERED);
             assertThat(state.delivered(ready.copy())).isTrue();
+            assertThat(outside).isEqualTo(state.events());
             assertThat(state.people().get(WHO).displayName()).isEqualTo("Kandres");
             assertThat(state.events()).allMatch(each -> "10.0.0.1".equals(each.origin().address()));
         });

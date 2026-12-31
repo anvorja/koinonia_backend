@@ -86,7 +86,7 @@ class PostgresCopyMakerTest {
     @Test
     void withoutTheProgramThereAreNoCopies() {
         final PostgresCopyMaker none = new PostgresCopyMaker(new BackupProperties(List.of("/no/existe/pg_dump"), null,
-                null, Duration.ofSeconds(1)), URI.create("postgresql://base/iglesia"), "koinonia", SECRET,
+                null, null, null, Duration.ofSeconds(1)), URI.create("postgresql://base/iglesia"), "koinonia", SECRET,
                 certificate);
         assertThat(none.isReady()).isFalse();
         assertThatThrownBy(none::make).isInstanceOf(BackupException.class);
@@ -104,7 +104,7 @@ class PostgresCopyMakerTest {
         final Path file = Files.createTempFile(folder, "pg_dump", "");
         Files.writeString(file, "#!/bin/sh\n" + program + "\n");
         Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rwx------"));
-        return new PostgresCopyMaker(new BackupProperties(List.of(file.toString()), host, null,
+        return new PostgresCopyMaker(new BackupProperties(List.of(file.toString()), host, null, null, null,
                 Duration.ofSeconds(1)), URI.create("postgresql://base:5432/iglesia"), "koinonia", SECRET, certificate);
     }
 
