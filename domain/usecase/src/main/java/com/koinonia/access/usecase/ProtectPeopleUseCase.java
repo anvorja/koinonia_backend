@@ -78,6 +78,12 @@ public class ProtectPeopleUseCase implements Protection, Pastors, VerificationDe
     }
 
     @Override
+    public List<UUID> supervisors() {
+        return superAdmins.subjects().stream().flatMap(subject -> accounts.findBySubject(subject).stream())
+                .map(Account::id).toList();
+    }
+
+    @Override
     public void ask(String subject) {
         limitAttempts.register(resolveAccount.resolve(subject), LimitedAction.VERIFICATION_REQUEST);
     }

@@ -44,7 +44,12 @@ class PersonalDataIntegrationTest extends IntegrationTest {
     @Test
     void anyoneReadsThePolicyButNobodyElseReadsTheChoicesOfAPerson() {
         assertThat(mvc.get().uri("/api/v1/privacy/policy")).hasStatusOk().bodyJson().extractingPath("$.body")
-                .asString().contains("Quién cuida tus datos", "Talentos y contacto");
+                .asString()
+                .contains("Quién cuida tus datos\nLa responsable de tus datos es la Primera Iglesia Bautista",
+                        "\n\nDónde se guardan\n", "\n\nTalentos y contacto\n", "\n\nDenuncias y bloqueos\n",
+                        "\n\nCuando la oficina descarga datos\n", "\n\nCuánto tiempo los guardamos\n",
+                        "Superintendencia de Industria y Comercio", "\n\nDesde cuándo rige\n")
+                .doesNotContain("La iglesia es responsable de los datos que guarda aquí");
         assertThat(mvc.get().uri("/api/v1/me/privacy")).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(get(MEMBER, "/me/privacy")).hasStatusOk().bodyJson().extractingPath("$.choices[*].status")
                 .asArray().containsOnly("NOT_GIVEN");

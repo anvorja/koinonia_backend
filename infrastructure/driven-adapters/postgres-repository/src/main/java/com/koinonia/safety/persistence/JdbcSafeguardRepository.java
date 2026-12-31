@@ -33,6 +33,12 @@ class JdbcSafeguardRepository implements SafeguardRepository {
     }
 
     @Override
+    public void forget(UUID accountId) {
+        jdbc.sql("DELETE FROM safety.block WHERE blocker_id = :account OR blocked_id = :account")
+                .param("account", accountId).update();
+    }
+
+    @Override
     public List<UUID> findBlocked(UUID blocker) {
         return jdbc.sql("SELECT blocked_id FROM safety.block WHERE blocker_id = :blocker "
                         + "ORDER BY created_at DESC, blocked_id")

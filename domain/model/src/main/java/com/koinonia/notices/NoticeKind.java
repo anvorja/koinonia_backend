@@ -13,6 +13,8 @@ public enum NoticeKind {
             "Quitaron tu app de autenticación. Si no lo pediste, avisa a la iglesia."),
     DATA_CHANGED("Tus datos cambiaron", "La iglesia actualizó tu ficha. Ábrela y revisa que esté bien."),
     DATA_ANSWERED("Respuesta sobre tus datos", "La oficina respondió lo que pediste. Ábrelo para leerlo."),
+    ERASURE_WAITING("Datos por borrar",
+            "Hay datos que ya cumplieron su plazo. Revísalos en la web y decide."),
     VERIFICATION_WAITING("Verificación por responder", "Una persona espera que la oficina la verifique."),
     URGENT_REPORT("Denuncia urgente", "Hay una denuncia urgente por revisar."),
     CONTACT_ASKED("Solicitud de contacto", "Una persona quiere hablar contigo. Mira la solicitud y decide."),
@@ -88,7 +90,8 @@ public enum NoticeKind {
     /** Empty for what always reaches the phone: without it someone would be in danger, or would go for nothing. */
     public Optional<NoticeTopic> topic() {
         return Optional.ofNullable(switch (this) {
-            case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, AUTHENTICATOR_REMOVED, DATA_CHANGED, DATA_ANSWERED, URGENT_REPORT,
+            case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, AUTHENTICATOR_REMOVED, ERASURE_WAITING,
+                 DATA_CHANGED, DATA_ANSWERED, URGENT_REPORT,
                  VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED, CARE_VISIT, CARE_CHANGED, CARE_INCIDENT, EMERGENCY,
                  EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED, WORKSHOP_CHANGED,
                  ASSISTANT_ANSWERED -> null;

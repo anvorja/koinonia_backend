@@ -14,6 +14,9 @@ public interface SafeguardRepository {
 
     void unblock(UUID blocker, UUID blocked);
 
+    /** Those of a deleted account, in both directions. */
+    void forget(UUID accountId);
+
     /** Newest first. */
     List<UUID> findBlocked(UUID blocker);
 

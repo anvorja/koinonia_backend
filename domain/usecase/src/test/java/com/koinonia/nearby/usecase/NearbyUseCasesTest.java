@@ -143,6 +143,11 @@ class NearbyUseCasesTest {
             public boolean isSupervisor(String subject) {
                 return "boss".equals(subject);
             }
+
+            @Override
+            public List<UUID> supervisors() {
+                return List.of();
+            }
         }, church, church, homes);
         assertThat(watch.everyone("boss").people()).extracting(WatchNeighboursUseCase.Shown::point)
                 .containsExactlyInAnyOrder(homes.all.get(ana).shown(), homes.all.get(luis).shown());
