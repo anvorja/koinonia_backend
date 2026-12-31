@@ -156,6 +156,8 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
                     "{\"goal\":\"SPREAD\",\"day\":\"FRIDAY\",\"time\":\"19:00\",\"rhythm\":\"EVERY_WEEK\"}"),
             rule("POST /group-plans/homes/{offerId}", EnumSet.of(PASTOR), "{\"name\":\"Prueba\"}"),
             rule("POST /group-plans/groups/{id}/notice", EnumSet.of(PASTOR), ""),
+            rule("GET /expired", TECHNICAL, ""),
+            rule("POST /expired/{kind}/erasure", TECHNICAL, "{\"amount\":1,\"accepted\":true}"),
             rule("GET /group-plans/settings", TECHNICAL, ""),
             rule("PUT /group-plans/settings", TECHNICAL, "{\"reach\":1,\"nearReach\":1,\"least\":1,\"ideal\":1,"
                     + "\"most\":1,\"rest\":1,\"version\":0}"),

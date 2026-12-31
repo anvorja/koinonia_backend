@@ -140,6 +140,9 @@ class SafetyUseCasesTest {
         rejected("NOT_FOUND", () -> block.block("ana", UUID.randomUUID()));
         block.unblock("ana", luis);
         assertThat(check.areApart(luis, ana)).isFalse();
+        block.block("ana", luis);
+        new ForgetBlocksUseCase(guards).eraseAccount(luis);
+        assertThat(guards.findBlocked(ana)).isEmpty();
         for (int each = 0; each < BlockPeopleUseCase.MAX; each++) {
             guards.block(ana, UUID.randomUUID(), clock.instant());
         }
@@ -279,6 +282,12 @@ class SafetyUseCasesTest {
         @Override
         public void unblock(UUID blocker, UUID blocked) {
             blocks.get(blocker).remove(blocked);
+        }
+
+        @Override
+        public void forget(UUID accountId) {
+            blocks.remove(accountId);
+            blocks.values().forEach(each -> each.remove(accountId));
         }
 
         @Override

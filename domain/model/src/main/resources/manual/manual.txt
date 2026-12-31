@@ -562,6 +562,13 @@ Abre «Cerca de Ti». El mapa muestra a todos los que aceptaron aparecer, con su
 Como cada persona se ve en un punto aproximado, a 100 metros la cuenta puede variar un poco.
 ## Ajustar el planificador de grupos
 En la web, en «Administración», «Planificar grupos», abre «Ajustes». Cambias la distancia máxima, el tamaño de los grupos y cuánto descansan las casas. Ves las sugerencias, pero solo un pastor prepara un grupo.
+## Borrar datos que cumplieron su plazo
+La iglesia guarda cada cosa un tiempo y nada se borra solo: tú lo confirmas. Mientras haya algo por borrar, recibes un aviso cada semana.
+1. En la web, en «Administración», abre «Roles y grupos» y entra a «Datos por borrar».
+2. Mira qué cumplió su plazo y cuántos son. No ves nombres ni contenido.
+3. Pulsa «Revisar y borrar», lee el aviso, escribe la cantidad y marca «Acepto que no se puede deshacer».
+4. Pulsa «Borrar para siempre».
+Antes de borrar denuncias, pregunta a los pastores si una autoridad pidió conservar alguna. Si es así, espera: se borran todas las que aparecen juntas. Queda registrado qué cantidad se borró y cuándo.
 ## Decidir quién sabe cuál es tu cuenta
 Por seguridad, tu nombre y tu rol están ocultos. Al comienzo solo los ve el administrador de la iglesia.
 1. En la web, en «Administración», abre «Personas y roles».
