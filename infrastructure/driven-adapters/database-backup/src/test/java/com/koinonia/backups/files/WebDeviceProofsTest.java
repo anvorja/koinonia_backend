@@ -62,7 +62,8 @@ class WebDeviceProofsTest {
                 BigInteger.TWO.pow(1023).add(BigInteger.ONE), BigInteger.valueOf(65_537)));
         final DeviceAnswer answer = created(WITH_KEY, HANDLE, 3);
         for (final DeviceKey.PublicKeyData weak : new DeviceKey.PublicKeyData[] {
-            new DeviceKey.PublicKeyData(small.getEncoded(), -257), data(curve("secp384r1"), -7), data(curve("secp256r1"), -257),
+            new DeviceKey.PublicKeyData(small.getEncoded(), -257),
+            data(curve("secp384r1"), -7), data(curve("secp256r1"), -257),
             data(curve("secp256r1"), -8), new DeviceKey.PublicKeyData(new byte[] {1}, -7)}) {
             refuses(() -> proofs.checkNew(CHALLENGE, answer, weak));
         }
