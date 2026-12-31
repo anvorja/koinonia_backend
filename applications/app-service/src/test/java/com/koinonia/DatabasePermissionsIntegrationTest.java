@@ -56,6 +56,7 @@ class DatabasePermissionsIntegrationTest extends IntegrationTest {
         "DELETE FROM assistant.key_change",
         "DELETE FROM assistant.spend",
         "DELETE FROM assistant.tally",
+        "DELETE FROM assistant.recount",
         "UPDATE assistant.pause SET ends_at = now()",
         "DELETE FROM market.ad_event",
         "UPDATE market.ad_event SET kind = 'x'",

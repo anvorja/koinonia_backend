@@ -58,7 +58,8 @@ GRANT SELECT, INSERT ON assistant.settings_change, assistant.key_change TO koino
 GRANT SELECT, INSERT, UPDATE ON assistant.spend, assistant.tally TO koinonia_api;
 GRANT SELECT, INSERT, DELETE ON assistant.pause, assistant.turn TO koinonia_api;
 GRANT SELECT, INSERT, UPDATE, DELETE ON assistant.strike, assistant.quota TO koinonia_api;
-GRANT SELECT, INSERT, UPDATE, DELETE ON assistant.request TO koinonia_api;
+GRANT SELECT, INSERT, UPDATE, DELETE ON assistant.request, assistant.trial, assistant.trial_turn TO koinonia_api;
+GRANT SELECT, INSERT ON assistant.recount TO koinonia_api;
 
 -- What reached its time. The functions decide what that is: see V79.
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA retention FROM koinonia_api;

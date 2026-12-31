@@ -68,7 +68,7 @@ public class ManageAssistantUseCase {
         return new Panel(chosen, policyReady(), month, spend.since(asking.startOfDay()), chosen.level(month),
                 Arrays.stream(AssistantModel.values())
                         .map(each -> option(each, changes.get(each))).toList(),
-                spend.daily(now.minus(SHOWN)), guard.totals(COUNTED_DAYS));
+                spend.daily(now.minus(SHOWN)), guard.totals(COUNTED_DAYS), guard.restartedAt());
     }
 
     private Option option(AssistantModel model, KeyChange change) {
@@ -113,6 +113,16 @@ public class ManageAssistantUseCase {
         });
     }
 
+    /** To see how people use it from now on, without what was counted while it was tried. */
+    public void restartTotals(String subject) {
+        supervision.check(subject);
+        final UUID by = people.caller(subject).id();
+        unitOfWork.run(() -> {
+            guard.restart(by);
+            return by;
+        });
+    }
+
     private boolean policyReady() {
         return policy.inForce().filter(Purpose.ASSISTANT::isExplainedIn).isPresent();
     }
@@ -128,8 +138,10 @@ public class ManageAssistantUseCase {
      * @param spent  this month, with the questions that are being answered
      * @param today  the part of it that is from today
      * @param totals of the last days, without anyone in them
+     * @param countedSince when they were last seen from zero; {@code null} if never
      */
     public record Panel(AssistantSettings settings, boolean policyReady, long spent, long today, BudgetLevel level,
-                        List<Option> options, List<SpendRepository.Day> days, List<TallyRepository.Total> totals) {
+                        List<Option> options, List<SpendRepository.Day> days, List<TallyRepository.Total> totals,
+                        Instant countedSince) {
     }
 }

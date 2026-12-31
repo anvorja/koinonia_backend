@@ -375,7 +375,7 @@ No se puede cambiar después. Si varias personas preguntan lo mismo, conviene es
 ## Dónde está
 En la web: «Administración», «Publicaciones», «Manejar el asistente». En la app: «Administración», «Manejar el asistente».
 ## Poner la clave de la empresa
-Solo se hace en la web. La clave se crea en la página de Anthropic o de DeepSeek, con la cuenta de la iglesia. Pon allá también un límite de gasto.
+Se hace en la web o en la app. La clave se crea en la página de Anthropic o de DeepSeek, con la cuenta de la iglesia. Pon allá también un límite de gasto.
 1. En «Claves», busca la empresa y pulsa «Poner clave».
 2. Pega la clave y pulsa «Guardar clave».
 Koinonía le pregunta a la empresa si la clave sirve, sin gastar saldo, y la guarda cifrada. No se vuelve a mostrar: solo ves sus últimas 4 letras y la fecha. Con «Cambiar clave» pones otra. Con «Quitar clave» ese modelo deja de responder hasta que pongas una. Si alguien más vio la clave, bórrala también en la página de la empresa.
@@ -386,7 +386,14 @@ Está en «Quién responde», en la web y en la app. Es solo para ti: no cambia 
 1. Enciende «Modo de prueba» antes de probar o de cambiar algo del asistente, y pulsa «Guardar cambios». Mientras esté encendido no te pone en pausa ni te cuenta las preguntas por minuto, por hora o por día.
 2. Al terminar, apágalo y pulsa «Guardar cambios». Desde ahí te trata como a los demás, con los mismos límites y pausas.
 Si quedaste en pausa con el modo apagado, enciéndelo y puedes seguir. El tope de dinero del mes y el del día, y responder una pregunta a la vez, valen siempre, también en modo de prueba.
-Tus pruebas también se suman en «Cómo se cuida» y en el gasto.
+Lo que preguntas en modo de prueba se guarda en «Pruebas». Escribe preguntas inventadas, nunca datos de personas reales. Lo que cuestan se suma en el gasto.
+## Revisar tus pruebas
+En «Manejar el asistente», abre «Pruebas». Cada día que pruebas queda aparte, con sus propias cantidades y su costo.
+1. Abre una prueba. Ves cada pregunta, la respuesta y si la dio la IA.
+2. Pulsa el chulo, «Correcta», si respondió bien, o la equis, «Por corregir», si no. Si te equivocas, pulsa otra vez para quitar la marca.
+3. Con el filtro «Por corregir» ves solo las de la equis. Pulsa «Escribir la corrección» y anota qué debía responder. Puedes editarla después.
+Marcar una respuesta no cambia el asistente: es la lista de lo que hay que mejorar. Para empezar otra el mismo día, pulsa «Empezar otra prueba». Con «Borrar esta prueba» se borran sus preguntas; lo que costó sigue en el gasto.
+Aquí solo están tus preguntas. Las de la comunidad no se guardan, como dice la política de datos.
 ## Elegir quién responde
 1. Elige «Claude Haiku 5.5», de Anthropic, o «DeepSeek Flash», de DeepSeek, sin su modo de razonamiento.
 2. Escribe el tope del mes en dólares.
@@ -401,6 +408,8 @@ La misma página muestra lo gastado este mes, el tope, lo que usó cada modelo y
 Desde el 70 % del tope, la página te avisa. Desde el 85 %, cada pregunta gasta menos. Al llegar al 100 %, la inteligencia artificial deja de usarse hasta el mes siguiente, pero se sigue respondiendo lo que no la necesita. En un solo día no se gasta más de la quinta parte del mes.
 ## Ver cómo se cuida
 «Cómo se cuida» muestra los últimos 30 días: cuántas preguntas hubo, cuántas se respondieron sin gastar, cuántas se enviaron a la inteligencia artificial, cuántas se rechazaron antes, los intentos de manipularlo, las groserías y ofensas, el contenido sexual, las pausas y los fallos de la empresa. Son solo cantidades: no dice quién fue ni qué escribió.
+Lo que preguntas en modo de prueba no se cuenta aquí, sino en «Pruebas».
+Para verlo desde cero, pulsa «Poner en ceros» y confirma. No cambia el gasto, los límites ni las pausas.
 La página se actualiza sola cada 30 segundos mientras la tengas abierta, y dice a qué hora fue la última vez. Para verla al instante, pulsa «Actualizar» arriba. En la app, desliza hacia abajo.
 Si los intentos de manipularlo suben mucho, puedes cerrarlo un tiempo apagando «Abierto a la comunidad».
 

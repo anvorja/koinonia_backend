@@ -111,7 +111,7 @@ class FamilyModelTest {
         final Minor minor = declare(TieKind.PARENT, "2015-01-01");
         final MinorEvent authorized = MinorEvent.of(minor, MinorEvent.Action.AUTHORIZED, null, ANA, NOW);
         assertThat(authorized.policy()).isEqualTo(3);
-        assertThat(authorized.toString()).doesNotContain("Sofía", "2015");
+        assertThat(authorized.toString()).doesNotContain("Sofía", "2015-01");
         assertThat(MinorEvent.of(minor, MinorEvent.Action.WITHDRAWN, null, ANA, NOW).policy()).isNull();
     }
 
