@@ -1,5 +1,6 @@
 package com.koinonia.backups.api;
 
+import com.koinonia.access.Identity;
 import com.koinonia.backups.model.BackupEvent;
 import com.koinonia.backups.model.BackupException;
 import com.koinonia.backups.model.DeviceAnswer;
@@ -41,12 +42,14 @@ class BackupController {
         final KeepBackupsUseCase.State state = keep.read(principal.getName());
         return new StateResponse(state.ready(), state.codeUntil(),
                 state.devices().stream().map(each -> new DeviceResponse(each.id(), each.name(), each.createdAt(),
-                        each.lastUsedAt())).toList(), state.permitUntil(), state.nextAt(),
-                state.events().stream().filter(each -> each.kind() != BackupEvent.Kind.COPY_DELIVERED)
-                        .map(each -> new EventResponse(each.id(), each.kind(), each.at(),
-                                state.names().get(each.madeBy()), each.device(), each.origin().browser(),
-                                each.origin().system(), each.origin().address(), CopyResponse.of(state, each)))
-                        .toList());
+                        each.lastUsedAt())).toList(), state.permitUntil(), state.nextAt());
+    }
+
+    @GetMapping("/history")
+    List<EventResponse> history(Principal principal) {
+        final KeepBackupsUseCase.History history = keep.history(principal.getName());
+        return history.events().stream().filter(each -> each.kind() != BackupEvent.Kind.COPY_DELIVERED)
+                .map(each -> EventResponse.of(history, each)).toList();
     }
 
     @PostMapping("/devices/question")
@@ -129,18 +132,25 @@ class BackupController {
     }
 
     record CopyResponse(String name, long size, String digest, boolean delivered) {
-        static CopyResponse of(KeepBackupsUseCase.State state, BackupEvent event) {
+        static CopyResponse of(KeepBackupsUseCase.History history, BackupEvent event) {
             return event.file() == null ? null : new CopyResponse(event.file().name(), event.file().size(),
-                    event.file().digest(), state.delivered(event));
+                    event.file().digest(), history.delivered(event));
         }
     }
 
-    record EventResponse(UUID id, BackupEvent.Kind kind, Instant at, String by, String device, String browser,
-                         String system, String address, CopyResponse copy) {
+    /** @param code tells apart people with the same name */
+    record EventResponse(UUID id, BackupEvent.Kind kind, Instant at, String by, String code, String device,
+                         String browser, String system, String address, CopyResponse copy) {
+        static EventResponse of(KeepBackupsUseCase.History history, BackupEvent event) {
+            final Identity who = history.people().get(event.madeBy());
+            return new EventResponse(event.id(), event.kind(), event.at(), who == null ? null : who.displayName(),
+                    who == null ? null : who.code(), event.device(), event.origin().browser(),
+                    event.origin().system(), event.origin().address(), CopyResponse.of(history, event));
+        }
     }
 
     record StateResponse(boolean ready, Instant codeUntil, List<DeviceResponse> devices, Instant permitUntil,
-                         Instant nextAt, List<EventResponse> events) {
+                         Instant nextAt) {
     }
 
     /** @param account the browser asks for one; it says nothing about the person */

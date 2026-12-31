@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -41,7 +42,7 @@ public class KeepBackupsUseCase {
     private static final Duration EVERY = Duration.ofHours(24);
     private static final int CHALLENGE_BYTES = 32;
     private static final int MAX_DEVICES = 5;
-    private static final int SHOWN = 50;
+    private static final int SHOWN = 1000;
 
     private final Supervision supervision;
     private final People people;
@@ -73,11 +74,16 @@ public class KeepBackupsUseCase {
     public State read(String subject) {
         final UUID caller = caller(subject);
         final Instant now = clock.instant();
-        final List<BackupEvent> events = backups.findLast(SHOWN);
         return new State(maker.isReady(), codeUntil(now).orElse(null), backups.findDevices(caller),
-                backups.findPermit(caller, now).map(Permission::until).orElse(null), nextAt(now).orElse(null), events,
-                people.findAll(events.stream().map(BackupEvent::madeBy).distinct().toList()).stream()
-                        .collect(Collectors.toMap(Identity::id, Identity::displayName)));
+                backups.findPermit(caller, now).map(Permission::until).orElse(null), nextAt(now).orElse(null));
+    }
+
+    /** Everything that was done with the copies, the last thing first. */
+    public History history(String subject) {
+        supervision.check(subject);
+        final List<BackupEvent> events = backups.findLast(SHOWN);
+        return new History(events, people.findAll(events.stream().map(BackupEvent::madeBy).distinct().toList())
+                .stream().collect(Collectors.toMap(Identity::id, Function.identity())));
     }
 
     /** Before adding a device. The answer goes to {@link #addDevice}. */
@@ -247,10 +253,13 @@ public class KeepBackupsUseCase {
      * @param codeUntil   until when the last code serves; {@code null} when another one is needed
      * @param permitUntil until when the copy is permitted; {@code null} when it is not
      * @param nextAt      from when another copy may be made; {@code null} when now
-     * @param names       of who did each thing
      */
     public record State(boolean ready, Instant codeUntil, List<DeviceKey> devices, Instant permitUntil,
-                        Instant nextAt, List<BackupEvent> events, Map<UUID, String> names) {
+                        Instant nextAt) {
+    }
+
+    /** @param people who did each thing */
+    public record History(List<BackupEvent> events, Map<UUID, Identity> people) {
         public boolean delivered(BackupEvent copy) {
             return events.stream().anyMatch(each -> each.kind() == BackupEvent.Kind.COPY_DELIVERED
                     && each.copyId().equals(copy.copyId()));

@@ -157,6 +157,7 @@ class RoleMatrixIntegrationTest extends IntegrationTest {
             rule("POST /group-plans/homes/{offerId}", EnumSet.of(PASTOR), "{\"name\":\"Prueba\"}"),
             rule("POST /group-plans/groups/{id}/notice", EnumSet.of(PASTOR), ""),
             rule("GET /backups", TECHNICAL, ""),
+            rule("GET /backups/history", TECHNICAL, ""),
             rule("POST /backups/devices/question", TECHNICAL, ""),
             rule("POST /backups/devices", TECHNICAL, "{\"name\":\" \"}"),
             rule("DELETE /backups/devices/{id}", TECHNICAL, ""),

@@ -1,6 +1,7 @@
 package com.koinonia;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.jayway.jsonpath.JsonPath;
 import java.nio.ByteBuffer;
@@ -13,6 +14,7 @@ import java.security.Signature;
 import java.security.spec.ECGenParameterSpec;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -32,7 +34,9 @@ class BackupIntegrationTest extends IntegrationTest {
         jdbc.sql("DELETE FROM backups.device").update();
         jdbc.sql("DELETE FROM backups.permit").update();
         jdbc.sql("DELETE FROM backups.challenge").update();
+        jdbc.sql("ALTER TABLE backups.event DISABLE TRIGGER USER").update();
         jdbc.sql("DELETE FROM backups.event").update();
+        jdbc.sql("ALTER TABLE backups.event ENABLE TRIGGER USER").update();
     }
 
     @Test
@@ -68,17 +72,22 @@ class BackupIntegrationTest extends IntegrationTest {
                 .isEqualTo(HexFormat.of().formatHex(sha256(file)));
         assertThat(jdbc.sql("SELECT count(*) FROM notices.notice WHERE kind = 'BACKUP_MADE'").query(Integer.class)
                 .single()).isPositive();
-        assertThat(mvc.get().uri(BACKUPS).with(bearer(BOSS))).bodyJson().satisfies(body -> {
-            assertThat(body).extractingPath("$.events[*].kind").asArray()
+        assertThat(mvc.get().uri(BACKUPS + "/history").with(bearer(BOSS))).bodyJson().satisfies(body -> {
+            assertThat(body).extractingPath("$[*].kind").asArray()
                     .containsExactly("COPY_MADE", "REFUSED", "PERMITTED", "DEVICE_ADDED");
-            assertThat(body).extractingPath("$.events[0].copy.delivered").isEqualTo(true);
-            assertThat(body).extractingPath("$.events[0].copy.name").isEqualTo("copia.p7m");
-            assertThat(body).extractingPath("$.events[0].device").isEqualTo("PC");
-            assertThat(body).extractingPath("$.events[0].browser").isEqualTo("Firefox 146");
-            assertThat(body).extractingPath("$.events[0].system").isEqualTo("Linux");
-            assertThat(body).extractingPath("$.events[0].address").isEqualTo("127.0.0.1");
+            assertThat(body).extractingPath("$[0].copy.delivered").isEqualTo(true);
+            assertThat(body).extractingPath("$[0].copy.name").isEqualTo("copia.p7m");
+            assertThat(body).extractingPath("$[0].device").isEqualTo("PC");
+            assertThat(body).extractingPath("$[0].browser").isEqualTo("Firefox 146");
+            assertThat(body).extractingPath("$[0].system").isEqualTo("Linux");
+            assertThat(body).extractingPath("$[0].address").isEqualTo("127.0.0.1");
         });
         assertThat(post("/copies", BOSS, COPY)).hasStatus(429);
+        // Not even with the owner of the tables.
+        for (final String change : List.of("UPDATE backups.event SET address = 'x'", "DELETE FROM backups.event",
+                "TRUNCATE backups.event")) {
+            assertThatThrownBy(() -> jdbc.sql(change).update()).hasMessageContaining("never changed");
+        }
     }
 
     private MvcTestResult post(String path, String token, String body) {

@@ -48,5 +48,11 @@ CREATE TABLE backups.event (
 );
 CREATE INDEX event_made ON backups.event (made_at DESC);
 
--- As the rest of the evidence, five years.
-INSERT INTO retention.evidence (step, place, since, state) VALUES (17, 'backups.event', 'made_at', false);
+-- Not even the owner of the tables changes it, and it does not expire as the rest of the evidence.
+CREATE FUNCTION backups.keep_forever() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'The record of the copies is never changed';
+END;
+$$;
+CREATE TRIGGER event_is_forever BEFORE UPDATE OR DELETE OR TRUNCATE ON backups.event
+    FOR EACH STATEMENT EXECUTE FUNCTION backups.keep_forever();

@@ -56,8 +56,9 @@ class KeepBackupsUseCaseTest {
     private Instant code = now;
     private final KeepBackupsUseCase keep = new KeepBackupsUseCase(supervision, people,
             () -> Optional.ofNullable(code),
-            () -> new Origin("10.0.0.1", "Firefox/146.0"), stored, proofs, maker, (kind, who) -> who.forEach(each -> told.add(kind + (each.equals(WHO) ? " boss"
-                    : " admin"))), new UnitOfWork() {
+            () -> new Origin("10.0.0.1", "Firefox/146.0"), stored, proofs, maker,
+            (kind, who) -> who.forEach(each -> told.add(kind + (each.equals(WHO) ? " boss" : " admin"))),
+            new UnitOfWork() {
                 @Override
                 public <T> T run(Supplier<T> work) {
                     return work.get();
@@ -105,10 +106,12 @@ class KeepBackupsUseCaseTest {
         assertThat(keep.read(BOSS)).satisfies(state -> {
             assertThat(state.permitUntil()).isNull();
             assertThat(state.nextAt()).isEqualTo(now.plus(Duration.ofDays(1)));
+        });
+        assertThat(keep.history(BOSS)).satisfies(state -> {
             assertThat(state.events()).extracting(BackupEvent::kind).containsExactly(Kind.REFUSED, Kind.REFUSED,
                     Kind.DEVICE_ADDED, Kind.PERMITTED, Kind.COPY_MADE, Kind.COPY_DELIVERED);
             assertThat(state.delivered(ready.copy())).isTrue();
-            assertThat(state.names()).containsEntry(WHO, "Kandres");
+            assertThat(state.people().get(WHO).displayName()).isEqualTo("Kandres");
             assertThat(state.events()).allMatch(each -> "10.0.0.1".equals(each.origin().address()));
         });
         permit();
@@ -184,7 +187,8 @@ class KeepBackupsUseCaseTest {
 
     @Test
     void nobodyElseComesNear() {
-        final List<Runnable> all = List.of(() -> keep.read("pastor"), () -> keep.askDevice("pastor"),
+        final List<Runnable> all = List.of(() -> keep.read("pastor"),
+                () -> keep.history("pastor"), () -> keep.askDevice("pastor"),
                 () -> keep.addDevice("pastor", "PC", true, ANSWER, KEY), () -> keep.askPermit("pastor"),
                 () -> keep.permit("pastor", HANDLE, ANSWER, SIGNATURE), () -> keep.forbid("pastor"),
                 () -> keep.removeDevice("pastor", WHO), () -> keep.make("pastor", "x"));
