@@ -169,6 +169,9 @@ koinonia:
     command: ${BACKUP_COMMAND:/opt/postgres/bin/pg_dump}
     host: ${BACKUP_HOST:}
     certificate: ${BACKUP_CERTIFICATE:classpath:backups/respaldos.crt}
+    # Second evidence of each copy, in a log of AWS. Without it, only in the database.
+    audit-group: ${AUDIT_LOG_GROUP:}
+    audit-region: ${AUDIT_LOG_REGION:}
     longest: ${BACKUP_LONGEST:25s}
   territory:
     # Interested people of one area that make a new group worth it.

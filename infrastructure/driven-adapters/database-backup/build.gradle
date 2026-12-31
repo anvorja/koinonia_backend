@@ -3,4 +3,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-jackson'
     // The JDK does not write encrypted messages (CMS). OpenSSL opens them.
     implementation "org.bouncycastle:bcpkix-jdk18on:${bouncyCastleVersion}"
+    // Only to sign one call to CloudWatch: its whole client is not needed.
+    implementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
+    implementation 'software.amazon.awssdk:auth'
+    implementation 'software.amazon.awssdk:http-auth-aws'
+    implementation 'software.amazon.awssdk:url-connection-client'
 }

@@ -10,6 +10,7 @@ import com.koinonia.backups.model.DeviceKey;
 import com.koinonia.backups.model.MadeCopy;
 import com.koinonia.backups.model.Permission;
 import com.koinonia.backups.model.Purpose;
+import com.koinonia.backups.model.gateways.AuditTrail;
 import com.koinonia.backups.model.gateways.BackupRepository;
 import com.koinonia.backups.model.gateways.CodeProof;
 import com.koinonia.backups.model.gateways.CopyMaker;
@@ -49,6 +50,7 @@ public class KeepBackupsUseCase {
     private final CodeProof code;
     private final RequestOrigin origin;
     private final BackupRepository backups;
+    private final AuditTrail trail;
     private final DeviceProofs proofs;
     private final CopyMaker maker;
     private final Notices notices;
@@ -57,13 +59,14 @@ public class KeepBackupsUseCase {
     private final SecureRandom random = new SecureRandom();
 
     public KeepBackupsUseCase(Supervision supervision, People people, CodeProof code, RequestOrigin origin,
-                              BackupRepository backups, DeviceProofs proofs, CopyMaker maker, Notices notices,
-                              UnitOfWork unitOfWork, Clock clock) {
+                              BackupRepository backups, AuditTrail trail, DeviceProofs proofs, CopyMaker maker,
+                              Notices notices, UnitOfWork unitOfWork, Clock clock) {
         this.supervision = supervision;
         this.people = people;
         this.code = code;
         this.origin = origin;
         this.backups = backups;
+        this.trail = trail;
         this.proofs = proofs;
         this.maker = maker;
         this.notices = notices;
@@ -104,27 +107,26 @@ public class KeepBackupsUseCase {
             throw BackupException.invalidDevice();
         }
         final byte[] handle = proofs.checkNew(take(caller, Purpose.ADD_DEVICE), answer, key);
-        unitOfWork.run(() -> {
+        trail.keep(unitOfWork.run(() -> {
             if (!backups.addDevice(new DeviceKey(UUID.randomUUID(), caller, clean, handle, key, 0, clock.instant(),
                     null))) {
                 throw BackupException.notProved();
             }
-            write(BackupEvent.Kind.DEVICE_ADDED, caller, clean);
             tell(NoticeKind.BACKUP_DEVICE_ADDED);
-            return handle;
-        });
+            return write(BackupEvent.Kind.DEVICE_ADDED, caller, clean);
+        }));
     }
 
     public void removeDevice(String subject, UUID id) {
         final UUID caller = caller(subject);
         final DeviceKey device = backups.findDevices(caller).stream().filter(each -> each.id().equals(id)).findFirst()
                 .orElseThrow(BackupException::notFound);
-        unitOfWork.run(() -> {
-            if (backups.removeDevice(caller, id)) {
-                write(BackupEvent.Kind.DEVICE_REMOVED, caller, device.name());
+        trail.keep(unitOfWork.run(() -> {
+            if (!backups.removeDevice(caller, id)) {
+                throw BackupException.notFound();
             }
-            return device;
-        });
+            return write(BackupEvent.Kind.DEVICE_REMOVED, caller, device.name());
+        }));
         // What that device permitted goes with it.
         backups.takePermit(caller, clock.instant());
     }
@@ -138,13 +140,12 @@ public class KeepBackupsUseCase {
         final UUID caller = withCode(subject);
         try {
             final DeviceKey device = answered(caller, handle, answer, signature);
-            unitOfWork.run(() -> {
+            trail.keep(unitOfWork.run(() -> {
                 backups.permit(caller, new Permission(clock.instant().plus(WINDOW), device.name()));
-                write(BackupEvent.Kind.PERMITTED, caller, device.name());
-                return device;
-            });
+                return write(BackupEvent.Kind.PERMITTED, caller, device.name());
+            }));
         } catch (BackupException refused) {
-            write(BackupEvent.Kind.REFUSED, caller, null);
+            trail.keep(write(BackupEvent.Kind.REFUSED, caller, null));
             throw refused;
         }
     }
@@ -188,6 +189,7 @@ public class KeepBackupsUseCase {
                 tell(NoticeKind.BACKUP_MADE);
                 return copy;
             });
+            trail.keep(copy);
             return new Ready(copy, made);
         } catch (RuntimeException failed) {
             if (made != null) {
@@ -201,13 +203,17 @@ public class KeepBackupsUseCase {
 
     /** The whole file was sent. */
     public void delivered(BackupEvent copy) {
-        backups.write(new BackupEvent(UUID.randomUUID(), copy.copyId(), BackupEvent.Kind.COPY_DELIVERED, copy.madeBy(),
-                clock.instant(), copy.origin(), copy.device(), copy.file()));
+        final BackupEvent delivery = new BackupEvent(UUID.randomUUID(), copy.copyId(), BackupEvent.Kind.COPY_DELIVERED,
+                copy.madeBy(), clock.instant(), copy.origin(), copy.device(), copy.file());
+        backups.write(delivery);
+        trail.keep(delivery);
     }
 
-    private void write(BackupEvent.Kind kind, UUID caller, String device) {
-        backups.write(new BackupEvent(UUID.randomUUID(), null, kind, caller, clock.instant(), origin.current(), device,
-                null));
+    private BackupEvent write(BackupEvent.Kind kind, UUID caller, String device) {
+        final BackupEvent event = new BackupEvent(UUID.randomUUID(), null, kind, caller, clock.instant(),
+                origin.current(), device, null);
+        backups.write(event);
+        return event;
     }
 
     private UUID caller(String subject) {

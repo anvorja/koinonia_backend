@@ -33,7 +33,7 @@ public interface BackupRepository {
     /** It serves once: of two at the same time, only one gets it. */
     Optional<Permission> takePermit(UUID accountId, Instant now);
 
-    /** It stays forever, also outside of this database. */
+    /** It stays forever. */
     void write(BackupEvent event);
 
     Optional<Instant> lastDelivery();
