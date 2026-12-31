@@ -601,6 +601,11 @@ Guarda fuera del sistema una copia de todos los datos. Se hace en la web, desde 
 Se puede descargar una copia cada 24 horas, y se avisa al administrador de la iglesia y a ti. Si te llega un aviso y no fuiste tú, cambia tu contraseña y avísale.
 El archivo sale cifrado y solo se abre con la clave de la iglesia, que no está en Koinonía. No lo envíes por correo ni por chat. Bórralo a los 7 días: la política promete que lo borrado también desaparece de las copias.
 Desde aquí no se restaura una copia, porque reemplazaría los datos de todos.
+## Usar un respaldo para levantar una base nueva
+El archivo termina en «.p7m» y no se puede cargar directamente, porque está cifrado. Lo hace quien administra el servidor, en el computador que tiene las claves de la iglesia.
+1. Ábrelo con el programa «abrir_copia.sh», de la carpeta de respaldos. Muestra la huella digital: compárala con la del «Historial de respaldos». También comprueba que la copia se puede restaurar.
+2. Cárgalo con «respaldo_db_koinonia.sh push» en una base vacía de PostgreSQL 17 o superior. Reemplaza lo que haya en esa base.
+La copia no incluye las contraseñas ni los códigos de 6 números, porque los guarda Amazon Cognito. Tampoco las sesiones abiertas, las claves del servidor, el himnario ni el mapa.
 ## Ver el historial de respaldos
 En la web, en «Fichas y datos», abre «Historial de respaldos». En la app está en «Administración», «Historial de respaldos».
 De cada copia ves quién la hizo, la fecha y la hora, con qué equipo confirmó, el navegador, el sistema operativo, la dirección IP, el nombre del archivo y su huella digital. También quedan los permisos, los equipos agregados o quitados y los intentos que no se pudieron comprobar. La carpeta elegida no queda, porque los navegadores no la dicen.
