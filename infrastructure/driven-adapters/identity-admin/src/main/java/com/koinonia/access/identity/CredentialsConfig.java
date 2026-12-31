@@ -64,16 +64,18 @@ class CredentialsConfig {
 
     @Bean
     @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "COGNITO")
-    ProviderSessions cognitoSessions(CognitoIdentityProviderClient client) {
-        return accessToken -> CognitoCredentials.asking(() ->
-                client.globalSignOut(request -> request.accessToken(accessToken)));
+    ProviderSessions cognitoSessions(CognitoIdentityProviderClient client,
+                                     @Value("${koinonia.identity.issuer-uri}") String issuerUri) {
+        final String pool = UserPool.of(issuerUri).id();
+        return subject -> CognitoCredentials.asking(() ->
+                client.adminUserGlobalSignOut(request -> request.userPoolId(pool).username(subject)));
     }
 
     /** The page of Keycloak that changes the password offers to close the others. */
     @Bean
     @ConditionalOnProperty(name = "koinonia.identity.provider", havingValue = "KEYCLOAK")
     ProviderSessions keycloakSessions() {
-        return accessToken -> { };
+        return subject -> { };
     }
 
     /** The issuer has both: {@code https://cognito-idp.<region>.amazonaws.com/<pool>}. */

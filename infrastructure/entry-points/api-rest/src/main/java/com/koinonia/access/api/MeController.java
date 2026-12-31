@@ -6,6 +6,7 @@ import com.koinonia.access.model.Role;
 import com.koinonia.access.model.Scope;
 import com.koinonia.access.usecase.AcceptInvitationUseCase;
 import com.koinonia.access.usecase.CloseOwnAccountUseCase;
+import com.koinonia.access.usecase.EndSessionsUseCase;
 import com.koinonia.access.usecase.FindScopesUseCase;
 import com.koinonia.access.usecase.RenameAccountUseCase;
 import com.koinonia.access.usecase.ResolveAccountUseCase;
@@ -38,16 +39,19 @@ class MeController {
     private final AcceptInvitationUseCase acceptInvitation;
     private final FindScopesUseCase findScopes;
     private final CloseOwnAccountUseCase closeOwnAccount;
+    private final EndSessionsUseCase endSessions;
 
     MeController(ResolveAccountUseCase resolveAccount, RenameAccountUseCase renameAccount,
                  ResolveRolesUseCase resolveRoles, AcceptInvitationUseCase acceptInvitation,
-                 FindScopesUseCase findScopes, CloseOwnAccountUseCase closeOwnAccount) {
+                 FindScopesUseCase findScopes, CloseOwnAccountUseCase closeOwnAccount,
+                 EndSessionsUseCase endSessions) {
         this.resolveAccount = resolveAccount;
         this.renameAccount = renameAccount;
         this.resolveRoles = resolveRoles;
         this.acceptInvitation = acceptInvitation;
         this.findScopes = findScopes;
         this.closeOwnAccount = closeOwnAccount;
+        this.endSessions = endSessions;
     }
 
     @GetMapping
@@ -63,6 +67,13 @@ class MeController {
     @PostMapping("/invitation")
     MeResponse acceptInvitation(Principal principal, @Valid @RequestBody AcceptInvitationRequest request) {
         return answer(acceptInvitation.accept(principal.getName(), request.code()));
+    }
+
+    /** The app asks for it before changing the password: whoever knew the old one is out everywhere. */
+    @PostMapping("/sessions/closure")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void endSessions(Principal principal) {
+        endSessions.endAll(principal.getName());
     }
 
     @PostMapping("/closure")

@@ -13,17 +13,17 @@ class EndSessionsUseCaseTest {
 
     @Test
     void thePhonesAndTheBrowsersAreClosed() {
-        new EndSessionsUseCase(token -> closed.add("provider " + token), subject -> closed.add("web " + subject))
-                .endAll("ana", "token");
-        assertThat(closed).containsExactly("provider token", "web ana");
+        new EndSessionsUseCase(subject -> closed.add("provider " + subject), subject -> closed.add("web " + subject))
+                .endAll("ana");
+        assertThat(closed).containsExactly("provider ana", "web ana");
     }
 
     @Test
     void nothingIsHalfClosedWhenTheProviderDoesNotAnswer() {
-        final EndSessionsUseCase end = new EndSessionsUseCase(token -> {
+        final EndSessionsUseCase end = new EndSessionsUseCase(subject -> {
             throw AccessException.unavailable();
         }, closed::add);
-        assertThatThrownBy(() -> end.endAll("ana", "token")).isInstanceOf(AccessException.class);
+        assertThatThrownBy(() -> end.endAll("ana")).isInstanceOf(AccessException.class);
         assertThat(closed).isEmpty();
     }
 }
