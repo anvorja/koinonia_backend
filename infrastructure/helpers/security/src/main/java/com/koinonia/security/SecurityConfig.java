@@ -75,9 +75,7 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     SecurityFilterChain webSession(HttpSecurity http, IdentityProperties identity,
-                                   ClientRegistrationRepository clients,
-                                   @Value("${spring.security.oauth2.client.registration.koinonia.client-id}")
-                                   String webClientId,
+                                   ClientRegistrationRepository clients, ProviderLogout provider,
                                    @Value("${springdoc.api-docs.enabled:false}") boolean docsEnabled)
             throws Exception {
         return http
@@ -107,7 +105,7 @@ public class SecurityConfig {
                         .failureUrl(identity.webBaseUrl() + "/ingresar?error"))
                 .logout(logout -> logout
                         .deleteCookies("KOINONIA_SESSION")
-                        .logoutSuccessHandler(new ProviderLogoutHandler(identity, webClientId)))
+                        .logoutSuccessHandler(new ProviderLogoutHandler(identity, provider)))
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
                 .headers(headers -> headers
@@ -116,6 +114,13 @@ public class SecurityConfig {
                                         ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
                                         : "default-src 'none'; frame-ancestors 'none'")))
                 .build();
+    }
+
+    @Bean
+    ProviderLogout providerLogout(IdentityProperties identity,
+                                  @Value("${spring.security.oauth2.client.registration.koinonia.client-id}")
+                                  String webClientId) {
+        return new ProviderLogout(identity, webClientId);
     }
 
     /** Lazy: the provider is contacted with the first token, not at startup. */

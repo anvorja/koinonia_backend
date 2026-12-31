@@ -104,8 +104,9 @@ class ApiIntegrationTest extends IntegrationTest {
         assertThat(mvc.post().uri("/bff/password").with(csrf())).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(mvc.post().uri("/bff/password").with(bearer(MEMBER))).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(mvc.post().uri("/bff/password").with(oidcLogin())).hasStatus(HttpStatus.FORBIDDEN);
-        assertThat(mvc.post().uri("/bff/password").with(oidcLogin()).with(oauth2Client("koinonia")).with(csrf()))
-                .hasStatus(HttpStatus.NO_CONTENT);
+        // The browser goes through the provider first, or it would let them in again without the password.
+        assertThat(mvc.post().uri("/bff/password").with(oidcLogin()).with(csrf())).hasStatusOk().bodyJson()
+                .extractingPath("$.address").asString().contains("logout", "client_id=web");
     }
 
     @Test
