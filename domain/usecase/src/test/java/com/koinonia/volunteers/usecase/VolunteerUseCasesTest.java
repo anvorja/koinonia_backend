@@ -89,6 +89,8 @@ class VolunteerUseCasesTest {
         final People people = mock(People.class);
         when(people.caller(anyString())).thenAnswer(call -> identity(call.getArgument(0)));
         when(people.isInCommunity(any())).thenAnswer(call -> !outside.contains(call.<UUID>getArgument(0)));
+        when(people.mayLook(anyString())).thenAnswer(call ->
+                !outside.contains(identity(call.getArgument(0)).id()));
         when(people.findAll(any())).thenAnswer(call -> ids.keySet().stream().map(this::identity)
                 .filter(each -> call.<Collection<UUID>>getArgument(0).contains(each.id())).toList());
         final Protection protection = mock(Protection.class);

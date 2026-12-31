@@ -35,7 +35,7 @@ public class WorkshopsUseCase {
 
     /** What the community may join, what this person teaches, and what they joined and was cancelled. */
     public List<Shown> list(String subject) {
-        final UUID caller = keep.community(subject);
+        final UUID caller = keep.reader(subject);
         final List<UUID> joined = workshops.findWorkshopsOf(caller);
         final List<Workshop> seen = Stream.of(
                         workshops.findCurrent(keep.now()).stream()

@@ -47,6 +47,15 @@ public class EnterServiceUseCase {
         return people.caller(subject).id();
     }
 
+    /** To look only: also who runs the platform. */
+    UUID reader(String subject) {
+        final UUID caller = caller(subject);
+        if (!people.mayLook(subject)) {
+            throw VolunteerException.onlyCommunity();
+        }
+        return caller;
+    }
+
     UUID requireCommunity(String subject) {
         final UUID caller = caller(subject);
         if (!people.isInCommunity(caller)) {

@@ -49,7 +49,7 @@ public class JoinGroupsUseCase {
 
     /** Never says where they meet, nor who hosts. */
     public Board board(String subject) {
-        final UUID caller = enter.requireCommunity(subject);
+        final UUID caller = enter.reader(subject);
         final List<Group> official = groups.findOfficial();
         final Map<UUID, GroupLeaders.Led> open = leaders.find(official.stream().map(Group::id).toList());
         final Map<UUID, Integer> taken = members.count(open.keySet());

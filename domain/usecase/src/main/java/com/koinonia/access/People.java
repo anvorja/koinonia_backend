@@ -19,6 +19,14 @@ public interface People {
     /** Active and verified, so they belong to the community. */
     boolean isInCommunity(UUID accountId);
 
+    /**
+     * Whether they may look at what the community sees: those who belong, and who runs the platform, who has to see it
+     * to correct it. Looking is not taking part.
+     */
+    default boolean mayLook(String subject) {
+        return isInCommunity(caller(subject).id());
+    }
+
     /** Of these people, those who belong. */
     default Set<UUID> inCommunity(Collection<UUID> accountIds) {
         return accountIds.stream().filter(this::isInCommunity).collect(Collectors.toSet());

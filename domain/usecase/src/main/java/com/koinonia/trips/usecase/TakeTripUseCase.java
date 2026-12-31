@@ -53,7 +53,7 @@ public class TakeTripUseCase {
 
     /** Those that still leave, and those of the reader until they are forgotten. */
     public Board board(String subject) {
-        final UUID caller = enter.requireCommunity(subject);
+        final UUID caller = enter.reader(subject);
         final Instant now = clock.instant();
         final Map<UUID, Seat> own = seats.findByAccount(caller).stream()
                 .collect(Collectors.toMap(Seat::tripId, Function.identity()));

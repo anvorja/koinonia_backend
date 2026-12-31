@@ -13,7 +13,7 @@ public class StartLearningUseCase {
     }
 
     public Start start(String subject) {
-        final UUID caller = keep.community(subject);
+        final UUID caller = keep.reader(subject);
         return new Start(keep.need(caller).orElse(null), keep.isOfficer(subject), keep.mayTeachMinors(caller),
                 keep.wards(caller));
     }

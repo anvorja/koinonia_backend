@@ -109,6 +109,7 @@ abstract class SharingFixture {
         final People people = fake(People.class, (method, given) -> switch (method) {
             case "caller" -> identity(id((String) given[0]));
             case "isInCommunity" -> !strangers.contains(given[0]);
+            case "mayLook" -> !strangers.contains(id((String) given[0]));
             default -> ((Collection<?>) given[0]).stream().map(each -> identity((UUID) each)).toList();
         });
         final Set<String> pastors = Set.of(PASTOR, "otherpastor");

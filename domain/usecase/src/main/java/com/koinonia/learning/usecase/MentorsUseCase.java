@@ -37,7 +37,7 @@ public class MentorsUseCase {
     }
 
     public List<Offered> list(String subject) {
-        final UUID caller = keep.community(subject);
+        final UUID caller = keep.reader(subject);
         final List<Mentor> seen = mentors.findAll().stream().filter(each -> each.isPublished()
                 && !each.accountId().equals(caller) && keep.mayMeet(caller, each.accountId())).toList();
         final Map<UUID, Identity> names = keep.names(seen.stream().map(Mentor::accountId).toList());
@@ -46,11 +46,11 @@ public class MentorsUseCase {
     }
 
     public Optional<Mentor> own(String subject) {
-        return mentors.find(keep.community(subject));
+        return mentors.find(keep.reader(subject));
     }
 
     public List<Own> mentorings(String subject) {
-        final UUID caller = keep.community(subject);
+        final UUID caller = keep.reader(subject);
         final List<Mentoring> all = mentors.findMentoringsOf(caller).stream()
                 .filter(each -> !keep.areApart(each.mentorId(), each.accountId())).toList();
         final Map<UUID, Identity> names = keep.names(all.stream().map(each -> each.other(caller)).toList());

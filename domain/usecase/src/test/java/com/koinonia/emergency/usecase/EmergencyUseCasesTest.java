@@ -79,6 +79,7 @@ class EmergencyUseCasesTest {
         final People people = fake(People.class, (method, given) -> switch (method) {
             case "caller" -> identity(id((String) given[0]));
             case "findAll" -> ((Collection<?>) given[0]).stream().map(each -> identity((UUID) each)).toList();
+            case "mayLook" -> community.contains(id((String) given[0]));
             default -> community.contains(given[0]);
         });
         final List<Pastor> pastors = List.of(new Pastor(id("pastor"), true), new Pastor(id("super"), false));
