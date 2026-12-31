@@ -61,6 +61,22 @@ class LearningOfficeController {
         review.stopMentoring(principal.getName(), id);
     }
 
+    @PostMapping("/workshops/{id}/removal")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeWorkshop(Principal principal, @PathVariable UUID id, @RequestBody RemovalBody body) {
+        review.removeWorkshop(principal.getName(), id, body.reason());
+    }
+
+    @PostMapping("/mentors/{accountId}/removal")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeMentor(Principal principal, @PathVariable UUID accountId, @RequestBody RemovalBody body) {
+        review.removeMentor(principal.getName(), accountId, body.reason());
+    }
+
+    /** @param reason who proposed it reads it */
+    record RemovalBody(String reason) {
+    }
+
     /** @param reason only when it is not published */
     record DecisionBody(boolean publish, String reason, int version) {
     }

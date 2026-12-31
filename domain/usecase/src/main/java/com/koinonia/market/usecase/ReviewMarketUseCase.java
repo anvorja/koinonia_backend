@@ -1,6 +1,7 @@
 package com.koinonia.market.usecase;
 
 import com.koinonia.access.Identity;
+import com.koinonia.access.Supervision;
 import com.koinonia.market.model.Ad;
 import com.koinonia.market.model.MarketEvent;
 import com.koinonia.market.model.MarketException;
@@ -16,14 +17,16 @@ import java.util.stream.Stream;
 /** The office reads each ad before the community does, and may take it back. It never reads the applications. */
 public class ReviewMarketUseCase {
     private final KeepMarketUseCase keep;
+    private final Supervision supervision;
     private final AdsUseCase publishing;
     private final AdRepository ads;
     private final ApplicationRepository applications;
     private final UnitOfWork unitOfWork;
 
-    public ReviewMarketUseCase(KeepMarketUseCase keep, AdsUseCase publishing, AdRepository ads,
-                               ApplicationRepository applications, UnitOfWork unitOfWork) {
+    public ReviewMarketUseCase(KeepMarketUseCase keep, Supervision supervision, AdsUseCase publishing,
+                               AdRepository ads, ApplicationRepository applications, UnitOfWork unitOfWork) {
         this.keep = keep;
+        this.supervision = supervision;
         this.publishing = publishing;
         this.ads = ads;
         this.applications = applications;
@@ -54,6 +57,18 @@ public class ReviewMarketUseCase {
                 decided(current.reject(reason, version), MarketEvent.Kind.REJECTED, officer);
             }
             keep.tell(NoticeKind.MARKET_ANSWERED, List.of(current.ownerId()), officer);
+            return current;
+        });
+    }
+
+    /** Who runs the platform takes back what the community already sees. They neither publish nor see who applied. */
+    public void remove(String subject, UUID id, String reason) {
+        supervision.check(subject);
+        final UUID by = keep.caller(subject);
+        unitOfWork.run(() -> {
+            final Ad current = ads.findForChange(id).orElseThrow(MarketException::notFound);
+            publishing.closed(current.withdraw(reason, current.version(), keep.now()), MarketEvent.Kind.WITHDRAWN, by);
+            keep.tell(NoticeKind.MARKET_ANSWERED, List.of(current.ownerId()), by);
             return current;
         });
     }

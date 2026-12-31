@@ -1,6 +1,7 @@
 package com.koinonia.learning.usecase;
 
 import com.koinonia.access.Identity;
+import com.koinonia.access.Supervision;
 import com.koinonia.learning.model.LearningEvent;
 import com.koinonia.learning.model.LearningException;
 import com.koinonia.learning.model.Mentor;
@@ -21,15 +22,18 @@ import java.util.stream.Stream;
 /** The office reads what people propose before the community does, and may stop it at any moment. */
 public class ReviewLearningUseCase {
     private final KeepLearningUseCase keep;
+    private final Supervision supervision;
     private final WorkshopsUseCase joining;
     private final MentorsUseCase guiding;
     private final WorkshopRepository workshops;
     private final MentorRepository mentors;
     private final UnitOfWork unitOfWork;
 
-    public ReviewLearningUseCase(KeepLearningUseCase keep, WorkshopsUseCase joining, MentorsUseCase guiding,
-                                 WorkshopRepository workshops, MentorRepository mentors, UnitOfWork unitOfWork) {
+    public ReviewLearningUseCase(KeepLearningUseCase keep, Supervision supervision, WorkshopsUseCase joining,
+                                 MentorsUseCase guiding, WorkshopRepository workshops, MentorRepository mentors,
+                                 UnitOfWork unitOfWork) {
         this.keep = keep;
+        this.supervision = supervision;
         this.joining = joining;
         this.guiding = guiding;
         this.workshops = workshops;
@@ -91,6 +95,34 @@ public class ReviewLearningUseCase {
             }
             keep.log(accountId, publish ? LearningEvent.Kind.PUBLISHED : LearningEvent.Kind.REJECTED, officer);
             keep.tell(NoticeKind.LEARNING_ANSWERED, List.of(accountId), officer);
+            return current;
+        });
+    }
+
+    /** Who runs the platform takes back what the community already sees. They do not see who signed up. */
+    public void removeWorkshop(String subject, UUID id, String reason) {
+        supervision.check(subject);
+        final UUID by = keep.caller(subject);
+        unitOfWork.run(() -> {
+            final Workshop current = workshops.findForChange(id).filter(each -> each.status() == Review.PUBLISHED)
+                    .orElseThrow(LearningException::notFound);
+            joining.cancelled(current.cancel(reason, current.version(), keep.now()), by);
+            keep.tell(NoticeKind.LEARNING_ANSWERED, List.of(current.hostId()), by);
+            return current;
+        });
+    }
+
+    /** The mentorings that already started go on: the office stops them one by one. */
+    public void removeMentor(String subject, UUID accountId, String reason) {
+        supervision.check(subject);
+        final UUID by = keep.caller(subject);
+        unitOfWork.run(() -> {
+            final Mentor current = mentors.findForChange(accountId).filter(Mentor::isPublished)
+                    .orElseThrow(LearningException::notFound);
+            KeepLearningUseCase.require(mentors.save(current.reject(reason, current.version())));
+            guiding.closeWaiting(accountId, by);
+            keep.log(accountId, LearningEvent.Kind.REJECTED, by);
+            keep.tell(NoticeKind.LEARNING_ANSWERED, List.of(accountId), by);
             return current;
         });
     }
