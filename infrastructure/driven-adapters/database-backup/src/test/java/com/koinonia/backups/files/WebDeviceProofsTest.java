@@ -7,15 +7,19 @@ import com.koinonia.backups.model.BackupException;
 import com.koinonia.backups.model.DeviceAnswer;
 import com.koinonia.backups.model.DeviceKey;
 import java.io.ByteArrayOutputStream;
+import java.math.BigInteger;
 import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
+import java.security.PublicKey;
 import java.security.Signature;
 import java.security.spec.ECGenParameterSpec;
+import java.security.spec.RSAPublicKeySpec;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.UUID;
@@ -54,11 +58,11 @@ class WebDeviceProofsTest {
 
     @Test
     void onlyStrongKeysOfTheExpectedKind() throws GeneralSecurityException {
-        final KeyPairGenerator small = KeyPairGenerator.getInstance("RSA");
-        small.initialize(1024);
+        final PublicKey small = KeyFactory.getInstance("RSA").generatePublic(new RSAPublicKeySpec(
+                BigInteger.TWO.pow(1023).add(BigInteger.ONE), BigInteger.valueOf(65_537)));
         final DeviceAnswer answer = created(WITH_KEY, HANDLE, 3);
         for (final DeviceKey.PublicKeyData weak : new DeviceKey.PublicKeyData[] {
-            data(small.generateKeyPair(), -257), data(curve("secp384r1"), -7), data(curve("secp256r1"), -257),
+            new DeviceKey.PublicKeyData(small.getEncoded(), -257), data(curve("secp384r1"), -7), data(curve("secp256r1"), -257),
             data(curve("secp256r1"), -8), new DeviceKey.PublicKeyData(new byte[] {1}, -7)}) {
             refuses(() -> proofs.checkNew(CHALLENGE, answer, weak));
         }
