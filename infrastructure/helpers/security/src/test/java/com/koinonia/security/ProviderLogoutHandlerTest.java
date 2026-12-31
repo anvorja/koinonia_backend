@@ -46,7 +46,7 @@ class ProviderLogoutHandlerTest {
         final IdentityProperties identity = new IdentityProperties(provider, "https://id.test", List.of("mobile"),
                 "https://app.test", "https://id.test/logout");
         final MockHttpServletResponse response = new MockHttpServletResponse();
-        new ProviderLogoutHandler(identity, "web")
+        new ProviderLogoutHandler(identity, new ProviderLogout(identity, "web"))
                 .onLogoutSuccess(new MockHttpServletRequest(), response, authentication);
         return response.getRedirectedUrl();
     }

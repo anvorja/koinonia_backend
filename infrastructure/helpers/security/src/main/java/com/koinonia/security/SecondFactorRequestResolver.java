@@ -45,10 +45,10 @@ class SecondFactorRequestResolver implements OAuth2AuthorizationRequestResolver 
         final Map<String, Object> extra = new HashMap<>();
         if (provider == Provider.COGNITO) {
             extra.put("lang", "es");
-        }
-        if (secondFactor) {
-            extra.put(provider == Provider.COGNITO ? "prompt" : "acr_values",
-                    provider == Provider.COGNITO ? "login" : SecondFactor.KEYCLOAK_LEVEL);
+            // Cognito remembers for an hour who was in this browser, also after closing every session of theirs.
+            extra.put("prompt", "login");
+        } else if (secondFactor) {
+            extra.put("acr_values", SecondFactor.KEYCLOAK_LEVEL);
         }
         final OAuth2AuthorizationRequest.Builder changed = OAuth2AuthorizationRequest.from(authorization);
         if (request.getParameterMap().containsKey("password")) {

@@ -20,7 +20,8 @@ class PasswordPageTest {
     void cognitoHasAPageAndComingBackIsStillASafeSignIn() {
         assertThat(address(Provider.COGNITO, "password")).startsWith("https://id.test/forgotPassword?")
                 .contains("client_id=web", "state=", "nonce=", "redirect_uri=https://app.test/back", "lang=es");
-        assertThat(address(Provider.COGNITO, "other")).startsWith("https://id.test/oauth2/authorize?");
+        assertThat(address(Provider.COGNITO, "other")).startsWith("https://id.test/oauth2/authorize?")
+                .contains("prompt=login");
     }
 
     @Test
