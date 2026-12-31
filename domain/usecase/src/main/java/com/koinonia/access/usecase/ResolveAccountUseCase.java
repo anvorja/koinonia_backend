@@ -6,7 +6,6 @@ import com.koinonia.access.model.AccountStatus;
 import com.koinonia.access.model.StatusChange;
 import com.koinonia.access.model.gateways.AccountRepository;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 /** Returns the caller's own account and registers them as a visitor the first time they sign in. */
@@ -22,12 +21,19 @@ public class ResolveAccountUseCase {
                 .orElseGet(() -> accounts.createIfAbsent(Account.visitor(UUID.randomUUID(), subject)));
         if (account.status() != AccountStatus.ACTIVE) {
             // Who waits for a day is told which one. The reason stays with the church.
-            accounts.findStops(List.of(account.id())).stream().map(StatusChange::until)
-                    .filter(Objects::nonNull).findFirst().ifPresent(end -> {
-                        throw account.status() == AccountStatus.CLOSED ? AccountNotActiveException.closed(end)
-                                : AccountNotActiveException.until(end);
+            accounts.findStops(List.of(account.id())).stream().filter(stop -> stop.until() != null).findFirst()
+                    .ifPresent(stop -> {
+                        throw stopped(stop);
                     });
         }
         return account.requireActive();
+    }
+
+    private static AccountNotActiveException stopped(StatusChange stop) {
+        if (stop.current() != AccountStatus.CLOSED) {
+            return AccountNotActiveException.until(stop.until());
+        }
+        return stop.own() ? AccountNotActiveException.closedByOwner(stop.until())
+                : AccountNotActiveException.closed(stop.until());
     }
 }

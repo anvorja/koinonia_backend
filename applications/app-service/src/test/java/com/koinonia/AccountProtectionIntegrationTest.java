@@ -61,6 +61,25 @@ class AccountProtectionIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void aPersonClosesTheirOwnAccountAndRecoversIt() {
+        assertThat(closeOwn(CARE, "no")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(closeOwn(SUPER_ADMIN, "BORRAR")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(mvc.post().uri("/api/v1/me/closure").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(closeOwn(CARE, "BORRAR")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(mvc.get().uri("/api/v1/me").with(bearer(CARE))).hasStatus(HttpStatus.FORBIDDEN).bodyJson()
+                .extractingPath("$.code").isEqualTo("ACCOUNT_CLOSED_BY_OWNER");
+        assertThat(mvc.delete().uri("/api/v1/me/closure").with(bearer(CARE))).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(mvc.get().uri("/api/v1/me").with(bearer(CARE))).hasStatusOk();
+        assertThat(mvc.delete().uri("/api/v1/me/closure").with(bearer(CARE))).hasStatus(HttpStatus.CONFLICT);
+    }
+
+    private MvcTestResult closeOwn(String subject, String word) {
+        return mvc.post().uri("/api/v1/me/closure").with(bearer(subject)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"word\":\"" + word + "\"}").exchange();
+    }
+
+    @Test
     void aSuspendedAccountStopsAtOnceAndTheReasonStaysPrivate() {
         assertThat(suspend(SECRETARY, "{\"reason\":\"x\"}")).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(suspend(SUPER_ADMIN, "{\"reason\":\" \"}")).hasStatus(HttpStatus.BAD_REQUEST);

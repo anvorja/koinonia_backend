@@ -18,6 +18,8 @@ public record StatusChange(UUID accountId, AccountStatus previous, AccountStatus
     public static final int REASON_MAX = 300;
     /** Time to undo a closure, before the data is erased for ever. */
     public static final int DAYS_TO_REGRET = 30;
+    public static final String OWN_WORD = "BORRAR";
+    private static final String OWN_REASON = "La persona pidió borrar su cuenta.";
     private static final ZoneId CHURCH = ZoneId.of("America/Bogota");
     private static final Duration LONGEST = Duration.ofDays(366);
 
@@ -40,10 +42,27 @@ public record StatusChange(UUID accountId, AccountStatus previous, AccountStatus
         if (account.status() == AccountStatus.CLOSED) {
             throw RoleChangeException.statusUnchanged();
         }
-        // Whole days: the last one is included.
-        final Instant end = when.atZone(CHURCH).toLocalDate().plusDays(DAYS_TO_REGRET + 1L).atStartOfDay(CHURCH)
-                .toInstant();
-        return new StatusChange(account.id(), account.status(), AccountStatus.CLOSED, clean, end, changedBy, when);
+        return new StatusChange(account.id(), account.status(), AccountStatus.CLOSED, clean, regret(when), changedBy,
+                when);
+    }
+
+    /** @param word that they had to write, because it cannot be undone after a while */
+    public static StatusChange ownClosure(Account account, String word, Instant when) {
+        if (word == null || !OWN_WORD.equalsIgnoreCase(word.strip())) {
+            throw RoleChangeException.wrongWord();
+        }
+        return new StatusChange(account.id(), account.status(), AccountStatus.CLOSED, OWN_REASON, regret(when),
+                account.id(), when);
+    }
+
+    /** Whole days: the last one is included. */
+    private static Instant regret(Instant when) {
+        return when.atZone(CHURCH).toLocalDate().plusDays(DAYS_TO_REGRET + 1L).atStartOfDay(CHURCH).toInstant();
+    }
+
+    /** The person stopped their own account. */
+    public boolean own() {
+        return accountId.equals(changedBy);
     }
 
     public static StatusChange reopening(UUID accountId, UUID changedBy, Instant when) {
