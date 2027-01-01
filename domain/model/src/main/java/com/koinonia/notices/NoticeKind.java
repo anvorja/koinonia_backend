@@ -16,6 +16,8 @@ public enum NoticeKind {
     BACKUP_MADE("Se hizo un respaldo", "Se descargó una copia cifrada de todos los datos de Koinonía."),
     BACKUP_DEVICE_ADDED("Equipo nuevo para respaldos",
             "Se agregó un equipo para sacar copias de los datos. Si nadie lo esperaba, avisa."),
+    BACKUP_REFUSED("Intentos de sacar una copia",
+            "Varias veces no se pudo comprobar quién pedía una copia de los datos. Si nadie lo intentaba, avisa."),
     ERASURE_WAITING("Datos por borrar",
             "Hay datos que ya cumplieron su plazo. Revísalos en la web y decide."),
     VERIFICATION_WAITING("Verificación por responder", "Una persona espera que la oficina la verifique."),
@@ -94,7 +96,7 @@ public enum NoticeKind {
     public Optional<NoticeTopic> topic() {
         return Optional.ofNullable(switch (this) {
             case ACCOUNT_VERIFIED, ACCOUNT_ANSWERED, AUTHENTICATOR_REMOVED, ERASURE_WAITING,
-                 BACKUP_MADE, BACKUP_DEVICE_ADDED,
+                 BACKUP_MADE, BACKUP_DEVICE_ADDED, BACKUP_REFUSED,
                  DATA_CHANGED, DATA_ANSWERED, URGENT_REPORT,
                  VISIT_ASSIGNED, EVENT_CHANGED, TRIP_CHANGED, CARE_VISIT, CARE_CHANGED, CARE_INCIDENT, EMERGENCY,
                  EMERGENCY_HELP, EMERGENCY_TASK, EMERGENCY_CHANGED, WORKSHOP_CHANGED,

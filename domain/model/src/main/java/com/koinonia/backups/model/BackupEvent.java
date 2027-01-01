@@ -18,6 +18,8 @@ public record BackupEvent(UUID id, UUID copyId, Kind kind, UUID madeBy, Instant 
         DEVICE_REMOVED,
         /** A device answered wrong: someone may be trying. */
         REFUSED,
+        /** A computer waits for the app. */
+        REQUESTED,
         PERMITTED,
         COPY_MADE,
         COPY_DELIVERED

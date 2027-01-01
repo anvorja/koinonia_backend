@@ -9,6 +9,7 @@ import com.koinonia.access.Supervision;
 import com.koinonia.backups.model.BackupEvent;
 import com.koinonia.backups.model.BackupEvent.Kind;
 import com.koinonia.backups.model.BackupException;
+import com.koinonia.backups.model.CopyRequest;
 import com.koinonia.backups.model.DeviceAnswer;
 import com.koinonia.backups.model.DeviceKey;
 import com.koinonia.backups.model.MadeCopy;
@@ -18,6 +19,7 @@ import com.koinonia.backups.model.Purpose;
 import com.koinonia.backups.model.gateways.BackupRepository;
 import com.koinonia.backups.model.gateways.CopyMaker;
 import com.koinonia.backups.model.gateways.DeviceProofs;
+import com.koinonia.backups.model.gateways.RequestOrigin;
 import com.koinonia.shared.DomainException;
 import com.koinonia.shared.UnitOfWork;
 import java.time.Clock;
@@ -55,9 +57,20 @@ class KeepBackupsUseCaseTest {
     private final List<String> told = new ArrayList<>();
     private Instant now = Instant.parse("2027-01-04T12:00:00Z");
     private Instant code = now;
+    private String window = "mine";
     private final KeepBackupsUseCase keep = new KeepBackupsUseCase(supervision, people,
             () -> Optional.ofNullable(code),
-            () -> new Origin("10.0.0.1", "Firefox/146.0"), stored, outside::add, proofs, maker,
+            new RequestOrigin() {
+                @Override
+                public Origin current() {
+                    return new Origin("10.0.0.1", "Firefox/146.0");
+                }
+
+                @Override
+                public Optional<String> window() {
+                    return Optional.ofNullable(window);
+                }
+            }, stored, outside::add, proofs, maker,
             (kind, who) -> who.forEach(each -> told.add(kind + (each.equals(WHO) ? " boss" : " admin"))),
             new UnitOfWork() {
                 @Override
@@ -143,7 +156,7 @@ class KeepBackupsUseCaseTest {
         keep.addDevice(BOSS, "PC", true, ANSWER, KEY);
         fails("DEVICE_NOT_PROVED", () -> keep.addDevice(BOSS, "PC", true, ANSWER, KEY));
         keep.askDevice(BOSS);
-        fails("DEVICE_NOT_PROVED", () -> keep.addDevice(BOSS, "Otro", true, ANSWER, KEY));
+        fails("DEVICE_NOT_PROVED", () -> keep.addDevice(BOSS, "PC", true, ANSWER, KEY));
         final DeviceKey only = stored.devices.getFirst();
         for (int each = 1; each < 5; each++) {
             stored.devices.add(only);
@@ -188,8 +201,74 @@ class KeepBackupsUseCaseTest {
     }
 
     @Test
+    void theAppApprovesOnlyWhatTheComputerInFrontOfThemAsked() {
+        addDevice();
+        final CopyRequest asked = keep.request(BOSS);
+        assertThat(asked.number()).matches("[0-9]{4}");
+        assertThat(keep.read(BOSS).request()).isEqualTo(asked);
+        window = "thief";
+        assertThat(keep.read(BOSS).request()).isNull();
+        window = null;
+        assertThat(keep.waiting(BOSS)).contains(asked);
+        fails("REQUEST_ENDED", () -> keep.approve(BOSS, UUID.randomUUID(), asked.number(), HANDLE, ANSWER, SIGNATURE));
+        keep.askApproval(BOSS);
+        keep.approve(BOSS, asked.id(), " " + asked.number(), HANDLE, ANSWER, SIGNATURE);
+        assertThat(keep.waiting(BOSS)).isEmpty();
+        // Neither the app nor another window of the same account gets the copy.
+        fails("ONLY_IN_THE_WEB", () -> keep.make(BOSS, "x"));
+        window = "thief";
+        assertThat(keep.read(BOSS).permitUntil()).isNull();
+        fails("COPY_NOT_PERMITTED", () -> keep.make(BOSS, "x"));
+        window = "mine";
+        assertThat(keep.read(BOSS).permitUntil()).isNotNull();
+        assertThat(keep.make(BOSS, "x").copy().device()).isEqualTo("PC de la oficina");
+    }
+
+    @Test
+    void whoGuessesTheNumberIsStoppedAndToldOn() {
+        addDevice();
+        told.clear();
+        final UUID asked = keep.request(BOSS).id();
+        for (int time = 0; time < 3; time++) {
+            keep.askApproval(BOSS);
+            fails("WRONG_NUMBER", () -> keep.approve(BOSS, asked, "no", HANDLE, ANSWER, SIGNATURE));
+        }
+        fails("REQUEST_ENDED", () -> keep.approve(BOSS, asked, "no", HANDLE, ANSWER, SIGNATURE));
+        assertThat(told).containsExactly("BACKUP_REFUSED boss", "BACKUP_REFUSED admin");
+        for (int time = 0; time < 2; time++) {
+            fails("DEVICE_NOT_PROVED", () -> keep.permit(BOSS, HANDLE, ANSWER, SIGNATURE));
+        }
+        fails("BACKUP_LOCKED", () -> keep.askPermit(BOSS));
+        fails("BACKUP_LOCKED", () -> keep.request(BOSS));
+        fails("BACKUP_LOCKED", () -> keep.permit(BOSS, HANDLE, ANSWER, SIGNATURE));
+        now = now.plus(Duration.ofHours(2));
+        code = now;
+        assertThat(keep.request(BOSS)).isNotNull();
+        keep.cancel(BOSS);
+        assertThat(keep.waiting(BOSS)).isEmpty();
+    }
+
+    @Test
+    void aNewDeviceWaitsUnlessAnotherOneVouchesForIt() {
+        addDevice();
+        keep.removeDevice(BOSS, stored.devices.getFirst().id());
+        keep.askDevice(BOSS);
+        keep.addDevice(BOSS, "Ajeno", true, ANSWER, KEY);
+        keep.askPermit(BOSS);
+        fails("DEVICE_WAITING", () -> keep.permit(BOSS, HANDLE, ANSWER, SIGNATURE));
+        now = now.plus(Duration.ofHours(24));
+        code = now;
+        permit();
+        keep.askDevice(BOSS);
+        keep.addDevice(BOSS, "Celular", true, ANSWER, KEY);
+        assertThat(stored.devices.getLast().usableFrom()).isEqualTo(now);
+    }
+
+    @Test
     void nobodyElseComesNear() {
-        final List<Runnable> all = List.of(() -> keep.read("pastor"),
+        final List<Runnable> all = List.of(() -> keep.read("pastor"), () -> keep.request("pastor"),
+                () -> keep.waiting("pastor"), () -> keep.askApproval("pastor"), () -> keep.cancel("pastor"),
+                () -> keep.approve("pastor", WHO, "1", HANDLE, ANSWER, SIGNATURE),
                 () -> keep.history("pastor"), () -> keep.askDevice("pastor"),
                 () -> keep.addDevice("pastor", "PC", true, ANSWER, KEY), () -> keep.askPermit("pastor"),
                 () -> keep.permit("pastor", HANDLE, ANSWER, SIGNATURE), () -> keep.forbid("pastor"),
@@ -218,6 +297,7 @@ class KeepBackupsUseCaseTest {
         private final Map<Purpose, byte[]> challenges = new EnumMap<>(Purpose.class);
         private final Map<UUID, Permission> permits = new HashMap<>();
         private final List<BackupEvent> events = new ArrayList<>();
+        private CopyRequest request;
         private boolean broken;
         private boolean late;
 
@@ -228,13 +308,13 @@ class KeepBackupsUseCaseTest {
 
         @Override
         public boolean addDevice(DeviceKey device) {
-            return devices.isEmpty() && devices.add(device);
+            return devices.stream().noneMatch(each -> each.name().equals(device.name())) && devices.add(device);
         }
 
         @Override
         public boolean used(DeviceKey device, long uses, Instant at) {
             devices.replaceAll(each -> new DeviceKey(each.id(), each.accountId(), each.name(), each.handle(),
-                    each.key(), uses, each.createdAt(), at));
+                    each.key(), uses, each.createdAt(), each.usableFrom(), at));
             return !late;
         }
 
@@ -264,8 +344,49 @@ class KeepBackupsUseCaseTest {
         }
 
         @Override
-        public Optional<Permission> takePermit(UUID accountId, Instant now) {
-            return Optional.ofNullable(permits.remove(accountId)).filter(each -> now.isBefore(each.until()));
+        public Optional<Permission> takePermit(UUID accountId, String window, Instant now) {
+            final Optional<Permission> found = findPermit(accountId, now).filter(each -> each.window().equals(window));
+            found.ifPresent(each -> permits.remove(accountId));
+            return found;
+        }
+
+        @Override
+        public void forbid(UUID accountId) {
+            permits.remove(accountId);
+        }
+
+        @Override
+        public void ask(CopyRequest asked) {
+            request = asked;
+        }
+
+        @Override
+        public Optional<CopyRequest> findRequest(UUID accountId, Instant now) {
+            return Optional.ofNullable(request).filter(each -> now.isBefore(each.until()));
+        }
+
+        @Override
+        public void wrongNumber(UUID id) {
+            request = new CopyRequest(id, request.accountId(), request.number(), request.window(), request.origin(),
+                    request.askedAt(), request.until(), request.wrong() + 1);
+        }
+
+        @Override
+        public boolean endRequest(UUID id) {
+            final boolean here = request != null;
+            request = null;
+            return here;
+        }
+
+        @Override
+        public boolean hadDevices(UUID accountId) {
+            return events.stream().anyMatch(each -> each.kind() == Kind.DEVICE_ADDED);
+        }
+
+        @Override
+        public int countRefused(UUID accountId, Instant since) {
+            return (int) events.stream().filter(each -> each.kind() == Kind.REFUSED && each.at().isAfter(since))
+                    .count();
         }
 
         @Override

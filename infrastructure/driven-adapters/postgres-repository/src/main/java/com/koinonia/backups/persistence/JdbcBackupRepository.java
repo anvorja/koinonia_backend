@@ -2,6 +2,7 @@ package com.koinonia.backups.persistence;
 
 import com.koinonia.backups.model.BackupEvent;
 import com.koinonia.backups.model.BackupEvent.CopyFile;
+import com.koinonia.backups.model.CopyRequest;
 import com.koinonia.backups.model.DeviceKey;
 import com.koinonia.backups.model.Origin;
 import com.koinonia.backups.model.Permission;
@@ -27,6 +28,7 @@ class JdbcBackupRepository implements BackupRepository {
     private static final String UNTIL = "until";
     private static final String NOW = "now";
     private static final String DEVICE = "device";
+    private static final String BROWSER = "browser";
 
     private final JdbcClient jdbc;
 
@@ -41,18 +43,20 @@ class JdbcBackupRepository implements BackupRepository {
                 .query((row, index) -> new DeviceKey(row.getObject("id", UUID.class), accountId,
                         row.getString("name"), row.getBytes("handle"),
                         new DeviceKey.PublicKeyData(row.getBytes("public_key"), row.getInt("algorithm")),
-                        row.getLong("uses"), instant(row, "created_at"), instant(row, "last_used_at"))).list();
+                        row.getLong("uses"), instant(row, "created_at"),
+                        instant(row, "usable_from"), instant(row, "last_used_at"))).list();
     }
 
     @Override
     public boolean addDevice(DeviceKey device) {
         return jdbc.sql("""
-                INSERT INTO backups.device (id, account_id, name, handle, public_key, algorithm, uses, created_at)
-                VALUES (:id, :account, :name, :handle, :key, :algorithm, :uses, :at) ON CONFLICT DO NOTHING""")
+                INSERT INTO backups.device (id, account_id, name, handle, public_key, algorithm, uses, created_at,
+                    usable_from)
+                VALUES (:id, :account, :name, :handle, :key, :algorithm, :uses, :at, :from) ON CONFLICT DO NOTHING""")
                 .param("id", device.id()).param(ACCOUNT, device.accountId()).param("name", device.name())
                 .param("handle", device.handle()).param("key", device.key().encoded())
                 .param("algorithm", device.key().algorithm()).param("uses", device.uses())
-                .param("at", utc(device.createdAt())).update() == 1;
+                .param("at", utc(device.createdAt())).param("from", utc(device.usableFrom())).update() == 1;
     }
 
     @Override
@@ -91,24 +95,81 @@ class JdbcBackupRepository implements BackupRepository {
     @Override
     public void permit(UUID accountId, Permission permission) {
         jdbc.sql("""
-                INSERT INTO backups.permit (account_id, until, device) VALUES (:account, :until, :device)
-                ON CONFLICT (account_id) DO UPDATE SET until = excluded.until, device = excluded.device""")
+                INSERT INTO backups.permit (account_id, until, device, browser)
+                VALUES (:account, :until, :device, :browser)
+                ON CONFLICT (account_id) DO UPDATE SET until = excluded.until, device = excluded.device,
+                    browser = excluded.browser""")
                 .param(ACCOUNT, accountId).param(UNTIL, utc(permission.until()))
-                .param(DEVICE, permission.device()).update();
+                .param(DEVICE, permission.device()).param(BROWSER, permission.window()).update();
     }
 
     @Override
     public Optional<Permission> findPermit(UUID accountId, Instant now) {
-        return jdbc.sql("SELECT until, device FROM backups.permit WHERE account_id = :account AND until > :now")
+        return jdbc.sql("SELECT * FROM backups.permit WHERE account_id = :account AND until > :now")
                 .param(ACCOUNT, accountId).param(NOW, utc(now)).query((row, index) -> permission(row)).optional();
     }
 
     @Override
-    public Optional<Permission> takePermit(UUID accountId, Instant now) {
+    public Optional<Permission> takePermit(UUID accountId, String window, Instant now) {
         return jdbc.sql("""
-                WITH taken AS (DELETE FROM backups.permit WHERE account_id = :account RETURNING until, device)
-                SELECT until, device FROM taken WHERE until > :now""")
-                .param(ACCOUNT, accountId).param(NOW, utc(now)).query((row, index) -> permission(row)).optional();
+                WITH taken AS (DELETE FROM backups.permit WHERE account_id = :account AND browser = :browser
+                    RETURNING *)
+                SELECT * FROM taken WHERE until > :now""")
+                .param(ACCOUNT, accountId).param(BROWSER, window).param(NOW, utc(now))
+                .query((row, index) -> permission(row)).optional();
+    }
+
+    @Override
+    public void forbid(UUID accountId) {
+        jdbc.sql("DELETE FROM backups.permit WHERE account_id = :account").param(ACCOUNT, accountId).update();
+    }
+
+    @Override
+    public void ask(CopyRequest request) {
+        jdbc.sql("DELETE FROM backups.request WHERE account_id = :account").param(ACCOUNT, request.accountId())
+                .update();
+        jdbc.sql("""
+                INSERT INTO backups.request (id, account_id, number, browser, address, agent, asked_at, until)
+                VALUES (:id, :account, :number, :browser, :address, :agent, :at, :until)""")
+                .param("id", request.id()).param(ACCOUNT, request.accountId()).param("number", request.number())
+                .param(BROWSER, request.window()).param("address", request.origin().address())
+                .param("agent", request.origin().agent()).param("at", utc(request.askedAt()))
+                .param(UNTIL, utc(request.until())).update();
+    }
+
+    @Override
+    public Optional<CopyRequest> findRequest(UUID accountId, Instant now) {
+        return jdbc.sql("SELECT * FROM backups.request WHERE account_id = :account AND until > :now")
+                .param(ACCOUNT, accountId).param(NOW, utc(now))
+                .query((row, index) -> new CopyRequest(row.getObject("id", UUID.class), accountId,
+                        row.getString("number"), row.getString(BROWSER),
+                        new Origin(row.getString("address"), row.getString("agent")), instant(row, "asked_at"),
+                        instant(row, UNTIL), row.getInt("wrong"))).optional();
+    }
+
+    @Override
+    public void wrongNumber(UUID id) {
+        jdbc.sql("UPDATE backups.request SET wrong = wrong + 1 WHERE id = :id").param("id", id).update();
+    }
+
+    @Override
+    public boolean endRequest(UUID id) {
+        return jdbc.sql("DELETE FROM backups.request WHERE id = :id").param("id", id).update() == 1;
+    }
+
+    @Override
+    public boolean hadDevices(UUID accountId) {
+        return jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM backups.event WHERE made_by = :account AND kind = 'DEVICE_ADDED')""")
+                .param(ACCOUNT, accountId).query(Boolean.class).single();
+    }
+
+    @Override
+    public int countRefused(UUID accountId, Instant since) {
+        return jdbc.sql("""
+                SELECT count(*) FROM backups.event
+                WHERE made_by = :account AND kind = 'REFUSED' AND made_at > :since""")
+                .param(ACCOUNT, accountId).param("since", utc(since)).query(Integer.class).single();
     }
 
     @Override
@@ -146,7 +207,7 @@ class JdbcBackupRepository implements BackupRepository {
     }
 
     private static Permission permission(ResultSet row) throws SQLException {
-        return new Permission(instant(row, UNTIL), row.getString(DEVICE));
+        return new Permission(instant(row, UNTIL), row.getString(DEVICE), row.getString(BROWSER));
     }
 
     private static OffsetDateTime utc(Instant when) {

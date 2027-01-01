@@ -14,3 +14,8 @@ dependencies {
     testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
     testImplementation "org.apache.poi:poi-ooxml:${poiVersion}"
 }
+
+tasks.named('test') {
+    // Every kind of context of the whole application stays open until the end.
+    maxHeapSize = '1g'
+}

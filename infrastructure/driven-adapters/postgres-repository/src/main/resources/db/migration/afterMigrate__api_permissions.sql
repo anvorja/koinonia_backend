@@ -68,5 +68,6 @@ GRANT SELECT ON retention.erasure TO koinonia_api;
 GRANT SELECT, INSERT, UPDATE ON retention.reminder TO koinonia_api;
 
 -- The evidence is written once.
-GRANT SELECT, INSERT, UPDATE, DELETE ON backups.device, backups.challenge, backups.permit TO koinonia_api;
+GRANT SELECT, INSERT, UPDATE, DELETE ON backups.device, backups.challenge, backups.permit,
+    backups.request TO koinonia_api;
 GRANT SELECT, INSERT ON backups.event TO koinonia_api;

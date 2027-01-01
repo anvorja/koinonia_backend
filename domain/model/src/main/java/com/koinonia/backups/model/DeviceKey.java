@@ -8,10 +8,11 @@ import java.util.UUID;
  * it: what is kept here is a public key, which only serves to check its answers.
  *
  * @param handle  how the device calls this key
+ * @param usableFrom a new one waits, so whoever did not add it has time to know
  * @param uses    count that the device sends; one that goes back is a copied key
  */
 public record DeviceKey(UUID id, UUID accountId, String name, byte[] handle, PublicKeyData key, long uses,
-                        Instant createdAt, Instant lastUsedAt) {
+                        Instant createdAt, Instant usableFrom, Instant lastUsedAt) {
     private static final int NAME_MAX = 40;
 
     public static String name(String text) {
