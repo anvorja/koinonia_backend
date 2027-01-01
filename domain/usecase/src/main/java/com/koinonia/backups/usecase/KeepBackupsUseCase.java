@@ -5,6 +5,7 @@ import com.koinonia.access.People;
 import com.koinonia.access.Supervision;
 import com.koinonia.backups.model.BackupEvent;
 import com.koinonia.backups.model.BackupException;
+import com.koinonia.backups.model.CopyRequest;
 import com.koinonia.backups.model.DeviceAnswer;
 import com.koinonia.backups.model.DeviceKey;
 import com.koinonia.backups.model.MadeCopy;
@@ -36,11 +37,19 @@ import java.util.stream.Stream;
  * Who runs the platform downloads a copy of all the data. It holds what they may not read in the pages, so it asks for
  * a recent code of their authenticator app and for the lock of a device they added, it leaves encrypted with a key that
  * this server cannot use to open it, and the administrators of the church are told each time. Nothing is restored here.
+ *
+ * <p>A permission belongs to the window of the browser that will download, so a stolen session gets nothing from what
+ * the person permits in theirs. It is given in that window, or in the app by writing the number that window shows.
  */
 public class KeepBackupsUseCase {
     private static final Duration WINDOW = Duration.ofMinutes(10);
     private static final Duration ANSWER = Duration.ofMinutes(5);
     private static final Duration EVERY = Duration.ofHours(24);
+    private static final Duration NEW_DEVICE = Duration.ofHours(24);
+    private static final Duration LOCK = Duration.ofHours(1);
+    private static final int REFUSED_TELLS = 3;
+    private static final int REFUSED_LOCKS = 5;
+    private static final int NUMBERS = 10_000;
     private static final int CHALLENGE_BYTES = 32;
     private static final int MAX_DEVICES = 5;
     private static final int SHOWN = 1000;
@@ -77,8 +86,12 @@ public class KeepBackupsUseCase {
     public State read(String subject) {
         final UUID caller = caller(subject);
         final Instant now = clock.instant();
+        final Optional<String> here = origin.window();
         return new State(maker.isReady(), codeUntil(now).orElse(null), backups.findDevices(caller),
-                backups.findPermit(caller, now).map(Permission::until).orElse(null), nextAt(now).orElse(null));
+                backups.findPermit(caller, now).filter(each -> here.filter(each.window()::equals).isPresent())
+                        .map(Permission::until).orElse(null),
+                backups.findRequest(caller, now).filter(each -> here.filter(each.window()::equals).isPresent())
+                        .orElse(null), nextAt(now).orElse(null));
     }
 
     /** Everything that was done with the copies, the last thing first. */
@@ -107,9 +120,13 @@ public class KeepBackupsUseCase {
             throw BackupException.invalidDevice();
         }
         final byte[] handle = proofs.checkNew(take(caller, Purpose.ADD_DEVICE), answer, key);
+        final Instant now = clock.instant();
+        // The first one, or one that another device is vouching for right now. Whoever only stole the password and the
+        // code waits, and the notice arrives before.
+        final boolean trusted = !backups.hadDevices(caller) || backups.findPermit(caller, now).isPresent();
         trail.keep(unitOfWork.run(() -> {
-            if (!backups.addDevice(new DeviceKey(UUID.randomUUID(), caller, clean, handle, key, 0, clock.instant(),
-                    null))) {
+            if (!backups.addDevice(new DeviceKey(UUID.randomUUID(), caller, clean, handle, key, 0, now,
+                    trusted ? now : now.plus(NEW_DEVICE), null))) {
                 throw BackupException.notProved();
             }
             tell(NoticeKind.BACKUP_DEVICE_ADDED);
@@ -128,33 +145,119 @@ public class KeepBackupsUseCase {
             return write(BackupEvent.Kind.DEVICE_REMOVED, caller, device.name());
         }));
         // What that device permitted goes with it.
-        backups.takePermit(caller, clock.instant());
+        backups.forbid(caller);
     }
 
+    /** To permit the copy in the same window that will download it. */
     public Question askPermit(String subject) {
-        return ask(withCode(subject), Purpose.PERMIT);
+        final UUID caller = withCode(subject);
+        window();
+        return ask(unlocked(caller), Purpose.PERMIT);
+    }
+
+    /** To approve in the app what a computer asked. */
+    public Question askApproval(String subject) {
+        return ask(unlocked(withCode(subject)), Purpose.APPROVE);
     }
 
     /** @param handle of the key that answers */
     public void permit(String subject, byte[] handle, DeviceAnswer answer, byte[] signature) {
-        final UUID caller = withCode(subject);
+        final UUID caller = unlocked(withCode(subject));
+        final String here = window();
+        proved(caller, () -> grant(caller, answered(caller, Purpose.PERMIT, handle, answer, signature), here));
+    }
+
+    /** The computer asks, and shows the number to write in the app. */
+    public CopyRequest request(String subject) {
+        final UUID caller = unlocked(caller(subject));
+        final String here = window();
+        final Instant now = clock.instant();
+        if (nextAt(now).isPresent()) {
+            throw BackupException.tooSoon();
+        }
+        final CopyRequest request = new CopyRequest(UUID.randomUUID(), caller,
+                "%04d".formatted(random.nextInt(NUMBERS)), here, origin.current(), now, now.plus(WINDOW), 0);
+        trail.keep(unitOfWork.run(() -> {
+            backups.ask(request);
+            return write(BackupEvent.Kind.REQUESTED, caller, null);
+        }));
+        return request;
+    }
+
+    /** What waits for the app. Whoever reads it there must not learn the number here. */
+    public Optional<CopyRequest> waiting(String subject) {
+        return backups.findRequest(caller(subject), clock.instant());
+    }
+
+    /** @param number the one that the computer shows */
+    public void approve(String subject, UUID id, String number, byte[] handle, DeviceAnswer answer,
+                        byte[] signature) {
+        final UUID caller = unlocked(withCode(subject));
+        final CopyRequest request = backups.findRequest(caller, clock.instant()).filter(each -> each.id().equals(id))
+                .orElseThrow(BackupException::requestEnded);
+        proved(caller, () -> {
+            final DeviceKey device = answered(caller, Purpose.APPROVE, handle, answer, signature);
+            if (!request.isNumber(number)) {
+                backups.wrongNumber(id);
+                if (request.wrong() + 1 >= CopyRequest.MAX_WRONG) {
+                    backups.endRequest(id);
+                }
+                throw BackupException.wrongNumber();
+            }
+            if (!backups.endRequest(id)) {
+                throw BackupException.requestEnded();
+            }
+            grant(caller, device, request.window());
+        });
+    }
+
+    public void cancel(String subject) {
+        backups.findRequest(caller(subject), clock.instant()).ifPresent(each -> backups.endRequest(each.id()));
+    }
+
+    private void grant(UUID caller, DeviceKey device, String window) {
+        trail.keep(unitOfWork.run(() -> {
+            backups.permit(caller, new Permission(clock.instant().plus(WINDOW), device.name(), window));
+            return write(BackupEvent.Kind.PERMITTED, caller, device.name());
+        }));
+    }
+
+    /** Someone who tries keys or numbers leaves a trace, is told on, and is stopped. */
+    private void proved(UUID caller, Runnable action) {
         try {
-            final DeviceKey device = answered(caller, handle, answer, signature);
-            trail.keep(unitOfWork.run(() -> {
-                backups.permit(caller, new Permission(clock.instant().plus(WINDOW), device.name()));
-                return write(BackupEvent.Kind.PERMITTED, caller, device.name());
-            }));
+            action.run();
         } catch (BackupException refused) {
+            if (!refused.isAttempt()) {
+                throw refused;
+            }
             trail.keep(write(BackupEvent.Kind.REFUSED, caller, null));
+            if (backups.countRefused(caller, clock.instant().minus(LOCK)) == REFUSED_TELLS) {
+                tell(NoticeKind.BACKUP_REFUSED);
+            }
             throw refused;
         }
     }
 
-    private DeviceKey answered(UUID caller, byte[] handle, DeviceAnswer answer, byte[] signature) {
-        final byte[] challenge = take(caller, Purpose.PERMIT);
+    private UUID unlocked(UUID caller) {
+        if (backups.countRefused(caller, clock.instant().minus(LOCK)) >= REFUSED_LOCKS) {
+            throw BackupException.locked();
+        }
+        return caller;
+    }
+
+    private String window() {
+        return origin.window().orElseThrow(BackupException::onlyWeb);
+    }
+
+    private DeviceKey answered(UUID caller, Purpose purpose, byte[] handle, DeviceAnswer answer,
+                               byte[] signature) {
+        final byte[] challenge = take(caller, purpose);
         final DeviceKey device = backups.findDevices(caller).stream()
                 .filter(each -> Arrays.equals(each.handle(), handle)).findFirst()
                 .orElseThrow(BackupException::notProved);
+        if (device.usableFrom().isAfter(clock.instant())) {
+            throw BackupException.deviceWaiting();
+        }
         final long uses = proofs.check(challenge, answer, signature, device);
         if (!backups.used(device, uses, clock.instant())) {
             throw BackupException.notProved();
@@ -163,7 +266,7 @@ public class KeepBackupsUseCase {
     }
 
     public void forbid(String subject) {
-        backups.takePermit(caller(subject), clock.instant());
+        backups.forbid(caller(subject));
     }
 
     /**
@@ -177,7 +280,8 @@ public class KeepBackupsUseCase {
         if (nextAt(now).isPresent()) {
             throw BackupException.tooSoon();
         }
-        final Permission permission = backups.takePermit(caller, now).orElseThrow(BackupException::notPermitted);
+        final Permission permission = backups.takePermit(caller, window(), now)
+                .orElseThrow(BackupException::notPermitted);
         MadeCopy made = null;
         try {
             made = maker.make();
@@ -257,11 +361,12 @@ public class KeepBackupsUseCase {
 
     /**
      * @param codeUntil   until when the last code serves; {@code null} when another one is needed
-     * @param permitUntil until when the copy is permitted; {@code null} when it is not
+     * @param permitUntil until when the copy is permitted in this window; {@code null} when it is not
+     * @param request     what this window asked and the app has not answered
      * @param nextAt      from when another copy may be made; {@code null} when now
      */
     public record State(boolean ready, Instant codeUntil, List<DeviceKey> devices, Instant permitUntil,
-                        Instant nextAt) {
+                        CopyRequest request, Instant nextAt) {
     }
 
     /** @param people who did each thing */

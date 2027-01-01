@@ -58,6 +58,12 @@ spring:
 koinonia:
   # For each address, among those who have not signed in. High: a whole church may share one connection.
   anonymous-requests-per-minute: ${LIMIT_ANONYMOUS_PER_MINUTE:600}
+  # Of each account that signed in. A person who opens pages without stopping does not reach the half.
+  account-requests-per-minute: ${LIMIT_ACCOUNT_PER_MINUTE:600}
+  # Of everything that is not a file.
+  longest-body: ${LONGEST_BODY:256KB}
+  # Of the web, since the password was written. Without use it ends much earlier: see server.servlet.session.
+  longest-session: ${LONGEST_SESSION:12h}
   access:
     super-admin-subjects: ${SUPER_ADMIN_SUBJECTS:}
     # Per account. The period starts with the first attempt.

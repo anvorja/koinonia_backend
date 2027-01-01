@@ -46,6 +46,14 @@ public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDe
                 "Hay demasiadas solicitudes desde tu conexión. Inténtalo de nuevo en un minuto.");
     }
 
+    void unreadable(HttpServletResponse response) throws IOException {
+        write(response, HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "La solicitud no es válida.");
+    }
+
+    void tooLong(HttpServletResponse response) throws IOException {
+        write(response, HttpStatus.CONTENT_TOO_LARGE, "TOO_LONG", "Lo que envías es demasiado largo.");
+    }
+
     private void write(HttpServletResponse response, HttpStatus status, String code, String message)
             throws IOException {
         response.setStatus(status.value());

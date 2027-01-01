@@ -598,6 +598,12 @@ Guarda fuera del sistema una copia de todos los datos. Se hace en la web, desde 
 2. La primera vez, agrega tu equipo: escribe un nombre, marca que firmaste el compromiso de confidencialidad y pulsa «Agregar equipo». Confirma con la huella, el rostro o el PIN. Si el computador no tiene, elige tu celular y escanea el código QR. Koinonía no recibe tu huella ni tu rostro.
 3. Activa «Permitir la copia» y confirma otra vez con tu equipo.
 4. Pulsa «Continuar». Chrome y Edge preguntan en qué carpeta guardarla; otros navegadores la dejan en Descargas.
+También puedes confirmar desde tu celular, sin la huella del computador:
+1. En el computador pulsa «Confirmar con la app». Aparece un número de 4 cifras.
+2. En la app, en «Administración», abre «Respaldo». Escribe tu código y, la primera vez, agrega el celular.
+3. Revisa desde dónde se pide, escribe el número, pulsa «Permitir la copia» y usa tu huella. Si no la pediste tú, pulsa «Rechazar» y cambia tu contraseña.
+4. Vuelve al computador y pulsa «Continuar» antes de 10 minutos. El permiso solo sirve en la ventana que lo pidió.
+Un equipo nuevo empieza a servir 24 horas después de agregarlo, para que dé tiempo de reaccionar si no fuiste tú. Si lo agregas mientras la copia está permitida con otro equipo, sirve enseguida. Después de cinco intentos que no se puedan comprobar, hay que esperar una hora.
 Se puede descargar una copia cada 24 horas, y se avisa al administrador de la iglesia y a ti. Si te llega un aviso y no fuiste tú, cambia tu contraseña y avísale.
 El archivo sale cifrado y solo se abre con la clave de la iglesia, que no está en Koinonía. No lo envíes por correo ni por chat. Bórralo a los 7 días: la política promete que lo borrado también desaparece de las copias.
 Desde aquí no se restaura una copia, porque reemplazaría los datos de todos.

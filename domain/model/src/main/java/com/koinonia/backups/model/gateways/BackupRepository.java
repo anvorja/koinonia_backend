@@ -1,6 +1,7 @@
 package com.koinonia.backups.model.gateways;
 
 import com.koinonia.backups.model.BackupEvent;
+import com.koinonia.backups.model.CopyRequest;
 import com.koinonia.backups.model.DeviceKey;
 import com.koinonia.backups.model.Permission;
 import com.koinonia.backups.model.Purpose;
@@ -30,8 +31,25 @@ public interface BackupRepository {
 
     Optional<Permission> findPermit(UUID accountId, Instant now);
 
-    /** It serves once: of two at the same time, only one gets it. */
-    Optional<Permission> takePermit(UUID accountId, Instant now);
+    /** It serves once, and only in its window: of two at the same time, only one gets it. */
+    Optional<Permission> takePermit(UUID accountId, String window, Instant now);
+
+    void forbid(UUID accountId);
+
+    /** One for each account: the last one. */
+    void ask(CopyRequest request);
+
+    Optional<CopyRequest> findRequest(UUID accountId, Instant now);
+
+    void wrongNumber(UUID id);
+
+    /** @return false when someone else took it first */
+    boolean endRequest(UUID id);
+
+    /** Whether some device was ever added, although it is not here any more. */
+    boolean hadDevices(UUID accountId);
+
+    int countRefused(UUID accountId, Instant since);
 
     /** It stays forever. */
     void write(BackupEvent event);

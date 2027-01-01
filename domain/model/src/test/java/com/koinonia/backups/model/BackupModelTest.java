@@ -45,7 +45,9 @@ class BackupModelTest {
     void everyRefusalSaysWhatToDo() {
         final List<BackupException> all = List.of(BackupException.codeNeeded(), BackupException.notProved(),
                 BackupException.invalidDevice(), BackupException.tooManyDevices(), BackupException.notFound(),
-                BackupException.notPermitted(), BackupException.tooSoon(), BackupException.unavailable());
+                BackupException.notPermitted(), BackupException.tooSoon(),
+                BackupException.onlyWeb(), BackupException.deviceWaiting(), BackupException.wrongNumber(),
+                BackupException.requestEnded(), BackupException.locked(), BackupException.unavailable());
         assertThat(all).extracting(BackupException::getMessage).doesNotHaveDuplicates().allMatch(
                 each -> each.endsWith("."));
         assertThat(all).extracting(BackupException::getKind).doesNotContain(ErrorKind.FORBIDDEN);

@@ -55,8 +55,8 @@ class CloudWatchTrail implements AuditTrail {
                     List.of(Map.of("timestamp", event.at().toEpochMilli(), "message",
                             json.writeValueAsString(line(event)))))));
         } catch (IOException | SdkException failed) {
-            // The alarm of the server looks at its errors. With this line nothing is lost, although it lasts less.
-            LOG.error("The audit log did not keep {}", line(event), failed);
+            // Everything else about it is in the database, with this name.
+            LOG.error("The audit log did not keep {} {}", event.kind(), event.id(), failed);
         }
     }
 

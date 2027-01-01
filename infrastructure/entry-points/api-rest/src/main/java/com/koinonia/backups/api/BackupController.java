@@ -3,6 +3,7 @@ package com.koinonia.backups.api;
 import com.koinonia.access.Identity;
 import com.koinonia.backups.model.BackupEvent;
 import com.koinonia.backups.model.BackupException;
+import com.koinonia.backups.model.CopyRequest;
 import com.koinonia.backups.model.DeviceAnswer;
 import com.koinonia.backups.model.DeviceKey;
 import com.koinonia.backups.model.MadeCopy;
@@ -42,7 +43,8 @@ class BackupController {
         final KeepBackupsUseCase.State state = keep.read(principal.getName());
         return new StateResponse(state.ready(), state.codeUntil(),
                 state.devices().stream().map(each -> new DeviceResponse(each.id(), each.name(), each.createdAt(),
-                        each.lastUsedAt())).toList(), state.permitUntil(), state.nextAt());
+                        each.usableFrom(), each.lastUsedAt())).toList(), state.permitUntil(),
+                state.request() == null ? null : NumberResponse.of(state.request()), state.nextAt());
     }
 
     @GetMapping("/history")
@@ -83,6 +85,36 @@ class BackupController {
                 new DeviceAnswer(bytes(body.clientData()), bytes(body.deviceData())), bytes(body.signature()));
     }
 
+    /** From the computer that will download. */
+    @PostMapping("/request")
+    NumberResponse request(Principal principal) {
+        return NumberResponse.of(keep.request(principal.getName()));
+    }
+
+    /** For the app: it says from where it was asked, never the number. */
+    @GetMapping("/request")
+    WaitingResponse waiting(Principal principal) {
+        return new WaitingResponse(keep.waiting(principal.getName()).map(RequestResponse::of).orElse(null));
+    }
+
+    @DeleteMapping("/request")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cancel(Principal principal) {
+        keep.cancel(principal.getName());
+    }
+
+    @PostMapping("/request/question")
+    QuestionResponse askApproval(Principal principal) {
+        return QuestionResponse.of(keep.askApproval(principal.getName()));
+    }
+
+    @PostMapping("/request/{id}/approval")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void approve(Principal principal, @PathVariable UUID id, @RequestBody Approval body) {
+        keep.approve(principal.getName(), id, body.number(), bytes(body.handle()),
+                new DeviceAnswer(bytes(body.clientData()), bytes(body.deviceData())), bytes(body.signature()));
+    }
+
     @DeleteMapping("/permit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void forbid(Principal principal) {
@@ -91,7 +123,7 @@ class BackupController {
 
     /** The copy is complete before the first byte is sent: one that fails is an error, never half a file. */
     @PostMapping("/copies")
-    void make(Principal principal, @RequestBody CopyRequest body, HttpServletResponse response) throws IOException {
+    void make(Principal principal, @RequestBody FileName body, HttpServletResponse response) throws IOException {
         final KeepBackupsUseCase.Ready ready = keep.make(principal.getName(), body.name());
         try (MadeCopy file = ready.file()) {
             response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
@@ -124,11 +156,33 @@ class BackupController {
     record Permit(String handle, String clientData, String deviceData, String signature) {
     }
 
-    record DeviceResponse(UUID id, String name, Instant createdAt, Instant lastUsedAt) {
+    /** @param number the one that the computer shows */
+    record Approval(String number, String handle, String clientData, String deviceData, String signature) {
+    }
+
+    record NumberResponse(String number, Instant until) {
+        static NumberResponse of(CopyRequest request) {
+            return new NumberResponse(request.number(), request.until());
+        }
+    }
+
+    record RequestResponse(UUID id, String browser, String system, String address, Instant askedAt, Instant until) {
+        static RequestResponse of(CopyRequest request) {
+            return new RequestResponse(request.id(), request.origin().browser(), request.origin().system(),
+                    request.origin().address(), request.askedAt(), request.until());
+        }
+    }
+
+    /** @param request {@code null} when nothing waits */
+    record WaitingResponse(RequestResponse request) {
+    }
+
+    /** @param usableFrom a new one may have to wait */
+    record DeviceResponse(UUID id, String name, Instant createdAt, Instant usableFrom, Instant lastUsedAt) {
     }
 
     /** @param name with which they will keep it */
-    record CopyRequest(String name) {
+    record FileName(String name) {
     }
 
     record CopyResponse(String name, long size, String digest, boolean delivered) {
@@ -150,7 +204,7 @@ class BackupController {
     }
 
     record StateResponse(boolean ready, Instant codeUntil, List<DeviceResponse> devices, Instant permitUntil,
-                         Instant nextAt) {
+                         NumberResponse request, Instant nextAt) {
     }
 
     /** @param account the browser asks for one; it says nothing about the person */

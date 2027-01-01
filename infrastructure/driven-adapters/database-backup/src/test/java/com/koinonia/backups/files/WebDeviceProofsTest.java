@@ -164,7 +164,7 @@ class WebDeviceProofsTest {
 
     private static DeviceKey key(KeyPair pair, int algorithm, long uses) {
         return new DeviceKey(UUID.randomUUID(), UUID.randomUUID(), "PC", HANDLE, data(pair, algorithm), uses,
-                Instant.EPOCH, null);
+                Instant.EPOCH, Instant.EPOCH, null);
     }
 
     private static byte[] sha256(byte[] data) {
