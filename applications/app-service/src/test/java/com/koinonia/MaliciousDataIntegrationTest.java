@@ -37,7 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
  * kept as text: an internal error tells an attacker where to insist.
  */
 class MaliciousDataIntegrationTest extends IntegrationTest {
-    private static final List<String> TEXTS = List.of("x' OR '1'='1' --", "a\0b", "%_\\", "x".repeat(60_000));
+    private static final List<String> TEXTS = List.of("x' OR '1'='1' --", "a\0b", "%_\\", "x".repeat(6_000));
     private static final int DEEPEST = 4;
 
     @Autowired

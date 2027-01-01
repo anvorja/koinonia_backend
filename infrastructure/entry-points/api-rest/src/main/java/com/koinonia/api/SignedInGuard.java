@@ -27,6 +27,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Component
 class SignedInGuard implements HandlerInterceptor, WebMvcConfigurer {
     private static final Logger LOG = LoggerFactory.getLogger(SignedInGuard.class);
+    private static final String WHO_IS_HERE = "/bff/session";
 
     private final AddressCounter counter;
     private final int limit;
@@ -65,9 +66,9 @@ class SignedInGuard implements HandlerInterceptor, WebMvcConfigurer {
             if (session != null) {
                 session.invalidate();
             }
-            if ("/bff/session".equals(request.getRequestURI())) {
+            if (WHO_IS_HERE.equals(request.getRequestURI())) {
                 // Asked again, without the session, it says that nobody is there.
-                response.sendRedirect(request.getRequestURI());
+                response.sendRedirect(WHO_IS_HERE);
             } else {
                 errors.commence(request, response, null);
             }
