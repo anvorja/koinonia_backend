@@ -2,7 +2,7 @@
 name: koinonia
 services:
   database:
-    image: postgis/postgis:17-3.6
+    image: postgis/postgis:17-3.7
     environment:
       POSTGRES_DB: koinonia
       POSTGRES_USER: ${DB_USERNAME:?run scripts/create-env.sh}
